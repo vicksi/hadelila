@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Absensi Karyawan — Terpusat & Sinkron</title>
+
+<!-- Opsional: QR scanner -->
+<script src="https://unpkg.com/html5-qrcode@2.3.10/minified/html5-qrcode.min.js"></script>
+
+<style>
+/* ===================== THEME TOKENS ===================== */
+:root{
+  --bg:#f6f7fb; --fg:#0f172a; --muted:#64748b; --line:#e5e7eb; --card:#ffffff;
+  --accent:#2563eb; --accent2:#6c5ce7; --ok:#10b981; --warn:#f59e0b; --danger:#ef4444;
+  --ring:rgba(37,99,235,.25);
+  --shadow:0 18px 44px rgba(15,23,42,.08);
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+.theme-dark{
+  --bg:#0b1020; --fg:#e5e7eb; --muted:#9aa4b2; --line:#1f2937; --card:#0f172a;
+  --accent:#7dd3fc; --accent2:#a78bfa; --ok:#34d399; --warn:#fbbf24; --danger:#f87171;
+  --ring:rgba(167,139,250,.28); --shadow:0 18px 44px rgba(0,0,0,.5);
+}
+.theme-slate{
+  --bg:#0f172a; --fg:#e2e8f0; --muted:#94a3b8; --line:#1e293b; --card:#111827;
+  --accent:#38bdf8; --accent2:#60a5fa; --ok:#22c55e; --warn:#eab308; --danger:#ef4444;
+  --ring:rgba(56,189,248,.3); --shadow:0 18px 44px rgba(2,6,23,.6);
+}
+.theme-emerald{
+  --bg:#ecfdf5; --fg:#064e3b; --muted:#0f766e; --line:#d1fae5; --card:#ffffff;
+  --accent:#10b981; --accent2:#34d399; --ok:#059669; --warn:#ca8a04; --danger:#dc2626;
+  --ring:rgba(16,185,129,.25); --shadow:0 18px 44px rgba(6,78,59,.15);
+}
+.theme-indigo{
+  --bg:#eef2ff; --fg:#1e1b4b; --muted:#4338ca; --line:#c7d2fe; --card:#ffffff;
+  --accent:#6366f1; --accent2:#a78bfa; --ok:#16a34a; --warn:#d97706; --danger:#dc2626;
+  --ring:rgba(99,102,241,.25); --shadow:0 18px 44px rgba(30,27,75,.15);
+}
+
+/* ===================== LAYOUT ===================== */
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Inter,Roboto,Ubuntu,sans-serif}
+.screen{min-height:100dvh;display:grid;grid-template-rows:auto 1fr}
+
+/* TOPBAR — hanya fullscreen */
+.topbar{display:flex;align-items:center;justify-content:flex-end;gap:10px;padding:10px 14px}
+.btn{padding:8px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;background:linear-gradient(180deg,#fff,#f7f8fc);color:var(--fg);transition:transform .06s ease, box-shadow .24s ease}
+.btn:focus{outline:none;box-shadow:0 0 0 4px var(--ring)}
+.btn:active{transform:translateY(1px)}
+.btn-ghost{background:transparent}
+
+/* AREA TENGAH */
+.center-wrap{display:grid;place-items:center;padding:10px 14px}
+.centerbox{width:min(1180px,96vw);display:grid;gap:18px;grid-template-rows:auto auto auto auto;justify-items:center}
+
+/* Branding di atas jam */
+.branding-wrap{display:grid;justify-items:center;gap:6px;margin-top:6px}
+.logo-big{width:90px;height:90px;object-fit:cover;border-radius:18px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+.brand-name{font-size:24px;font-weight:800;margin:6px 0 2px}
+.tagline{font-size:13px;color:var(--muted);margin:0 0 8px;text-align:center;white-space:pre-line}
+
+/* Jam besar & tanggal */
+.clock{font-size:64px;line-height:1.1;margin:0;text-align:center;letter-spacing:.02em}
+.date-line{font-size:15px;color:var(--muted);margin:2px 0 10px}
+
+/* 3 kolom */
+.three{display:grid;gap:14px;align-items:start;grid-template-columns:1fr min(520px,80vw) 1fr}
+@media (max-width:980px){.three{grid-template-columns:1fr}}
+
+/* Card */
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:12px}
+.form-card{background:linear-gradient(180deg,rgba(99,102,241,.08),rgba(99,102,241,.02));border:1px dashed var(--line)}
+.table-title{font-weight:800;text-align:center;margin:4px 0 10px}
+table{width:100%;border-collapse:collapse}
+th,td{padding:8px;border-bottom:1px dashed var(--line);text-align:center}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
+.small{font-size:12px}.mono{font-family:var(--mono)}
+
+.form-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+input[type="text"], select{padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--fg);min-width:240px}
+input[type="text"]:focus, select:focus{outline:none;box-shadow:0 0 0 4px var(--ring)}
+
+/* QR area */
+#reader{width:320px;max-width:100%;margin:10px auto;border-radius:12px;overflow:hidden;border:1px solid var(--line);display:none}
+
+/* Toast */
+.toast{position:fixed;left:50%;bottom:-80px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 14px;border-radius:12px;box-shadow:var(--shadow);min-width:260px;max-width:90vw;text-align:center;opacity:0;transition:all .35s ease;z-index:80}
+.toast.show{bottom:24px;opacity:1}
+.toast.ok{background:#065f46}.toast.err{background:#7f1d1d}.toast.warn{background:#92400e}
+
+/* Modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:90}
+.box{width:min(620px,95vw);background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);overflow:hidden}
+.box-h{padding:12px;border-bottom:1px solid var(--line);font-weight:800}
+.box-c{padding:14px}
+.box-f{padding:12px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end}
+
+/* Tema gelap: biar teks tetap kontras */
+.theme-dark *, .theme-slate *{color:inherit}
+</style>
+</head>
+<body class="theme-emerald">
+<div class="screen">
+
+  <!-- ===================== TOPBAR (Fullscreen only) ===================== -->
+  <div class="topbar">
+    <button id="btnFull" class="btn btn-ghost" title="Fullscreen">⛶</button>
+  </div>
+
+  <!-- ===================== CONTENT ===================== -->
+  <div class="center-wrap">
+    <div class="centerbox">
+
+      <!-- Branding DI ATAS JAM -->
+      <div class="branding-wrap">
+        <img id="brandLogo" class="logo-big" alt="Logo">
+        <div id="brandName" class="brand-name">Nama Perusahaan</div>
+        <p id="brandTag" class="tagline">Selamat datang</p>
+      </div>
+
+      <!-- Jam besar & tanggal -->
+      <div id="bigClock" class="clock">00:00:00 WIB</div>
+      <div id="bigDate" class="date-line">Senin, 01 Januari 2025 - 00:00:00 WIB</div>
+
+      <!-- 3 kolom -->
+      <div class="three">
+
+        <!-- Tabel Masuk -->
+        <div class="card">
+          <div class="table-title">Masuk Hari Ini</div>
+          <table id="tblMasuk">
+            <thead><tr><th>No</th><th>Jam (WIB)</th><th>Nama</th><th>Jabatan</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <!-- FORM ABSENSI -->
+        <div class="card form-card">
+          <div class="table-title">Form Absensi</div>
+          <div class="form-row" style="margin-bottom:8px">
+            <input id="inpNik" type="text" placeholder="Masukkan / Scan NIK" autocomplete="off">
+            <select id="selTipe">
+              <option value="masuk">Masuk Kerja</option>
+              <option value="pulang">Pulang Kerja</option>
+              <option value="lembur_masuk">Masuk Lembur</option>
+              <option value="lembur_pulang">Pulang Lembur</option>
+            </select>
+          </div>
+          <div class="form-row">
+            <button id="btnScan" class="btn">Scan QR</button>
+            <button id="btnKonfirmasi" class="btn" style="background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent;color:#fff">Konfirmasi</button>
+          </div>
+          <div id="reader"></div>
+          <div class="small" style="margin-top:8px;color:var(--muted)">
+            Hanya karyawan <b>Aktif</b> yang dapat absen.
+          </div>
+        </div>
+
+        <!-- Tabel Pulang -->
+        <div class="card">
+          <div class="table-title">Pulang Hari Ini</div>
+          <table id="tblPulang">
+            <thead><tr><th>No</th><th>Jam (WIB)</th><th>Nama</th><th>Jabatan</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== MODAL ===================== -->
+<div id="modalInfo" class="modal" aria-hidden="true">
+  <div class="box">
+    <div class="box-h" id="infoTitle">Informasi</div>
+    <div class="box-c" id="infoBody">—</div>
+    <div class="box-f">
+      <button id="infoOk" class="btn" style="background:linear-gradient(90deg,var(--accent),var(--accent2));border-color:transparent;color:#fff">OK</button>
+    </div>
+  </div>
+</div>
+
+<!-- ===================== TOAST ===================== -->
+<div id="toast" class="toast">Hello</div>
+
+<!-- ===================== AUDIO ===================== -->
+<audio id="sndMasuk"  src="suaraabsenmasuk.mp3" preload="auto"></audio>
+<audio id="sndPulang" src="suaraabsenpulang.mp3" preload="auto"></audio>
+<audio id="sndGagal"  src="suaragagal.mp3" preload="auto"></audio>
+
+<script>
+/* ========================================================================
+   UTIL & STATE
+======================================================================== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)??JSON.stringify(d))}catch{return d}};
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+
+const todayISO = ()=>{const d=new Date();return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);};
+const time24 = ()=>new Date().toLocaleTimeString('id-ID',{hour12:false});
+const dateLong = d=>d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+const play = (el)=>{try{el.currentTime=0;el.play().catch(()=>{})}catch{}};
+
+function toast(msg, type='ok', ms=2200){
+  const t=$('#toast'); t.textContent=msg; t.className='toast '+(type==='ok'?'ok':type==='err'?'err':'warn');
+  requestAnimationFrame(()=>{t.classList.add('show'); setTimeout(()=>t.classList.remove('show'), ms);});
+}
+function modalInfo(html, title='Informasi'){
+  $('#infoTitle').textContent = title;
+  $('#infoBody').innerHTML = html;
+  $('#modalInfo').style.display='flex';
+}
+$('#infoOk').onclick = ()=>$('#modalInfo').style.display='none';
+
+/* ========================================================================
+   FULLSCREEN ONLY DI TOPBAR
+======================================================================== */
+$('#btnFull').onclick = async ()=>{
+  try{
+    if(!document.fullscreenElement) await document.documentElement.requestFullscreen();
+    else await document.exitFullscreen();
+  }catch{}
+};
+
+/* ========================================================================
+   THEME AUTO-CYCLE (tiap 5 menit) mulai emerald → indigo → light → dark → slate
+======================================================================== */
+const THEMES = ['theme-emerald','theme-indigo','theme-light','theme-dark','theme-slate'];
+let themeIdx = 0;
+function setTheme(cls){ document.body.className = cls; S('absensi_theme_auto', {cls, ts: Date.now()}); }
+function cycleTheme(){ themeIdx = (themeIdx + 1) % THEMES.length; setTheme(THEMES[themeIdx]); }
+(function initTheme(){ themeIdx = 0; setTheme(THEMES[themeIdx]); setInterval(cycleTheme, 5 * 60 * 1000); })();
+
+/* ========================================================================
+   BRANDING (ambil dari pengaturan)
+======================================================================== */
+(function branding(){
+  const p = J('pengaturan',{toko_nama:'Perusahaan',logo:'',tagline:''});
+  $('#brandName').textContent = p.toko_nama || 'Perusahaan';
+  if(p.logo){ $('#brandLogo').src = p.logo; } else { $('#brandLogo').style.display='none'; }
+})();
+
+/* ========================================================================
+   TAGLINE DINAMIS BERDASARKAN JAM
+   Interval (inklusif start, eksklusif end):
+   00:00–02:59, 03:00–05:59, 06:00–07:59, 08:00–11:59,
+   12:00–12:59, 13:00–14:59, 15:00–16:59, 17:00–17:59,
+   18:00–18:59, 19:00–23:59
+======================================================================== */
+function setDynamicTagline(){
+  const d=new Date(), h=d.getHours(), m=d.getMinutes();
+  let msg='';
+  const between=(hs,ms,he,me)=> (h>hs || (h===hs && m>=ms)) && (h<he || (h===he && m<me));
+  if(between(0,0,3,0)){
+    msg = "Assalamualaikum, selamat pagi !\nNgopi dong biar semangat bergadangnya 💪";
+  }else if(between(3,0,6,0)){
+    msg = "Assalamualaikum, selamat pagi !\nJangan lupa sholat shubuh ya 👩‍❤️‍👨";
+  }else if(between(6,0,8,0)){
+    msg = "Assalamualaikum, Selamat pagi !\nWeis rajin banget nih udah dateng, Jangan lupa sarapan + Ngopi dulu ya 😎";
+  }else if(between(8,0,12,0)){
+    msg = "Assalamualaikum, Selamat pagi hampir siang !\nWah kemana aja nih, jam segini baru dateng 👺";
+  }else if(between(12,0,13,0)){
+    msg = "Assalamualaikum, selamat siang !\nMet istirahat ya, jangan lupa makan dan sholat 👩‍❤️‍👨";
+  }else if(between(13,0,15,0)){
+    msg = "Assalamualaikum, Selamat siang !\nSantai tapi pasti, kerja cerdas anti culas ✍️";
+  }else if(between(15,0,17,0)){
+    msg = "Assalamualaikum, Selamat sore !\nWah ga kerasa udah mau pulang lagi nih,\nUdah sholat ashar belum? Pastikan kerjaan udah rapi ya.";
+  }else if(between(17,0,18,0)){
+    msg = "Assalamualaikum, met sore !\nWah udah beres kerja nih, hati hati di jalan ya, yang mau lembur sok lembur biar cepet ngumpul buat bekel kawin 🤗";
+  }else if(between(18,0,19,0)){
+    msg = "Assalamualikum, selamat maghrib !\nYang lembut Jangan jupa sholat magrib ya";
+  }else{
+    msg = "Assalamualaikum, selamat malam !\nWah lagi lemburan nih, ngopi ngopi dululah, semangat ya 😎💪";
+  }
+  $('#brandTag').textContent = msg;
+}
+
+/* ========================================================================
+   JAM REALTIME (format HH:MM:SS WIB) + set tagline berkala
+======================================================================== */
+function tick(){
+  const now = new Date();
+  const timeText = now.toLocaleTimeString('id-ID',{hour12:false}) + " WIB";
+  $('#bigClock').textContent = timeText;
+  $('#bigDate').textContent  = `${dateLong(now)} - ${now.toLocaleTimeString('id-ID',{hour12:false})} WIB`;
+  setDynamicTagline();
+}
+setInterval(tick, 1000); tick();
+
+/* ========================================================================
+   DATA KARYAWAN
+======================================================================== */
+function getKaryawanList(){
+  const a = J('karyawan',[]);
+  if(Array.isArray(a) && a.length) return a;
+  const b = J('dataKaryawan',[]);
+  return Array.isArray(b) ? b : [];
+}
+function findKaryawan(nik){ return getKaryawanList().find(k=>String(k.nik)===String(nik)) || null; }
+
+/* ========================================================================
+   ABSENSI STORAGE
+======================================================================== */
+const absKey = ()=>'absensi_'+todayISO();
+const readAbs = ()=> J(absKey(),[]);
+const saveAbs = (rows)=> S(absKey(),rows);
+
+/* ========================================================================
+   RENDER TABEL MASUK/PULANG
+======================================================================== */
+function renderTables(){
+  const rows = readAbs();
+  const kmap = Object.fromEntries(getKaryawanList().map(k=>[k.nik,k]));
+  const masuk = rows.filter(r=>r.jamMasuk).sort((a,b)=>a.jamMasuk.localeCompare(b.jamMasuk)).slice(-10);
+  const pulang = rows.filter(r=>r.jamPulang).sort((a,b)=>a.jamPulang.localeCompare(b.jamPulang)).slice(-10);
+
+  const tbM = $('#tblMasuk tbody'); tbM.innerHTML='';
+  masuk.forEach((r,i)=>{
+    const k = kmap[r.nik] || {};
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td class="mono">${r.jamMasuk} WIB</td><td>${k.nama||'-'}</td><td>${k.jabatan||'-'}</td>`;
+    tbM.appendChild(tr);
+  });
+
+  const tbP = $('#tblPulang tbody'); tbP.innerHTML='';
+  pulang.forEach((r,i)=>{
+    const k = kmap[r.nik] || {};
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td>${i+1}</td><td class="mono">${r.jamPulang} WIB</td><td>${k.nama||'-'}</td><td>${k.jabatan||'-'}</td>`;
+    tbP.appendChild(tr);
+  });
+}
+renderTables();
+
+/* ========================================================================
+   QR SCAN
+======================================================================== */
+let qr;
+$('#btnScan').onclick = async ()=>{
+  const el = $('#reader');
+  if(el.style.display==='none' || el.style.display===''){
+    el.style.display='block';
+    qr = new Html5Qrcode("reader");
+    try{
+      await qr.start({facingMode:"environment"}, {fps:10, qrbox:250}, (text)=>{
+        $('#inpNik').value = text;
+        play($('#sndMasuk')); // bunyi saat QR sukses
+        qr.stop().then(()=>el.style.display='none');
+      });
+    }catch(e){
+      play($('#sndGagal'));
+      toast('Tidak bisa akses kamera: '+e,'err',2600);
+      el.style.display='none';
+    }
+  }else{
+    try{ await qr.stop(); }catch{}
+    el.style.display='none';
+  }
+};
+
+/* ========================================================================
+   VALIDASI DUPLIKAT + KONFIRMASI
+======================================================================== */
+function antiDuplicateCheck(nik, tipe){
+  const rows = readAbs();
+  const rec  = rows.find(r=>r.nik===nik);
+  if(!rec) return null;
+  const k = findKaryawan(nik) || {};
+  if(rec.jamMasuk && tipe==='masuk'){
+    return `Hai <b>${k.nama||nik}</b>, kamu sudah <b>Masuk Kerja</b> hari ini. Pilih <b>Pulang</b> atau <b>Lembur</b> jika perlu.`;
+  }
+  if(rec.jamPulang && tipe==='masuk'){
+    return `Hai <b>${k.nama||nik}</b>, kamu sudah <b>Pulang</b> hari ini. Untuk lembur, pilih <b>Masuk Lembur</b>.`;
+  }
+  return null;
+}
+
+function doSave(nik, tipe){
+  const now = new Date();
+  const hhmmss = now.toLocaleTimeString('id-ID',{hour12:false});
+  const rows = readAbs();
+  let rec = rows.find(r=>r.nik===nik);
+  if(!rec){ rec = { nik, tanggal: todayISO(), jamMasuk:'', jamPulang:'', lemburMasuk:'', lemburPulang:'', totalJam:0, totalLemburJam:0 }; rows.push(rec); }
+
+  if(tipe==='masuk')        rec.jamMasuk   = rec.jamMasuk || hhmmss;
+  if(tipe==='pulang')       rec.jamPulang  = hhmmss;
+  if(tipe==='lembur_masuk') rec.lemburMasuk= rec.lemburMasuk || hhmmss;
+  if(tipe==='lembur_pulang')rec.lemburPulang=hhmmss;
+
+  // hitung jam kerja & lembur
+  const toDate = (t)=>{const d=new Date();const [h,m,s]=String(t).split(':').map(Number);d.setHours(h||0,m||0,s||0,0);return d};
+  if(rec.jamMasuk && rec.jamPulang){
+    let jam = Math.max(0,(toDate(rec.jamPulang)-toDate(rec.jamMasuk))/36e5);
+    const restStart=toDate('12:00:00'), restEnd=toDate('13:00:00'), a=toDate(rec.jamMasuk), b=toDate(rec.jamPulang);
+    if(a<restEnd && b>restStart) jam = Math.max(0, jam-1);
+    rec.totalJam = Number(jam.toFixed(2));
+  }
+  if(rec.lemburMasuk && rec.lemburPulang){
+    const jamL = Math.max(0,(toDate(rec.lemburPulang)-toDate(rec.lemburMasuk))/36e5);
+    rec.totalLemburJam = Number(jamL.toFixed(2));
+  }
+
+  saveAbs(rows);
+  renderTables();
+}
+
+$('#btnKonfirmasi').onclick = ()=>{
+  const nik  = $('#inpNik').value.trim();
+  const tipe = $('#selTipe').value;
+  if(!nik) return toast('Mohon isi / scan NIK','warn');
+  const k = findKaryawan(nik);
+  if(!k){ play($('#sndGagal')); return toast('Maaf NIK yang anda masukkan salah','err'); }
+  const status = (k.status||k.statusKaryawan||k.statusKerja||'Aktif').toString().toLowerCase();
+  if(status!=='aktif'){ play($('#sndGagal')); return toast('Status karyawan tidak aktif','err'); }
+
+  const dupMsg = antiDuplicateCheck(nik, tipe);
+  if(dupMsg){ play($('#sndGagal')); return modalInfo(dupMsg,'Info Absensi'); }
+
+  const now = new Date();
+  const html = `
+    NIK : <b class="mono">${k.nik}</b><br>
+    Nama : <b>${k.nama||'-'}</b><br>
+    Waktu : <b>${now.toLocaleTimeString('id-ID',{hour12:false})} WIB</b><br>
+    Tanggal : <b>${dateLong(now)}</b><br>
+    Jenis pekerja : <b>${k.statusPekerja||k.jenisPekerja||'-'}</b><br>
+    Status : <b>${(k.status||'Aktif')}</b><br><br>
+    Apakah ini benar anda?
+  `;
+  modalInfo(html,'NIK Berhasil dikonfirmasi');
+
+  const btn = $('#infoOk');
+  const oldTxt = btn.textContent;
+  btn.textContent = 'YA';
+  const footer = btn.parentElement;
+  let btnNo = document.createElement('button');
+  btnNo.className = 'btn';
+  btnNo.textContent = 'BUKAN';
+  footer.insertBefore(btnNo, btn);
+
+  const cleanup = ()=>{
+    $('#modalInfo').style.display='none';
+    btn.textContent = oldTxt;
+    btnNo.remove();
+  };
+
+  btnNo.onclick = ()=>{
+    cleanup();
+    toast('Silakan input ulang NIK yang benar.','warn',2000);
+  };
+  btn.onclick = ()=>{
+    cleanup();
+    doSave(nik, tipe);
+    if(tipe==='masuk' || tipe==='lembur_masuk'){
+      play($('#sndMasuk')); toast('Terima kasih, Selamat bekerja!','ok');
+    }else{
+      play($('#sndPulang')); toast('Terima kasih, hati-hati di jalan!','ok',2500);
+    }
+    $('#inpNik').value='';
+    $('#inpNik').focus();
+  };
+};
+
+/* ========================================================================
+   INIT TANGGAL
+======================================================================== */
+(function initHeaderDate(){
+  $('#bigDate').textContent = `${dateLong(new Date())} - ${new Date().toLocaleTimeString('id-ID',{hour12:false})} WIB`;
+})();
+</script>
+</body>
+</html>

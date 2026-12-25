@@ -1,0 +1,2539 @@
+HADE-ERP/docs/master-data/HADE-ERP-MASTER-DATA-PRODUCT-SERVICE-SPECIFICATION.txt
+
+============================================================
+HADE ERP
+MASTER DATA PRODUCT & SERVICE SPECIFICATION
+VERSION 1.0
+============================================================
+
+DOCUMENT ID
+MD-PRODUCT-001
+
+DOCUMENT STATUS
+MASTER SPECIFICATION
+
+============================================================
+01. PURPOSE
+============================================================
+
+Dokumen ini mendefinisikan Master Data Produk dan Jasa HADE ERP.
+
+Product/Service Master menjadi sumber utama untuk:
+
+Sales
+Kasir
+CRM
+Inventory
+Purchase
+Production
+Sablon
+QC
+Packing
+Shipping
+Pricing
+Marketplace
+Accounting
+Reporting
+AI
+
+============================================================
+02. CORE PRINCIPLE
+============================================================
+
+Satu produk/jasa hanya boleh memiliki satu canonical master.
+
+Tidak diperbolehkan:
+
+Product Master versi Kasir
+Product Master versi Inventory
+Product Master versi Marketplace
+Product Master versi Purchase
+
+Semua modul menggunakan:
+
+PRODUCT & SERVICE MASTER.
+
+============================================================
+03. PRODUCT VS SERVICE
+============================================================
+
+HADE ERP membedakan:
+
+GOODS
+SERVICE
+
+GOODS:
+barang yang dapat memiliki inventory.
+
+SERVICE:
+jasa yang tidak memiliki stock fisik sebagai default.
+
+============================================================
+04. PRODUCT TYPE
+============================================================
+
+GOODS
+SERVICE
+BUNDLE
+KIT
+COMPOSITE
+
+Tidak semua tipe wajib digunakan pada implementasi awal.
+
+============================================================
+05. GOODS
+============================================================
+
+Goods adalah barang fisik.
+
+Contoh:
+
+Tas Spunbond
+Baju
+Kemasan
+Aksesoris
+Bahan baku
+Produk jadi
+
+Goods dapat memiliki:
+
+SKU
+barcode
+UOM
+stock
+cost
+price
+supplier
+warehouse
+batch
+serial
+
+============================================================
+06. SERVICE
+============================================================
+
+Service adalah jasa.
+
+Contoh:
+
+Sablon
+Printing
+Design
+Custom Logo
+Jasa Packing
+Jasa lainnya
+
+Service tidak otomatis memiliki stock.
+
+============================================================
+07. SERVICE MATERIAL
+============================================================
+
+Service dapat menggunakan material.
+
+Contoh:
+
+Jasa Sablon
++
+Tinta
++
+Screen
++
+Bahan pendukung
+
+Material tetap diproses melalui Inventory Engine.
+
+============================================================
+08. PRODUCT MASTER FIELDS
+============================================================
+
+product_id
+product_code
+product_type
+product_name
+short_name
+description
+category_id
+brand_id
+status
+track_inventory
+track_batch
+track_serial
+purchase_allowed
+sales_allowed
+production_allowed
+service_flag
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+09. PRODUCT ID
+============================================================
+
+product_id menggunakan UUID.
+
+product_id:
+
+UNIQUE
+IMMUTABLE
+NON-REUSABLE
+
+============================================================
+10. PRODUCT CODE
+============================================================
+
+product_code adalah identifier bisnis.
+
+Contoh:
+
+PRD-000001
+
+Product code tidak boleh menjadi primary key.
+
+============================================================
+11. SKU
+============================================================
+
+SKU merupakan identifier operasional untuk variant/item yang dijual
+atau dikelola.
+
+SKU wajib:
+
+unique
+searchable
+stable
+auditable
+
+============================================================
+12. PRODUCT VS SKU
+============================================================
+
+Product:
+
+entitas utama.
+
+Variant:
+
+variasi product.
+
+SKU:
+
+identifier inventory/selling unit.
+
+Contoh:
+
+Product:
+Tas Spunbond
+
+Variant:
+25x35 cm
+Hitam
+
+SKU:
+HB-2535-BLK
+
+============================================================
+13. VARIANT
+============================================================
+
+Variant digunakan jika satu product memiliki variasi.
+
+Contoh:
+
+Product:
+Tas Spunbond
+
+Variant:
+
+25x35 Hitam
+25x35 Merah
+30x40 Hitam
+30x40 Merah
+
+============================================================
+14. VARIANT FIELDS
+============================================================
+
+variant_id
+product_id
+sku
+variant_name
+barcode
+status
+weight
+length
+width
+height
+color
+size
+material
+gsm
+created_at
+updated_at
+
+============================================================
+15. SKU UNIQUENESS
+============================================================
+
+SKU harus unique secara global dalam company scope.
+
+Tidak boleh:
+
+SKU A
+SKU A
+
+untuk dua inventory item berbeda.
+
+============================================================
+16. BARCODE
+============================================================
+
+Satu variant dapat memiliki banyak barcode.
+
+Contoh:
+
+EAN
+UPC
+Internal Barcode
+Marketplace Barcode
+
+Barcode harus memiliki type dan scope.
+
+============================================================
+17. BARCODE FIELDS
+============================================================
+
+barcode_id
+variant_id
+barcode
+barcode_type
+is_primary
+status
+created_at
+updated_at
+
+============================================================
+18. PRIMARY BARCODE
+============================================================
+
+Satu variant maksimal memiliki satu primary barcode dalam scope.
+
+============================================================
+19. PRODUCT CATEGORY
+============================================================
+
+Category digunakan untuk klasifikasi produk.
+
+Contoh:
+
+Tas
+Pakaian
+Packaging
+Printing
+Bahan Baku
+Aksesoris
+
+============================================================
+20. CATEGORY HIERARCHY
+============================================================
+
+Category dapat bertingkat.
+
+Contoh:
+
+PRODUCT
+|
++-- TAS
+|   +-- SPUNBOND
+|   +-- THERMAL
+|
++-- SABLON
+|   +-- MANUAL
+|   +-- DTF
+|
++-- PAKAIAN
+
+============================================================
+21. CATEGORY FIELDS
+============================================================
+
+category_id
+parent_category_id
+category_code
+category_name
+category_type
+status
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+22. CATEGORY TYPE
+============================================================
+
+GOODS
+SERVICE
+BOTH
+
+============================================================
+23. BRAND
+============================================================
+
+Brand adalah optional master.
+
+Contoh:
+
+HADE
+Brand Customer
+Generic
+
+Brand bukan Product Category.
+
+============================================================
+24. PRODUCT DESCRIPTION
+============================================================
+
+Product dapat memiliki:
+
+short_description
+long_description
+internal_note
+sales_description
+marketplace_description
+
+Description berbeda dapat digunakan untuk channel berbeda.
+
+============================================================
+25. PRODUCT MEDIA
+============================================================
+
+Product dapat memiliki:
+
+image
+video
+document
+technical drawing
+
+Media disimpan melalui File Storage.
+
+Product hanya menyimpan reference file_id.
+
+============================================================
+26. PRODUCT ATTRIBUTE
+============================================================
+
+Attribute dapat digunakan untuk variasi.
+
+Contoh:
+
+Color
+Size
+Material
+GSM
+Model
+Print Method
+
+============================================================
+27. ATTRIBUTE MASTER
+============================================================
+
+attribute_id
+attribute_code
+attribute_name
+data_type
+status
+
+Data type:
+
+TEXT
+NUMBER
+BOOLEAN
+SELECT
+MULTI_SELECT
+
+============================================================
+28. ATTRIBUTE VALUE
+============================================================
+
+Attribute Value menyimpan pilihan.
+
+Contoh:
+
+COLOR:
+
+Hitam
+Merah
+Hijau
+Biru
+
+SIZE:
+
+S
+M
+L
+XL
+
+============================================================
+29. PRODUCT ATTRIBUTE VALUE
+============================================================
+
+Product/Variant dapat memiliki:
+
+attribute_id
+attribute_value_id
+
+Contoh:
+
+COLOR = HITAM
+SIZE = M
+GSM = 75
+
+============================================================
+30. CUSTOM ATTRIBUTE
+============================================================
+
+Custom attribute dapat digunakan untuk kebutuhan industri tertentu
+tanpa mengubah struktur core table.
+
+Contoh:
+
+Bahan:
+Spunbond
+
+GSM:
+75
+
+Model:
+HLS
+
+============================================================
+31. PRODUCT SPECIFICATION
+============================================================
+
+Product specification dapat menyimpan:
+
+material
+gsm
+dimensions
+weight
+color
+size
+model
+capacity
+technical_notes
+
+============================================================
+32. DIMENSION
+============================================================
+
+Dimension menggunakan:
+
+length
+width
+height
+
+Unit dimension harus menggunakan UOM/measurement master.
+
+============================================================
+33. WEIGHT
+============================================================
+
+Weight menggunakan measurement unit.
+
+Contoh:
+
+gram
+kg
+
+Tidak boleh mengandalkan angka tanpa unit.
+
+============================================================
+34. GSM
+============================================================
+
+Untuk produk seperti spunbond:
+
+GSM dapat disimpan sebagai attribute/specification.
+
+Contoh:
+
+65 GSM
+75 GSM
+
+GSM bukan otomatis menentukan SKU kecuali business rule
+menjadikannya variant attribute.
+
+============================================================
+35. PRODUCT MODEL
+============================================================
+
+Model dapat menjadi attribute.
+
+Contoh:
+
+HBPA
+HLS
+OVAL
+THERMAL
+
+============================================================
+36. PRODUCT COLOR
+============================================================
+
+Color dapat menjadi variant attribute.
+
+Contoh:
+
+BLACK
+RED
+GREEN
+BLUE
+WHITE
+
+Nama display dapat menggunakan bahasa lokal.
+
+============================================================
+37. PRODUCT SIZE
+============================================================
+
+Size dapat berupa:
+
+S
+M
+L
+XL
+CUSTOM
+
+Untuk produk berdimensi,
+dimension specification tetap disimpan.
+
+============================================================
+38. UOM
+============================================================
+
+Setiap product memiliki:
+
+base_uom_id
+
+Contoh:
+
+PCS
+
+============================================================
+39. SALES UOM
+============================================================
+
+Product dapat dijual dalam UOM berbeda.
+
+Contoh:
+
+PCS
+LUSIN
+KODI
+
+============================================================
+40. LEGACY UOM
+============================================================
+
+Legacy HADE:
+
+1 LUSIN = 12 PCS
+
+1 KODI = 20 PCS
+
+Logic ini harus dipertahankan sebagai reference.
+
+============================================================
+41. UOM CONVERSION
+============================================================
+
+Product dapat memiliki conversion:
+
+1 KODI
+=
+20 PCS
+
+1 LUSIN
+=
+12 PCS
+
+Conversion dikelola oleh UOM Engine.
+
+============================================================
+42. PRODUCT UOM CONFIGURATION
+============================================================
+
+Product UOM dapat menentukan:
+
+purchase_allowed
+sales_allowed
+inventory_allowed
+conversion_rate
+barcode
+rounding_rule
+
+============================================================
+43. QUANTITY PRECISION
+============================================================
+
+PCS dapat menggunakan integer.
+
+Weight dapat menggunakan decimal.
+
+Precision ditentukan oleh UOM.
+
+============================================================
+44. INVENTORY TRACKING
+============================================================
+
+Product dapat memiliki:
+
+track_inventory = true/false
+
+Goods:
+
+default true.
+
+Service:
+
+default false.
+
+============================================================
+45. BATCH TRACKING
+============================================================
+
+Product dapat menggunakan batch.
+
+track_batch = true
+
+Contoh:
+
+produk makanan
+bahan baku tertentu
+produk dengan lot production.
+
+============================================================
+46. SERIAL TRACKING
+============================================================
+
+Product dapat menggunakan serial.
+
+track_serial = true
+
+Contoh:
+
+elektronik
+alat tertentu.
+
+============================================================
+47. EXPIRY TRACKING
+============================================================
+
+Product dapat memiliki:
+
+track_expiry
+
+Jika true,
+batch/lot dapat menyimpan expiry date.
+
+============================================================
+48. PRODUCT STATUS
+============================================================
+
+DRAFT
+ACTIVE
+INACTIVE
+DISCONTINUED
+ARCHIVED
+
+============================================================
+49. PRODUCT DRAFT
+============================================================
+
+DRAFT:
+
+belum boleh digunakan untuk transaksi final kecuali workflow
+secara khusus mengizinkan.
+
+============================================================
+50. PRODUCT ACTIVE
+============================================================
+
+ACTIVE:
+
+boleh digunakan sesuai permission:
+
+sales
+purchase
+inventory
+production
+
+============================================================
+51. PRODUCT INACTIVE
+============================================================
+
+INACTIVE:
+
+tidak dapat digunakan untuk transaksi baru.
+
+Historical transaction tetap dapat dibaca.
+
+============================================================
+52. DISCONTINUED
+============================================================
+
+DISCONTINUED:
+
+produk tidak dijual/dibeli baru,
+tetapi historical stock dan transaction tetap tersedia.
+
+============================================================
+53. ARCHIVED
+============================================================
+
+ARCHIVED:
+
+hanya untuk historical/reference.
+
+============================================================
+54. SALES FLAG
+============================================================
+
+sales_allowed:
+
+true
+false
+
+Jika false,
+produk tidak dapat dijual.
+
+============================================================
+55. PURCHASE FLAG
+============================================================
+
+purchase_allowed:
+
+true
+false
+
+Jika false,
+produk tidak dapat dibuat sebagai purchase item.
+
+============================================================
+56. PRODUCTION FLAG
+============================================================
+
+production_allowed:
+
+true
+false
+
+Menentukan apakah product dapat digunakan dalam production workflow.
+
+============================================================
+57. INVENTORY FLAG
+============================================================
+
+inventory_allowed:
+
+true
+false
+
+Service umumnya false.
+
+Goods umumnya true.
+
+============================================================
+58. SUPPLIER PRODUCT
+============================================================
+
+Satu product dapat memiliki banyak supplier.
+
+Relationship:
+
+Product
+→ Supplier Product
+
+============================================================
+59. SUPPLIER PRODUCT FIELDS
+============================================================
+
+supplier_product_id
+supplier_id
+product_id
+variant_id
+supplier_sku
+supplier_name
+purchase_uom_id
+purchase_price
+currency_id
+minimum_order_qty
+lead_time_days
+is_primary
+status
+created_at
+updated_at
+
+============================================================
+60. SUPPLIER PRIMARY
+============================================================
+
+Satu variant dapat memiliki primary supplier.
+
+Tetapi dapat memiliki multiple backup suppliers.
+
+============================================================
+61. PURCHASE PRICE
+============================================================
+
+Purchase price supplier bukan harga transaksi final.
+
+Purchase transaction tetap menyimpan price snapshot.
+
+============================================================
+62. PRODUCT COST
+============================================================
+
+Product dapat memiliki:
+
+standard_cost
+latest_cost
+average_cost
+fifo_cost
+specific_cost
+
+sesuai costing method yang digunakan.
+
+============================================================
+63. COST SOURCE
+============================================================
+
+Cost harus dapat ditelusuri:
+
+Purchase
+Production
+Adjustment
+Landed Cost
+
+============================================================
+64. PRODUCT PRICE
+============================================================
+
+Product/Variant dapat memiliki banyak price list.
+
+Contoh:
+
+Offline
+Online
+Member
+Marketplace
+Sablon
+Wholesale
+
+============================================================
+65. PRICE LIST
+============================================================
+
+Price List adalah master.
+
+Transaction mengambil harga melalui Pricing Engine.
+
+============================================================
+66. PRICE SNAPSHOT
+============================================================
+
+Saat transaksi final:
+
+price snapshot wajib disimpan.
+
+Perubahan price list tidak mengubah historical transaction.
+
+============================================================
+67. CHANNEL PRICE
+============================================================
+
+Harga dapat berbeda berdasarkan:
+
+channel
+store
+branch
+customer level
+quantity
+campaign
+
+============================================================
+68. MARKETPLACE PRICE
+============================================================
+
+Marketplace dapat memiliki harga khusus.
+
+Contoh:
+
+Harga Offline
+≠
+Harga Shopee
+≠
+Harga Tokopedia
+
+Marketplace price dikelola Pricing Engine.
+
+============================================================
+69. MEMBER PRICE
+============================================================
+
+Customer level dapat menentukan harga.
+
+Contoh:
+
+Retail
+Member
+Reseller
+Agen
+Wholesale
+Corporate
+
+Level dapat dikonfigurasi.
+
+============================================================
+70. QUANTITY TIER
+============================================================
+
+Pricing dapat menggunakan quantity tier.
+
+Contoh:
+
+1–11
+12–49
+50–99
+100–999
+1000+
+
+Rule harus berada di Pricing Engine.
+
+============================================================
+71. PROMOTION
+============================================================
+
+Promotion dapat mempengaruhi harga.
+
+Product Master hanya menyediakan eligibility.
+
+Promotion Engine menghitung discount.
+
+============================================================
+72. PRODUCT TAX
+============================================================
+
+Product dapat memiliki tax category.
+
+Tax Engine menentukan tax final.
+
+Tax rate tidak boleh hard-coded di Product UI.
+
+============================================================
+73. PRODUCT ACCOUNTING
+============================================================
+
+Product Category dapat memiliki accounting mapping.
+
+Contoh:
+
+Inventory Account
+COGS Account
+Revenue Account
+Purchase Account
+
+Mapping dikelola Accounting Configuration.
+
+============================================================
+74. PRODUCT CATEGORY ACCOUNTING
+============================================================
+
+Default accounting mapping dapat berasal dari category.
+
+Product dapat memiliki override dengan permission.
+
+============================================================
+75. INVENTORY ACCOUNT
+============================================================
+
+Goods yang tracked inventory dapat memiliki:
+
+inventory_account
+
+============================================================
+76. COGS ACCOUNT
+============================================================
+
+Goods yang dijual dapat memiliki:
+
+cogs_account
+
+============================================================
+77. REVENUE ACCOUNT
+============================================================
+
+Sales product/service dapat memiliki:
+
+revenue_account
+
+============================================================
+78. SERVICE ACCOUNTING
+============================================================
+
+Service dapat memiliki:
+
+revenue_account
+expense/cost mapping
+
+Service tidak otomatis memiliki inventory account.
+
+============================================================
+79. BOM
+============================================================
+
+Product dapat memiliki Bill of Materials.
+
+BOM digunakan untuk:
+
+production
+assembly
+kit
+costing
+
+============================================================
+80. BOM RELATION
+============================================================
+
+Finished Product
+→ BOM
+→ Components
+
+Contoh:
+
+Tas Custom
+→ Tas Polos
+→ Tinta
+→ Packaging
+
+============================================================
+81. BOM VERSION
+============================================================
+
+BOM mendukung version.
+
+Contoh:
+
+BOM V1
+BOM V2
+BOM V3
+
+Historical production menggunakan BOM snapshot/version yang sesuai.
+
+============================================================
+82. BOM EFFECTIVE DATE
+============================================================
+
+BOM dapat memiliki:
+
+effective_from
+effective_to
+
+Production menggunakan BOM yang aktif pada waktu transaksi.
+
+============================================================
+83. PRODUCT SUBSTITUTION
+============================================================
+
+Component dapat memiliki substitute product.
+
+Contoh:
+
+Tinta A
+diganti
+Tinta B
+
+Substitution harus memiliki rule dan approval jika diperlukan.
+
+============================================================
+84. SERVICE TEMPLATE
+============================================================
+
+Service dapat memiliki template.
+
+Contoh:
+
+Sablon Manual
+Sablon DTF
+Design
+Printing
+
+Template dapat memiliki:
+
+default duration
+material
+work center
+pricing rule
+costing rule
+
+============================================================
+85. SABLON SERVICE
+============================================================
+
+Sablon merupakan Service Product.
+
+Contoh:
+
+JASA-SABLON
+
+Detail:
+
+sisi
+warna
+quantity
+metode
+material
+ukuran
+deadline
+
+============================================================
+86. LEGACY SABLON FORMULA
+============================================================
+
+Legacy formula:
+
+SUBTOTAL
+=
+QTY × HARGA × SISI × WARNA
+
+Formula tersebut menjadi legacy reference.
+
+Engine baru wajib mempertahankan hasil formula yang benar,
+kecuali terdapat documented change/bug fix.
+
+============================================================
+87. SABLON SKU
+============================================================
+
+Legacy sablon menggunakan pola:
+
+S{sisi}W{warna}-{baseSKU}
+
+Contoh:
+
+S1W2-ABC001
+
+Logic ini harus diregister sebagai legacy parser/generator.
+
+Implementasi baru harus melalui SKU/Service Engine.
+
+============================================================
+88. PRODUCT PACKAGING
+============================================================
+
+Product dapat memiliki packaging information:
+
+package_type
+units_per_package
+package_weight
+package_length
+package_width
+package_height
+
+============================================================
+89. PACKAGE UOM
+============================================================
+
+Contoh:
+
+1 carton
+=
+100 pcs
+
+Conversion harus menggunakan UOM Engine.
+
+============================================================
+90. SHIPPING DATA
+============================================================
+
+Product dapat memiliki:
+
+weight
+length
+width
+height
+
+Data ini digunakan Shipping Engine.
+
+============================================================
+91. SHIPPING RESTRICTION
+============================================================
+
+Product dapat memiliki restriction:
+
+fragile
+liquid
+oversize
+hazardous
+temperature_controlled
+
+sesuai kebutuhan.
+
+============================================================
+92. PRODUCT MARKETPLACE MAPPING
+============================================================
+
+Variant dapat memiliki external mapping:
+
+marketplace_account_id
+external_product_id
+external_variant_id
+external_sku
+status
+
+============================================================
+93. MARKETPLACE SOURCE OF TRUTH
+============================================================
+
+ERP Product Master menjadi canonical internal master.
+
+Marketplace hanya menyimpan external representation.
+
+============================================================
+94. MARKETPLACE TITLE
+============================================================
+
+Marketplace title dapat berbeda dari internal product name.
+
+Internal:
+
+product_name
+
+Marketplace:
+
+channel_listing_title
+
+============================================================
+95. MARKETPLACE DESCRIPTION
+============================================================
+
+Marketplace description dapat disimpan per channel.
+
+Contoh:
+
+Shopee description
+Tokopedia description
+TikTok description
+
+============================================================
+96. AI PRODUCT CONTENT
+============================================================
+
+AI dapat membantu membuat:
+
+title
+description
+SEO keyword
+bullet point
+marketing copy
+category suggestion
+
+AI tidak boleh mengubah canonical master tanpa authorization.
+
+============================================================
+97. AI PRODUCT RULE
+============================================================
+
+AI output:
+
+DRAFT
+
+User/system approval:
+
+PUBLISH
+
+AI tidak menjadi source of truth.
+
+============================================================
+98. PRODUCT IMAGE
+============================================================
+
+Image dapat memiliki:
+
+primary image
+gallery
+marketplace image
+technical image
+
+Image order dapat dikonfigurasi.
+
+============================================================
+99. PRODUCT DOCUMENT
+============================================================
+
+Dokumen product dapat berupa:
+
+SDS
+specification
+certificate
+manual
+supplier document
+design file
+
+File disimpan melalui File Storage.
+
+============================================================
+100. PRODUCT SEARCH
+============================================================
+
+Search mendukung:
+
+SKU
+barcode
+product name
+variant name
+category
+brand
+supplier SKU
+external SKU
+attribute
+
+============================================================
+101. PRODUCT FILTER
+============================================================
+
+Filter:
+
+type
+category
+brand
+status
+inventory tracked
+supplier
+branch availability
+channel availability
+
+============================================================
+102. PRODUCT AVAILABILITY
+============================================================
+
+Product Master tidak sama dengan stock.
+
+Product dapat:
+
+ACTIVE
+tetapi
+stock = 0
+
+Product tetap valid.
+
+Availability dihitung Inventory Engine.
+
+============================================================
+103. BRANCH PRODUCT
+============================================================
+
+Product dapat tersedia di branch tertentu.
+
+Relationship:
+
+Product
+→ Branch Product Configuration
+
+============================================================
+104. STORE PRODUCT
+============================================================
+
+Product dapat diaktifkan untuk store tertentu.
+
+Contoh:
+
+Product aktif di:
+
+Offline Store
+
+tetapi tidak aktif di:
+
+Shopee Store
+
+============================================================
+105. CHANNEL PRODUCT
+============================================================
+
+Product dapat memiliki channel eligibility.
+
+Contoh:
+
+SERVICE
+→ Offline only
+
+atau:
+
+PRODUCT
+→ Shopee + Tokopedia + Offline
+
+============================================================
+106. PRODUCT VISIBILITY
+============================================================
+
+Visibility dapat:
+
+PUBLIC
+PRIVATE
+INTERNAL
+MARKETPLACE_ONLY
+STORE_ONLY
+
+============================================================
+107. PRODUCT AVAILABILITY RULE
+============================================================
+
+Availability dapat dipengaruhi:
+
+branch
+store
+channel
+warehouse
+status
+stock
+campaign
+date
+
+============================================================
+108. PRODUCT IMPORT
+============================================================
+
+Import harus:
+
+STAGING
+→ VALIDATION
+→ PREVIEW
+→ APPROVAL
+→ APPLY
+
+============================================================
+109. PRODUCT IMPORT REQUIRED
+============================================================
+
+Minimal:
+
+product_code
+product_name
+product_type
+category
+base_uom
+
+Variant:
+
+SKU
+variant_name
+
+============================================================
+110. PRODUCT IMPORT VALIDATION
+============================================================
+
+Validasi:
+
+duplicate product code
+duplicate SKU
+invalid category
+invalid UOM
+invalid product type
+invalid supplier
+invalid attribute
+invalid price
+invalid status
+
+============================================================
+111. PRODUCT IMPORT DUPLICATE
+============================================================
+
+Duplicate SKU harus ditolak.
+
+Tidak boleh membuat dua variant dengan SKU sama.
+
+============================================================
+112. PRODUCT EXPORT
+============================================================
+
+Export:
+
+CSV
+XLSX
+JSON
+
+dapat digunakan.
+
+Export tidak mengubah product.
+
+============================================================
+113. PRODUCT BULK UPDATE
+============================================================
+
+Bulk update dapat digunakan untuk:
+
+price
+status
+category
+attribute
+marketplace mapping
+
+Tetapi harus memiliki:
+
+batch_id
+user
+timestamp
+audit
+
+============================================================
+114. PRODUCT BULK PRICE
+============================================================
+
+Bulk price update harus melalui Pricing Engine.
+
+UI tidak boleh langsung mengubah transaction price.
+
+============================================================
+115. PRODUCT BULK STOCK
+============================================================
+
+Product Master tidak boleh mengubah stock.
+
+Stock adjustment hanya melalui Inventory Engine.
+
+============================================================
+116. PRODUCT MERGE
+============================================================
+
+Duplicate product dapat di-merge.
+
+Contoh:
+
+Product A
+Product B
+
+→ Master Product Canonical
+
+Merge wajib:
+
+approved
+audited
+traceable
+
+============================================================
+117. SKU MERGE
+============================================================
+
+SKU tidak boleh dipindahkan sembarangan jika sudah digunakan transaction.
+
+Gunakan:
+
+SKU alias
+legacy SKU
+replacement SKU
+
+sesuai migration policy.
+
+============================================================
+118. LEGACY SKU
+============================================================
+
+Legacy SKU wajib disimpan dalam mapping:
+
+legacy_sku
+→ variant_id
+
+Tujuan:
+
+historical transaction
+migration
+search
+marketplace mapping
+
+============================================================
+119. PRODUCT ALIAS
+============================================================
+
+Product dapat memiliki alias:
+
+old_name
+supplier_name
+marketplace_name
+legacy_name
+
+Alias membantu search tanpa mengubah canonical name.
+
+============================================================
+120. PRODUCT NAME CHANGE
+============================================================
+
+Product name dapat berubah.
+
+Historical transaction tidak ikut berubah karena menggunakan snapshot.
+
+============================================================
+121. SKU CHANGE
+============================================================
+
+SKU change harus controlled.
+
+Jika SKU telah digunakan transaksi:
+
+old SKU tetap menjadi historical reference.
+
+New SKU dapat menjadi active SKU.
+
+============================================================
+122. PRODUCT DISCONTINUE
+============================================================
+
+Discontinued product:
+
+tidak dapat digunakan transaksi baru,
+tetapi:
+
+stock
+transaction
+report
+history
+
+tetap tersedia.
+
+============================================================
+123. PRODUCT DELETE
+============================================================
+
+Product yang pernah digunakan transaksi:
+
+NO HARD DELETE.
+
+Gunakan:
+
+INACTIVE
+DISCONTINUED
+ARCHIVED
+
+============================================================
+124. PRODUCT STATUS CASCADE
+============================================================
+
+Jika Product inactive:
+
+Variant active harus ditinjau.
+
+Default:
+
+block product deactivation jika active variant masih digunakan,
+atau cascade sesuai policy.
+
+============================================================
+125. PRODUCT RELATION
+============================================================
+
+Core relationship:
+
+Category
+→ Product
+→ Variant
+→ SKU
+→ Barcode
+
+Product
+→ Price
+
+Product
+→ Supplier
+
+Product
+→ BOM
+
+Product
+→ Inventory
+
+Product
+→ Marketplace Mapping
+
+============================================================
+126. PRODUCT INVENTORY RELATION
+============================================================
+
+Variant:
+
+1 variant
+→ many inventory locations
+
+Inventory:
+
+product_id
+variant_id
+warehouse_id
+location_id
+
+============================================================
+127. PRODUCT PRICE RELATION
+============================================================
+
+Variant:
+
+1 variant
+→ many price list entries
+
+============================================================
+128. PRODUCT SUPPLIER RELATION
+============================================================
+
+Variant:
+
+1 variant
+→ many supplier products
+
+============================================================
+129. PRODUCT MARKETPLACE RELATION
+============================================================
+
+Variant:
+
+1 variant
+→ many marketplace mappings
+
+============================================================
+130. PRODUCT BOM RELATION
+============================================================
+
+Finished variant:
+
+1 variant
+→ many BOM versions
+
+BOM:
+
+many components.
+
+============================================================
+131. PRODUCT AUDIT
+============================================================
+
+Perubahan penting:
+
+price
+SKU
+status
+category
+supplier
+BOM
+tax mapping
+account mapping
+marketplace mapping
+
+harus diaudit.
+
+============================================================
+132. PRODUCT PERMISSION
+============================================================
+
+Permission minimal:
+
+product.view
+product.create
+product.edit
+product.archive
+product.import
+product.export
+product.merge
+product.price
+product.marketplace
+
+============================================================
+133. PRICE PERMISSION
+============================================================
+
+Price editing dapat dipisahkan:
+
+price.view
+price.create
+price.edit
+price.approve
+price.publish
+
+============================================================
+134. PRODUCT SECURITY
+============================================================
+
+Sensitive information:
+
+supplier cost
+internal HPP
+margin
+account mapping
+
+tidak boleh terlihat oleh semua user.
+
+============================================================
+135. PRODUCT COST VISIBILITY
+============================================================
+
+User dapat memiliki permission berbeda untuk:
+
+selling price
+purchase price
+HPP
+margin
+supplier cost
+
+============================================================
+136. PRODUCT AI SECURITY
+============================================================
+
+AI tidak boleh membaca:
+
+supplier cost
+profit margin
+financial information
+
+jika user yang meminta tidak memiliki permission.
+
+============================================================
+137. PRODUCT API
+============================================================
+
+Minimal:
+
+GET /products
+POST /products
+GET /products/{id}
+PATCH /products/{id}
+GET /variants
+POST /variants
+PATCH /variants
+GET /barcodes
+POST /barcodes
+
+============================================================
+138. PRODUCT API VALIDATION
+============================================================
+
+Backend wajib validasi:
+
+company scope
+category
+UOM
+SKU
+status
+permission
+attributes
+supplier
+price
+
+============================================================
+139. PRODUCT TRANSACTION VALIDATION
+============================================================
+
+Sebelum digunakan transaksi:
+
+product ACTIVE
+variant ACTIVE
+sales_allowed
+purchase_allowed
+inventory_allowed
+
+harus sesuai transaction type.
+
+============================================================
+140. PRODUCT SNAPSHOT
+============================================================
+
+Transaction menyimpan snapshot:
+
+product_name
+SKU
+variant_name
+UOM
+unit_price
+tax
+description jika diperlukan
+
+============================================================
+141. PRODUCT COST SNAPSHOT
+============================================================
+
+COGS transaction menyimpan cost snapshot sesuai costing method.
+
+Historical COGS tidak berubah hanya karena HPP master berubah.
+
+============================================================
+142. PRODUCT TAX SNAPSHOT
+============================================================
+
+Transaction menyimpan:
+
+tax_code
+tax_rate
+taxable_amount
+tax_amount
+
+============================================================
+143. PRODUCT CONFIGURATION
+============================================================
+
+Central Configuration dapat mengatur:
+
+default UOM
+pricing
+tax
+inventory tracking
+negative stock
+rounding
+marketplace behavior
+
+============================================================
+144. PRODUCT FORMULA
+============================================================
+
+Formula tidak boleh berada hanya pada UI.
+
+Contoh:
+
+Sablon:
+
+QTY × PRICE × SIDES × COLORS
+
+harus berada di:
+
+Service Pricing Engine.
+
+============================================================
+145. PRODUCT COSTING
+============================================================
+
+Costing engine dapat menggunakan:
+
+FIFO
+Weighted Average
+Standard Cost
+Specific Identification
+
+sesuai company policy.
+
+============================================================
+146. PRODUCT PRODUCTION
+============================================================
+
+Product yang diproduksi dapat memiliki:
+
+BOM
+production order
+work center
+routing
+QC rule
+
+============================================================
+147. PRODUCT QC
+============================================================
+
+Product dapat memiliki QC profile.
+
+Contoh:
+
+dimension tolerance
+print quality
+color
+weight
+quantity
+defect category
+
+============================================================
+148. PRODUCT PACKING
+============================================================
+
+Product dapat memiliki packing rule.
+
+Contoh:
+
+20 PCS per pack
+100 PCS per carton
+
+Packing rule tidak mengubah inventory quantity tanpa transaction.
+
+============================================================
+149. PRODUCT SHIPPING
+============================================================
+
+Shipping engine dapat menggunakan:
+
+weight
+dimension
+package rule
+
+untuk estimasi shipping.
+
+============================================================
+150. PRODUCT REPORTING
+============================================================
+
+Product report:
+
+sales
+purchase
+stock
+HPP
+margin
+profit
+return
+production
+supplier
+marketplace
+
+============================================================
+151. PRODUCT PROFITABILITY
+============================================================
+
+Profitability dapat dihitung:
+
+Revenue
+-
+COGS
+-
+Direct Cost
+=
+Gross/Contribution Profit
+
+Definisi final mengikuti Accounting/Reporting Engine.
+
+============================================================
+152. PRODUCT PERFORMANCE
+============================================================
+
+KPI:
+
+units sold
+revenue
+gross profit
+margin
+turnover
+return rate
+stock days
+dead stock
+
+============================================================
+153. DEAD STOCK
+============================================================
+
+Dead stock adalah inventory yang memenuhi rule tertentu
+untuk tidak bergerak dalam periode tertentu.
+
+Rule configurable.
+
+Tidak mengubah transaction.
+
+============================================================
+154. LOW STOCK
+============================================================
+
+Low stock berdasarkan:
+
+minimum_stock
+reorder_point
+
+yang dikelola Inventory/Replenishment Engine.
+
+============================================================
+155. REORDER
+============================================================
+
+Product dapat memiliki:
+
+minimum stock
+maximum stock
+reorder point
+reorder quantity
+lead time
+
+============================================================
+156. PRODUCT PLANNING
+============================================================
+
+Demand planning dapat menggunakan:
+
+sales history
+seasonality
+lead time
+stock
+purchase
+production capacity
+
+AI dapat memberikan recommendation.
+
+============================================================
+157. PRODUCT AI RECOMMENDATION
+============================================================
+
+AI dapat menyarankan:
+
+harga
+produk populer
+produk slow moving
+reorder
+bundle
+cross-sell
+upsell
+marketplace content
+
+Tetapi recommendation harus melalui business rules.
+
+============================================================
+158. PRODUCT BUNDLE
+============================================================
+
+Bundle terdiri dari:
+
+parent product
+component products
+quantity
+
+Contoh:
+
+Paket 10 Tas
+=
+10 × Tas Individual
+
+============================================================
+159. KIT
+============================================================
+
+Kit dapat memiliki components tetapi fulfillment policy
+ditentukan configuration.
+
+============================================================
+160. COMPOSITE PRODUCT
+============================================================
+
+Composite product dapat memiliki BOM dan costing.
+
+============================================================
+161. SERVICE BUNDLE
+============================================================
+
+Service dapat memiliki package.
+
+Contoh:
+
+Paket Sablon:
+
+Design
++
+Sablon
++
+Packing
+
+============================================================
+162. PRODUCT CONTRACT PRICE
+============================================================
+
+Customer tertentu dapat memiliki contract price.
+
+Contract price harus memiliki:
+
+customer
+product/variant
+price
+effective_from
+effective_to
+approval
+
+============================================================
+163. PRODUCT CUSTOMER-SPECIFIC
+============================================================
+
+Customer-specific price tidak boleh mengubah standard price.
+
+Pricing Engine memilih harga berdasarkan priority.
+
+============================================================
+164. PRICE PRIORITY
+============================================================
+
+Contoh priority:
+
+Contract Price
+→ Customer Level
+→ Store/Channel Price
+→ Quantity Tier
+→ Standard Price
+
+Actual priority harus ditentukan Pricing Engine.
+
+============================================================
+165. PRODUCT MARKETPLACE CAMPAIGN
+============================================================
+
+Campaign price tidak mengubah standard price.
+
+Campaign memiliki:
+
+start
+end
+channel
+store
+product
+price/discount
+
+============================================================
+166. PRODUCT AVAILABILITY
+============================================================
+
+Availability bukan sekadar:
+
+stock > 0.
+
+Availability dapat mempertimbangkan:
+
+reserved stock
+available stock
+channel allocation
+safety stock
+campaign allocation
+
+============================================================
+167. CHANNEL ALLOCATION
+============================================================
+
+Inventory dapat dialokasikan untuk channel.
+
+Contoh:
+
+Total stock:
+1000
+
+Marketplace allocation:
+300
+
+Offline:
+700
+
+Allocation policy harus configurable.
+
+============================================================
+168. PRODUCT STOCK POLICY
+============================================================
+
+Product dapat memiliki:
+
+allow_negative
+safety_stock
+reservation_policy
+allocation_policy
+
+Inventory Engine tetap menjadi authority.
+
+============================================================
+169. PRODUCT OPENING BALANCE
+============================================================
+
+Opening stock bukan Product Master.
+
+Opening stock masuk melalui:
+
+Inventory Opening Balance Transaction.
+
+============================================================
+170. PRODUCT MIGRATION
+============================================================
+
+Migration:
+
+legacy product
+→ product
+→ variant
+→ SKU
+
+Legacy data harus dipertahankan melalui mapping.
+
+============================================================
+171. LEGACY PRODUCT SOURCES
+============================================================
+
+Legacy HADE memiliki beberapa struktur product,
+termasuk:
+
+dm_rows_v7
+dm_rows_v4
+pl_offline
+sablon SKU references
+CRM product structures
+
+Semuanya harus dimapping sebelum canonical Product Master dibuat.
+
+============================================================
+172. LEGACY PRODUCT DEDUPLICATION
+============================================================
+
+Deduplication menggunakan kombinasi:
+
+SKU
+legacy ID
+name
+attribute
+UOM
+category
+supplier
+barcode
+
+Tidak boleh merge otomatis tanpa confidence/approval yang sesuai.
+
+============================================================
+173. PRODUCT MIGRATION AUDIT
+============================================================
+
+Migration menyimpan:
+
+legacy_source
+legacy_id
+new_product_id
+new_variant_id
+mapping_method
+confidence
+migrated_at
+migrated_by
+
+============================================================
+174. PRODUCT DATA QUALITY
+============================================================
+
+Health check:
+
+missing SKU
+duplicate SKU
+missing UOM
+invalid category
+duplicate barcode
+invalid supplier
+invalid price
+invalid status
+orphan variant
+
+============================================================
+175. PRODUCT INTEGRITY
+============================================================
+
+Tidak boleh:
+
+variant tanpa product
+SKU duplicate
+barcode duplicate dalam scope
+price tanpa variant
+BOM tanpa product
+supplier product tanpa supplier
+inventory tanpa variant/product reference
+
+============================================================
+176. PRODUCT DATABASE CONSTRAINTS
+============================================================
+
+Minimal:
+
+product_id PK
+variant_id PK
+SKU UNIQUE
+product_code UNIQUE sesuai scope
+FK product.category_id
+FK variant.product_id
+FK barcode.variant_id
+FK supplier_product.supplier_id
+FK supplier_product.variant_id
+
+============================================================
+177. PRODUCT TRANSACTION INTEGRITY
+============================================================
+
+Transaction tidak boleh menggunakan:
+
+inactive product
+inactive variant
+invalid UOM
+invalid price
+invalid branch availability
+
+============================================================
+178. PRODUCT DELETE POLICY
+============================================================
+
+Jika product belum pernah digunakan:
+
+controlled delete dapat dipertimbangkan.
+
+Jika pernah digunakan:
+
+NO HARD DELETE.
+
+============================================================
+179. PRODUCT VERSION
+============================================================
+
+Product specification dapat memiliki version jika diperlukan.
+
+Contoh:
+
+SPEC V1
+SPEC V2
+
+Historical production menggunakan snapshot.
+
+============================================================
+180. PRODUCT CHANGE HISTORY
+============================================================
+
+Perubahan:
+
+name
+SKU
+category
+attribute
+BOM
+price mapping
+supplier
+status
+
+dapat memiliki history.
+
+============================================================
+181. PRODUCT APPROVAL
+============================================================
+
+Approval dapat diperlukan untuk:
+
+new product
+SKU change
+price change
+BOM change
+cost change
+account mapping
+marketplace publish
+
+============================================================
+182. PRODUCT PUBLISH
+============================================================
+
+Publish berbeda dengan create.
+
+Product dapat:
+
+DRAFT
+→ APPROVED
+→ PUBLISHED
+
+Untuk marketplace/channel.
+
+============================================================
+183. PRODUCT MARKETPLACE PUBLISH
+============================================================
+
+Flow:
+
+Product Master
+→ Channel Mapping
+→ Content Validation
+→ Price Validation
+→ Stock

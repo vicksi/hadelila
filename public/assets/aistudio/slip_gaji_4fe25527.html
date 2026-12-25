@@ -1,0 +1,1296 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slip Gaji — Kartu</title>
+<style>
+:root{
+  --bg: #f4f5fb;
+  --bg-soft: #fdfbff;
+  --fg: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --card: #ffffff;
+  --brand1: #2563eb;
+  --brand2: #8b5cf6;
+  --accent1:#22c55e;
+  --accent2:#f97316;
+  --accent3:#e11d48;
+  --radius: 16px;
+  --shadow: 0 14px 40px rgba(15,23,42,.10);
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --transition: all .22s ease;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  background: radial-gradient(circle at top left,#eef2ff,#fdf2ff 40%,#f4f4fb 80%);
+  color:var(--fg);
+  font:14px/1.55 system-ui,-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,Ubuntu,sans-serif;
+}
+.wrap{
+  max-width:1120px;
+  margin:22px auto 32px;
+  padding:0 14px;
+}
+h1{margin:0 0 4px}
+.sub{margin:0;color:var(--muted);font-size:12px}
+.toolbar{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+  align-items:center;
+  margin:10px 0 12px;
+}
+input,select,button{
+  padding:8px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--fg);
+  font:inherit;
+  outline:none;
+  transition:var(--transition);
+}
+input:focus,select:focus{
+  box-shadow:0 0 0 2px rgba(37,99,235,.14);
+  border-color:var(--brand1);
+}
+button{cursor:pointer;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;}
+.btn{
+  background:linear-gradient(180deg,#ffffff,#f5f7ff);
+}
+.btn-primary{
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  color:#fff;
+  border-color:transparent;
+}
+.btn-ok{
+  background:linear-gradient(90deg,#22c55e,#16a34a);
+  color:#fff;
+  border-color:transparent;
+}
+.btn-soft{
+  background:#eef2ff;
+  color:#4f46e5;
+  border-color:transparent;
+}
+.btn-ghost{
+  background:transparent;
+  border-color:transparent;
+  color:var(--muted);
+}
+.btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(15,23,42,.14);
+}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid rgba(148,163,253,.18);
+  box-shadow:var(--shadow);
+  padding:14px 14px 12px;
+  margin-bottom:10px;
+  backdrop-filter:blur(12px);
+}
+.logo-wrap{
+  width:60px;height:60px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 30% 0,#22c55e,#111827);
+  box-shadow:0 10px 24px rgba(15,23,42,.25);
+}
+.logo{
+  width:44px;height:44px;
+  border-radius:14px;
+  object-fit:cover;
+  background:#000;
+}
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:11px;
+  border:1px solid rgba(148,163,253,.35);
+  background:rgba(255,255,255,.9);
+  color:var(--muted);
+}
+.badge-ok{
+  background:#dcfce7;
+  border-color:#bbf7d0;
+  color:#065f46;
+}
+.badge-warn{
+  background:#fef9c3;
+  border-color:#fde68a;
+  color:#92400e;
+}
+.muted{color:var(--muted)}
+.right{text-align:right}
+.mono{font-family:var(--mono)}
+.small{font-size:12px}
+
+/* Slip */
+.slip-grid{
+  display:block;
+  gap:12px;
+}
+.slip{
+  background:var(--bg-soft);
+  border-radius:18px;
+  border:1px solid rgba(148,163,253,.35);
+  padding:12px 12px 10px;
+  margin:0 0 10px;
+  position:relative;
+  box-shadow:0 10px 24px rgba(15,23,42,.06);
+}
+.slip:hover{
+  box-shadow:0 16px 40px rgba(15,23,42,.14);
+  transform:translateY(-1px);
+}
+.cut{
+  position:absolute;
+  left:10px;
+  right:10px;
+  bottom:4px;
+  border-top:1px dashed rgba(148,163,253,.7);
+}
+.head{
+  display:flex;
+  gap:10px;
+  align-items:center;
+  padding-bottom:8px;
+  margin-bottom:8px;
+  border-bottom:1px dashed rgba(209,213,219,.9);
+}
+.head-label{
+  font-weight:800;
+  font-size:16px;
+  letter-spacing:.06em;
+  color:#111827;
+}
+.head-sub{
+  font-size:10px;
+  color:var(--muted);
+}
+.row{
+  display:flex;
+  gap:8px;
+  flex-wrap:wrap;
+}
+.col{
+  flex:1;
+  min-width:220px;
+}
+table.meta,table.pay{
+  width:100%;
+  border-collapse:collapse;
+}
+table.meta td{
+  padding:2px 0;
+  vertical-align:top;
+}
+table.pay th,table.pay td{
+  padding:3px 0;
+  border-bottom:1px dashed rgba(209,213,219,.7);
+}
+.table-mini{
+  width:100%;
+  border-collapse:collapse;
+  margin-top:6px;
+}
+.table-mini th,.table-mini td{
+  padding:2px 0;
+  border-bottom:1px dashed rgba(209,213,219,.6);
+  font-size:10px;
+}
+.table-mini .right{text-align:right}
+
+/* Print header */
+.print-header{
+  display:none;
+  margin-bottom:8px;
+  text-align:center;
+}
+.print-header .title{
+  font-weight:900;
+  font-size:18px;
+}
+.print-meta{
+  display:flex;
+  justify-content:space-between;
+  margin-top:4px;
+  color:#6b7280;
+  font-size:11px;
+}
+
+/* Print: hanya header + slip */
+@media print{
+  .no-print,#controlsCard{display:none!important;}
+  body{
+    background:#ffffff;
+  }
+  .wrap{
+    max-width:none;
+    margin:0;
+    padding:8mm;
+  }
+  .print-header{display:block!important;}
+}
+
+/* Grid mode untuk beberapa slip per halaman */
+body[data-print="a4-1"] .slip-grid{display:block;}
+body[data-print="a4-6"] .slip-grid{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+}
+body[data-print="a4-6"] .slip{
+  min-height:90mm;
+}
+body[data-print="struk80"] .slip-grid,
+body[data-print="resi4x6"] .slip-grid{display:block;}
+
+@media print{
+  body[data-print="a4-1"] .slip{
+    page-break-after:always;
+    min-height:260mm;
+  }
+  body[data-print="a4-6"] .slip{
+    page-break-inside:avoid;
+    min-height:90mm;
+    border-radius:10px;
+  }
+  body[data-print="a4-6"] .slip:nth-child(6n){
+    page-break-after:always;
+  }
+
+  body[data-print="struk80"]{
+    margin:0;padding:0;
+  }
+  body[data-print="struk80"] .wrap{padding:0;}
+  body[data-print="struk80"] .slip{
+    width:72mm;
+    margin:0 auto 6mm;
+    page-break-after:always;
+  }
+
+  body[data-print="resi4x6"] .slip{
+    min-height:140mm;
+    page-break-after:always;
+  }
+}
+
+/* Modal pilih karyawan */
+.modal{
+  display:none;
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.35);
+  align-items:center;
+  justify-content:center;
+  z-index:50;
+}
+.modal .box{
+  background:#ffffff;
+  border-radius:18px;
+  border:1px solid rgba(148,163,253,.35);
+  box-shadow:var(--shadow);
+  width:min(760px,95vw);
+  max-height:85vh;
+  display:flex;
+  flex-direction:column;
+}
+.modal .hdr{
+  padding:10px 14px;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid rgba(226,232,240,.9);
+}
+.modal .list{
+  padding:8px 10px 6px;
+  overflow:auto;
+}
+.modal .foot{
+  padding:8px 10px;
+  border-top:1px solid rgba(226,232,240,.9);
+  display:flex;
+  justify-content:flex-end;
+  gap:8px;
+}
+.modal .item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:5px 4px;
+  border-bottom:1px dashed rgba(226,232,240,.9);
+  font-size:12px;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="card">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="logo-wrap">
+        <img id="brandLogo" class="logo" alt="Logo">
+      </div>
+      <div style="flex:1">
+        <h1>Slip Gaji Karyawan</h1>
+        <p class="sub" id="brandName">Perusahaan</p>
+        <p class="sub" id="brandAddr">—</p>
+        <p class="sub" id="brandTel">—</p>
+      </div>
+      <div class="no-print" style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        <span class="badge">Mode kartu • Multi layout cetak</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn-soft" id="btnSeed">🧪 Demo</button>
+          <button class="btn" id="btnImport">⬆️ Import</button>
+          <button class="btn" id="btnExport">⬇️ Export</button>
+          <button class="btn-primary" id="btnPrint">🖨️ Cetak</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- KONTROL -->
+  <div class="card no-print" id="controlsCard">
+    <div class="toolbar">
+      <span class="badge">Periode</span>
+      <select id="periodeMode">
+        <option value="bulanan">Bulanan</option>
+        <option value="mingguan">Mingguan</option>
+        <option value="harian">Harian</option>
+        <option value="rentang">Rentang</option>
+      </select>
+      <input id="periodeBulan" type="month">
+      <input id="tglAwal" type="date" style="display:none">
+      <input id="tglAkhir" type="date" style="display:none">
+      <input id="q" placeholder="Cari NIK / Nama" style="flex:1;min-width:120px">
+    </div>
+    <div class="toolbar">
+      <select id="filterJenisPekerja">
+        <option value="">Semua Status</option>
+        <option>PKWT</option>
+        <option>PKWTT</option>
+        <option>Harian Lepas</option>
+        <option>Borongan</option>
+        <option>Magang/PKL</option>
+        <option>Freelance/Outsource</option>
+      </select>
+      <select id="filterStatusPay">
+        <option value="">Semua Slip</option>
+        <option value="Belum Dibayar">Belum Dibayar</option>
+        <option value="Lunas">Lunas</option>
+      </select>
+      <label style="display:flex;align-items:center;gap:4px">
+        <input type="checkbox" id="onlyUnpaid"> Hanya belum lunas
+      </label>
+      <select id="printMode">
+        <option value="a4-1">A4 • 1 slip/hal</option>
+        <option value="a4-6">A4 • 6 slip/hal</option>
+        <option value="struk80">Struk 80mm</option>
+        <option value="resi4x6">Resi 4×6</option>
+      </select>
+      <button class="btn" id="btnPick">👥 Pilih karyawan</button>
+      <button class="btn-primary" id="btnGenerate">⚙️ Generate slip</button>
+      <button class="btn-ok" id="btnTandaiLunas">✅ Final & Lunas (yang tampil)</button>
+    </div>
+    <div class="toolbar">
+      <span class="badge" id="countInfo">0 slip</span>
+      <span class="badge">Jam normal: <span id="jamNormal">0</span> jam/hari</span>
+      <span class="badge">Tarif lembur: <span id="tarifLembur">Rp 0</span></span>
+    </div>
+  </div>
+
+  <!-- HEADER PRINT -->
+  <div class="print-header">
+    <div class="title">SLIP GAJI KARYAWAN</div>
+    <div id="printCompany"></div>
+    <div id="printAddress"></div>
+    <div id="printTel"></div>
+    <div class="print-meta">
+      <div id="printFilter">Semua</div>
+      <div id="printDate">-</div>
+    </div>
+  </div>
+
+  <!-- LIST SLIP -->
+  <div class="slip-grid" id="slipGrid"></div>
+
+</div>
+
+<!-- MODAL PILIH KARYAWAN -->
+<div class="modal" id="pickModal">
+  <div class="box">
+    <div class="hdr">
+      <div style="display:flex;align-items:center;gap:6px">
+        <span>👥</span><b>Pilih Karyawan</b>
+      </div>
+      <button class="btn-ghost" id="pickClose">✕</button>
+    </div>
+    <div class="toolbar" style="padding:6px 10px 2px">
+      <input id="pickQ" placeholder="Cari NIK / Nama / Jabatan" style="flex:1">
+      <button class="btn-soft" id="pickAll">Pilih semua</button>
+      <button class="btn" id="pickNone">Kosongkan</button>
+    </div>
+    <div class="list" id="pickList"></div>
+    <div class="foot">
+      <button class="btn-primary" id="pickApply">Terapkan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function J(key,def){
+  try{
+    var raw = localStorage.getItem(key);
+    if(raw===null || raw===undefined || raw==="") return def;
+    return JSON.parse(raw);
+  }catch(e){return def;}
+}
+function S(key,val){localStorage.setItem(key,JSON.stringify(val));}
+function toIDR(n){return 'Rp '+(Number(n||0)).toLocaleString('id-ID');}
+function fmtDate(d){
+  return new Date(d).toLocaleDateString('id-ID',{
+    weekday:'long',year:'numeric',month:'long',day:'numeric'
+  });
+}
+function todayISO(){
+  var d=new Date();
+  return d.toISOString().slice(0,10);
+}
+
+/* BRAND + HRD */
+var BRAND=(function(){
+  var p=J('pengaturan',{});
+  var hr=J('pengaturanKaryawan',{});
+  var nama=p.toko_nama||p.namaToko||p.namaPerusahaan||p.nama||'Perusahaan';
+  var alamat=p.alamat||p.alamat_toko||'';
+  var kontak=p.kontak||p.telepon||p.telp||p.nohp||'';
+  var logo=p.logo||p.logo_toko||hr.logo||'';
+  var hrdNama=hr.hrd_nama||hr.namaHrd||hr.namaHRD||hr.nama_hrd||'';
+  var hrdJabatan=hr.hrd_jabatan||hr.jabatanHrd||hr.jabatanHRD||'HRD';
+  var hrdTtd=hr.hrd_ttd||hr.ttdHrd||hr.ttd_hrd||'';
+  return {nama:nama,alamat:alamat,kontak:kontak,logo:logo,hrdNama:hrdNama,hrdJabatan:hrdJabatan,hrdTtd:hrdTtd};
+})();
+(function applyBrand(){
+  $('#brandName').textContent=BRAND.nama;
+  $('#brandAddr').textContent=BRAND.alamat||'';
+  $('#brandTel').textContent=BRAND.kontak?'Telp/WA: '+BRAND.kontak:'';
+  if(BRAND.logo) $('#brandLogo').src=BRAND.logo;
+})();
+
+/* PAYROLL SETUP */
+function readPayrollSetup(){
+  var pk=J('pengaturanKaryawan',{});
+  var jam=pk.jam||{masuk:'08:00',pulang:'17:00',maxJamHarian:8};
+  var lembur=pk.lemburPerJam||0;
+  var hariKerja=pk.hariKerja||['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'];
+  var payday=pk.hariGaji||'Sabtu';
+  var penalty=pk.penalty||{
+    toleransiMenit:10,
+    rateTelatPerJam:0,
+    applyToStatuses:['PKWT','PKWTT','Harian'],
+    allowOverride:true
+  };
+  $('#jamNormal').textContent=jam.maxJamHarian||8;
+  $('#tarifLembur').textContent=toIDR(lembur);
+  return {jam:jam,lemburPerJam:lembur,hariKerja:hariKerja,payday:payday,penalty:penalty};
+}
+
+/* ABSENSI */
+function listAbsensiInRange(startISO,endISO){
+  var items=[];
+  for(var i=0;i<localStorage.length;i++){
+    var key=localStorage.key(i);
+    if(!key || key.toLowerCase().indexOf('absensi_')!==0) continue;
+    try{
+      var arr=JSON.parse(localStorage.getItem(key)||'[]');
+      if(!Array.isArray(arr)) continue;
+      for(var j=0;j<arr.length;j++){
+        var r=arr[j];
+        if(r && r.tanggal && r.tanggal>=startISO && r.tanggal<=endISO){
+          items.push(r);
+        }
+      }
+    }catch(e){}
+  }
+  return items;
+}
+function sumJamKerja(nik,startISO,endISO){
+  var list=listAbsensiInRange(startISO,endISO);
+  var t=0;
+  for(var i=0;i<list.length;i++){
+    var r=list[i];
+    if(String(r.nik)===String(nik)) t+=Number(r.totalJam||0);
+  }
+  return t;
+}
+function countHariHadir(nik,startISO,endISO){
+  var list=listAbsensiInRange(startISO,endISO);
+  var set={};
+  for(var i=0;i<list.length;i++){
+    var r=list[i];
+    if(String(r.nik)===String(nik) && Number(r.totalJam||0)>0){
+      set[r.tanggal]=true;
+    }
+  }
+  return Object.keys(set).length;
+}
+function countHariKerjaEfektifBulan(y,m0){
+  var setup=readPayrollSetup();
+  var allowed={},i;
+  for(i=0;i<setup.hariKerja.length;i++){
+    allowed[setup.hariKerja[i].toLowerCase()]=true;
+  }
+  var map=['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
+  var d1=new Date(y,m0,1),d2=new Date(y,m0+1,0),n=0;
+  for(var d=new Date(d1); d<=d2; d.setDate(d.getDate()+1)){
+    if(allowed[map[d.getDay()]]) n++;
+  }
+  return n||26;
+}
+
+/* PERIODE */
+function toISODate(d){
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function getWeeklyRangeFromSettings(){
+  var setup=readPayrollSetup();
+  var payday=setup.payday;
+  var map={Minggu:0,Senin:1,Selasa:2,Rabu:3,Kamis:4,Jumat:5,"Jum'at":5,Sabtu:6};
+  var idx=(map[payday]!==undefined)?map[payday]:6;
+  var today=new Date();
+  var end=new Date(today);
+  while(end.getDay()!==idx){end.setDate(end.getDate()-1);}
+  var start=new Date(end);start.setDate(end.getDate()-6);
+  return {startISO:toISODate(start),endISO:toISODate(end),periodeKey:toISODate(start)+'__'+toISODate(end)};
+}
+function getRangeFromControls(){
+  var mode=$('#periodeMode').value;
+  if(mode==='bulanan'){
+    var ym=$('#periodeBulan').value;
+    if(!ym) return null;
+    var p=ym.split('-');
+    var y=parseInt(p[0],10),m=parseInt(p[1],10);
+    var s=new Date(y,m-1,1),e=new Date(y,m,0);
+    return {startISO:toISODate(s),endISO:toISODate(e),periodeKey:ym};
+  }
+  if(mode==='mingguan') return getWeeklyRangeFromSettings();
+  if(mode==='harian'){
+    var d=$('#tglAwal').value;
+    if(!d) return null;
+    return {startISO:d,endISO:d,periodeKey:d};
+  }
+  if(mode==='rentang'){
+    var a=$('#tglAwal').value,b=$('#tglAkhir').value;
+    if(!a||!b) return null;
+    return {startISO:a,endISO:b,periodeKey:a+'__'+b};
+  }
+  return null;
+}
+function workdaysInRange(startISO,endISO){
+  var setup=readPayrollSetup();
+  var allowed={},i;
+  for(i=0;i<setup.hariKerja.length;i++){
+    allowed[setup.hariKerja[i].toLowerCase()]=true;
+  }
+  var map=['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
+  var a=new Date(startISO),b=new Date(endISO),days=0;
+  for(var d=new Date(a); d<=b; d.setDate(d.getDate()+1)){
+    if(allowed[map[d.getDay()]]) days++;
+  }
+  return days;
+}
+
+/* MASTER DATA */
+function getKaryawan(){return J('karyawan',[]);}
+function findKaryawan(nik){
+  var l=getKaryawan();
+  for(var i=0;i<l.length;i++){
+    if(String(l[i].nik)===String(nik)) return l[i];
+  }
+  return null;
+}
+
+/* DATA KEUANGAN RINGKAS */
+function sumByRange(key,dateKey,nik,start,end){
+  var d=J(key,[]),tot=0;
+  if(!d||!d.length) return 0;
+  for(var i=0;i<d.length;i++){
+    var x=d[i];
+    if(String(x.nik)===String(nik) && x[dateKey]>=start && x[dateKey]<=end){
+      var v=(x.nilai!=null)?x.nilai:(x.total!=null?x.total:0);
+      tot+=Number(v||0);
+    }
+  }
+  return tot;
+}
+function readKomisi(nik,s,e){return sumByRange('komisiKaryawan','tanggal',nik,s,e);}
+function readBonus(nik,s,e){return sumByRange('bonusKaryawan','tanggal',nik,s,e);}
+function readLembur(nik,s,e){
+  var d=J('lemburKaryawan',[]),t=0;
+  for(var i=0;i<d.length;i++){
+    var x=d[i];
+    if(String(x.nik)===String(nik) && x.tanggal>=s && x.tanggal<=e) t+=Number(x.nilai||0);
+  }
+  return t;
+}
+function readBorongan(nik,s,e){
+  var d=J('boronganKaryawan',[]),t=0;
+  for(var i=0;i<d.length;i++){
+    var x=d[i];
+    if(String(x.nik)===String(nik) && x.tanggal>=s && x.tanggal<=e) t+=Number(x.total||0);
+  }
+  return t;
+}
+function readBoronganDetail(nik,s,e){
+  var d=J('boronganKaryawan',[]),o=[];
+  for(var i=0;i<d.length;i++){
+    var x=d[i];
+    if(String(x.nik)===String(nik) && x.tanggal>=s && x.tanggal<=e){
+      o.push({tanggal:x.tanggal,jenis:x.jenis||'Pekerjaan',total:Number(x.total||0)});
+    }
+  }
+  return o;
+}
+function readKasbon(nik,s,e){
+  var d=J('kasbonKaryawan',[]),t=0;
+  for(var i=0;i<d.length;i++){
+    var x=d[i];
+    if(String(x.nik)===String(nik) && x.tanggal>=s && x.tanggal<=e){
+      t+=Number(x.potongan||x.cicilan||0);
+    }
+  }
+  return t;
+}
+function readTunjTetap(nik){
+  var m=J('tunjangan_tetap',{});
+  if(m && m[nik] && m[nik].total) return Number(m[nik].total||0);
+  return 0;
+}
+function readTunjTidakTetap(nik,s,e){
+  var d=J('tunjangan_tidak_tetap',[]),t=0;
+  for(var i=0;i<d.length;i++){
+    var x=d[i];
+    if(String(x.nik)===String(nik) && x.tanggal>=s && x.tanggal<=e) t+=Number(x.nilai||0);
+  }
+  return t;
+}
+
+/* BPJS & PPh21 */
+function calcBPJSKaryawan(nik,gajiBulanan){
+  var pk=J('pengaturanKaryawan',{})||{};
+  var b=pk.bpjs||{};
+  var upah=Number(gajiBulanan||0)+readTunjTetap(nik);
+  var jpCap=Number(b.jpCap||0)||upah;
+  var jht=upah*(b.jhtKaryawan||0);
+  var jkn=upah*(b.jknKaryawan||0);
+  var jp=Math.min(upah,jpCap)*(b.jpKaryawan||0);
+  return Math.round(jht+jkn+jp);
+}
+function calcPPh21(bruto){
+  var pk=J('pengaturanKaryawan',{})||{};
+  var aktif=pk.pph21 && pk.pph21.aktif==='Ya';
+  if(!aktif) return 0;
+  var b=Number(bruto||0);
+  if(b<=4500000) return Math.round(b*0.005);
+  if(b<=10000000) return Math.round(b*0.025);
+  return Math.round(b*0.05);
+}
+
+/* LEDGER SLIP */
+var LEDGER_KEY='slipGaji';
+function getLedger(){return J(LEDGER_KEY,[]);}
+function setLedger(a){S(LEDGER_KEY,a);}
+function getSlipRecord(nik,periodeKey){
+  var L=getLedger();
+  for(var i=0;i<L.length;i++){
+    if(L[i].nik===nik && L[i].periode===periodeKey) return L[i];
+  }
+  return null;
+}
+function upsertSlipRecord(o){
+  var L=getLedger();
+  var idx=-1;
+  if(o.no_slip){
+    for(var i=0;i<L.length;i++){
+      if(L[i].no_slip===o.no_slip){idx=i;break;}
+    }
+  }else{
+    for(var j=0;j<L.length;j++){
+      if(L[j].nik===o.nik && L[j].periode===o.periode){idx=j;break;}
+    }
+  }
+  if(idx>-1){L[idx]=o;}else{L.push(o);}
+  setLedger(L);
+}
+
+/* OVERRIDE PENALTY */
+function getPeriodOverrides(){return J('slipOverrides',{});}
+function setPeriodOverrides(o){S('slipOverrides',o);}
+function isOverrideThisPeriod(nik,periodeKey){
+  var m=getPeriodOverrides();
+  return !!(m[periodeKey] && m[periodeKey][nik] && m[periodeKey][nik].ignore_time_penalty);
+}
+function setOverrideThisPeriod(nik,periodeKey,val){
+  var m=getPeriodOverrides();
+  if(!m[periodeKey]) m[periodeKey]={};
+  if(!m[periodeKey][nik]) m[periodeKey][nik]={};
+  m[periodeKey][nik].ignore_time_penalty=!!val;
+  setPeriodOverrides(m);
+}
+
+/* PENALTY */
+function calcPenalty(nik,startISO,endISO){
+  var setup=readPayrollSetup();
+  var k=findKaryawan(nik)||{};
+  var status=(k.statusPekerja||'').toUpperCase();
+  var list=setup.penalty.applyToStatuses||[];
+  var allowed=false;
+  for(var i=0;i<list.length;i++){
+    if(String(list[i]).toUpperCase()===status){allowed=true;break;}
+  }
+  var ignoreEmp=!!k.ignore_time_penalty;
+  var range=getRangeFromControls();
+  var override=range?isOverrideThisPeriod(nik,range.periodeKey):false;
+  if(!allowed || ignoreEmp || override) return {jamKurang:0,potongan:0};
+  var totalJam=sumJamKerja(nik,startISO,endISO);
+  var days=workdaysInRange(startISO,endISO);
+  var jamNormal=(setup.jam.maxJamHarian||8)*days;
+  var jamKurang=Math.max(0,jamNormal-totalJam);
+  var rate=Number(setup.penalty.rateTelatPerJam||0);
+  return {jamKurang:jamKurang,potongan:Math.round(jamKurang*rate)};
+}
+
+/* GAJI */
+function calcSalary(nik,startISO,endISO){
+  var k=findKaryawan(nik)||{};
+  var tipe=(k.tipeGaji||'Bulanan').toLowerCase();
+  var gB=Number(k.gajiBulanan||0);
+  var gH=Number(k.gajiHarian||0);
+  var gM=Number(k.gajiMingguan||0);
+
+  var totalJam=sumJamKerja(nik,startISO,endISO);
+  var hadir=countHariHadir(nik,startISO,endISO);
+  var pokok=0;
+
+  if(tipe==='bulanan'){
+    var y=parseInt(startISO.slice(0,4),10);
+    var m=parseInt(startISO.slice(5,7),10)-1;
+    var hk=countHariKerjaEfektifBulan(y,m);
+    pokok=Math.round(gB*(hadir/(hk||26)));
+  }else if(tipe==='harian'){
+    var setup=readPayrollSetup();
+    var jph=setup.jam.maxJamHarian||8;
+    pokok=Math.round((totalJam/(jph||8))*gH);
+  }else if(tipe==='mingguan'){
+    var hkPer=workdaysInRange(startISO,endISO)||6;
+    pokok=Math.round(gM*(hadir/(hkPer||6)));
+  }
+
+  var lembur=readLembur(nik,startISO,endISO);
+  var komisi=readKomisi(nik,startISO,endISO);
+  var bonus=readBonus(nik,startISO,endISO);
+  var borong=readBorongan(nik,startISO,endISO);
+  var borongDetail=readBoronganDetail(nik,startISO,endISO);
+  var tTetap=readTunjTetap(nik);
+  var tTidak=readTunjTidakTetap(nik,startISO,endISO);
+  var pendapatan=pokok+lembur+komisi+bonus+borong+tTetap+tTidak;
+
+  var penalty=calcPenalty(nik,startISO,endISO);
+  var bpjs=calcBPJSKaryawan(nik,gB);
+  var kasbon=readKasbon(nik,startISO,endISO);
+  var pph21=calcPPh21(pendapatan);
+  var potongan=penalty.potongan+bpjs+kasbon+pph21;
+  var bersih=pendapatan-potongan;
+
+  return {
+    totalJam:Math.round(totalJam*100)/100,
+    hariHadir:hadir,
+    pokok:pokok,
+    lembur:lembur,
+    komisi:komisi,
+    bonus:bonus,
+    borong:borong,
+    borongDetail:borongDetail,
+    tTetap:tTetap,
+    tTidak:tTidak,
+    pendapatan:pendapatan,
+    penalty:penalty.potongan,
+    bpjs:bpjs,
+    kasbon:kasbon,
+    pph21:pph21,
+    potongan:potongan,
+    bersih:bersih,
+    tipe:tipe
+  };
+}
+
+/* NOMOR SLIP: SG-KHI/YYYYMMDD/NNN */
+function nextDocSeq(scope){
+  var key='docCounters';
+  var store=J(key,{});
+  if(!store[scope]) store[scope]=0;
+  store[scope]+=1;
+  S(key,store);
+  var n=store[scope];
+  if(n<10) return '00'+n;
+  if(n<100) return '0'+n;
+  return String(n);
+}
+function genNoSlip(k,periodeKey){
+  var pk=J('pengaturanKaryawan',{})||{};
+  var branch=(pk.numbering && pk.numbering.branchDefault)?pk.numbering.branchDefault:'KHI';
+  var ymd='';
+
+  if(periodeKey.indexOf('__')!==-1){
+    // pakai tanggal akhir rentang
+    ymd=periodeKey.split('__')[1].replace(/-/g,'');
+  }else if(periodeKey.length===7){
+    // yyyy-mm -> pakai hari terakhir bulan tsb
+    var y=parseInt(periodeKey.slice(0,4),10);
+    var m=parseInt(periodeKey.slice(5,7),10);
+    var last=new Date(y,m,0);
+    var mm=last.getMonth()+1,dd=last.getDate();
+    ymd=last.getFullYear()+
+        (mm<10?'0'+mm:mm)+
+        (dd<10?'0'+dd:dd);
+  }else if(periodeKey.length===10){
+    ymd=periodeKey.replace(/-/g,'');
+  }else{
+    ymd=todayISO().replace(/-/g,'');
+  }
+
+  var scope='SLIP:'+branch+':'+ymd;
+  var seq=nextDocSeq(scope);
+  return 'SG-'+branch+'/'+ymd+'/'+seq;
+}
+
+/* ELEM SLIP */
+function createSlipElement(opts){
+  var k=opts.k,sal=opts.sal;
+  var startISO=opts.startISO,endISO=opts.endISO;
+  var status=opts.status,noSlip=opts.noSlip,periodeKey=opts.periodeKey;
+
+  var boronganTable='';
+  if(sal.borongDetail && sal.borongDetail.length){
+    var rows='';
+    for(var i=0;i<sal.borongDetail.length;i++){
+      var it=sal.borongDetail[i];
+      rows+='<tr><td>'+it.tanggal+'</td><td>'+(it.jenis||'-')+
+            '</td><td class="right">'+toIDR(it.total)+'</td></tr>';
+    }
+    boronganTable =
+      '<table class="table-mini">'+
+      '<thead><tr><th colspan="3">Rincian Borongan</th></tr>'+
+      '<tr><th>Tanggal</th><th>Pekerjaan</th><th class="right">Subtotal</th></tr></thead>'+
+      '<tbody>'+rows+
+      '<tr><th colspan="2">Total Borongan</th>'+
+      '<th class="right">'+toIDR(sal.borong)+'</th></tr>'+
+      '</tbody></table>';
+  }
+
+  var sign =
+    '<div class="row small" style="margin-top:10px;margin-bottom:2px">'+
+      '<div class="col">'+
+        '<div>Diterima oleh,</div><br><br><br>'+
+        '<div class="mono">('+(k.nama||'........................')+')</div>'+
+      '</div>'+
+      '<div class="col right">'+
+        '<div>Mengetahui,</div>'+
+        '<div>'+(BRAND.hrdJabatan||'HRD')+'</div>';
+  if(BRAND.hrdTtd){
+    sign+='<div><img src="'+BRAND.hrdTtd+'" alt="TTD HRD" style="height:32px;margin:4px 0;"></div>';
+  }else{
+    sign+='<br><br><br>';
+  }
+  sign+='<div class="mono">('+(BRAND.hrdNama||'........................')+')</div>'+
+      '</div>'+
+    '</div>';
+
+  var el=document.createElement('div');
+  el.className='slip';
+  el.innerHTML =
+    '<div class="head">'+
+      '<div style="width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 0 0,#22c55e,#1f2937);color:#fff;font-weight:800;font-size:11px;flex-direction:column;">'+
+        '<div>SLIP</div><div>GAJI</div>'+
+      '</div>'+
+      '<div style="flex:1">'+
+        '<div class="head-label">SLIP GAJI</div>'+
+        '<div class="head-sub">'+(BRAND.nama||'Perusahaan')+'</div>'+
+      '</div>'+
+      '<div class="right small">'+
+        '<div>No: <span class="mono" data-noslip>'+(noSlip||'(Belum ada nomor)')+'</span></div>'+
+        '<div>Periode: <b class="mono">'+startISO+' s/d '+endISO+'</b>'+
+        '<input type="hidden" data-periode value="'+periodeKey+'"></div>'+
+        '<div>Status: <span class="badge '+(status==='Lunas'?'badge-ok':'badge-warn')+
+        '" data-status>'+status+'</span></div>'+
+      '</div>'+
+    '</div>'+
+    '<div class="row small">'+
+      '<div class="col">'+
+        '<table class="meta">'+
+          '<tr><td>Nama</td><td>: <b>'+(k.nama||'-')+'</b></td></tr>'+
+          '<tr><td>NIK</td><td>: <span class="mono" data-nik>'+k.nik+'</span></td></tr>'+
+          '<tr><td>Jabatan</td><td>: '+(k.jabatan||'-')+'</td></tr>'+
+          '<tr><td>Jenis Pekerja</td><td>: '+(k.statusPekerja||'-')+'</td></tr>'+
+        '</table>'+
+      '</div>'+
+      '<div class="col">'+
+        '<table class="meta">'+
+          '<tr><td>Total Jam Kerja</td><td>: <b>'+sal.totalJam+'</b> jam</td></tr>'+
+          '<tr><td>Hari Hadir</td><td>: '+sal.hariHadir+' hari</td></tr>'+
+          '<tr><td>Jenis Gaji</td><td>: '+(k.tipeGaji||'-')+'</td></tr>'+
+          '<tr><td>Tgl Cetak</td><td>: '+fmtDate(new Date())+'</td></tr>'+
+        '</table>'+
+      '</div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:6px">'+
+      '<div class="col">'+
+        '<table class="pay small">'+
+          '<thead><tr><th>Pendapatan</th><th class="right">Jumlah</th></tr></thead>'+
+          '<tbody>'+
+            '<tr><td>Gaji Pokok</td><td class="right">'+toIDR(sal.pokok)+'</td></tr>'+
+            '<tr><td>Lembur</td><td class="right">'+toIDR(sal.lembur)+'</td></tr>'+
+            '<tr><td>Komisi</td><td class="right">'+toIDR(sal.komisi)+'</td></tr>'+
+            '<tr><td>Bonus</td><td class="right">'+toIDR(sal.bonus)+'</td></tr>'+
+            '<tr><td>Borongan</td><td class="right">'+toIDR(sal.borong)+'</td></tr>'+
+            '<tr><td>Tunjangan Tetap</td><td class="right">'+toIDR(sal.tTetap)+'</td></tr>'+
+            '<tr><td>Tunjangan Tidak Tetap</td><td class="right">'+toIDR(sal.tTidak)+'</td></tr>'+
+            '<tr><th>Total Pendapatan</th><th class="right">'+toIDR(sal.pendapatan)+'</th></tr>'+
+          '</tbody></table>'+
+        boronganTable+
+      '</div>'+
+      '<div class="col">'+
+        '<table class="pay small">'+
+          '<thead><tr><th>Potongan</th><th class="right">Jumlah</th></tr></thead>'+
+          '<tbody>'+
+            '<tr><td>Penalty Jam</td><td class="right">'+toIDR(sal.penalty)+'</td></tr>'+
+            '<tr><td>BPJS (karyawan)</td><td class="right">'+toIDR(sal.bpjs)+'</td></tr>'+
+            '<tr><td>PPh21</td><td class="right">'+toIDR(sal.pph21)+'</td></tr>'+
+            '<tr><td>Kasbon</td><td class="right">'+toIDR(sal.kasbon)+'</td></tr>'+
+            '<tr><th>Total Potongan</th><th class="right">'+toIDR(sal.potongan)+'</th></tr>'+
+          '</tbody></table>'+
+      '</div>'+
+    '</div>'+
+    '<div class="row" style="margin-top:6px;align-items:center">'+
+      '<div class="col small">'+
+        '<b>Gaji Bersih Diterima</b>'+
+        '<div class="mono" style="font-size:16px">'+toIDR(sal.bersih)+'</div>'+
+      '</div>'+
+      '<div class="col right small no-print">'+
+        '<button class="btn-ok" data-pay="'+k.nik+'">✅ Final & Lunas</button>'+
+        '<label class="small" style="margin-left:6px;"><input type="checkbox" data-ovr="'+k.nik+'"> Abaikan potongan jam</label>'+
+      '</div>'+
+    '</div>'+
+    sign+
+    '<div class="cut"></div>';
+
+  return el;
+}
+
+/* HEADER PRINT */
+function updatePrintHeader(){
+  var range=getRangeFromControls();
+  $('#printCompany').textContent=BRAND.nama||'Perusahaan';
+  $('#printAddress').textContent=BRAND.alamat||'';
+  $('#printTel').textContent=BRAND.kontak?'Telp/WA: '+BRAND.kontak:'';
+  var parts=[];
+  if(range) parts.push('Periode '+range.startISO+' s/d '+range.endISO);
+  var fj=$('#filterJenisPekerja').value;
+  if(fj) parts.push(fj);
+  var fs=$('#filterStatusPay').value;
+  if(fs) parts.push('Status '+fs);
+  if($('#onlyUnpaid').checked && !fs) parts.push('Belum lunas saja');
+  var fq=$('#q').value;
+  if(fq) parts.push('Cari: '+fq);
+  $('#printFilter').textContent=parts.join(' • ')||'Semua';
+  $('#printDate').textContent=fmtDate(new Date());
+}
+
+/* RENDER SLIP */
+var selectedNIK=new Set();
+var generated=[];
+
+function renderSlips(){
+  var grid=$('#slipGrid');
+  grid.innerHTML='';
+  var range=getRangeFromControls();
+  if(!range){$('#countInfo').textContent='0 slip';return;}
+  var startISO=range.startISO,endISO=range.endISO,periodeKey=range.periodeKey;
+
+  var base=[];
+  if(selectedNIK.size){
+    selectedNIK.forEach(function(n){base.push(n);});
+  }else{
+    var all=getKaryawan();
+    for(var i=0;i<all.length;i++) base.push(all[i].nik);
+  }
+
+  var q=($('#q').value||'').toLowerCase();
+  var jenis=$('#filterJenisPekerja').value;
+  var fPay=$('#filterStatusPay').value;
+  var onlyUnpaid=$('#onlyUnpaid').checked;
+
+  var final=[];
+  for(var i=0;i<base.length;i++){
+    var k=findKaryawan(base[i]); if(!k)continue;
+    var hay=(k.nik+' '+(k.nama||'')+' '+(k.jabatan||'')).toLowerCase();
+    if(q && hay.indexOf(q)===-1) continue;
+    if(jenis && (k.statusPekerja||'')!==jenis) continue;
+    final.push(k.nik);
+  }
+
+  generated=[];
+  for(var j=0;j<final.length;j++){
+    var nik=final[j],k=findKaryawan(nik); if(!k)continue;
+    var sal=calcSalary(nik,startISO,endISO);
+    var rec=getSlipRecord(nik,periodeKey);
+    var status=rec && rec.status?rec.status:'Belum Dibayar';
+    var noSlip=rec && rec.no_slip?rec.no_slip:'';
+
+    if(onlyUnpaid && status!=='Belum Dibayar') continue;
+    if(fPay && status!==fPay) continue;
+
+    var el=createSlipElement({
+      k:k,sal:sal,
+      startISO:startISO,endISO:endISO,
+      status:status,noSlip:noSlip,
+      periodeKey:periodeKey
+    });
+    grid.appendChild(el);
+
+    generated.push({nik:nik,periode:periodeKey,total:sal.bersih,status:status});
+
+    (function(el,k,sal,periodeKey,noSlip,status){
+      var payBtn=el.querySelector('[data-pay]');
+      if(payBtn){
+        payBtn.onclick=function(){
+          var nomor=noSlip || genNoSlip(k,periodeKey);
+          upsertSlipRecord({
+            nik:k.nik,
+            nama:k.nama,
+            jabatan:k.jabatan,
+            jenisPekerja:k.statusPekerja,
+            tipeGaji:k.tipeGaji,
+            periode:periodeKey,
+            total:sal.bersih,
+            status:'Lunas',
+            tanggal_bayar:todayISO(),
+            no_slip:nomor
+          });
+          renderSlips();
+        };
+      }
+      var ovr=el.querySelector('[data-ovr]');
+      if(ovr){
+        ovr.checked=isOverrideThisPeriod(k.nik,periodeKey);
+        ovr.onchange=function(){
+          setOverrideThisPeriod(k.nik,periodeKey,ovr.checked);
+          renderSlips();
+        };
+      }
+    })(el,k,sal,periodeKey,noSlip,status);
+  }
+
+  $('#countInfo').textContent=generated.length+' slip';
+  updatePrintHeader();
+}
+
+/* MODAL PILIH */
+var pickModal=$('#pickModal');
+$('#btnPick').onclick=function(){renderPicker();pickModal.style.display='flex';};
+$('#pickClose').onclick=function(){pickModal.style.display='none';};
+$('#pickAll').onclick=function(){$$('#pickList input[type="checkbox"]').forEach(function(c){c.checked=true;});};
+$('#pickNone').onclick=function(){$$('#pickList input[type="checkbox"]').forEach(function(c){c.checked=false;});};
+$('#pickApply').onclick=function(){
+  selectedNIK=new Set();
+  $$('#pickList input[type="checkbox"]:checked').forEach(function(c){selectedNIK.add(c.value);});
+  pickModal.style.display='none';
+  renderSlips();
+};
+$('#pickQ').oninput=function(){renderPicker();};
+
+function renderPicker(){
+  var q=($('#pickQ').value||'').toLowerCase();
+  var jenis=$('#filterJenisPekerja').value;
+  var box=$('#pickList');box.innerHTML='';
+  var data=getKaryawan();
+  for(var i=0;i<data.length;i++){
+    var k=data[i];
+    var hay=(k.nik+' '+(k.nama||'')+' '+(k.jabatan||'')).toLowerCase();
+    if(q && hay.indexOf(q)===-1) continue;
+    if(jenis && (k.statusPekerja||'')!==jenis) continue;
+    var checked=selectedNIK.has(k.nik)?'checked':'';
+    var row=document.createElement('div');
+    row.className='item';
+    row.innerHTML =
+      '<input type="checkbox" value="'+k.nik+'" '+checked+'>'+
+      '<div style="flex:1">'+
+        '<div><span class="mono">'+k.nik+
+        '</span> — <b>'+(k.nama||'')+'</b></div>'+
+        '<div class="small muted">'+(k.jabatan||'-')+' · '+(k.statusPekerja||'-')+'</div>'+
+      '</div>'+
+      '<div class="small muted">'+(k.tipeGaji||'-')+'</div>';
+    box.appendChild(row);
+  }
+}
+
+/* PRINT MODE */
+(function(){
+  var sel=$('#printMode');
+  var saved=localStorage.getItem('printMode')||'a4-6';
+  document.body.setAttribute('data-print',saved);
+  sel.value=saved;
+  sel.onchange=function(){
+    document.body.setAttribute('data-print',sel.value);
+    localStorage.setItem('printMode',sel.value);
+  };
+})();
+
+/* PERIODE INIT */
+$('#periodeMode').onchange=function(){
+  var m=this.value;
+  $('#periodeBulan').style.display=(m==='bulanan'||m==='mingguan')?'':'none';
+  var rangeMode=(m==='harian'||m==='rentang');
+  $('#tglAwal').style.display=rangeMode?'':'none';
+  $('#tglAkhir').style.display=(m==='rentang')?'':'none';
+  if(m==='harian'){
+    $('#tglAwal').value=todayISO();
+    $('#tglAkhir').value='';
+  }
+};
+(function(){
+  var d=new Date();
+  var ym=d.getFullYear()+'-'+(d.getMonth()+1<10?'0'+(d.getMonth()+1):d.getMonth()+1);
+  $('#periodeBulan').value=ym;
+  $('#periodeMode').dispatchEvent(new Event('change'));
+})();
+
+/* EVENT FILTER */
+$('#btnGenerate').onclick=renderSlips;
+$('#q').oninput=renderSlips;
+$('#filterJenisPekerja').onchange=renderSlips;
+$('#filterStatusPay').onchange=renderSlips;
+$('#onlyUnpaid').onchange=renderSlips;
+
+/* FINALISASI MASSAL */
+$('#btnTandaiLunas').onclick=function(){
+  var range=getRangeFromControls(); if(!range)return;
+  var L=getLedger();
+  for(var i=0;i<generated.length;i++){
+    var g=generated[i];
+    var k=findKaryawan(g.nik)||{};
+    var idx=-1;
+    for(var j=0;j<L.length;j++){
+      if(L[j].nik===g.nik && L[j].periode===g.periode){idx=j;break;}
+    }
+    var nomor=(idx>-1 && L[idx].no_slip)?L[idx].no_slip:genNoSlip(k,g.periode);
+    var rec={
+      nik:g.nik,
+      nama:k.nama,
+      jabatan:k.jabatan,
+      jenisPekerja:k.statusPekerja,
+      tipeGaji:k.tipeGaji,
+      periode:g.periode,
+      total:g.total,
+      status:'Lunas',
+      tanggal_bayar:todayISO(),
+      no_slip:nomor
+    };
+    if(idx>-1) L[idx]=rec; else L.push(rec);
+  }
+  setLedger(L);
+  renderSlips();
+};
+
+/* PRINT */
+$('#btnPrint').onclick=function(){
+  updatePrintHeader();
+  window.print();
+};
+
+/* EXPORT / IMPORT */
+$('#btnExport').onclick=function(){
+  var data={ledger:getLedger(),overrides:getPeriodOverrides()};
+  var blob=new Blob([JSON.stringify(data,null,2)],{type:'application/json'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='slip_data.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+$('#btnImport').onclick=function(){
+  var inp=document.createElement('input');
+  inp.type='file';
+  inp.accept='application/json';
+  inp.onchange=function(e){
+    var f=(e.target.files||[])[0]; if(!f)return;
+    var r=new FileReader();
+    r.onload=function(){
+      try{
+        var o=JSON.parse(r.result||'{}');
+        if(o.ledger) setLedger(o.ledger);
+        if(o.overrides) setPeriodOverrides(o.overrides);
+        alert('Import berhasil');
+        renderSlips();
+      }catch(err){alert('Gagal import: '+err.message);}
+    };
+    r.readAsText(f);
+  };
+  inp.click();
+};
+
+/* SEED DEMO */
+$('#btnSeed').onclick=function(){
+  S('pengaturan',{
+    toko_nama:'PT. Hade Indonesia',
+    alamat:'Jl. Contoh No.123, Bogor',
+    kontak:'0812-0000-0000'
+  });
+  S('pengaturanKaryawan',{
+    hariGaji:'Sabtu',
+    hariKerja:['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu'],
+    jam:{masuk:'08:00',pulang:'17:00',maxJamHarian:8},
+    penalty:{toleransiMenit:10,rateTelatPerJam:15000,applyToStatuses:['PKWT','PKWTT','Harian'],allowOverride:true},
+    lemburPerJam:12000,
+    bpjs:{jhtKaryawan:0.02,jknKaryawan:0.01,jpKaryawan:0.01,jpCap:12000000},
+    pph21:{aktif:'Tidak'},
+    numbering:{branchDefault:'KHI'},
+    hrd_nama:'Manager HRD',
+    hrd_jabatan:'HRD',
+    hrd_ttd:''
+  });
+  S('karyawan',[
+    {nik:'KHI202501010001',nama:'Siti Aminah',jabatan:'HRD',statusPekerja:'PKWT',tipeGaji:'Bulanan',gajiBulanan:6000000},
+    {nik:'KHI202501010002',nama:'Budi Santoso',jabatan:'Staff',statusPekerja:'PKWTT',tipeGaji:'Bulanan',gajiBulanan:5000000}
+  ]);
+  alert('Demo data diisi. Klik Generate slip.');
+  selectedNIK=new Set();
+  var d=getKaryawan(); for(var i=0;i<d.length;i++) selectedNIK.add(d[i].nik);
+  renderSlips();
+};
+
+/* INIT */
+(function(){
+  var d=getKaryawan();
+  if(d && d.length){for(var i=0;i<d.length;i++) selectedNIK.add(d[i].nik);}
+  renderSlips();
+})();
+</script>
+</body>
+</html>

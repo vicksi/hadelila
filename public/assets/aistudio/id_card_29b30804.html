@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ID Card</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#0f172a; --muted:#64748b; --line:#e5e7eb;
+    --card:#ffffff; --accent:#2563eb;
+    --app-font: system-ui, Segoe UI, Arial, sans-serif;
+    --name-font: var(--app-font);
+  }
+  html,body{background:var(--bg); color:var(--fg); margin:0; font:14px/1.55 var(--app-font)}
+  .wrap{max-width:1200px; margin:24px auto; padding:0 16px}
+  h1{margin:0 0 12px; font-size:22px}
+  .card{background:var(--card); border:1px solid var(--line); border-radius:14px; padding:12px; box-shadow:0 4px 14px rgba(0,0,0,.04)}
+  .row{display:flex; flex-wrap:wrap; gap:10px; align-items:center}
+  .right{margin-left:auto}
+  label{font-size:12px; color:var(--muted)}
+  input,select,button{padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:var(--card); color:var(--fg)}
+  button{background:var(--accent); color:#fff; border-color:var(--accent); cursor:pointer}
+  button.ghost{background:transparent; color:var(--fg)}
+  button.warn{background:#0ea5e9}
+  .list{border:1px solid var(--line); border-radius:12px; padding:8px; max-height:40vh; overflow:auto}
+  .row-between{display:flex; align-items:center; justify-content:space-between; gap:10px}
+  .klist-item{padding:8px 6px; border-bottom:1px dashed var(--line)}
+  .klist-item:last-child{border-bottom:none}
+  .grid{display:grid; grid-template-columns:repeat(3, 1fr); gap:12px; align-items:start}
+  @media (max-width:1000px){ .grid{grid-template-columns:repeat(2,1fr)} }
+  @media (max-width:720px){ .grid{grid-template-columns:1fr} }
+
+  /* ========= BASE CARD =========
+     Default PORTRAIT (berdiri): 54/85.6.
+     Landscape diaktifkan dengan class .land (85.6/54). */
+  .idcard{
+    --ratio: 54/85.6;           /* portrait */
+    aspect-ratio: var(--ratio);
+    background:#fff; color:#0b1320;
+    border-radius:14px; position:relative; overflow:hidden; border:1px solid #e5e7eb;
+  }
+  .idcard.land{ --ratio: 85.6/54; } /* landscape */
+
+  .id-inner{position:absolute; inset:0; padding:10px}
+  .brand{position:absolute; left:10px; right:10px; top:10px; display:flex; align-items:center; gap:8px; z-index:4}
+  .brand img{width:24px; height:24px; object-fit:cover; border-radius:6px}
+  .title{font-size:12px; font-weight:700; letter-spacing:.2px}
+
+  .name{position:absolute; left:10px; right:10px; bottom:66px; text-align:center; font-weight:800; font-size:14px; font-family:var(--name-font)}
+  .role{position:absolute; left:10px; right:10px; bottom:48px; text-align:center; font-size:11px}
+
+  /* Kode di bawah nama */
+  .codebox{position:absolute; left:50%; transform:translateX(-50%); bottom:10px; display:flex; align-items:center; justify-content:center; gap:6px; background:#fff; padding:4px 6px; border-radius:8px; border:1px solid #e5e7eb}
+  .qrwrap{width:110px; height:110px; display:flex; align-items:center; justify-content:center}
+  .bcwrap{width:180px; height:30px; display:flex; align-items:center; justify-content:center}
+  .niktext{font-size:10px; font-weight:700; letter-spacing:.2px; text-align:center; color:#111}
+
+  .photo{position:absolute; left:50%; transform:translateX(-50%); top:78px; width:36%; aspect-ratio:1/1; background:#ddd; border-radius:10px; overflow:hidden; border:2px solid #fff; box-shadow:0 6px 14px rgba(0,0,0,.15); z-index:3; cursor:pointer}
+  .photo img{width:100%; height:100%; object-fit:cover}
+
+  /* BACK common */
+  .back .id-inner{display:flex; flex-direction:column}
+  .brand-back{position:absolute; top:18px; left:14px; right:14px; display:flex; align-items:center; gap:8px; z-index:2}
+  .brand-back img{width:22px; height:22px; border-radius:6px}
+  .rules{position:absolute; left:14px; right:14px; top:58%; transform:translateY(-6px); font-size:10.5px; color:#fff; line-height:1.45}
+  .contact{position:absolute; left:14px; right:14px; bottom:46px; color:#fff; font-size:10.5px}
+  .sign{position:absolute; right:14px; bottom:10px; text-align:center; color:#fff}
+  .sign img{height:28px; display:block; margin:0 auto 4px}
+
+  /* ===== PRESETS WARNA p1..p5 ===== */
+  .p1{ --pA:#0ea5e9; --pB:#22c55e; --pC:#5b21b6; --pD:#1d4ed8; --sA:#ef4444; --sB:#f59e0b; }
+  .p2{ --pA:#6366f1; --pB:#0ea5e9; --pC:#312e81; --pD:#1e40af; --sA:#14b8a6; --sB:#22c55e; }
+  .p3{ --pA:#f97316; --pB:#ef4444; --pC:#7c3aed; --pD:#0ea5e9; --sA:#f59e0b; --sB:#ea580c; }
+  .p4{ --pA:#22c55e; --pB:#0ea5e9; --pC:#0ea5e9; --pD:#6366f1; --sA:#f97316; --sB:#22c55e; }
+  .p5{ --pA:#ef4444; --pB:#f59e0b; --pC:#22c55e; --pD:#0ea5e9; --sA:#0ea5e9; --sB:#7c3aed; } /* Hade */
+
+  /* ===== T6 ===== */
+  .t6::before{content:""; position:absolute; left:0; right:0; top:0; height:56%; background:linear-gradient(160deg, var(--pA) 0%, var(--pB) 60%); z-index:0}
+  .t6::after{content:""; position:absolute; left:-20%; right:-20%; top:-12%; height:48%; background:#fff; clip-path:polygon(0 0, 100% 0, 50% 80%); z-index:1}
+  .t6 .diag{position:absolute; left:0; right:0; bottom:0; top:40%; background:linear-gradient(200deg, var(--pC) 0%, var(--pD) 70%); clip-path:polygon(0 25%, 100% 0, 100% 100%, 0% 100%); z-index:0}
+  .t6 .side{position:absolute; left:-40px; top:0; bottom:0; width:120px; background:linear-gradient(180deg, var(--sA,#ef4444), var(--sB,#f59e0b)); transform:skewX(-18deg); z-index:2; display:flex; align-items:center; justify-content:center}
+  .t6 .side span{transform:skewX(18deg) rotate(-90deg); color:#fff; font-weight:800; letter-spacing:.5px; font-size:11px; white-space:nowrap}
+  .back.t6::before{content:""; position:absolute; left:0; right:0; top:0; height:56%; background:linear-gradient(160deg, var(--pA) 0%, var(--pB) 60%)}
+  .back.t6::after{content:""; position:absolute; left:-20%; right:-20%; top:-12%; height:48%; background:#fff; clip-path:polygon(0 0, 100% 0, 50% 80%)}
+  .idcard.land.t6 .photo{left:10px; transform:none; top:40px; width:28%}
+  .idcard.land.t6 .name,.idcard.land.t6 .role{left:calc(10px + 30%); right:10px; text-align:left}
+
+  /* ===== T7 (Denapra clean) ===== */
+  .t7 .panel-topo{position:absolute; right:0; top:0; width:46%; height:60%; background:
+    radial-gradient(200px 120px at 70% 40%, rgba(0,0,0,.06), transparent 70%),
+    repeating-linear-gradient( 45deg, rgba(0,0,0,.06) 0 4px, transparent 4px 8px);}
+  .t7 .ribbon{position:absolute; left:0; bottom:0; width:100%; height:18%; background:
+    url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 100"><path fill="%23d1d5db" d="M0,60 C80,110 160,10 240,60 C300,95 360,80 400,95 L400,100 L0,100 Z"/></svg>') bottom/cover no-repeat;}
+  .idcard.land.t7 .photo{left:10px; transform:none; top:40px; width:34%}
+  .idcard.land.t7 .name,.idcard.land.t7 .role{left:calc(10px + 36%); right:10px; text-align:left}
+
+  /* ===== T8 ===== */
+  .t8::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, #eaf2ff, #cfe0ff)}
+  .back.t8::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, #2962ff, #4dabf7)}
+  .idcard.land.t8 .photo{left:10px; transform:none; top:44px; width:30%}
+  .idcard.land.t8 .name,.idcard.land.t8 .role{left:calc(10px + 32%); right:10px; text-align:left}
+
+  /* ===== T9 ===== */
+  .t9::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, #f0f9ff, #e0f2fe)}
+  .t9 .frame{position:absolute; left:50%; transform:translateX(-50%); top:80px; width:58%; height:40%; border:3px solid #60a5fa; border-radius:12px}
+  .t9 .info{position:absolute; left:10px; right:10px; bottom:86px; font-size:10px; color:#0f172a; display:flex; justify-content:center; gap:14px}
+  .t9 .info div{display:flex; gap:6px}
+  .t9 .strip{position:absolute; left:0; right:0; bottom:36px; height:18px; background:#c7d2fe}
+  .idcard.land.t9 .frame{left:10px; transform:none; top:40px; width:28%; height:54%}
+  .idcard.land.t9 .photo{left:10px; transform:none; top:46px; width:26%}
+  .idcard.land.t9 .info{left:calc(10px + 30%); right:10px; bottom:86px; justify-content:flex-start}
+  .idcard.land.t9 .name,.idcard.land.t9 .role{left:calc(10px + 30%); right:10px; text-align:left}
+
+  /* ===== T10 ===== */
+  .t10 .wave1{position:absolute; left:-10%; right:-10%; top:30%; height:40%; background:
+    radial-gradient(120px 120px at 20% 40%, rgba(34,197,94,.10), transparent 60%),
+    linear-gradient(120deg,#22c55e 0%, #0ea5e9 60%); clip-path:polygon(0 40%,100% 0,100% 100%,0 100%)}
+  .t10 .wave2{position:absolute; left:-10%; right:-10%; top:45%; height:38%; background:
+    linear-gradient(120deg,#f97316 0%, #f59e0b 60%); clip-path:polygon(0 0,100% 35%,100% 100%,0 100%); opacity:.8}
+  .back.t10::before{content:""; position:absolute; inset:0; background:linear-gradient(180deg, #0ea5e9, #22c55e)}
+  .idcard.land.t10 .photo{left:10px; transform:none; top:42px; width:32%}
+  .idcard.land.t10 .name,.idcard.land.t10 .role{left:calc(10px + 34%); right:10px; text-align:left}
+
+  /* Print */
+  @media print{
+    .no-print{display:none!important}
+    .grid{grid-template-columns:repeat(3,1fr); gap:8px}
+    .wrap{max-width:none; padding:0 6mm}
+    .idcard{break-inside:avoid; border:1px solid #000}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+ 
+
+  <div class="card no-print" style="margin-bottom:10px">
+    <div class="row">
+      <div><label>Cari</label><br><input id="q" placeholder="NIK / Nama…" style="min-width:220px"></div>
+      <div><label>Filter Jabatan</label><br><select id="fJabatan"><option value="">Semua</option></select></div>
+      <div><label>Template</label><br>
+        <select id="tpl">
+          <option value="t6">T6 — V Header + Diagonal</option>
+          <option value="t7">T7 — Denapra Clean</option>
+          <option value="t8">T8 — Corporate Gradient</option>
+          <option value="t9">T9 — Info + Strip</option>
+          <option value="t10">T10 — Orange/Blue Waves</option>
+        </select>
+      </div>
+      <div><label>Preset Warna</label><br>
+        <select id="preset">
+          <option value="p1">p1 — Modern Blue-Green</option>
+          <option value="p2">p2 — Indigo Blue</option>
+          <option value="p3">p3 — Sunset</option>
+          <option value="p4">p4 — Aurora</option>
+          <option value="p5">p5 — Hade Gradient</option>
+        </select>
+      </div>
+      <div><label>Kode</label><br>
+        <select id="codeType">
+          <option value="barcode">Barcode (di bawah nama)</option>
+          <option value="qr">QR (di bawah nama)</option>
+          <option value="nik">Teks NIK saja</option>
+        </select>
+      </div>
+      <div><label>Mode</label><br>
+        <select id="orient">
+          <option value="auto">Auto</option>
+          <option value="port">Portrait</option>
+          <option value="land">Landscape</option>
+        </select>
+      </div>
+      <div class="right">
+        <label>&nbsp;</label><br>
+        <button class="ghost" id="btnSelectAll">Pilih Semua</button>
+        <button class="ghost" id="btnSelectNone">Bersihkan</button>
+        <button id="btnGenerate">Generate</button>
+        <button class="warn" onclick="window.print()">Cetak</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card no-print" style="margin-bottom:10px">
+    <div class="row-between" style="margin-bottom:6px">
+      <div><b>Pilih Karyawan</b></div>
+      <div style="color:var(--muted)"><span id="selCount">0</span> dipilih</div>
+    </div>
+    <div id="kList" class="list"></div>
+  </div>
+
+  <div id="cards" class="grid"></div>
+</div>
+
+<!-- libs -->
+<script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>
+const $ = s => document.querySelector(s);
+const J = (k,d=null)=>{ try{const v=localStorage.getItem(k); return v?JSON.parse(v):d}catch{return d} };
+const S = (k,v)=>localStorage.setItem(k, JSON.stringify(v));
+const by = (arr, key) => [...arr].sort((a,b)=> String(a[key]||'').localeCompare(String(b[key]||'')));
+
+/* Pengaturan & Font */
+function applySettingsThemeFont(){
+  const p = J('pengaturan', {}) || {};
+  const theme = (p.theme||p.thema||'light').toLowerCase();
+  if(theme==='dark' || theme==='hade'){
+    document.documentElement.style.setProperty('--bg','#0b0c10');
+    document.documentElement.style.setProperty('--fg','#f8fafc');
+    document.documentElement.style.setProperty('--line','#1f2937');
+    document.documentElement.style.setProperty('--card','#0f1115');
+  }
+  if(p.primary_color) document.documentElement.style.setProperty('--accent', p.primary_color);
+  const ff = p.font_family || p.font, nf = p.name_font;
+  const g = {
+    'Inter':'https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&display=swap',
+    'Poppins':'https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap',
+    'Oswald':'https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&display=swap',
+    'Montserrat':'https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap',
+    'Lato':'https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap'
+  };
+  if(ff && ff!=='Default'){ if(g[ff]){ const l=document.createElement('link'); l.rel='stylesheet'; l.href=g[ff]; document.head.appendChild(l); } document.documentElement.style.setProperty('--app-font', `'${ff}', var(--app-font)`); }
+  if(nf){ if(g[nf]){ const l=document.createElement('link'); l.rel='stylesheet'; l.href=g[nf]; document.head.appendChild(l); } document.documentElement.style.setProperty('--name-font', `'${nf}', var(--app-font)`); }
+}
+function brand(){
+  const p = J('pengaturan', {}) || {};
+  return {
+    nama: p.nama_toko || p.nama_usaha || 'PT. Kita Hade Indonesia',
+    tagline: p.tagline || '',
+    alamat: p.alamat || 'Jl.HM.Syarifudin (SBJ) No.171 Kp.Pilar 2 Kelurahan Bubulak, Kota Bogor - Indonesia, Kode Pos 16115',
+    telp: p.telp || '081296868287',
+    email: p.email || 'Kitahadeindonesia@gmail.com',
+    logo: p.logo || '',
+    qrBase: p.qr_base || p.website || 'https://kitahade.id/id?k='
+  };
+}
+
+/* Data Karyawan & List */
+const K = J('karyawan', []) || [];
+const Ksorted = by(K,'nama');
+function refreshList(){
+  const wrap = $('#kList'); wrap.innerHTML='';
+  const q = ($('#q')?.value||'').toLowerCase().trim();
+  const fj = $('#fJabatan').value;
+
+  const jabs=[...new Set(Ksorted.map(x=>x.jabatan||'').filter(Boolean))].sort();
+  $('#fJabatan').innerHTML='<option value="">Semua</option>'+jabs.map(j=>`<option>${j}</option>`).join('');
+
+  Ksorted.filter(k=>{
+    const s = `${k.nik} ${k.nama||''} ${k.jabatan||''}`.toLowerCase();
+    if(q && !s.includes(q)) return false;
+    if(fj && (k.jabatan||'')!==fj) return false;
+    return true;
+  }).forEach(k=>{
+    const div=document.createElement('div');
+    div.className='klist-item';
+    div.innerHTML=`<label><input type="checkbox" class="ck" value="${k.nik}"> <b>${k.nik}</b> — ${k.nama||'-'} <span style="color:var(--muted)">(${k.jabatan||'-'})</span></label>`;
+    wrap.appendChild(div);
+  });
+  document.querySelectorAll('.ck').forEach(c=>c.addEventListener('change', ()=>$('#selCount').textContent = document.querySelectorAll('.ck:checked').length));
+  $('#selCount').textContent = document.querySelectorAll('.ck:checked').length;
+}
+
+/* Front builders (T6–T10) */
+function skeletonFront(k, tplClass, B){
+  const el=document.createElement('div');
+  el.className=`idcard ${tplClass}`;
+  el.innerHTML=`
+    <div class="id-inner">
+      <div class="brand">
+        ${B.logo ? `<img src="${B.logo}" alt="logo">` : `<div style="width:24px;height:24px;border-radius:6px;background:#e2e8f0"></div>`}
+        <div class="title">${B.nama}${B.tagline?` • ${B.tagline}`:''}</div>
+      </div>
+      <div class="photo">${(k.foto||k.photo)?`<img src="${k.foto||k.photo}">`:''}</div>
+      <div class="name">${k.nama||'-'}</div>
+      <div class="role">${k.jabatan||'-'}</div>
+      <div class="codebox"><div class="niktext">${k.nik||''}</div></div>
+    </div>`;
+  return el;
+}
+function front_T6(k,p,B){ const el=skeletonFront(k, `t6 ${p}`, B); el.querySelector('.id-inner').insertAdjacentHTML('afterbegin', `<div class="diag"></div><div class="side"><span>${(B.nama||'').toUpperCase()}</span></div>`); return el; }
+function front_T7(k,p,B){ const el=skeletonFront(k, `t7 ${p}`, B); el.querySelector('.id-inner').insertAdjacentHTML('beforeend', `<div class="panel-topo"></div><div class="ribbon"></div>`); return el; }
+function front_T8(k,p,B){ return skeletonFront(k, `t8 ${p}`, B); }
+function front_T9(k,p,B){ const el=skeletonFront(k, `t9 ${p}`, B); el.querySelector('.id-inner').insertAdjacentHTML('afterbegin', `<div class="frame"></div>`); el.querySelector('.id-inner').insertAdjacentHTML('beforeend', `<div class="info"><div><b>ID</b><span>${k.nik||''}</span></div><div><b>Telp</b><span>${k.telp||k.hp||'-'}</span></div></div><div class="strip"></div>`); return el; }
+function front_T10(k,p,B){ const el=skeletonFront(k, `t10 ${p}`, B); el.querySelector('.id-inner').insertAdjacentHTML('afterbegin', `<div class="wave1"></div><div class="wave2"></div>`); return el; }
+
+function backCommon(tplClass,k,B){
+  const el=document.createElement('div');
+  el.className=`idcard back ${tplClass}`;
+  el.innerHTML=`
+    <div class="id-inner">
+      <div class="brand-back">
+        ${B.logo ? `<img src="${B.logo}" alt="logo">` : `<div style="width:22px;height:22px;border-radius:6px;background:#fff"></div>`}
+        <div class="title">${B.nama}</div>
+      </div>
+      <div class="rules">
+        Kartu pengenal ini digunakan saat bertugas di lingkungan perusahaan. Jika kartu hilang/rusak,
+        harap lapor ke HRD. Penyalahgunaan kartu menjadi tanggung jawab pemegang kartu.
+      </div>
+      <div class="contact">
+        <div><b>${B.nama}</b>${B.tagline?` — ${B.tagline}`:''}</div>
+        <div>${B.alamat}</div>
+        <div>Telp/WA: ${B.telp} · Email: ${B.email}</div>
+      </div>
+      <div class="sign">
+        ${(k.tanda_tangan||k.signature)?`<img src="${k.tanda_tangan||k.signature}" alt="ttd">`:''}
+        <div style="font-size:10px">${k.nama||'-'}</div>
+        <div style="font-size:9px;opacity:.8">${k.jabatan||'-'}</div>
+      </div>
+    </div>`;
+  return el;
+}
+
+/* Code bawah nama */
+function placeCode(el, type, nik, B){
+  const box = el.querySelector('.codebox'); if(!box) return;
+  if(type==='qr'){
+    box.innerHTML = `<div class="qrwrap"><div class="qr"></div></div>`;
+    const target = box.querySelector('.qr');
+    if(window.QRCode) new QRCode(target, {text: (B.qrBase||'') + (nik||''), width:110, height:110, correctLevel: QRCode.CorrectLevel.M});
+  }else if(type==='barcode'){
+    box.innerHTML = `<div class="bcwrap"><svg class="bar"></svg></div>`;
+    const svg = box.querySelector('.bar'); if(window.JsBarcode) try{ JsBarcode(svg, (nik||''), {format:'CODE128', displayValue:false, height:28, margin:0}); }catch(e){}
+  }else{
+    box.innerHTML = `<div class="niktext">${nik||''}</div>`;
+  }
+}
+
+/* Orientation Controller */
+function applyOrientationMode(root, mode){
+  const cards = root.querySelectorAll('.idcard');
+  cards.forEach(c=>{
+    if(mode==='land'){ c.classList.add('land'); }
+    else if(mode==='port'){ c.classList.remove('land'); }
+    else { // auto
+      const r = c.getBoundingClientRect();
+      const isLand = r.width >= r.height;
+      c.classList.toggle('land', isLand);
+    }
+  });
+}
+
+/* Generate */
+function generate(){
+  const cards=$('#cards'); cards.innerHTML='';
+  const tpl = $('#tpl').value;        // t6..t10
+  const preset = $('#preset').value;  // p1..p5
+  const codeType = $('#codeType').value;
+  const orient = $('#orient').value;  // auto/port/land
+  const B = brand();
+
+  const chosen=[...document.querySelectorAll('.ck:checked')].map(x=>x.value);
+  if(!chosen.length){ alert('Pilih minimal satu karyawan.'); return; }
+
+  chosen.forEach(nik=>{
+    const k=K.find(x=>String(x.nik)===String(nik)); if(!k) return;
+
+    let front, back;
+    if(tpl==='t6'){ front=front_T6(k,preset,B); back=backCommon(`t6 ${preset}`,k,B); }
+    else if(tpl==='t7'){ front=front_T7(k,preset,B); back=backCommon(`t7 ${preset}`,k,B); }
+    else if(tpl==='t8'){ front=front_T8(k,preset,B); back=backCommon(`t8 ${preset}`,k,B); }
+    else if(tpl==='t9'){ front=front_T9(k,preset,B); back=backCommon(`t9 ${preset}`,k,B); }
+    else { front=front_T10(k,preset,B); back=backCommon(`t10 ${preset}`,k,B); }
+
+    // klik ganti foto → simpan
+    const ph = front.querySelector('.photo');
+    ph?.addEventListener('click', ()=>{
+      const input=document.createElement('input'); input.type='file'; input.accept='image/*';
+      input.onchange=()=>{
+        const f=input.files[0]; if(!f) return;
+        const r=new FileReader();
+        r.onload=()=>{
+          ph.innerHTML=`<img src="${r.result}">`;
+          const arr=J('karyawan',[])||[];
+          const i=arr.findIndex(x=>String(x.nik)===String(k.nik));
+          if(i>=0){ arr[i].foto=r.result; S('karyawan',arr); }
+        };
+        r.readAsDataURL(f);
+      };
+      input.click();
+    });
+
+    placeCode(front, codeType, k.nik, B);
+
+    const wrapF=document.createElement('div'); wrapF.appendChild(front);
+    const wrapB=document.createElement('div'); wrapB.appendChild(back);
+    cards.appendChild(wrapF); cards.appendChild(wrapB);
+  });
+
+  // terapkan orientasi sesuai pilihan
+  setTimeout(()=>applyOrientationMode(cards, orient), 0);
+}
+
+/* Init */
+function init(){
+  applySettingsThemeFont();
+  refreshList();
+  $('#q').addEventListener('input', refreshList);
+  $('#fJabatan').addEventListener('input', refreshList);
+  $('#btnSelectAll').addEventListener('click', ()=>{ document.querySelectorAll('.ck').forEach(c=>c.checked=true); $('#selCount').textContent=document.querySelectorAll('.ck:checked').length; });
+  $('#btnSelectNone').addEventListener('click', ()=>{ document.querySelectorAll('.ck').forEach(c=>c.checked=false); $('#selCount').textContent=0; });
+  $('#btnGenerate').addEventListener('click', generate);
+  $('#orient').addEventListener('change', ()=>applyOrientationMode($('#cards'), $('#orient').value));
+}
+init();
+</script>
+</body>
+</html>

@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Komisi Karyawan — dataKaryawan (A4 Print-Ready + Auto Rekap Sales)</title>
+<style>
+  :root{--bg:#fff;--fg:#0f172a;--muted:#6b7280;--line:#e5e7eb;--card:#ffffff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,-apple-system,"Segoe UI",Inter,Roboto}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.05);padding:14px;margin:14px 0}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  input,select,button{font:inherit}
+  input,select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .right{margin-left:auto}
+  .btn{padding:9px 12px;border:1px solid #222;border-radius:10px;background:#111;color:#fff;cursor:pointer}
+  .btn.ghost{background:#fff;color:#111}
+  table{width:100%;border-collapse:separate;border-spacing:0 10px}
+  thead th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:0 10px}
+  tbody tr{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.03)}
+  tbody td{padding:8px 10px;vertical-align:top}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .box{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafafa}
+  .val{font-weight:800}
+
+  /* ===== Header cetak ===== */
+  .print-header{display:none; margin:0 0 10px}
+  .print-header .logo{width:72px;height:auto;display:block;margin:0 auto 6px}
+  .print-header .nm{font-size:18px;font-weight:800;margin:0;text-align:center}
+  .print-header .sub{font-size:11px;line-height:1.35;text-align:center;margin-top:2px;color:#111}
+  .print-header .meta{font-size:10px;display:flex;justify-content:space-between;margin-top:6px;color:#111}
+  .judul-cetak{font-size:14px;font-weight:800;text-align:center;margin:8px 0 4px}
+
+  /* ===== PRINT MODE ===== */
+  @media print{
+    @page{ size:A4 portrait; margin:12mm }
+    body{ font-size:11px; color:#000 }
+    /* hanya header cetak + tabel yang tampil */
+    .no-print{ display:none !important }
+    .wrap, .panel{ box-shadow:none; border:none; padding:0; margin:0 }
+    .toolbar, .sum, .btn, .controls, .screen-only{ display:none !important }
+    .print-header{ display:block }
+    table{ width:100%; border-collapse:collapse; border-spacing:0 }
+    thead th, tbody td{ border:1px solid #000; padding:4px 6px; font-size:10.5px }
+    thead th{ background:#f3f3f3; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+    table, thead, tbody, tr, td, th{ page-break-inside:avoid }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ===== Kontrol layar (disembunyikan saat print) ===== -->
+  <div class="panel screen-only">
+    <div class="toolbar">
+      <div><label>NIK</label><select id="nik"></select></div>
+      <div><label>Tanggal</label><input type="date" id="tanggal"></div>
+      <div><label>Komisi (Rp)</label><input id="komisi" class="rupiah" placeholder="Rp.0" inputmode="numeric"></div>
+      <div><label>Keterangan</label><input id="ket" placeholder="Opsional…"></div>
+      <div class="right">
+        <label>&nbsp;</label>
+        <button class="btn" id="btnSimpan">Simpan</button>
+        <button class="btn ghost" id="btnBaru">Baru</button>
+      </div>
+    </div>
+
+    <div class="toolbar" style="margin-top:10px">
+      <div><label>Periode</label><input type="month" id="bulan"></div>
+      <div><label>Cari</label><input id="q" placeholder="Cari NIK/Nama…"></div>
+      <div class="right">
+        <label>&nbsp;</label>
+        <button class="btn" id="btnRekap">Rekap</button>
+        <button class="btn ghost" id="btnAutoRekap">Auto Rekap (dari Laporan Sales)</button>
+        <button class="btn ghost" id="btnCetak">Cetak / PDF</button>
+        <button class="btn ghost" id="btnExportXLSX">Export XLSX</button>
+        <label class="btn ghost">Import XLSX<input id="impXLSX" type="file" accept=".xlsx,.xls" style="display:none"></label>
+      </div>
+    </div>
+    <div class="toolbar" style="margin-top:8px">
+      <small class="muted">Auto rekap membaca <code>memberList</code> & persentase <code>pengaturan.komisi_sales</code> lalu menjumlah per <b>sales_nik</b> per bulan.</small>
+    </div>
+  </div>
+
+  <!-- ===== HEADER CETAK (hanya tampil saat print) ===== -->
+  <div class="print-header" id="printHeader">
+    <img class="logo" id="logoPrint" alt="Logo">
+    <h2 class="nm" id="namaPerusahaan">Nama Perusahaan</h2>
+    <div class="sub" id="alamat">Alamat perusahaan</div>
+    <div class="sub" id="kontak">Telp/WA: -</div>
+    <div class="meta">
+      <div id="sortirLabel">< Periode</div>
+      <div id="tanggalCetak">Tanggal Cetak: -</div>
+    </div>
+    <h3 class="judul-cetak" id="judulCetak">Rekap Komisi Karyawan</h3>
+  </div>
+
+  <!-- ===== TABEL ===== -->
+  <div class="panel" id="printTableWrap">
+    <div style="overflow:auto">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Tanggal</th><th>NIK</th><th>Nama</th><th>Komisi</th><th>Keterangan</th>
+            <th class="no-print">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+
+    <div class="sum screen-only">
+      <div class="box"><div class="muted">Total Komisi</div><div class="val" id="totKomisi">Rp.0</div></div>
+      <div class="box"><div class="muted">Baris</div><div class="val" id="totBaris">0</div></div>
+      <div class="box"><div class="muted">Catatan</div><div class="val">Sumber master: dataKaryawan</div></div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ===== Helpers ===== */
+const el=id=>document.getElementById(id);
+const J=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const toIDR=n=>'Rp.'+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(n||0));
+const fromIDR=s=>Number(String(s||'').replace(/[^\d-]/g,''))||0;
+
+/* ===== Keys ===== */
+const KEY_KARY='dataKaryawan';
+const KEY_KOMI='komisiKaryawan';
+const KEY_PENG='pengaturanKaryawan';
+
+/* ===== State ===== */
+let MASTER=[];       // {nik,nama}
+let CACHE_ROWS=[];   // tampilan saat ini (untuk export)
+
+/* ===== Rupiah listener ===== */
+function bindRupiahInput(input){
+  const sync=()=>{
+    const raw=fromIDR(input.value||input.dataset.value||'');
+    input.dataset.value=String(raw);
+    input.value= raw? toIDR(raw): '';
+  };
+  input.addEventListener('input', sync);
+  input.addEventListener('blur', sync);
+}
+
+/* ===== Master data ===== */
+function loadKaryawan(){
+  MASTER=(J(KEY_KARY,[])||[]).map(k=>({nik:String(k.nik||'').trim(), nama:k.nama||''})).filter(x=>x.nik);
+  const sel=el('nik'); sel.innerHTML='';
+  MASTER.sort((a,b)=>a.nik.localeCompare(b.nik,'id')).forEach(k=>{
+    const o=document.createElement('option'); o.value=k.nik; o.textContent=`${k.nik} — ${k.nama}`; sel.appendChild(o);
+  });
+}
+
+/* ===== CRUD ===== */
+function saveRow(){
+  const nik=el('nik').value; if(!nik) return alert('Pilih NIK.');
+  const tanggal=el('tanggal').value || new Date().toISOString().slice(0,10);
+  const kom=fromIDR(el('komisi').dataset.value || el('komisi').value);
+  if(!kom || kom<=0) return alert('Komisi harus > 0.');
+  const nama= (MASTER.find(x=>x.nik===nik)?.nama)||'';
+  const ket=el('ket').value||'';
+  const arr=J(KEY_KOMI,[]);
+  arr.push({tanggal, nik, nama, komisi:kom, ket});
+  S(KEY_KOMI,arr);
+  el('komisi').value=''; el('komisi').dataset.value='0'; el('ket').value='';
+  render();
+}
+function deleteRow(idx){
+  const a=J(KEY_KOMI,[]);
+  a.splice(idx,1); S(KEY_KOMI,a); render();
+}
+
+/* ===== Render ===== */
+function monthYM(){ return el('bulan').value || new Date().toISOString().slice(0,7); }
+function render(){
+  const ym=monthYM(), q=(el('q').value||'').toLowerCase().trim();
+  const arr=(J(KEY_KOMI,[])||[]).filter(r=>String(r.tanggal||'').startsWith(ym))
+    .filter(r=>{ const hay=(r.nik+' '+(r.nama||'')).toLowerCase(); return q? hay.includes(q): true; })
+    .sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal))||String(a.nik).localeCompare(String(b.nik)));
+  const tb=el('rows'); tb.innerHTML='';
+  let total=0;
+  CACHE_ROWS = arr.slice();
+  arr.forEach((r,i)=>{
+    total+=Number(r.komisi||0);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${r.tanggal}</td>
+      <td>${r.nik}</td>
+      <td>${r.nama||''}</td>
+      <td><b>${toIDR(r.komisi||0)}</b></td>
+      <td>${r.ket||''}</td>
+      <td class="no-print"><button class="btn ghost" data-del="${i}">Hapus</button></td>`;
+    tr.querySelector('[data-del]')?.addEventListener('click',()=>deleteRow(i));
+    tb.appendChild(tr);
+  });
+  el('totKomisi').textContent=toIDR(total);
+  el('totBaris').textContent=String(arr.length);
+}
+
+/* ===== Export / Import XLSX ===== */
+function exportXLSX(){
+  const ym=monthYM();
+  const data=CACHE_ROWS.map(r=>({tanggal:r.tanggal, nik:r.nik, nama:r.nama||'', komisi:r.komisi||0, keterangan:r.ket||''}));
+  const ws=XLSX.utils.json_to_sheet(data); const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Komisi'); XLSX.writeFile(wb,`komisi_${ym}.xlsx`);
+}
+function importXLSX(file){
+  const rd=new FileReader();
+  rd.onload=e=>{
+    const wb=XLSX.read(e.target.result,{type:'binary'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws);
+    const a=J(KEY_KOMI,[]);
+    rows.forEach(r=>a.push({tanggal:r.tanggal, nik:String(r.nik), nama:r.nama||'', komisi:Number(r.komisi||0), ket:r.keterangan||''}));
+    S(KEY_KOMI,a); render(); alert('Import komisi selesai.');
+  };
+  rd.readAsBinaryString(file);
+}
+
+/* ===== Auto Rekap dari Laporan Sales =====
+   Membaca:
+   - localStorage.memberList  (list transaksi anggota)    ➜ totalBelanja, tanggal, sales, sales_nik
+   - localStorage.pengaturan.komisi_sales (persentase %)
+   Logika diambil dari laporan_komisi_sales.html (grup per sales, komisi = total*persen/100). 1
+*/
+function ymRange(ym){
+  const [y,m]=ym.split('-').map(Number);
+  const start=`${ym}-01`;
+  const end = `${ym}-${String(new Date(y,m,0).getDate()).padStart(2,'0')}`;
+  return {start,end};
+}
+function autoRekapFromSales(){
+  // sumber data sesuai laporan_komisi_sales.html
+  const memberList = JSON.parse(localStorage.getItem('memberList')||'[]');           /* 2 */
+  const pengaturan = JSON.parse(localStorage.getItem('pengaturan')||'{}');           /* 3 */
+  const persen = Number(pengaturan.komisi_sales||0);                                 /* 4 */
+  if(!persen){ alert('pengaturan.komisi_sales = 0. Set dulu persentasenya.'); return; }
+
+  const ym = monthYM(); const {start,end}=ymRange(ym);
+
+  // filter sesuai periode bulan yang dipilih
+  const data = memberList.filter(m => (!m.tanggal || (m.tanggal>=start && m.tanggal<=end)));
+
+  // grup per sales_nik
+  const group = new Map(); // nik -> {namaSales, total, jumlah}
+  data.forEach(m=>{
+    const nik = String(m.sales_nik||'').trim() || '-';
+    const namaSales = m.sales || 'Tanpa Sales';
+    const total = Number(m.totalBelanja||0);
+    const g = group.get(nik) || {namaSales, total:0, jumlah:0};
+    g.total += total; g.jumlah += 1;
+    group.set(nik, g);
+  });
+
+  // bentuk baris komisi dan upsert ke komisiKaryawan
+  const arr = J(KEY_KOMI,[]);
+  const tglPosting = end; // pakai tanggal akhir bulan
+  group.forEach((g, nik)=>{
+    if(nik==='-') return; // skip yang tidak punya NIK sales
+    const komisi = Math.round(g.total * (persen/100));
+    // cari nama di master; fallback ke namaSales dari laporan
+    const nama = (MASTER.find(x=>x.nik===nik)?.nama) || g.namaSales || '';
+    const ket  = `Auto ${persen}% dari total belanja Rp.${(g.total||0).toLocaleString('id-ID')} (${g.jumlah} transaksi)`;
+
+    // upsert unik berdasarkan (tglPosting, nik, ket contains "Auto ...")
+    const i = arr.findIndex(x=>x.tanggal===tglPosting && String(x.nik)===nik && (x.ket||'').startsWith('Auto '));
+    const rec = {tanggal: tglPosting, nik, nama, komisi, ket};
+    if(i>=0) arr[i]=rec; else arr.push(rec);
+  });
+
+  S(KEY_KOMI, arr);
+  render();
+  alert('Auto rekap komisi selesai dari Laporan Sales.');
+}
+
+/* ===== Header Cetak ===== */
+function formatSortLabel(){
+  const ym=monthYM();
+  const [y,m]=ym.split('-').map(Number);
+  const namaBulan=new Intl.DateTimeFormat('id-ID',{month:'long'}).format(new Date(y,m-1,1));
+  const q=(el('q').value||'').trim();
+  return `Periode ${namaBulan} ${y}${q?`; Filter: ${q}`:''}`;
+}
+function setupPrintHeader(){
+  const peng = J(KEY_PENG,{}) || {};
+  const logo = peng.brandLogoDataUrl || peng.logo || '';
+  const nama = peng.namaPerusahaan || peng.toko_nama || 'Nama Perusahaan';
+  const alamat = peng.alamat || peng.alamatPerusahaan || '';
+  const kontak = 'Telp/WA: '+(peng.telepon||peng.wa||'-');
+
+  el('logoPrint').src = logo;
+  el('namaPerusahaan').textContent = nama;
+  el('alamat').textContent = alamat;
+  el('kontak').textContent = kontak;
+
+  el('sortirLabel').textContent = '< '+formatSortLabel();
+  const now = new Date();
+  const tgl = new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  el('tanggalCetak').textContent = 'Tanggal Cetak: '+tgl;
+
+  el('judulCetak').textContent = 'Rekap Komisi Karyawan';
+}
+
+/* ===== Events & Boot ===== */
+el('btnSimpan').onclick=saveRow;
+el('btnBaru').onclick =()=>{ el('komisi').value=''; el('komisi').dataset.value='0'; el('ket').value=''; };
+el('btnRekap').onclick=render;
+el('btnAutoRekap').onclick=autoRekapFromSales;
+el('btnExportXLSX').onclick=exportXLSX;
+el('impXLSX').onchange=e=>{const f=e.target.files[0]; if(f) importXLSX(f);};
+el('q').oninput=render;
+document.querySelectorAll('.rupiah').forEach(bindRupiahInput);
+
+el('btnCetak').onclick=()=>{
+  setupPrintHeader();
+  window.print();
+};
+
+(function init(){
+  const now=new Date(); el('bulan').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  loadKaryawan(); render();
+})();
+</script>
+</body>
+</html>

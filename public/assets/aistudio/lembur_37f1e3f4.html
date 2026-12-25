@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lembur Karyawan — dataKaryawan (A4 Print-Ready)</title>
+<style>
+  :root{--bg:#fff;--fg:#0f172a;--muted:#6b7280;--line:#e5e7eb;--card:#ffffff}
+  *{box-sizing:border-box}
+  html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,-apple-system,"Segoe UI",Inter,Roboto}
+  .wrap{max-width:1100px;margin:0 auto;padding:16px}
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 8px 22px rgba(0,0,0,.05);padding:14px;margin:14px 0}
+  label{display:block;font-weight:600;margin-bottom:6px}
+  input,select,button{font:inherit}
+  input,select{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--fg)}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end}
+  .right{margin-left:auto}
+  .btn{padding:9px 12px;border:1px solid #222;border-radius:10px;background:#111;color:#fff;cursor:pointer}
+  .btn.ghost{background:#fff;color:#111}
+  .pill{padding:2px 8px;border:1px solid var(--line);border-radius:999px;font-size:12px;background:#fff}
+  table{width:100%;border-collapse:separate;border-spacing:0 10px}
+  thead th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);text-align:left;padding:0 10px}
+  tbody tr{background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 4px 10px rgba(0,0,0,.03)}
+  tbody td{padding:8px 10px;vertical-align:top}
+  .sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:8px}
+  .box{border:1px solid var(--line);border-radius:10px;padding:10px;background:#fafafa}
+  .val{font-weight:800}
+
+  /* ===== Header cetak ===== */
+  .print-header{display:none; margin:0 0 10px}
+  .print-header .logo{width:72px;height:auto;display:block;margin:0 auto 6px}
+  .print-header .nm{font-size:18px;font-weight:800;margin:0;text-align:center}
+  .print-header .sub{font-size:11px;line-height:1.35;text-align:center;margin-top:2px;color:#111}
+  .print-header .meta{font-size:10px;display:flex;justify-content:space-between;margin-top:6px;color:#111}
+  .judul-cetak{font-size:14px;font-weight:800;text-align:center;margin:8px 0 4px}
+
+  /* ===== PRINT MODE ===== */
+  @media print{
+    @page{ size:A4 portrait; margin:12mm }
+    /* sembunyikan semua kecuali header cetak + tabel */
+    body{ font-size:11px; color:#000 }
+    .no-print{ display:none !important }
+    .wrap, .panel{ box-shadow:none; border:none; padding:0; margin:0 }
+    .toolbar, .sum, .btn, .controls, .screen-only{ display:none !important }
+    .print-header{ display:block }
+    table{ width:100%; border-collapse:collapse; border-spacing:0 }
+    thead th, tbody td{ border:1px solid #000; padding:4px 6px; font-size:10.5px }
+    thead th{ background:#f3f3f3; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+    /* paksa 1 halaman: kecilkan jarak & hindari pemenggalan baris */
+    table, thead, tbody, tr, td, th{ page-break-inside:avoid }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <!-- ======== Kontrol layar (disembunyikan saat print) ======== -->
+  <div class="panel screen-only">
+    <div class="toolbar">
+      <div>
+        <label>Periode</label>
+        <input type="month" id="bulan">
+      </div>
+      <div>
+        <label>Filter</label>
+        <input id="q" placeholder="Cari NIK / Nama…">
+      </div>
+      <div class="right">
+        <label>&nbsp;</label>
+        <button class="btn" id="btnScan">Scan Absensi</button>
+        <button class="btn" id="btnRekap">Hitung</button>
+        <button class="btn ghost" id="btnCetak">Cetak / PDF</button>
+        <button class="btn ghost" id="btnExportXLSX">Export XLSX</button>
+        <label class="btn ghost">Import XLSX<input id="impXLSX" type="file" accept=".xlsx,.xls" style="display:none"></label>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== HEADER CETAK (hanya tampil saat print) ======== -->
+  <div class="print-header" id="printHeader">
+    <img class="logo" id="logoPrint" alt="Logo">
+    <h2 class="nm" id="namaPerusahaan">Nama Perusahaan</h2>
+    <div class="sub" id="alamat">Alamat perusahaan</div>
+    <div class="sub" id="kontak">Telp/WA: -</div>
+    <div class="meta">
+      <div id="sortirLabel">< Periode</div>
+      <div id="tanggalCetak">Tanggal Cetak: -</div>
+    </div>
+    <h3 class="judul-cetak" id="judulCetak">Rekap Lembur Karyawan</h3>
+  </div>
+
+  <!-- ======== TABEL (tampil layar & print) ======== -->
+  <div class="panel" id="printTableWrap">
+    <div style="overflow:auto">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Tanggal</th><th>NIK</th><th>Nama</th><th>Jam Lembur</th><th>Tarif/Jam</th><th>Jumlah (Rp)</th><th>Sumber</th>
+            <th class="no-print">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <div class="sum screen-only">
+      <div class="box"><div class="muted">Total Jam</div><div class="val" id="totJam">0</div></div>
+      <div class="box"><div class="muted">Total Rupiah</div><div class="val" id="totRp">Rp.0</div></div>
+      <div class="box"><div class="muted">Catatan</div><div class="val" id="note">Manual > Auto</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- SheetJS (untuk XLSX) -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<script>
+/* ===== Helpers ===== */
+const el=id=>document.getElementById(id);
+const J=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}};
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const toIDR=n=>'Rp.'+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(n||0));
+const fromIDR=s=>Number(String(s||'').replace(/[^\d-]/g,''))||0;
+const HOUR=3600*1000;
+
+/* ===== Keys ===== */
+const KEY_KARY = 'dataKaryawan';
+const KEY_ABS  = (iso)=>'absensi_'+iso; // per hari: { [nik]: {lembur_masuk,lembur_pulang, jam_pulang_normal? } }
+const KEY_OVT  = 'lemburKaryawan';      // store hasil final manual/override
+const KEY_PENG = 'pengaturanKaryawan';
+
+/* ===== State ===== */
+let TARIF = Number((J(KEY_PENG,{}).lemburPerJam)||0);
+let MASTER = [];
+let CACHE_ROWS = []; // data yang sedang ditampilkan (untuk export)
+
+/* ===== Rupiah input binder (untuk form inline bila ditambah nanti) ===== */
+function bindRupiahInput(input){
+  const sync=()=>{
+    const raw=fromIDR(input.value||input.dataset.value||'');
+    input.dataset.value=String(raw);
+    input.value= raw? toIDR(raw): '';
+  };
+  input.addEventListener('input', sync);
+  input.addEventListener('blur', sync);
+}
+
+/* ===== Load Master & Auto-scan Absensi ===== */
+function loadMaster(){
+  MASTER = (J(KEY_KARY,[])||[]).map(k=>({nik:String(k.nik||'').trim(), nama:k.nama||''}));
+}
+function dayRangeOfMonth(ym){ // 'YYYY-MM'
+  const [y,m]=ym.split('-').map(Number);
+  const days=new Date(y,m,0).getDate();
+  const arr=[]; for(let d=1; d<=days; d++){ arr.push(`${ym}-${String(d).padStart(2,'0')}`); }
+  return arr;
+}
+function diffHour(a,b){
+  const t1=Date.parse(a), t2=Date.parse(b);
+  if(isNaN(t1)||isNaN(t2)) return 0;
+  const h=(t2-t1)/HOUR; return h>0?h:0;
+}
+function round05(h){ return Math.round(h*2)/2; }
+
+function scanAbsensi(ym){
+  const days=dayRangeOfMonth(ym);
+  const out=[];
+  days.forEach(d=>{
+    const map = J(KEY_ABS(d), {})||{};
+    Object.keys(map).forEach(nik=>{
+      const rec = map[nik]||{};
+      const Lm = rec.lembur_masuk, Lp = rec.lembur_pulang;
+      let jam=0;
+      if(Lm && Lp){ jam = diffHour(Lm, Lp); }
+      else if(Lp && rec.jam_pulang_normal){ jam = diffHour(rec.jam_pulang_normal, Lp); }
+      if(jam>0){
+        const k = MASTER.find(x=>x.nik===nik);
+        const jam05 = round05(jam);
+        out.push({tanggal:d, nik, nama:k?.nama||'', jam:jam05, tarif:TARIF, jumlah: Math.round(jam05*TARIF), sumber:'auto'});
+      }
+    });
+  });
+  return out;
+}
+
+/* ===== Manual saved override ===== */
+function loadSaved(ym){
+  const all=J(KEY_OVT,[])||[];
+  return all.filter(r=>String(r.tanggal||'').startsWith(ym));
+}
+function upsertSaved(rows){ // replace/insert by (tanggal,nik)
+  const all=J(KEY_OVT,[])||[];
+  rows.forEach(r=>{
+    const i=all.findIndex(x=>x.tanggal===r.tanggal && String(x.nik)===String(r.nik));
+    if(i>=0) all[i]=r; else all.push(r);
+  });
+  S(KEY_OVT, all);
+}
+
+/* ===== Render ===== */
+function currentYM(){ return el('bulan').value || new Date().toISOString().slice(0,7); }
+function formatSortLabel(){
+  const ym=currentYM();
+  const [y,m]=ym.split('-').map(Number);
+  const namaBulan=new Intl.DateTimeFormat('id-ID',{month:'long'}).format(new Date(y,m-1,1));
+  const q=(el('q').value||'').trim();
+  return `Periode ${namaBulan} ${y}${q?`; Filter: ${q}`:''}`;
+}
+function setupPrintHeader(){
+  // pengaturan
+  const peng = J(KEY_PENG,{}) || {};
+  const logo = peng.brandLogoDataUrl || peng.logo || '';
+  const nama = peng.namaPerusahaan || peng.toko_nama || 'Nama Perusahaan';
+  const alamat = peng.alamat || peng.alamatPerusahaan || '';
+  const kontak = 'Telp/WA: '+(peng.telepon||peng.wa||'-');
+
+  el('logoPrint').src = logo;
+  el('namaPerusahaan').textContent = nama;
+  el('alamat').textContent = alamat;
+  el('kontak').textContent = kontak;
+
+  // meta kiri/kanan
+  el('sortirLabel').textContent = '< '+formatSortLabel();
+  const now = new Date();
+  const tgl = new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(now);
+  el('tanggalCetak').textContent = 'Tanggal Cetak: '+tgl;
+
+  // judul tengah
+  el('judulCetak').textContent = 'Rekap Lembur Karyawan';
+}
+
+function render(){
+  const ym=currentYM();
+  const q=(el('q').value||'').toLowerCase().trim();
+
+  const auto = scanAbsensi(ym);
+  const manual = loadSaved(ym);
+  const key = (r)=>r.tanggal+'|'+r.nik;
+  const map = new Map(auto.map(r=>[key(r),r]));
+  manual.forEach(r=>map.set(key(r), r)); // manual override > auto
+
+  const rows=[...map.values()]
+    .filter(r=>{
+      const hay=(r.nik+' '+(r.nama||'')).toLowerCase();
+      return q? hay.includes(q): true;
+    })
+    .sort((a,b)=>String(a.tanggal).localeCompare(String(b.tanggal)) || String(a.nik).localeCompare(String(b.nik)));
+
+  CACHE_ROWS = rows.slice(); // untuk export
+
+  const tb=el('rows'); tb.innerHTML='';
+  let tJam=0, tRp=0;
+
+  rows.forEach((r,idx)=>{
+    tJam += Number(r.jam||0); tRp += Number(r.jumlah||0);
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${r.tanggal}</td>
+      <td>${r.nik}</td>
+      <td>${r.nama||''}</td>
+      <td>${r.jam||0}</td>
+      <td>${toIDR(r.tarif||0)}</td>
+      <td><b>${toIDR(r.jumlah||0)}</b></td>
+      <td><span class="pill">${(r.sumber||'auto').toUpperCase()}</span></td>
+      <td class="no-print"><button class="btn ghost" data-edit="${idx}">Edit Jam/Tarif</button></td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  el('totJam').textContent = String(Math.round(tJam*100)/100);
+  el('totRp').textContent  = toIDR(tRp);
+
+  // bind edit (popup sederhana via prompt)
+  tb.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.onclick=()=>{
+      const i=+btn.dataset.edit; const row=CACHE_ROWS[i];
+      const jam = prompt('Jam lembur (0.5 kelipatan):', row.jam||0);
+      if(jam===null) return;
+      const tarifStr = prompt('Tarif per jam (angka saja):', row.tarif||TARIF||0);
+      if(tarifStr===null) return;
+      const jv = Math.max(0, round05(Number(jam)||0));
+      const tv = Math.max(0, Number(String(tarifStr).replace(/[^\d-]/g,''))||0);
+      const rec = {...row, jam:jv, tarif:tv, jumlah: Math.round(jv*tv), sumber:'manual'};
+      upsertSaved([rec]); render();
+    };
+  });
+}
+
+/* ===== Export / Import XLSX ===== */
+function exportXLSX(){
+  const ym=currentYM();
+  const data = CACHE_ROWS.map(r=>({
+    tanggal:r.tanggal, nik:r.nik, nama:r.nama||'', jam:r.jam||0, tarif:r.tarif||0, jumlah:r.jumlah||0, sumber:r.sumber||''
+  }));
+  const ws=XLSX.utils.json_to_sheet(data);
+  const wb=XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb,ws,'Lembur');
+  XLSX.writeFile(wb, `lembur_${ym}.xlsx`);
+}
+function importXLSX(file){
+  const reader=new FileReader();
+  reader.onload=e=>{
+    const wb=XLSX.read(e.target.result,{type:'binary'});
+    const ws=wb.Sheets[wb.SheetNames[0]];
+    const rows=XLSX.utils.sheet_to_json(ws);
+    const norm=rows.map(r=>({
+      tanggal:r.tanggal, nik:String(r.nik), nama:r.nama||'',
+      jam:Number(r.jam||0), tarif:Number(r.tarif||0), jumlah:Number(r.jumlah|| (Number(r.jam||0)*Number(r.tarif||0))),
+      sumber:'manual'
+    }));
+    upsertSaved(norm); render(); alert('Import lembur selesai.');
+  };
+  reader.readAsBinaryString(file);
+}
+
+/* ===== Events & Boot ===== */
+el('btnScan').onclick = ()=>{ loadMaster(); render(); };
+el('btnRekap').onclick= render;
+el('q').oninput       = render;
+el('btnExportXLSX').onclick = exportXLSX;
+el('impXLSX').onchange = e=>{ const f=e.target.files[0]; if(f) importXLSX(f); };
+el('btnCetak').onclick = ()=>{
+  setupPrintHeader(); // isi logo/nama/alamat/sortir/tanggal/judul
+  window.print();
+};
+
+(function init(){
+  const now=new Date(); el('bulan').value=`${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  // sync tarif bila ada update pengaturan
+  const peng=J(KEY_PENG,{});
+  TARIF = Number(peng.lemburPerJam||0);
+  loadMaster(); render();
+})();
+</script>
+</body>
+</html>

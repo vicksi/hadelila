@@ -1,0 +1,2187 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Pesanan & Kartu Sablon</title>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
+
+  <style>
+    :root{
+      --bg:#001630;
+      --bg-soft:#002244;
+      --fg:#ffffff;
+      --fg-soft:#b0c4de;
+      --accent:#38bdf8;
+      --accent-soft:rgba(56,189,248,0.18);
+      --accent-alt:#22c55e;
+      --border:#003152;
+      --danger:#f97316;
+      --radius:14px;
+      --radius-sm:10px;
+      --shadow-soft:0 14px 40px rgba(0,0,0,0.55);
+      --shadow-soft-sm:0 6px 20px rgba(0,0,0,0.40);
+      --font:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+      --mono:SFMono-Regular,Menlo,Consolas,monospace;
+      --fs-base:13px;
+      --card-fs:1;
+      --transition-fast:0.18s ease-out;
+    }
+    [data-theme="light"]{
+      --bg:#e6f0ff;
+      --bg-soft:#ffffff;
+      --fg:#001630;
+      --fg-soft:#5b6ea6;
+      --accent:#2563eb;
+      --accent-soft:rgba(37,99,235,0.10);
+      --accent-alt:#16a34a;
+      --border:#c7d2fe;
+      --danger:#f97316;
+      --shadow-soft:0 10px 30px rgba(15,23,42,0.06);
+      --shadow-soft-sm:0 4px 16px rgba(15,23,42,0.05);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      padding:14px;
+      background:var(--bg);
+      color:var(--fg);
+      font:var(--fs-base)/1.5 var(--font);
+      -webkit-font-smoothing:antialiased;
+      transition:background var(--transition-fast),color var(--transition-fast);
+    }
+
+    .topbar{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:10px;
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:8px;
+      padding:6px 10px 6px 6px;
+      background:var(--bg-soft);
+      border-radius:999px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow-soft-sm);
+      cursor:pointer;
+      transition:all var(--transition-fast);
+    }
+    .brand:hover{
+      box-shadow:var(--shadow-soft);
+      border-color:var(--accent-soft);
+      transform:translateY(-1px);
+    }
+    .brand-logo{
+      width:32px;
+      height:32px;
+      border-radius:999px;
+      background:linear-gradient(135deg,var(--accent),var(--accent-alt));
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#fff;
+      font-weight:800;
+      font-size:15px;
+      box-shadow:0 4px 10px rgba(0,0,0,0.25);
+      overflow:hidden;
+      background-size:cover;
+      background-position:center;
+    }
+    .brand-text{display:flex;flex-direction:column;gap:0;}
+    .brand-title{
+      font-weight:800;
+      font-size:14px;
+      letter-spacing:0.04em;
+      text-transform:uppercase;
+    }
+    .brand-sub{
+      font-size:10px;
+      color:var(--fg-soft);
+    }
+
+    .actions,.filters-row{
+      display:flex;
+      flex-wrap:wrap;
+      align-items:center;
+      gap:6px;
+    }
+
+    .btn{
+      border:none;
+      border-radius:999px;
+      padding:7px 11px;
+      font-size:11px;
+      font-weight:600;
+      background:var(--bg-soft);
+      color:var(--fg-soft);
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      cursor:pointer;
+      box-shadow:var(--shadow-soft-sm);
+      transition:all var(--transition-fast);
+    }
+    .btn span.icon{font-size:13px;display:inline-flex;align-items:center;justify-content:center;}
+    .btn.primary{background:var(--accent);color:#ffffff;}
+    .btn.success{background:var(--accent-alt);color:var(--fg);}
+    .btn.ghost{background:transparent;border:1px solid var(--border);box-shadow:none;color:var(--fg-soft);}
+    .btn.danger{background:var(--danger);color:var(--fg);}
+    .btn:hover{
+      transform:translateY(-1px);
+      box-shadow:var(--shadow-soft);
+      color:var(--fg);
+      border-color:var(--accent-soft);
+    }
+    .btn.primary:hover{background:linear-gradient(135deg,var(--accent),#4f46e5);}
+    .btn.success:hover{background:linear-gradient(135deg,var(--accent-alt),#16a34a);}
+
+    .chip-label{
+      padding:3px 8px;
+      border-radius:999px;
+      font-size:9px;
+      background:var(--accent-soft);
+      color:var(--accent);
+    }
+
+    .theme-toggle{
+      width:28px;
+      height:28px;
+      border-radius:999px;
+      padding:0;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      font-size:15px;
+      background:var(--bg-soft);
+      color:var(--accent);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow-soft-sm);
+    }
+
+    .filters-wrap{
+      margin-bottom:8px;
+      background:var(--bg-soft);
+      border-radius:var(--radius);
+      padding:8px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow-soft-sm);
+    }
+    .filters-row .field-label{
+      font-size:9px;
+      color:var(--fg-soft);
+    }
+    input,select,textarea{
+      background:var(--bg);
+      border-radius:var(--radius-sm);
+      border:1px solid var(--border);
+      padding:6px 9px;
+      color:var(--fg);
+      font:inherit;
+      font-size:10px;
+      outline:none;
+      min-height:26px;
+      transition:border var(--transition-fast),background var(--transition-fast),box-shadow var(--transition-fast),color var(--transition-fast);
+    }
+    [data-theme="light"] input,
+    [data-theme="light"] select,
+    [data-theme="light"] textarea{
+      background:#ffffff;
+      color:var(--fg);
+    }
+    input::placeholder,textarea::placeholder{color:var(--fg-soft);}
+    input:focus,select:focus,textarea:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px var(--accent-soft);
+    }
+    .field-inline{display:flex;flex-direction:column;gap:1px;}
+
+    .panel{
+      background:var(--bg-soft);
+      border-radius:var(--radius);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow-soft);
+      padding:6px;
+    }
+    .tablewrap{
+      overflow:auto;
+      border-radius:var(--radius-sm);
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:9px;
+    }
+    th,td{
+      border:1px solid var(--border);
+      padding:4px 5px;
+      vertical-align:middle;
+    }
+    thead th{
+      background:rgba(148,163,253,0.06);
+      font-weight:700;
+      color:var(--fg-soft);
+      text-transform:uppercase;
+      font-size:8px;
+    }
+    tbody tr:nth-child(even) td{background:rgba(0,0,0,0.12);}
+    [data-theme="light"] tbody tr:nth-child(even) td{background:#f9fafb;}
+    tbody tr:hover td{background:rgba(56,189,248,0.10);}
+    .num{text-align:right}
+    .status-badge{
+      display:inline-flex;
+      padding:1px 5px;
+      border-radius:999px;
+      font-size:7px;
+      align-items:center;
+      gap:3px;
+      background:rgba(148,163,253,0.12);
+      color:#a5b4fc;
+      font-weight:600;
+    }
+    .status-ML{background:rgba(148,163,253,0.18);color:#c7d2fe;}
+    .status-AD{background:rgba(56,189,248,0.16);color:#7dd3fc;}
+    .status-SD{background:rgba(96,165,250,0.18);color:#bfdbfe;}
+    .status-AC{background:rgba(34,197,94,0.16);color:#bbf7d0;}
+    .status-SDC{background:rgba(132,204,22,0.16);color:#d9f99d;}
+    .status-PAK{background:rgba(245,158,11,0.16);color:#fed7aa;}
+    .status-KRM{background:rgba(249,115,22,0.16);color:#fed7aa;}
+    .status-SLS{background:rgba(22,163,74,0.2);color:#bbf7d0;}
+    td.imgcell{text-align:center;}
+    td.imgcell img{
+      max-height:34px;
+      border-radius:6px;
+      border:1px solid var(--border);
+      cursor:pointer;
+    }
+    .sla-warn td{background:rgba(250,204,21,0.06)!important;}
+    .sla-danger td{background:rgba(248,113,113,0.08)!important;}
+
+    .mini-select{
+      padding:2px 3px;
+      font-size:8px;
+      border-radius:7px;
+      border:1px solid var(--border);
+      background:transparent;
+      color:var(--fg-soft);
+    }
+
+    .modal{
+      position:fixed;
+      inset:0;
+      background:rgba(0,0,0,0.65);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:10px;
+      z-index:80;
+      backdrop-filter:blur(4px);
+    }
+    .modal[aria-hidden="false"]{display:flex;}
+    .modal-ctr{
+      width:100%;
+      max-width:98%;
+      max-height:80vh;
+      overflow:auto;
+      background:var(--bg-soft);
+      border-radius:18px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow-soft);
+      padding:10px;
+      position:relative;
+    }
+    .modal-ctr.wide{max-width:1100px;}
+    .modal-head{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding-bottom:4px;
+      border-bottom:1px solid var(--border);
+      position:sticky;
+      top:0;
+      background:var(--bg-soft);
+      z-index:2;
+    }
+    .modal-title{
+      font-weight:700;
+      font-size:13px;
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .modal-close{
+      border:none;
+      background:transparent;
+      color:var(--fg-soft);
+      font-size:18px;
+      cursor:pointer;
+    }
+    .fieldset{
+      border:1px dashed var(--border);
+      border-radius:var(--radius-sm);
+      padding:8px;
+      margin:6px 0;
+    }
+    .fieldset legend{
+      padding:0 6px;
+      font-size:9px;
+      color:var(--fg-soft);
+    }
+    .grid-2{display:grid;grid-template-columns:1fr 1fr;gap:6px;}
+    .grid-3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;}
+    .grid-4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;}
+    @media(max-width:768px){
+      .grid-2,.grid-3,.grid-4{grid-template-columns:1fr;}
+      .modal-ctr{max-width:100%;border-radius:16px;}
+    }
+    .posrel{position:relative;}
+    .suggest{
+      position:absolute;
+      left:0;right:0;top:100%;
+      margin-top:3px;
+      background:var(--bg-soft);
+      border-radius:var(--radius-sm);
+      border:1px solid var(--border);
+      box-shadow:var(--shadow-soft-sm);
+      max-height:220px;
+      overflow:auto;
+      display:none;
+      z-index:20;
+    }
+    .suggest.show{display:block;}
+    .suggest .item{
+      padding:5px 7px;
+      border-bottom:1px solid var(--border);
+      cursor:pointer;
+      font-size:9px;
+      display:flex;
+      flex-direction:column;
+      gap:1px;
+    }
+    .suggest .item:last-child{border-bottom:none;}
+    .suggest .item:hover{background:var(--accent-soft);}
+    .suggest .sku{
+      font-family:var(--mono);
+      font-weight:700;
+      color:var(--accent);
+    }
+    .mini-hint{
+      display:block;
+      font-size:8px;
+      color:var(--fg-soft);
+      margin-top:2px;
+    }
+    textarea{resize:vertical;min-height:50px;}
+
+    .form-actions{
+      display:flex;
+      flex-wrap:wrap;
+      justify-content:flex-end;
+      gap:6px;
+      margin-top:4px;
+    }
+
+    #viewCards{display:none;}
+
+    .cards-toolbar{
+      display:flex;
+      flex-wrap:wrap;
+      gap:6px;
+      align-items:center;
+      margin-bottom:6px;
+      font-size:9px;
+    }
+    .cards-toolbar select,
+    .cards-toolbar input{
+      font-size:8px;
+      padding:4px 6px;
+      min-height:22px;
+    }
+    .cards-toolbar .label{
+      font-size:8px;
+      color:var(--fg-soft);
+    }
+
+    .cards-wrap{display:block;margin-top:4px;}
+
+    .kartu-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fill,minmax(260px,1fr));
+      gap:8px;
+      margin-bottom:8px;
+      font-size:calc(9px * var(--card-fs));
+    }
+    .kartu{
+      background:var(--bg);
+      border-radius:12px;
+      border:1px solid var(--border);
+      box-shadow:var(--shadow-soft-sm);
+      padding:6px;
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+      position:relative;
+      overflow:hidden;
+    }
+    [data-theme="light"] .kartu{
+      background:#ffffff;
+      color:var(--fg);
+    }
+    .kartu-header{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-start;
+      gap:4px;
+    }
+    .kartu-title{
+      font-weight:700;
+      font-size:calc(9px * var(--card-fs));
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:.04em;
+    }
+    .kartu-sub{
+      font-size:calc(8px * var(--card-fs));
+      color:var(--fg-soft);
+    }
+    .kartu-badge{
+      font-size:calc(7px * var(--card-fs));
+      padding:1px 5px;
+      border-radius:999px;
+      background:var(--accent-soft);
+      color:var(--accent);
+      display:inline-flex;
+      align-items:center;
+      gap:3px;
+    }
+
+    /* tabel di dalam kartu */
+    .kartu-table{
+      width:100%;
+      border-collapse:collapse;
+      margin-top:3px;
+      font-size:calc(7.2px * var(--card-fs));
+      table-layout:auto;
+    }
+    .kartu-table th,
+    .kartu-table td{
+      border:0.4px solid var(--border);
+      padding:2px 3px;
+      vertical-align:middle;
+      word-wrap:break-word;
+      word-break:break-word;
+    }
+    .kartu-table th{
+      background:rgba(148,163,253,0.12);
+      text-transform:uppercase;
+      font-weight:700;
+      font-size:calc(6.8px * var(--card-fs));
+    }
+    .kartu-table img{
+      width:24px;
+      height:24px;
+      object-fit:cover;
+      border-radius:3px;
+      border:0.4px solid var(--border);
+    }
+
+    .kartu-ft{
+      display:flex;
+      justify-content:space-between;
+      align-items:flex-end;
+      gap:4px;
+      margin-top:3px;
+      font-size:calc(7px * var(--card-fs));
+      color:var(--fg-soft);
+    }
+    .kartu-ft-left{
+      flex:1;
+      text-align:left;
+    }
+    .kartu-ft-center{
+      flex:0 0 auto;
+      text-align:center;
+      font-weight:700;
+      font-size:calc(7px * var(--card-fs));
+      color:var(--accent);
+      padding:0 4px;
+    }
+    .kartu-sign{
+      flex:1;
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:2px;
+      margin-top:0;
+      font-size:calc(6.5px * var(--card-fs));
+    }
+    .kartu-sign-col{
+      border-top:1px solid var(--border);
+      text-align:center;
+      padding-top:2px;
+    }
+
+    .kartu-mini{
+      padding:4px;
+      border-radius:8px;
+      font-size:calc(7.3px * var(--card-fs));
+    }
+
+    .print-header{
+      display:none;
+      flex-direction:column;
+      align-items:center;
+      text-align:center;
+      gap:2px;
+      margin-bottom:6px;
+    }
+    .print-header .ph-name{
+      font-weight:800;
+      font-size:14px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    .print-header .ph-line{
+      font-size:9px;
+    }
+
+    /* PRINT */
+    @media print{
+      @page{
+        margin:10mm;
+      }
+
+      body{
+        padding:0;
+        background:#ffffff;
+        color:#000000;
+        -webkit-print-color-adjust:exact;
+        print-color-adjust:exact;
+      }
+
+      .topbar,
+      .filters-wrap,
+      .modal,
+      .theme-toggle,
+      .cards-toolbar{
+        display:none!important;
+      }
+
+      .panel{
+        box-shadow:none;
+        border:none;
+        padding:0;
+        background:#ffffff;
+      }
+
+      #viewTable{display:block;}
+      #viewCards{display:block;}
+
+      /* TABLE MODE: semua kolom kecuali centang dan aksi */
+      body.table-mode #printHeader{
+        display:flex!important;
+      }
+      body.table-mode #viewTable{
+        display:block!important;
+      }
+      body.table-mode #viewCards{
+        display:none!important;
+      }
+      body.table-mode #tblPesanan th:nth-child(1),
+      body.table-mode #tblPesanan td:nth-child(1),
+      body.table-mode #tblPesanan th:last-child,
+      body.table-mode #tblPesanan td:last-child{
+        display:none!important;
+      }
+
+      /* KARTU MODE: hanya kartu, 3x3, penuh berwarna */
+      body.cards-mode #printHeader{
+        display:none!important;
+      }
+      body.cards-mode #viewTable{
+        display:none!important;
+      }
+      body.cards-mode #viewCards{
+        display:block!important;
+      }
+
+      body.cards-mode .kartu-grid{
+        grid-template-columns:repeat(3,1fr);
+        gap:3mm;
+      }
+      body.cards-mode .kartu,
+      body.cards-mode .kartu-mini{
+        box-shadow:none;
+        border:0.3pt solid #000;
+        border-radius:3px;
+        background:#ffffff;
+        color:#000000;
+        padding:3mm;
+        min-height:8.5cm;
+        /* tanpa max-height supaya seluruh td tampil */
+        page-break-inside:avoid;
+        break-inside:avoid;
+      }
+      body.cards-mode .kartu-grid > *:nth-child(9n+1):not(:first-child){
+        break-before:page;
+      }
+
+      body.cards-mode .kartu-table th,
+      body.cards-mode .kartu-table td{
+        border:0.3pt solid #000;
+      }
+
+      .kartu-sign-col{
+        border-top:0.3pt solid #000;
+      }
+    }
+  </style>
+</head>
+<body class="table-mode">
+  <div class="topbar">
+    <button class="brand" id="brandBtn" type="button">
+      <div class="brand-logo" id="brandLogoMain">SB</div>
+      <div class="brand-text">
+        <div class="brand-title">Sablon Center</div>
+        <div class="brand-sub">Pesanan &amp; Kartu Produksi</div>
+      </div>
+    </button>
+
+    <div class="actions">
+      <button class="btn" id="btnKartuAll" type="button">
+        <span class="icon">📇</span><span>Kartu (Semua)</span>
+      </button>
+      <button class="btn" id="btnKartuChecked" type="button">
+        <span class="icon">🎴</span><span>Kartu (Centang)</span>
+      </button>
+      <button class="btn" id="exportPesanan" type="button">
+        <span class="icon">⬇️</span><span>Export XLSX</span>
+      </button>
+      <label class="btn">
+        <span class="icon">⬆️</span><span>Import XLSX</span>
+        <input type="file" id="importPesanan" accept=".xlsx,.xls" hidden>
+      </label>
+      <button class="btn" id="btnPrintTable" type="button">
+        <span class="icon">🖨️</span><span>Print Tabel</span>
+      </button>
+      <button class="btn primary" id="btnNew" type="button">
+        <span class="icon">＋</span><span>Pesanan Baru</span>
+      </button>
+      <button class="btn theme-toggle" id="btnTheme" type="button" title="Light/Dark">
+        <span class="icon" id="iconTheme">🌙</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- HEADER PRINT TABEL -->
+  <div id="printHeader" class="print-header">
+    <div class="brand-logo" id="brandLogoPrint">SB</div>
+    <div class="ph-name" id="printNama">Hade Indonesia</div>
+    <div class="ph-line" id="printAlamat"></div>
+    <div class="ph-line" id="printWa"></div>
+  </div>
+
+  <!-- FILTER / SORT -->
+  <div class="filters-wrap">
+    <div class="filters-row">
+      <div class="field-inline">
+        <div class="field-label">Cari Invoice / PO</div>
+        <input type="search" id="qSearch" placeholder="Ketik nomor invoice atau no.">
+      </div>
+      <div class="field-inline">
+        <div class="field-label">Filter Status</div>
+        <select id="fStatus">
+          <option value="">Semua</option>
+          <option value="ML">ML - Menunggu logo</option>
+          <option value="AD">AD - Antrian design</option>
+          <option value="SD">SD - Sedang di design</option>
+          <option value="AC">AC - Antrian cetak</option>
+          <option value="SDC">SDC - Sedang di cetak</option>
+          <option value="PAK">PAK - Packing</option>
+          <option value="KRM">KRM - Pengiriman</option>
+          <option value="SLS">SLS - Selesai</option>
+        </select>
+      </div>
+      <div class="field-inline">
+        <div class="field-label">Urut Status</div>
+        <select id="sortStatus">
+          <option value="">Default</option>
+          <option value="asc">A-Z</option>
+          <option value="flow">Flow Proses</option>
+        </select>
+      </div>
+      <div class="field-inline">
+        <div class="field-label">Dari tanggal</div>
+        <input type="date" id="fFrom">
+      </div>
+      <div class="field-inline">
+        <div class="field-label">Sampai</div>
+        <input type="date" id="fTo">
+      </div>
+      <div class="field-inline">
+        <div class="field-label">Filter cepat</div>
+        <div class="actions">
+          <button class="btn ghost" id="btnToday" type="button">Hari ini</button>
+          <button class="btn ghost" id="btnWeek" type="button">Minggu</button>
+          <button class="btn ghost" id="btnMonth" type="button">Bulan</button>
+          <button class="btn ghost" id="btnResetFilter" type="button">Reset</button>
+        </div>
+      </div>
+      <div class="field-inline">
+        <div class="field-label">Edit by Invoice / PO</div>
+        <div class="actions">
+          <input type="text" id="editKey" placeholder="Masukkan nomor">
+          <button class="btn" id="btnEditKey" type="button">
+            <span class="icon">✏️</span><span>Edit</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TABEL PESANAN -->
+  <div class="panel" id="viewTable">
+    <div class="tablewrap">
+      <table id="tblPesanan">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="chkAll"></th>
+            <th>TANGGAL</th>
+            <th>BATAS KIRIM</th>
+            <th>SUMBER</th>
+            <th>NAMA</th>
+            <th>NO. PRE ORDER</th>
+            <th>INVOICE</th>
+            <th>GAMBAR</th>
+            <th>MODEL</th>
+            <th>UKURAN</th>
+            <th>WARNA TAS</th>
+            <th>WARNA TINTA</th>
+            <th>GRAMASI</th>
+            <th>SKU</th>
+            <th class="num">SISI</th>
+            <th class="num">WARNA</th>
+            <th class="num">QTY</th>
+            <th class="num">HARGA/PCS</th>
+            <th class="num">SUBTOTAL</th>
+            <th>STATUS</th>
+            <th>KETERANGAN</th>
+            <th>AKSI</th>
+          </tr>
+        </thead>
+        <tbody id="tbodyPesanan"></tbody>
+        <tfoot>
+          <tr>
+            <th colspan="16" class="num">Total</th>
+            <th class="num" id="totPcs">0</th>
+            <th></th>
+            <th class="num" id="totRp">Rp.0</th>
+            <th colspan="3"></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </div>
+
+  <!-- KARTU PRODUKSI (PER INVOICE/PO, TABEL BATCH) -->
+  <div class="panel" id="viewCards">
+    <div class="cards-toolbar">
+      <span class="chip-label">Mode Kartu Produksi</span>
+
+      <span class="label">Group:</span>
+      <select id="cardGroupMode">
+        <option value="invoice">Per Invoice</option>
+        <option value="po">Per No. Pre Order</option>
+      </select>
+
+      <span class="label">Status:</span>
+      <select id="cardStatus">
+        <option value="">Semua</option>
+        <option value="ML">ML</option>
+        <option value="AD">AD</option>
+        <option value="SD">SD</option>
+        <option value="AC">AC</option>
+        <option value="SDC">SDC</option>
+        <option value="PAK">PAK</option>
+        <option value="KRM">KRM</option>
+        <option value="SLS">SLS</option>
+      </select>
+
+      <span class="label">Split:</span>
+      <select id="cardSplit">
+        <option value="2">2 baris</option>
+        <option value="3">3 baris</option>
+        <option value="4" selected>4 baris</option>
+        <option value="5">5 baris</option>
+      </select>
+
+      <span class="label">Copy:</span>
+      <select id="cardCopy">
+        <option value="1" selected>1x</option>
+        <option value="2">2x</option>
+        <option value="3">3x</option>
+      </select>
+
+      <span class="label">Font:</span>
+      <select id="cardFont">
+        <option value="1">100%</option>
+        <option value="0.9">90%</option>
+        <option value="0.8">80%</option>
+      </select>
+
+      <input type="text" id="cardKeyInput" placeholder="Nomor Invoice / PO (Enter)" style="min-width:160px">
+
+      <button class="btn" id="btnCardFromChecked" type="button">
+        <span class="icon">☑️</span><span>Dari Centang</span>
+      </button>
+      <button class="btn" id="btnCardAll" type="button">
+        <span class="icon">📚</span><span>Semua</span>
+      </button>
+      <button class="btn primary" id="btnCardPrint" type="button">
+        <span class="icon">🖨️</span><span>Print Kartu</span>
+      </button>
+      <button class="btn ghost" id="btnBackTable" type="button">
+        <span class="icon">⬅️</span><span>Kembali Tabel</span>
+      </button>
+    </div>
+
+    <div class="cards-wrap">
+      <div id="cardsDoc" class="kartu-grid"></div>
+    </div>
+  </div>
+
+  <!-- MODAL FORM -->
+  <div class="modal" id="modalForm" aria-hidden="true">
+    <div class="modal-ctr">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>📝</span><span>Form Pesanan Sablon</span>
+        </div>
+        <button class="modal-close" id="btnCloseModal" type="button">×</button>
+      </div>
+
+      <form id="formSablon">
+        <div class="grid-2" style="margin-top:6px;">
+          <div class="field-inline">
+            <div class="field-label">Tanggal</div>
+            <input data-field="tanggal" type="date">
+          </div>
+          <div class="field-inline">
+            <div class="field-label">Batas Kirim</div>
+            <input data-field="batas_kirim" type="date">
+          </div>
+        </div>
+
+        <div class="grid-3">
+          <div class="field-inline">
+            <div class="field-label">Sumber</div>
+            <select data-field="sumber" id="fieldSumber">
+              <option>Offline</option>
+              <option>Shopee</option>
+              <option>Tokopedia</option>
+              <option>Lazada</option>
+              <option>TikTok</option>
+              <option>Blibli</option>
+            </select>
+            <input type="hidden" data-field="sumber_nama" id="fieldSumberNama">
+            <div id="sumberPreview" class="mini-hint" style="display:none"></div>
+          </div>
+          <div class="field-inline">
+            <div class="field-label">Nama Pelanggan</div>
+            <input data-field="nama" type="text" placeholder="Nama pelanggan">
+          </div>
+          <div class="field-inline">
+            <div class="field-label">Invoice</div>
+            <input data-field="invoice" type="text" placeholder="Otomatis jika kosong">
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="field-inline">
+            <div class="field-label">No. Pre Order</div>
+            <input data-field="no_preorder" type="text" placeholder="Otomatis jika kosong">
+          </div>
+          <div class="field-inline">
+            <div class="field-label">Status</div>
+            <select data-field="status">
+              <option value="ML">Menunggu logo (ML)</option>
+              <option value="AD">Antrian design (AD)</option>
+              <option value="SD">Sedang di Design (SD)</option>
+              <option value="AC">Antrian cetak (AC)</option>
+              <option value="SDC">Sedang di cetak (SDC)</option>
+              <option value="PAK">Packing (PAK)</option>
+              <option value="KRM">Pengiriman (KRM)</option>
+              <option value="SLS">Selesai (SLS)</option>
+            </select>
+          </div>
+        </div>
+
+        <fieldset class="fieldset">
+          <legend>Item Batch</legend>
+
+          <div class="grid-3">
+            <div class="field-inline posrel">
+              <div class="field-label">Cari / Ketik SKU</div>
+              <input id="skuSearch" type="text" placeholder="Cth: HLS20-HITAM" autocomplete="off">
+              <div id="skuSuggest" class="suggest"></div>
+            </div>
+            <div class="field-inline">
+              <div class="field-label">SKU</div>
+              <input id="fSKU" type="text" placeholder="HLS20-HITAM">
+            </div>
+            <div class="field-inline">
+              <div class="field-label">Gramasi (GSM)</div>
+              <input id="fGramasi" type="text" placeholder="65 / 75">
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field-inline">
+              <div class="field-label">Model</div>
+              <input id="fModel" type="text" placeholder="HLS">
+            </div>
+            <div class="field-inline">
+              <div class="field-label">Ukuran</div>
+              <input id="fUkuran" type="text" placeholder="20x26x10 cm">
+            </div>
+            <div class="field-inline">
+              <div class="field-label">Warna Tas</div>
+              <input id="fWarnaTas" type="text" placeholder="HITAM">
+            </div>
+            <div class="field-inline">
+              <div class="field-label">Jumlah (pcs)</div>
+              <input id="fQty" type="number" min="1" value="1">
+            </div>
+          </div>
+
+          <div class="grid-4">
+            <div class="field-inline">
+              <div class="field-label">Jumlah Sisi (S)</div>
+              <input id="fSisi" type="number" min="1" value="1">
+            </div>
+            <div class="field-inline">
+              <div class="field-label">Warna Tinta</div>
+              <div id="palette" style="max-height:96px;overflow:auto;border-radius:8px;border:1px solid var(--border);padding:4px;"></div>
+            </div>
+            <div class="field-inline">
+              <div class="field-label">Harga (pcs)</div>
+              <input id="fHarga" type="text" placeholder="Rp.1.000">
+              <span id="hargaHint" class="mini-hint">Harga otomatis dari pricelist bila kosong.</span>
+            </div>
+            <div class="field-inline">
+              <div class="field-label">Gambar Batch</div>
+              <div style="display:flex;gap:4px;">
+                <input id="fImgFile" type="file" accept="image/*">
+                <input id="fImgUrl" type="url" placeholder="URL gambar (opsional)">
+              </div>
+              <span class="mini-hint">Otomatis konversi ke WebP untuk kartu produksi.</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn success" id="btnAddBatch">
+              <span class="icon">➕</span><span>Tambah Batch</span>
+            </button>
+          </div>
+
+          <div class="tablewrap" style="margin-top:4px;">
+            <table id="tblBatch">
+              <thead>
+                <tr>
+                  <th>Gambar</th>
+                  <th>Model</th>
+                  <th>Ukuran</th>
+                  <th>Warna Tas</th>
+                  <th>Warna Tinta</th>
+                  <th>Gramasi</th>
+                  <th>SKU</th>
+                  <th class="num">Sisi</th>
+                  <th class="num">Warna</th>
+                  <th class="num">Qty</th>
+                  <th class="num">Harga/pcs</th>
+                  <th class="num">Subtotal</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBatch"></tbody>
+            </table>
+          </div>
+
+          <div class="form-actions">
+            <label class="btn">
+              <span class="icon">⬆️</span><span>Import Form/Batch</span>
+              <input id="importFormBatch" type="file" accept=".xlsx,.xls" hidden>
+            </label>
+            <button type="button" class="btn" id="exportFormBatch">
+              <span class="icon">⬇️</span><span>Export Form/Batch</span>
+            </button>
+          </div>
+        </fieldset>
+
+        <div class="field-inline">
+          <div class="field-label">Keterangan</div>
+          <textarea data-field="keterangan" rows="3" placeholder="Catatan produksi/pengiriman"></textarea>
+        </div>
+
+        <div class="form-actions">
+          <button type="submit" class="btn primary" id="btnSubmit">
+            <span class="icon">💾</span><span>Simpan Pesanan</span>
+          </button>
+          <button type="button" class="btn ghost" id="btnReset">
+            <span class="icon">↺</span><span>Reset</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL GAMBAR -->
+  <div class="modal" id="modalGambar" aria-hidden="true">
+    <div class="modal-ctr">
+      <div class="modal-head">
+        <div class="modal-title">
+          <span>🖼️</span><span>Pratinjau / Ubah Gambar</span>
+        </div>
+        <button class="modal-close" id="btnCloseImg" type="button">×</button>
+      </div>
+      <div style="padding:6px;">
+        <div style="text-align:center;margin-bottom:6px;">
+          <img id="imgPreview" alt="Gambar" style="max-width:260px;max-height:260px;border-radius:10px;border:1px solid var(--border);">
+        </div>
+        <div class="grid-2">
+          <label class="btn">
+            <span class="icon">⬆️</span><span>Upload</span>
+            <input type="file" id="imgUpload" accept="image/*" hidden>
+          </label>
+          <input id="imgUrl" type="url" placeholder="URL gambar">
+        </div>
+        <div class="form-actions">
+          <button class="btn primary" id="imgSave" type="button">
+            <span class="icon">💾</span><span>Simpan</span>
+          </button>
+          <button class="btn ghost" id="imgCancel" type="button">
+            <span class="icon">✕</span><span>Batal</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+function $(s){return document.querySelector(s)}
+function $all(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+function readJSON(k,f){try{var s=localStorage.getItem(k);return s?JSON.parse(s):(f===undefined?{}:f)}catch(e){return(f===undefined?{}:f)}}
+function writeJSON(k,v){localStorage.setItem(k,JSON.stringify(v))}
+function fmtRp(n){return'Rp.'+(Number(n)||0).toLocaleString('id-ID')}
+function parseRp(str){return Number(String(str||'').replace(/\D/g,''))||0}
+function dISO(d){d=d?new Date(d):new Date();return new Date(d).toISOString().slice(0,10)}
+function addDays(ds,n){var d=new Date(ds||new Date());d.setDate(d.getDate()+(Number(n)||0));return dISO(d)}
+function safeUUID(){if(window.crypto&&crypto.randomUUID)return crypto.randomUUID();return'ID-'+Date.now().toString(16)+'-'+Math.random().toString(16).slice(2,8)}
+function between(dateStr,from,to){var x=new Date(dateStr||'1970-01-01');if(from&&x<new Date(from))return false;if(to&&x>new Date(to))return false;return true}
+function chunk(arr,size){var out=[];for(var i=0;i<arr.length;i+=size)out.push(arr.slice(i,i+size));return out}
+function groupBy(list,fn){var m={};list.forEach(function(r){var k=fn(r)||'';if(!k)return;(m[k]=m[k]||[]).push(r)});return m}
+
+const LS_KEY='pesanan_sablon_list';
+const BATCH_KEY='sablon_batches';
+const INBOX_KEY='kasir_inbox';
+const SABLON_DEFAULT_PRICE=Number(localStorage.getItem('sablon_default_price')||1000);
+
+/* THEME */
+function applyThemeSetting(){
+  var t=localStorage.getItem('sp_theme')||'dark';
+  document.documentElement.setAttribute('data-theme',t);
+  var ic=$('#iconTheme');if(ic)ic.textContent=t==='dark'?'🌙':'☀️';
+}
+function toggleTheme(){
+  var cur=document.documentElement.getAttribute('data-theme')||'dark';
+  var next=cur==='dark'?'light':'dark';
+  document.documentElement.setAttribute('data-theme',next);
+  localStorage.setItem('sp_theme',next);
+  var ic=$('#iconTheme');if(ic)ic.textContent=next==='dark'?'🌙':'☀️';
+}
+
+/* BRAND & HEADER */
+function bestTextOn(bg){
+  function h2r(hex){if(!hex)return{r:0,g:0,b:0};hex=hex.replace('#','');if(hex.length===3){hex=hex.split('').map(c=>c+c).join('')}var n=parseInt(hex,16);return{r:(n>>16)&255,g:(n>>8)&255,b:n&255}}
+  function lum(rgb){var r=rgb.r/255,g=rgb.g/255,b=rgb.b/255;[r,g,b]=[r,g,b].map(v=>v<=0.03928? v/12.92:Math.pow((v+0.055)/1.055,2.4));return 0.2126*r+0.7152*g+0.0722*b}
+  try{return lum(h2r(bg))<0.5?'#ffffff':'#020817'}catch(e){return'#ffffff'}
+}
+function applyBrand(){
+  var P=readJSON('pengaturan',{})||{};
+  var T=readJSON('pengaturan_tema',{})||{};
+  var nama=P.toko_nama||'Hade Indonesia';
+  var alamat=P.toko_alamat||'';
+  var wa=P.toko_wa||P.toko_whatsapp||P.whatsapp||'';
+  var logo=P.logo_base64||'';
+
+  window.__STORE_NAME__ = nama || 'Hade Indonesia';
+
+  $all('.brand-title').forEach(el=>el.textContent=nama||'Hade Indonesia');
+  $all('.brand-sub').forEach((el,i)=>{
+    if(i===0 && alamat)el.textContent=alamat;
+  });
+
+  if($('#printNama'))$('#printNama').textContent=nama||'Hade Indonesia';
+  if($('#printAlamat'))$('#printAlamat').textContent=alamat||'';
+  if($('#printWa'))$('#printWa').textContent=wa?('WA: '+wa):'';
+
+  if(logo){
+    ['brandLogoMain','brandLogoPrint'].forEach(function(id){
+      var el=document.getElementById(id);
+      if(el){
+        el.textContent='';
+        el.style.backgroundImage='url('+logo+')';
+      }
+    });
+  }
+
+  if(T.bg){
+    document.body.style.background=T.bg;
+    document.body.style.color=bestTextOn(T.bg);
+  }
+}
+
+/* PRICELIST */
+function baseSkuFromInput(raw){
+  var s=String(raw||'').trim().toUpperCase();
+  if(!s)return'';
+  var mSvc=s.match(/^S(\d+)W(\d+)-(.+)$/);if(mSvc)return mSvc[3];
+  var mFis=s.match(/^(?:\d+)-(.*)$/);if(mFis)return mFis[1];
+  return s;
+}
+function sblLoadTierGlobal(){
+  try{
+    var raw=localStorage.getItem('pricelist_sablon_map');
+    if(raw){
+      var map=JSON.parse(raw);
+      if(map && map.__GLOBAL__)return map.__GLOBAL__;
+    }
+  }catch(e){}
+  try{
+    var h=JSON.parse(localStorage.getItem('pls_harga')||'{}');
+    if(h && (h[1]||h[2]||h[3]||h[4]||h[5])){
+      return{t50:h[1]||0,t100:h[2]||0,t1000:h[3]||0,t10000:h[4]||0,t100000:h[5]||0};
+    }
+  }catch(e){}
+  return{};
+}
+function sblHargaTierByQtyGlobal(qty){
+  qty=Number(qty||0);
+  var t=sblLoadTierGlobal();
+  var t50=+t.t50||0,t100=+t.t100||0,t1000=+t.t1000||0,t10000=+t.t10000||0,t100000=+t.t100000||0;
+  if(qty<50){return t100000?Math.round(t100000*2.5):0;}
+  if(qty<100){return t50||0;}
+  if(qty<1000){return t100||t50||0;}
+  if(qty<10000){return t1000||t100||t50||0;}
+  if(qty<100000){return t10000||t1000||t100||t50||0;}
+  return t100000||t10000||t1000||t100||t50||0;
+}
+function getSablonTierBase(baseSku,qty){
+  if(qty<50)return 0;
+  try{
+    var map=JSON.parse(localStorage.getItem('pricelist_sablon_map')||'{}');
+    var rec=map[String(baseSku||'').toUpperCase()];
+    if(!rec)return 0;
+    if(qty>=100000&&rec.t100000)return rec.t100000;
+    if(qty>=10000 &&rec.t10000 )return rec.t10000;
+    if(qty>=1000  &&rec.t1000  )return rec.t1000;
+    if(qty>=100   &&rec.t100   )return rec.t100;
+    if(qty>=50    &&rec.t50    )return rec.t50;
+    return 0;
+  }catch(e){return 0}
+}
+function autoFillHargaSablon(){
+  var skuBase=baseSkuFromInput($('#fSKU').value||'');
+  var qty=Math.max(1,Number($('#fQty').value||1));
+  var hargaEl=$('#fHarga'),hint=$('#hargaHint');
+  if(!hargaEl)return;
+  var byBase=skuBase?getSablonTierBase(skuBase,qty):0;
+  var harga=byBase>0?byBase:sblHargaTierByQtyGlobal(qty);
+  if(harga>0){
+    hargaEl.value=fmtRp(harga);
+    if(hint)hint.innerHTML='Harga: <b>Otomatis pricelist</b>';
+  }else{
+    hargaEl.value=fmtRp(SABLON_DEFAULT_PRICE);
+    if(hint)hint.innerHTML='Harga: <b>Default</b> (tier tidak ditemukan)';
+  }
+}
+
+/* DATA */
+function readList(){var d=readJSON(LS_KEY,[]);return Array.isArray(d)?d:[]}
+function saveList(a){writeJSON(LS_KEY,a||[])}
+function readBatches(){var d=readJSON(BATCH_KEY,[]);return Array.isArray(d)?d:[]}
+function saveBatches(a){writeJSON(BATCH_KEY,a||[])}
+
+/* STATUS */
+var STATUS_MAP={
+  ML:'Menunggu logo',
+  AD:'Antrian design',
+  SD:'Sedang di Design',
+  AC:'Antrian cetak',
+  SDC:'Sedang di cetak',
+  PAK:'Packing',
+  KRM:'Pengiriman',
+  SLS:'Selesai'
+};
+var STATUS_FLOW_ORDER={ML:1,AD:2,SD:3,AC:4,SDC:5,PAK:6,KRM:7,SLS:8};
+
+/* PALET TINTA */
+var DEFAULT_TINTA=[
+  'Hitam','Putih','Abu-abu','Coklat tua','Coklat muda','Cream',
+  'Kuning','Orange','Merah','Marun','Pink','Magenta',
+  'Biru Tua /  BCA','Biru Muda','Biru Navy','Biru Pocari','Biru tosca',
+  'Hijau tua','Hijau muda','Hijau tosca',
+  'Ungu tua','Ungu muda','Silver','Gold / emas'
+];
+function renderPalette(){
+  var w=$('#palette');if(!w)return;
+  w.innerHTML=DEFAULT_TINTA.map(function(nm){
+    return'<label style="display:inline-flex;align-items:center;margin:2px 4px;gap:4px;font-size:8px;">'
+      +'<input type="checkbox" class="tinta" value="'+nm+'" style="width:9px;height:9px;">'
+      +'<span>'+nm+'</span></label>';
+  }).join('');
+}
+function getSelectedTinta(){return $all('#palette .tinta:checked').map(x=>x.value)}
+function clearPalette(){$all('#palette .tinta').forEach(c=>c.checked=false)}
+
+/* SKU SUGGEST */
+function mapEntryToSkuLite(r){
+  var sku=String(r&&(r.sku||r.SKU)||'').trim();if(!sku)return null;
+  var model=r.model||r.Model||r.nama_model||'';
+  var ukuran=r.ukuran||r.Ukuran||r.size||'';
+  var warna=r.warna||r.Warna||r.warna_tas||'';
+  var gramasi=r.gramasi||r.Gramasi||r.gsm||'';
+  return{sku,model,ukuran,warna,gramasi};
+}
+function uniqBySKU(arr){
+  var m=new Map();
+  arr.forEach(x=>{
+    if(!x||!x.sku)return;
+    var k=x.sku.toUpperCase();
+    m.set(k,Object.assign({},m.get(k)||{},x));
+  });
+  return Array.from(m.values());
+}
+function loadGudang(){return readJSON('stock',[])}
+function loadEtalase(){return readJSON('stock_etalase',[])}
+var SKU_CAND=[];
+function buildSkuCandidates(){
+  var g=(Array.isArray(loadGudang())?loadGudang():[]).map(mapEntryToSkuLite).filter(Boolean);
+  var e=(Array.isArray(loadEtalase())?loadEtalase():[]).map(mapEntryToSkuLite).filter(Boolean);
+  SKU_CAND=uniqBySKU([].concat(g,e));
+}
+function findSkuCandidates(q){
+  var s=String(q||'').toLowerCase().trim();
+  if(!s)return[];
+  return SKU_CAND.filter(x=>String(x.sku||'').toLowerCase().includes(s)).slice(0,60);
+}
+function onSkuInput(e){
+  var q=e.target.value;
+  var sug=$('#skuSuggest');if(!sug)return;
+  var list=findSkuCandidates(q);
+  if(!list.length){sug.classList.remove('show');sug.innerHTML='';return}
+  sug.innerHTML=list.map(r=>{
+    var meta=[r.model,r.ukuran,r.warna,r.gramasi&&(r.gramasi+' gsm')].filter(Boolean).join(' · ');
+    return'<div class="item" data-sku="'+r.sku+'" data-model="'+(r.model||'')+'" data-ukuran="'+(r.ukuran||'')+'" data-warna="'+(r.warna||'')+'" data-gsm="'+(r.gramasi||'')+'">'
+      +'<div class="sku">'+r.sku+'</div>'
+      +'<div>'+(meta||'')+'</div>'
+      +'</div>';
+  }).join('');
+  sug.classList.add('show');
+}
+function onSkuPick(e){
+  var it=e.target.closest('.item');if(!it)return;
+  $('#fSKU').value=it.getAttribute('data-sku')||'';
+  $('#fModel').value=it.getAttribute('data-model')||'';
+  $('#fUkuran').value=it.getAttribute('data-ukuran')||'';
+  $('#fWarnaTas').value=it.getAttribute('data-warna')||'';
+  $('#fGramasi').value=it.getAttribute('data-gsm')||'';
+  $('#skuSuggest').classList.remove('show');
+  autoFillHargaSablon();
+}
+
+/* MODAL */
+function setModal(show){$('#modalForm').setAttribute('aria-hidden',show?'false':'true');}
+var batches=readBatches();
+var editingContext={mode:null,key:null};
+function openModal(){
+  var f=$('#formSablon');f.reset();
+  batches=[];saveBatches(batches);renderBatches();
+  renderPalette();clearPalette();
+  setVal('tanggal',dISO());
+  setVal('batas_kirim',addDays(getVal('tanggal'),3));
+  $('#fHarga').value=fmtRp(sblHargaTierByQtyGlobal(1)||SABLON_DEFAULT_PRICE);
+  $('#hargaHint').innerHTML='Harga: <b>Otomatis pricelist</b>';
+  setVal('sumber_nama','');showSumberPreview();
+  editingContext={mode:null,key:null};
+  setModal(true);
+}
+function closeModal(){setModal(false);}
+function getVal(field){
+  var el=$('#formSablon').querySelector('[data-field="'+field+'"]');
+  return el?(el.value||'').trim():'';
+}
+function setVal(field,val){
+  var el=$('#formSablon').querySelector('[data-field="'+field+'"]');
+  if(el)el.value=val||'';
+}
+
+/* SUMBER */
+function onTryEnterSumberNama(){
+  var src=$('#fieldSumber').value||'Offline';
+  if(src==='Offline')return;
+  if(!getVal('sumber_nama')){
+    var inpt=prompt('Nama toko/merchant marketplace:','');
+    if(inpt!=null){setVal('sumber_nama',inpt.trim());showSumberPreview();}
+  }
+}
+function onSumberChange(){
+  var src=$('#fieldSumber').value||'Offline';
+  if(src==='Offline'){setVal('sumber_nama','');showSumberPreview();}
+  else{
+    if(!getVal('sumber_nama')){
+      var inpt=prompt('Nama toko/merchant marketplace:','');
+      if(inpt!=null)setVal('sumber_nama',inpt.trim());
+    }
+    showSumberPreview();
+  }
+  autoBatas();
+}
+function showSumberPreview(){
+  var src=$('#fieldSumber').value||'Offline';
+  var nm=getVal('sumber_nama');
+  var el=$('#sumberPreview');
+  if(src==='Offline'){el.style.display='none';el.textContent='';}
+  else{
+    el.style.display='block';
+    el.textContent='Akan disimpan sebagai: '+src+' '+(nm||'(nama toko belum diisi)');
+  }
+}
+function autoBatas(){
+  var s=(getVal('sumber')||'').toLowerCase();
+  var t=getVal('tanggal')||dISO();
+  if(['shopee','tokopedia','lazada','tiktok','blibli','online'].some(k=>s.indexOf(k)>-1)){
+    setVal('batas_kirim',addDays(t,7));
+  }else if(!getVal('batas_kirim')){
+    setVal('batas_kirim',addDays(t,3));
+  }
+}
+
+/* PENOMORAN */
+function getP2(){return readJSON('pengaturan2',{})||{}}
+function prefixInvoice(){var p2=getP2();return p2.invoice_prefix||p2.inv_prefix||p2.kode_invoice||'INV-KHI'}
+function prefixPreOrder(){var p2=getP2();return p2.preorder_prefix||p2.po_prefix||p2.kode_preorder||'PO-KHI'}
+function ymdStr(dateStr){var d=dateStr?new Date(dateStr):new Date();var y=d.getFullYear(),m=('0'+(d.getMonth()+1)).slice(-2),da=('0'+d.getDate()).slice(-2);return''+y+m+da}
+function nextSeq(k){var cur=Number(localStorage.getItem(k)||0)+1;localStorage.setItem(k,cur);return(''+cur).padStart(3,'0')}
+function buildDocNo(p,ymd,seq){return p+'/'+ymd+'/'+seq}
+function autogenPair(dateStr){
+  var d=ymdStr(dateStr||dISO());
+  var seq=nextSeq('docseq_'+d);
+  return{inv:buildDocNo(prefixInvoice(),d,seq),po:buildDocNo(prefixPreOrder(),d,seq)};
+}
+
+/* GAMBAR WEBP */
+function loadImageFromFile(file){
+  return new Promise((res,rej)=>{
+    var fr=new FileReader();
+    fr.onload=()=>{var img=new Image();img.onload=()=>res(img);img.onerror=rej;img.src=fr.result};
+    fr.onerror=rej;
+    fr.readAsDataURL(file);
+  });
+}
+function loadImageFromURL(url){
+  return new Promise((res,rej)=>{
+    var img=new Image();
+    img.crossOrigin='anonymous';
+    img.onload=()=>res(img);
+    img.onerror=()=>rej(new Error('img load fail'));
+    img.src=url;
+  });
+}
+function canvasToWebP(img,q){
+  var c=document.createElement('canvas');
+  c.width=img.naturalWidth||img.width;
+  c.height=img.naturalHeight||img.height;
+  var ctx=c.getContext('2d');ctx.drawImage(img,0,0);
+  try{return c.toDataURL('image/webp',q||0.9)}catch(e){return null}
+}
+async function toWebPFromFile(file){
+  try{var img=await loadImageFromFile(file);var d=canvasToWebP(img,0.9);return d||null}catch(e){return null}
+}
+async function toWebPFromURL(url){
+  try{var img=await loadImageFromURL(url);var d=canvasToWebP(img,0.9);return d||null}catch(e){return null}
+}
+async function getBatchImageWebP(){
+  var f=$('#fImgFile').files && $('#fImgFile').files[0];
+  var url=($('#fImgUrl').value||'').trim();
+  if(f){var d=await toWebPFromFile(f);if(d)return d}
+  if(url){var d2=await toWebPFromURL(url);return d2||url}
+  return'';
+}
+
+/* BATCH */
+async function addBatch(){
+  var sku=($('#fSKU').value||'').trim();
+  var model=($('#fModel').value||'').trim();
+  var ukuran=($('#fUkuran').value||'').trim();
+  var warnaTas=($('#fWarnaTas').value||'').trim();
+  var gramasi=($('#fGramasi').value||'').trim();
+  var qty=Math.max(1,Number($('#fQty').value||1));
+  var sisi=Math.max(1,Number($('#fSisi').value||1));
+  var tinta=getSelectedTinta();
+  var wcol=tinta.length;
+  var hargaInput=parseRp($('#fHarga').value);
+
+  if(!sku){alert('SKU wajib diisi.');return}
+  if(!wcol){
+    if(!confirm('Belum pilih warna tinta. Gunakan 1 warna Hitam?'))return;
+    wcol=1;tinta=['Hitam'];
+  }
+
+  if(!(hargaInput>0)){
+    var skuBase=baseSkuFromInput(sku);
+    var byBase=skuBase?getSablonTierBase(skuBase,qty):0;
+    hargaInput=byBase>0?byBase:(sblHargaTierByQtyGlobal(qty)||SABLON_DEFAULT_PRICE);
+    $('#fHarga').value=fmtRp(hargaInput);
+    $('#hargaHint').innerHTML='Harga: <b>Otomatis pricelist</b>';
+  }
+
+  var harga=hargaInput;
+  var subtotal=qty*harga*sisi*(wcol||1);
+  var skuSablon='S'+sisi+'W'+(wcol||1)+'-'+sku.replace(/\s+/g,'');
+
+  var imgData=await getBatchImageWebP();
+
+  var row={
+    sku:skuSablon,
+    sku_base:sku,
+    model:model,
+    ukuran:ukuran,
+    warna_tas:warnaTas,
+    tinta_list:tinta,
+    gramasi:gramasi,
+    qty:qty,
+    sisi:sisi,
+    wcol:(wcol||1),
+    harga:harga,
+    subtotal:subtotal,
+    gambar_url:imgData
+  };
+  batches.unshift(row);
+  saveBatches(batches);
+  renderBatches();
+
+  ['fQty','fSisi'].forEach(id=>{var el=$('#'+id);if(el)el.value='1'});
+  $('#fHarga').value=fmtRp(sblHargaTierByQtyGlobal(1)||SABLON_DEFAULT_PRICE);
+  $('#hargaHint').innerHTML='Harga: <b>Otomatis pricelist</b>';
+  $('#fImgFile').value='';
+  $('#fImgUrl').value='';
+  clearPalette();
+}
+function renderBatches(){
+  var tb=$('#tbodyBatch');
+  tb.innerHTML=(batches||[]).map((r,i)=>(
+    '<tr>'
+    +'<td class="imgcell">'+(r.gambar_url?'<img src="'+r.gambar_url+'">':'')+'</td>'
+    +'<td>'+(r.model||'')+'</td>'
+    +'<td>'+(r.ukuran||'')+'</td>'
+    +'<td>'+(r.warna_tas||'')+'</td>'
+    +'<td>'+(r.tinta_list&&r.tinta_list.length?r.tinta_list.join(', '):'')+'</td>'
+    +'<td>'+(r.gramasi||'')+'</td>'
+    +'<td>'+(r.sku||'')+'</td>'
+    +'<td class="num">'+(r.sisi||1)+'</td>'
+    +'<td class="num">'+(r.wcol||0)+'</td>'
+    +'<td class="num">'+(r.qty||0)+'</td>'
+    +'<td class="num">'+fmtRp(r.harga||0)+'</td>'
+    +'<td class="num">'+fmtRp(r.subtotal||0)+'</td>'
+    +'<td><button type="button" class="btn ghost" data-del="'+i+'" style="font-size:8px;padding:2px 6px;">Hapus</button></td>'
+    +'</tr>'
+  )).join('');
+}
+function onBatchTableClick(e){
+  var del=e.target.closest('[data-del]');if(!del)return;
+  var idx=Number(del.getAttribute('data-del'));
+  batches.splice(idx,1);
+  saveBatches(batches);
+  renderBatches();
+}
+
+/* NORMALISASI & INBOX */
+function normalizeRow(r){
+  var out=Object.assign({},r);
+  if(out.jumlah==null)out.jumlah=Number(out.qty_pcs||out.qty||out.pcs||0);
+  if(out.harga_pcs==null)out.harga_pcs=Number(out.harga||0);
+  out.sisi=Number(out.sisi||out.S||1);
+  out.wcol=Number(out.wcol||out.W||(Array.isArray(out.tinta_list)?out.tinta_list.length:0)||0);
+  if(!Array.isArray(out.tinta_list)&&out.warna_tinta){
+    out.tinta_list=String(out.warna_tinta).split(/\s*,\s*/).filter(Boolean);
+    if(!out.wcol)out.wcol=out.tinta_list.length;
+  }
+  if(!Array.isArray(out.tinta_list))out.tinta_list=[];
+  if(out.subtotal==null){
+    var qty=Number(out.jumlah||0);
+    var h=Number(out.harga_pcs||0);
+    var s=Number(out.sisi||1);
+    var w=Number(out.wcol||0)||(Array.isArray(out.tinta_list)?out.tinta_list.length:1)||1;
+    out.subtotal=qty*h*s*w;
+  }
+  if(!out.id)out.id=safeUUID();
+  return out;
+}
+function migrateExisting(){
+  var list=readList();if(!Array.isArray(list)||!list.length)return;
+  var changed=false;
+  list=list.map(r=>{
+    var nr=normalizeRow(r);
+    if(JSON.stringify(nr)!==JSON.stringify(r))changed=true;
+    return nr;
+  });
+  if(changed)saveList(list);
+}
+function drainKasirInbox(){
+  var inbox=readJSON(INBOX_KEY,[]);
+  if(!Array.isArray(inbox)||!inbox.length)return;
+  var list=readList();var changed=false;
+  inbox.forEach(msg=>{
+    if(!msg||msg.type!=='sablon'||!msg.payload)return;
+    var p=msg.payload;
+    var items=Array.isArray(p.items)?p.items:[];
+    if(!items.length){
+      var r0=normalizeRow({
+        tanggal:p.tanggal,batas_kirim:p.batas_kirim,
+        sumber:p.sumber||'Offline',nama:p.nama||'',
+        invoice:p.invoice||'',no_preorder:p.no_preorder||'',
+        status:'ML',keterangan:p.keterangan||''
+      });
+      list.unshift(r0);changed=true;
+    }else{
+      items.forEach(it=>{
+        var row=normalizeRow(Object.assign({},it,{
+          tanggal:p.tanggal,batas_kirim:p.batas_kirim,
+          sumber:p.sumber||'Offline',nama:p.nama||'',
+          invoice:p.invoice||'',no_preorder:p.no_preorder||'',
+          status:'ML',keterangan:p.keterangan||''
+        }));
+        list.unshift(row);changed=true;
+      });
+    }
+  });
+  if(changed)saveList(list);
+  writeJSON(INBOX_KEY,[]);
+}
+
+/* TABLE PESANAN */
+function statusBadgeHTML(r){
+  var c=r.status||'';
+  var t=(STATUS_MAP[c]||c||'')+' ('+(c||'-')+')';
+  return'<span class="status-badge status-'+c+'">'+t+'</span>';
+}
+function slaClass(r){
+  if((r.status||'')==='SLS')return'';
+  var b=r.batas_kirim;if(!b)return'';
+  var d=(new Date(b)-new Date(dISO()))/(1000*60*60*24);
+  if(d<=0)return'sla-danger';
+  if(d<=3)return'sla-warn';
+  return'';
+}
+function sumberFull(r){
+  return(r.sumber||'')+(((r.sumber||'')!=='Offline'&&r.sumber_nama)?' '+r.sumber_nama:'');
+}
+function rowHTML(r){
+  var img=r.gambar_url?'<img src="'+r.gambar_url+'" data-img="'+r.id+'">':'';
+  var cls=slaClass(r);
+  return'<tr class="'+cls+'" data-id="'+r.id+'">'
+    +'<td><input type="checkbox" class="rowchk" data-id="'+r.id+'"></td>'
+    +'<td>'+(r.tanggal||'')+'</td>'
+    +'<td>'+(r.batas_kirim||'')+'</td>'
+    +'<td>'+sumberFull(r)+'</td>'
+    +'<td>'+(r.nama||'')+'</td>'
+    +'<td>'+(r.no_preorder||'')+'</td>'
+    +'<td>'+(r.invoice||'')+'</td>'
+    +'<td class="imgcell">'+img+'</td>'
+    +'<td>'+(r.model||'')+'</td>'
+    +'<td>'+(r.ukuran||'')+'</td>'
+    +'<td>'+(r.warna_tas||'')+'</td>'
+    +'<td>'+(Array.isArray(r.tinta_list)?r.tinta_list.join(', '):'')+'</td>'
+    +'<td>'+(r.gramasi||'')+'</td>'
+    +'<td>'+(r.sku||'')+'</td>'
+    +'<td class="num">'+(r.sisi||1)+'</td>'
+    +'<td class="num">'+(r.wcol||0)+'</td>'
+    +'<td class="num">'+(r.jumlah||0)+'</td>'
+    +'<td class="num">'+fmtRp(r.harga_pcs||0)+'</td>'
+    +'<td class="num">'+fmtRp(r.subtotal||0)+'</td>'
+    +'<td>'+statusBadgeHTML(r)+'</td>'
+    +'<td>'+(r.keterangan||'')+'</td>'
+    +'<td>'
+      +'<button class="btn" data-edit="'+r.id+'" style="padding:2px 5px;font-size:8px;">✏️</button> '
+      +'<button class="btn ghost" data-del="'+r.id+'" style="padding:2px 5px;font-size:8px;">🗑️</button> '
+      +'<select class="mini-select" data-status="'+r.id+'">'
+        +Object.keys(STATUS_MAP).map(k=>'<option value="'+k+'" '+(r.status===k?'selected':'')+'>'+k+'</option>').join('')
+      +'</select>'
+    +'</td>'
+    +'</tr>';
+}
+function applyFilters(list){
+  var q=($('#qSearch').value||'').trim().toLowerCase();
+  var s=$('#fStatus').value||'';
+  var from=$('#fFrom').value||'';
+  var to=$('#fTo').value||'';
+  var sort=$('#sortStatus').value||'';
+  var res=list.filter(r=>{
+    if(q){
+      var inv=String(r.invoice||'').toLowerCase();
+      var po=String(r.no_preorder||'').toLowerCase();
+      if(inv.indexOf(q)===-1 && po.indexOf(q)===-1)return false;
+    }
+    if(s && r.status!==s)return false;
+    if(!between(r.tanggal,from,to))return false;
+    return true;
+  });
+  if(sort==='asc'){
+    res.sort(function(a,b){
+      return String(a.status||'').localeCompare(String(b.status||''));
+    });
+  }else if(sort==='flow'){
+    res.sort(function(a,b){
+      var oa=STATUS_FLOW_ORDER[a.status]||99;
+      var ob=STATUS_FLOW_ORDER[b.status]||99;
+      return oa-ob;
+    });
+  }
+  return res;
+}
+function renderTable(){
+  var list=readList();
+  var filtered=applyFilters(list);
+  $('#tbodyPesanan').innerHTML=filtered.map(rowHTML).join('');
+  var totPcs=filtered.reduce((a,r)=>a+(Number(r.jumlah)||0),0);
+  var totRp=filtered.reduce((a,r)=>a+(Number(r.subtotal)||0),0);
+  $('#totPcs').textContent=totPcs.toLocaleString('id-ID');
+  $('#totRp').textContent=fmtRp(totRp);
+}
+
+/* EDIT / HAPUS / STATUS / GAMBAR */
+var editingImgId=null;
+function onMainTableClick(e){
+  var del=e.target.closest('[data-del]');if(del){onDel(del.getAttribute('data-del'));return;}
+  var ed=e.target.closest('[data-edit]');if(ed){onEdit(ed.getAttribute('data-edit'));return;}
+  var imgId=e.target.getAttribute && e.target.getAttribute('data-img');
+  if(imgId){openImgModal(imgId);return;}
+}
+function onMainTableChange(e){
+  var st=e.target.closest('[data-status]');
+  if(!st)return;
+  var id=st.getAttribute('data-status');
+  var val=e.target.value;
+  var list=readList();
+  var i=list.findIndex(x=>x.id===id);
+  if(i<0)return;
+  var applyAll=confirm('Terapkan status ke semua baris dengan nomor yang sama? OK=Ya.');
+  if(applyAll){
+    var mode=list[i].invoice?'invoice':'po';
+    var key=list[i].invoice||list[i].no_preorder;
+    list=list.map(r=>{
+      if(mode==='invoice'?r.invoice===key:r.no_preorder===key){
+        return Object.assign({},r,{status:val});
+      }
+      return r;
+    });
+  }else{
+    list[i].status=val;
+  }
+  saveList(list);
+  renderTable();
+}
+function onDel(id){
+  if(!confirm('Hapus baris ini?'))return;
+  var list=readList().filter(x=>x.id!==id);
+  saveList(list);
+  renderTable();
+}
+function onEdit(id){
+  var list=readList();
+  var rec=list.find(x=>x.id===id);
+  if(!rec)return;
+  var mode=rec.invoice?'invoice':'po';
+  var key=rec.invoice||rec.no_preorder;
+  var group=list.filter(x=>mode==='invoice'?x.invoice===key:x.no_preorder===key);
+
+  editingContext={mode:mode,key:key};
+
+  openModal();
+  setVal('tanggal',group[0].tanggal||'');
+  setVal('batas_kirim',group[0].batas_kirim||'');
+  setVal('sumber',group[0].sumber||'Offline');
+  setVal('sumber_nama',group[0].sumber_nama||'');showSumberPreview();
+  setVal('nama',group[0].nama||'');
+  setVal('invoice',group[0].invoice||'');
+  setVal('no_preorder',group[0].no_preorder||'');
+  setVal('status',group[0].status||'ML');
+  $('[data-field="keterangan"]').value=group[0].keterangan||'';
+
+  batches=group.map(function(r){
+    return{
+      gambar_url:r.gambar_url||'',
+      model:r.model||'',
+      ukuran:r.ukuran||'',
+      warna_tas:r.warna_tas||'',
+      tinta_list:r.tinta_list||[],
+      gramasi:r.gramasi||'',
+      sku:r.sku||'',
+      sisi:r.sisi||1,
+      wcol:r.wcol||0,
+      qty:r.jumlah||0,
+      harga:r.harga_pcs||0,
+      subtotal:r.subtotal||0
+    };
+  });
+  saveBatches(batches);
+  renderBatches();
+}
+
+/* Modal gambar */
+function openImgModal(id){
+  editingImgId=id;
+  var list=readList();
+  var r=list.find(x=>x.id===id);
+  if(!r)return;
+  $('#imgPreview').src=r.gambar_url||'';
+  $('#imgUrl').value=r.gambar_url||'';
+  $('#modalGambar').setAttribute('aria-hidden','false');
+}
+function closeImgModal(){
+  $('#modalGambar').setAttribute('aria-hidden','true');
+  editingImgId=null;
+}
+async function onImgUploadChange(e){
+  var f=e.target.files && e.target.files[0];
+  if(!f)return;
+  var d=await toWebPFromFile(f);
+  if(d)$('#imgPreview').src=d;
+}
+function onSaveImgModal(){
+  if(!editingImgId){closeImgModal();return;}
+  var url=($('#imgUrl').value||'').trim();
+  var src=$('#imgPreview').src||url;
+  var list=readList();
+  list=list.map(r=>r.id===editingImgId?Object.assign({},r,{gambar_url:src}):r);
+  saveList(list);
+  renderTable();
+  closeImgModal();
+}
+
+/* IMPORT/EXPORT */
+function importFormBatch(e){
+  var f=e.target.files[0];if(!f)return;
+  if(typeof XLSX==='undefined'){alert('XLSX belum termuat.');return;}
+  var fr=new FileReader();
+  fr.onload=function(ev){
+    var wb=XLSX.read(ev.target.result,{type:'array'});
+    var ws=wb.Sheets[wb.SheetNames[0]];
+    var rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+    batches=(rows||[]).map(function(r){
+      return{
+        gambar_url:r.gambar_url||'',
+        model:r.model||'',
+        ukuran:r.ukuran||'',
+        warna_tas:r.warna_tas||'',
+        tinta_list:String(r.tinta_list||'').split(/\s*,\s*/).filter(Boolean),
+        gramasi:r.gramasi||'',
+        sku:r.sku||'',
+        sisi:Number(r.sisi||1),
+        wcol:Number(r.wcol||0),
+        qty:Number(r.qty||r.jumlah||0),
+        harga:Number(r.harga||r.harga_pcs||0),
+        subtotal:Number(r.subtotal||0)
+      };
+    });
+    saveBatches(batches);
+    renderBatches();
+  };
+  fr.readAsArrayBuffer(f);
+}
+function exportFormBatch(){
+  if(typeof XLSX==='undefined'){alert('XLSX belum termuat.');return;}
+  var aoa=[['gambar_url','model','ukuran','warna_tas','tinta_list','gramasi','sku','sisi','wcol','qty','harga','subtotal']];
+  (batches||[]).forEach(function(r){
+    aoa.push([
+      r.gambar_url||'',r.model||'',r.ukuran||'',r.warna_tas||'',
+      (r.tinta_list||[]).join(', '),r.gramasi||'',r.sku||'',
+      r.sisi||1,r.wcol||0,r.qty||0,r.harga||0,r.subtotal||0
+    ]);
+  });
+  var ws=XLSX.utils.aoa_to_sheet(aoa);
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'FormBatch');
+  XLSX.writeFile(wb,'form_batch_sablon.xlsx');
+}
+function importPesanan(e){
+  var f=e.target.files[0];if(!f)return;
+  if(typeof XLSX==='undefined'){alert('XLSX belum termuat.');return;}
+  var fr=new FileReader();
+  fr.onload=function(ev){
+    var wb=XLSX.read(ev.target.result,{type:'array'});
+    var ws=wb.Sheets[wb.SheetNames[0]];
+    var rows=XLSX.utils.sheet_to_json(ws,{defval:''});
+    var list=readList();
+    rows.forEach(function(r){
+      var tlist=(r.tinta_list||r.warna_tinta||'').toString().trim()?String(r.tinta_list||r.warna_tinta).split(/\s*,\s*/):[];
+      var sisi=Number(r.s||r.sisi||1);
+      var w=tlist.length||Number(r.w||r.wcol||0);
+      var qty=Number(r.jumlah||r.qty||0);
+      var hargaFix=parseRp(r.harga_pcs)||sblHargaTierByQtyGlobal(qty)||SABLON_DEFAULT_PRICE;
+      list.unshift({
+        id:safeUUID(),
+        tanggal:r.tanggal||dISO(),
+        batas_kirim:r.batas_kirim||'',
+        sumber:r.sumber||'Offline',
+        sumber_nama:r.sumber_nama||'',
+        nama:r.nama||'',
+        invoice:r.invoice||'',
+        no_preorder:r.no_preorder||'',
+        gambar_url:r.gambar_url||'',
+        model:r.model||'',
+        ukuran:r.ukuran||'',
+        warna_tas:r.warna_tas||r.warna||'',
+        tinta_list:tlist,
+        gramasi:r.gramasi||'',
+        sku:r.sku||'',
+        sisi:sisi,
+        wcol:(w||1),
+        jumlah:qty,
+        harga_pcs:hargaFix,
+        subtotal:r.subtotal?Number(r.subtotal):(qty*hargaFix*sisi*(w||1)),
+        status:r.status||'ML',
+        keterangan:r.keterangan||''
+      });
+    });
+    saveList(list);
+    renderTable();
+  };
+  fr.readAsArrayBuffer(f);
+}
+function exportPesanan(){
+  if(typeof XLSX==='undefined'){alert('XLSX belum termuat.');return;}
+  var list=readList();
+  var aoa=[['tanggal','batas_kirim','sumber','sumber_nama','nama','invoice','no_preorder','gambar_url','model','ukuran','warna_tas','tinta_list','gramasi','sku','sisi','wcol','jumlah','harga_pcs','subtotal','status','keterangan']];
+  list.forEach(r=>{
+    aoa.push([
+      r.tanggal||'',r.batas_kirim||'',r.sumber||'',r.sumber_nama||'',r.nama||'',
+      r.invoice||'',r.no_preorder||'',r.gambar_url||'',r.model||'',r.ukuran||'',r.warna_tas||'',
+      (r.tinta_list||[]).join(', '),r.gramasi||'',r.sku||'',r.sisi||1,r.wcol||0,r.jumlah||0,r.harga_pcs||0,r.subtotal||0,r.status||'ML',r.keterangan||''
+    ]);
+  });
+  var ws=XLSX.utils.aoa_to_sheet(aoa);
+  var wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Pesanan');
+  XLSX.writeFile(wb,'pesanan_sablon.xlsx');
+}
+
+/* KARTU: PER INVOICE/PO, TABEL DETAIL */
+const CARD_PREF_KEY='kartu_sablon_prefs';
+function loadCardPrefs(){
+  var p=readJSON(CARD_PREF_KEY,{});
+  if(p.split)$('#cardSplit').value=p.split;
+  if(p.copy)$('#cardCopy').value=p.copy;
+  if(p.font)$('#cardFont').value=p.font;
+  document.documentElement.style.setProperty('--card-fs',$('#cardFont').value||1);
+}
+function saveCardPrefs(){
+  var p={split:$('#cardSplit').value,copy:$('#cardCopy').value,font:$('#cardFont').value};
+  writeJSON(CARD_PREF_KEY,p);
+  document.documentElement.style.setProperty('--card-fs',p.font||1);
+}
+function getSplit(){return Math.max(1,Number($('#cardSplit').value||4))}
+function getCopy(){return Math.max(1,Number($('#cardCopy').value||1))}
+function clearCards(){var el=$('#cardsDoc');if(el)el.innerHTML='';}
+
+function buildIndex(modeGroup){
+  var list=readList();
+  var st=$('#cardStatus').value||'';
+  if(st)list=list.filter(r=>r.status===st);
+  if(modeGroup==='invoice')return groupBy(list,r=>r.invoice||'');
+  return groupBy(list,r=>r.no_preorder||'');
+}
+function getKeysFromChecked(modeGroup){
+  var rows=$all('.rowchk:checked');
+  var set=new Set();
+  var list=readList();
+  rows.forEach(ch=>{
+    var id=ch.getAttribute('data-id');
+    var rec=list.find(r=>r.id===id);
+    if(!rec)return;
+    var key=modeGroup==='invoice'?(rec.invoice||''):(rec.no_preorder||'');
+    if(key)set.add(key);
+  });
+  return Array.from(set);
+}
+function getAllKeys(modeGroup){
+  var list=readList();
+  var st=$('#cardStatus').value||'';
+  if(st)list=list.filter(r=>r.status===st);
+  var set=new Set();
+  list.forEach(r=>{
+    var key=modeGroup==='invoice'?(r.invoice||''):(r.no_preorder||'');
+    if(key)set.add(key);
+  });
+  return Array.from(set);
+}
+function sumberLabel(r){return sumberFull(r);}
+function sumQty(arr){return arr.reduce((s,x)=>s+(Number(x.jumlah||0)),0);}
+function appendCopies(node,wrap,c){for(var i=0;i<c;i++)wrap.appendChild(node.cloneNode(true));}
+
+function renderCards(keys){
+  clearCards();
+  if(!keys.length){alert('Tidak ada nomor yang dipilih.');return;}
+  saveCardPrefs();
+  var modeGroup=$('#cardGroupMode').value||'invoice';
+  var idx=buildIndex(modeGroup);
+  var wrap=$('#cardsDoc');
+  var split=getSplit();
+  keys.forEach(function(key){
+    var all=idx[key]||[];
+    if(!all.length)return;
+
+    var packs=chunk(all,split);
+    packs.forEach(function(g){
+      var r0=g[0];
+      var total=sumQty(g);
+      var statusText=(STATUS_MAP[r0.status]||r0.status||'-')+' ('+(r0.status||'-')+')';
+
+      var headTitle=(modeGroup==='invoice'?'Invoice: ':'PreOrder: ')+key;
+      var rowsHTML=g.map(function(r){
+        var warnaList=(r.tinta_list||[]).join(', ');
+        return'<tr>'
+          +'<td>'+(r.gambar_url?'<img src="'+r.gambar_url+'">':'')+'</td>'
+          +'<td>'+(r.sku||'')+'</td>'
+          +'<td>'+(r.model||'')+'</td>'
+          +'<td>'+(r.gramasi||'')+'</td>'
+          +'<td>'+(r.ukuran||'')+'</td>'
+          +'<td>'+(r.warna_tas||'')+'</td>'
+          +'<td>'+((r.jumlah||0).toLocaleString('id-ID'))+'</td>'
+          +'<td>'+(r.sisi||1)+'</td>'
+          +'<td>'+((r.wcol||0)+' warna'+(warnaList?' ('+warnaList+')':''))+'</td>'
+          +'<td>'+(r.keterangan||'')+'</td>'
+          +'</tr>';
+      }).join('');
+
+      var card=document.createElement('div');
+      card.className='kartu';
+      card.innerHTML=
+        '<div class="kartu-header">'
+          +'<div>'
+            +'<div class="kartu-title">KARTU PRODUKSI SABLON</div>'
+            +'<div class="kartu-sub">'+headTitle+'</div>'
+            +'<div class="kartu-sub">'+(sumberLabel(r0)||'')+'</div>'
+            +'<div class="kartu-sub">Status: '+statusText+'</div>'
+          +'</div>'
+          +'<div class="kartu-badge">'+(r0.tanggal||'')+' • '+total+' pcs</div>'
+        +'</div>'
+        +'<table class="kartu-table">'
+          +'<thead>'
+            +'<tr>'
+              +'<th>Gambar</th>'
+              +'<th>SKU</th>'
+              +'<th>Model Tas</th>'
+              +'<th>Gramasi</th>'
+              +'<th>Ukuran Tas</th>'
+              +'<th>Warna Tas</th>'
+              +'<th>Jumlah Tas</th>'
+              +'<th>Jumlah Sisi</th>'
+              +'<th>Warna Tinta</th>'
+              +'<th>Keterangan</th>'
+            +'</tr>'
+          +'</thead>'
+          +'<tbody>'+rowsHTML+'</tbody>'
+        +'</table>'
+        +'<div class="kartu-ft">'
+          +'<div class="kartu-ft-left">Catatan: '+(r0.keterangan||'-')+'</div>'
+          +'<div class="kartu-ft-center">'+(window.__STORE_NAME__||'Hade Indonesia')+'</div>'
+          +'<div class="kartu-sign">'
+            +'<div class="kartu-sign-col">Design</div>'
+            +'<div class="kartu-sign-col">QC</div>'
+            +'<div class="kartu-sign-col">Screen</div>'
+            +'<div class="kartu-sign-col">Cetak</div>'
+          +'</div>'
+        +'</div>';
+
+      appendCopies(card,wrap,getCopy());
+    });
+  });
+
+  showCardsPanel();
+}
+
+/* PANEL SWITCH */
+function showCardsPanel(){
+  $('#viewTable').style.display='none';
+  $('#viewCards').style.display='block';
+  document.body.classList.add('cards-mode');
+  document.body.classList.remove('table-mode');
+}
+function showTablePanel(){
+  $('#viewCards').style.display='none';
+  $('#viewTable').style.display='block';
+  document.body.classList.add('table-mode');
+  document.body.classList.remove('cards-mode');
+}
+
+/* BIND */
+function bindEvents(){
+  $('#brandBtn').addEventListener('click',openModal);
+  $('#btnNew').addEventListener('click',openModal);
+  $('#btnCloseModal').addEventListener('click',closeModal);
+
+  $('#btnPrintTable').addEventListener('click',function(){
+    showTablePanel();
+    window.print();
+  });
+
+  $('#btnTheme').addEventListener('click',toggleTheme);
+
+  $('#fieldSumber').addEventListener('mousedown',onTryEnterSumberNama);
+  $('#fieldSumber').addEventListener('change',onSumberChange);
+
+  $('#skuSearch').addEventListener('input',onSkuInput);
+  $('#skuSuggest').addEventListener('click',onSkuPick);
+
+  $('#btnAddBatch').addEventListener('click',addBatch);
+  $('#tblBatch').addEventListener('click',onBatchTableClick);
+
+  $('#tblPesanan').addEventListener('click',onMainTableClick);
+  $('#tblPesanan').addEventListener('change',onMainTableChange);
+
+  $('#chkAll').addEventListener('change',function(e){
+    var c=e.target.checked;
+    $all('.rowchk').forEach(x=>x.checked=c);
+  });
+
+  $('#btnToday').addEventListener('click',function(){
+    var t=dISO();$('#fFrom').value=t;$('#fTo').value=t;renderTable();
+  });
+  $('#btnWeek').addEventListener('click',function(){
+    var t=new Date(),dow=t.getDay()||7;
+    var s=new Date(t);s.setDate(t.getDate()-dow+1);
+    $('#fFrom').value=dISO(s);$('#fTo').value=dISO();renderTable();
+  });
+  $('#btnMonth').addEventListener('click',function(){
+    var t=new Date();
+    var s=new Date(t.getFullYear(),t.getMonth(),1);
+    $('#fFrom').value=dISO(s);$('#fTo').value=dISO();renderTable();
+  });
+  $('#btnResetFilter').addEventListener('click',function(){
+    ['qSearch','fStatus','fFrom','fTo','sortStatus'].forEach(id=>{var el=$('#'+id);if(el)el.value='';});
+    renderTable();
+  });
+  ['qSearch','fStatus','fFrom','fTo','sortStatus'].forEach(id=>{
+    var el=$('#'+id);
+    if(el){
+      el.addEventListener('input',renderTable);
+      el.addEventListener('change',renderTable);
+    }
+  });
+
+  $('#btnEditKey').addEventListener('click',function(){
+    var key=($('#editKey').value||'').trim();
+    if(!key)return;
+    var list=readList();
+    var rec=list.find(r=>r.invoice===key||r.no_preorder===key);
+    if(!rec){alert('Nomor tidak ditemukan.');return;}
+    onEdit(rec.id);
+  });
+
+  $('#importFormBatch').addEventListener('change',importFormBatch);
+  $('#exportFormBatch').addEventListener('click',exportFormBatch);
+
+  $('#importPesanan').addEventListener('change',importPesanan);
+  $('#exportPesanan').addEventListener('click',exportPesanan);
+
+  $('#cardSplit').addEventListener('change',saveCardPrefs);
+  $('#cardCopy').addEventListener('change',saveCardPrefs);
+  $('#cardFont').addEventListener('change',saveCardPrefs);
+  $('#cardStatus').addEventListener('change',function(){
+    if(document.body.classList.contains('cards-mode')){
+      var modeGroup=$('#cardGroupMode').value||'invoice';
+      var keys=getAllKeys(modeGroup);
+      renderCards(keys);
+    }
+  });
+
+  $('#btnCardFromChecked').addEventListener('click',function(){
+    var modeGroup=$('#cardGroupMode').value||'invoice';
+    var keys=getKeysFromChecked(modeGroup);
+    renderCards(keys);
+  });
+  $('#btnCardAll').addEventListener('click',function(){
+    var modeGroup=$('#cardGroupMode').value||'invoice';
+    var keys=getAllKeys(modeGroup);
+    renderCards(keys);
+  });
+  $('#btnKartuChecked').addEventListener('click',function(){
+    var modeGroup=$('#cardGroupMode').value||'invoice';
+    var keys=getKeysFromChecked(modeGroup);
+    renderCards(keys);
+  });
+  $('#btnKartuAll').addEventListener('click',function(){
+    var modeGroup=$('#cardGroupMode').value||'invoice';
+    var keys=getAllKeys(modeGroup);
+    renderCards(keys);
+  });
+
+  $('#btnCardPrint').addEventListener('click',function(){
+    showCardsPanel();
+    window.print();
+  });
+
+  $('#btnBackTable').addEventListener('click',showTablePanel);
+
+  $('#cardKeyInput').addEventListener('keydown',function(e){
+    if(e.key==='Enter'){
+      e.preventDefault();
+      var val=(this.value||'').trim();
+      if(!val)return;
+      var list=readList();
+      var low=val.toLowerCase();
+      var byInv=list.find(r=>String(r.invoice||'').toLowerCase()===low);
+      var byPO=list.find(r=>String(r.no_preorder||'').toLowerCase()===low);
+      if(!byInv && !byPO){alert('Nomor tidak ditemukan di data.');return;}
+      $('#cardGroupMode').value=byInv?'invoice':'po';
+      var key=byInv?(byInv.invoice):(byPO.no_preorder);
+      renderCards([key]);
+      this.value='';
+    }
+  });
+
+  $('#btnCloseImg').addEventListener('click',closeImgModal);
+  $('#imgCancel').addEventListener('click',closeImgModal);
+  $('#imgUpload').addEventListener('change',onImgUploadChange);
+  $('#imgSave').addEventListener('click',onSaveImgModal);
+
+  $('#fQty').addEventListener('input',autoFillHargaSablon);
+  $('#fSKU').addEventListener('change',autoFillHargaSablon);
+}
+
+/* INIT */
+document.addEventListener('DOMContentLoaded',function(){
+  applyThemeSetting();
+  applyBrand();
+  buildSkuCandidates();
+  renderPalette();
+  migrateExisting();
+  drainKasirInbox();
+  renderTable();
+  loadCardPrefs();
+  bindEvents();
+  showTablePanel();
+});
+</script>
+</body>
+</html>

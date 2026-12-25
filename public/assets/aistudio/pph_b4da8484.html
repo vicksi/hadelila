@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Template PPh21 — Penggajian</title>
+<style>
+  :root{
+    --bg:#ffffff; --fg:#0f172a; --muted:#64748b; --line:#e5e7eb; --card:#ffffff;
+    --accent:#2563eb; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --ring:rgba(37,99,235,.25);
+    --font: system-ui,"Segoe UI",Arial,sans-serif;
+  }
+  .dark{ --bg:#0b0c10; --fg:#e5e7eb; --muted:#9aa4b2; --line:#1f2937; --card:#111318; --ring:rgba(99,102,241,.35) }
+  .hade{ --bg:#0b0c10; --fg:#f8fafc; --muted:#cbd5e1; --line:#1f2937; --card:linear-gradient(135deg,#0f172a 0%,#1e293b 100%) }
+  html,body{background:var(--bg);color:var(--fg);margin:0;font:14px/1.6 var(--font)}
+  .wrap{max-width:980px;margin:28px auto;padding:0 16px}
+  h1{margin:0 0 6px;font-size:22px} .sub{margin:0 0 18px;color:var(--muted)}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:8px 0 16px}
+  .toolbar .spacer{flex:1}
+  button,select,input,textarea{background:var(--card);color:var(--fg);border:1px solid var(--line);border-radius:12px;padding:8px 10px;outline:none}
+  button{cursor:pointer;background:var(--accent);color:#fff;border-color:var(--accent)}
+  .ghost{background:transparent;color:var(--fg)}
+  .ok{background:var(--ok);border-color:var(--ok)}
+  .warn{background:var(--warn);border-color:var(--warn);color:#111}
+  .muted{color:var(--muted)} .hint{font-size:12px;color:var(--muted)}
+  .acc{display:grid;gap:10px}
+  details{border:1px solid var(--line);border-radius:14px;background:var(--card);overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.06)}
+  details[open]{box-shadow:0 10px 28px rgba(0,0,0,.1)}
+  summary{list-style:none;padding:14px 16px;display:flex;align-items:center;gap:10px;cursor:pointer}
+  summary::-webkit-details-marker{display:none}
+  .acc-title{font-weight:700;flex:1}
+  .acc-body{padding:14px 16px;border-top:1px dashed var(--line);display:grid;gap:12px}
+  .card{border:1px solid var(--line);border-radius:12px;padding:12px;background:var(--card)}
+  label{display:block;font-size:12px;color:var(--muted);margin-bottom:4px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:760px){ .grid2,.grid3{grid-template-columns:1fr} }
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .kbd{font-family:ui-monospace,monospace;border:1px solid var(--line);border-radius:8px;padding:.2rem .4rem}
+  table{width:100%;border-collapse:collapse} th,td{padding:8px;border-bottom:1px dashed var(--line);text-align:left}
+  .right{text-align:right}
+  button:focus,select:focus,input:focus,textarea:focus{box-shadow:0 0 0 4px var(--ring)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Template PPh21</h1>
+  <p class="sub">Tabel PTKP, Tarif Efektif, dan kalkulasi PPh21 (Gross/Net/Gross-Up) — terpusat, mudah dipakai di slip gaji & rekap.</p>
+
+  <div class="toolbar">
+    <span class="muted">Tema</span>
+    <select id="tema">
+      <option>Light</option><option>Dark</option><option>Hade</option>
+    </select>
+    <span class="spacer"></span>
+    <button class="ghost" id="btnExport">Export JSON</button>
+    <label class="ghost" style="cursor:pointer">
+      <input type="file" id="btnImport" accept=".json" hidden><span>Import JSON</span>
+    </label>
+    <button class="warn" id="btnReset">Reset Default</button>
+    <button class="ok" id="btnSimpan">Simpan</button>
+  </div>
+
+  <div class="acc">
+    <details open>
+      <summary><span class="acc-title">1) PTKP & Status</span></summary>
+      <div class="acc-body">
+        <div class="grid3">
+          <div class="card">
+            <label>PTKP (JSON)</label>
+            <textarea id="ptkpJson" rows="8" placeholder='{"TK0":54000000,"TK1":58500000,"TK2":63000000,"TK3":67500000,"K0":58500000,"K1":63000000,"K2":67500000,"K3":72000000}'></textarea>
+            <div class="hint">Gunakan kunci <span class="kbd">TK0..TK3</span>, <span class="kbd">K0..K3</span>. Nilai = tahunan.</div>
+          </div>
+          <div class="card">
+            <label>Non-Objek Pajak (regex nama komponen)</label>
+            <textarea id="nonObjekRegex" rows="8" placeholder="^(reimburse|uang\smakan\sreimburse)$"></textarea>
+            <div class="hint">Komponen gaji yang match regex ini akan dikecualikan dari objek PPh.</div>
+          </div>
+          <div class="card">
+            <label>Metode Default</label>
+            <select id="metodeDefault">
+              <option>Tarif Efektif Bulanan</option>
+              <option>Tarif Efektif Harian</option>
+              <option>Non-Gross Up (Basic)</option>
+              <option>Gross-Up</option>
+            </select>
+            <label style="margin-top:8px">Rounding</label>
+            <select id="roundTo"><option>1</option><option>10</option><option selected>100</option><option>1000</option></select>
+            <div class="hint">Pembulatan potongan ke nominal terdekat.</div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="acc-title">2) Tarif Efektif (Bulanan & Harian)</span></summary>
+      <div class="acc-body">
+        <div class="grid2">
+          <div class="card">
+            <b>Tarif Efektif Bulanan</b>
+            <table id="tblTEB">
+              <thead><tr><th>Batas Bruto / bln (≤)</th><th class="right">Tarif</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="row">
+              <input id="tebLimit" placeholder="mis. 4500000" />
+              <input id="tebRate" placeholder="mis. 0.005" />
+              <button class="ghost" id="addTEB">Tambah</button>
+            </div>
+            <div class="hint">Urut dari batas terkecil ke terbesar. Tarif dipakai sampai batas tersebut.</div>
+          </div>
+          <div class="card">
+            <b>Tarif Efektif Harian</b>
+            <table id="tblTEH">
+              <thead><tr><th>Batas Bruto / hari (≤)</th><th class="right">Tarif</th></tr></thead>
+              <tbody></tbody>
+            </table>
+            <div class="row">
+              <input id="tehLimit" placeholder="mis. 450000" />
+              <input id="tehRate" placeholder="mis. 0.005" />
+              <button class="ghost" id="addTEH">Tambah</button>
+            </div>
+            <div class="hint">Dipakai untuk pegawai tidak tetap / harian.</div>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <details>
+      <summary><span class="acc-title">3) Simulasi Cepat</span></summary>
+      <div class="acc-body">
+        <div class="grid3">
+          <div class="card">
+            <label>Status PTKP</label>
+            <select id="simStatus">
+              <option>TK0</option><option>TK1</option><option>TK2</option><option>TK3</option>
+              <option>K0</option><option>K1</option><option>K2</option><option>K3</option>
+            </select>
+            <label style="margin-top:8px">Metode</label>
+            <select id="simMetode">
+              <option>Tarif Efektif Bulanan</option>
+              <option>Tarif Efektif Harian</option>
+              <option>Non-Gross Up (Basic)</option>
+              <option>Gross-Up</option>
+            </select>
+            <label style="margin-top:8px">Hari Kerja (untuk harian)</label>
+            <input id="simHari" type="number" min="1" value="26"/>
+          </div>
+          <div class="card">
+            <label>Bruto Bulanan (atau Harian)</label>
+            <input id="simBruto" placeholder="Rp 0"/>
+            <label style="margin-top:8px">Total Non-Objek (opsional)</label>
+            <input id="simNonObj" placeholder="Rp 0"/>
+            <div class="hint">Contoh: komponen reimburse yang dikecualikan pajak.</div>
+          </div>
+          <div class="card">
+            <label>Hasil</label>
+            <div class="kbd" id="simHasil">PPh21: Rp 0</div>
+            <div class="hint">Untuk Gross-Up, angka yang tampil = tambahan tunjangan pajak agar take-home sesuai.</div>
+            <button class="ok" id="btnHitung" style="margin-top:8px">Hitung</button>
+          </div>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <p class="muted" style="margin-top:16px">Konfigurasi disimpan ke <code>localStorage.pengaturanKaryawan.pph21x</code>. Modul gaji bisa panggil <span class="kbd">PPH21.calc()</span>.</p>
+</div>
+
+<script>
+/* ========== Theme & Font (mirror dari pengaturan global jika ada) ========== */
+const PG = (k,d=null)=>{ try{ const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch{ return d } }
+const pengaturanGlobal = PG('pengaturan', {}) || {}
+const themeInit = (pengaturanGlobal.theme||'Light').toLowerCase()
+if(themeInit==='dark') document.documentElement.classList.add('dark')
+if(themeInit==='hade') document.documentElement.classList.add('dark','hade')
+document.getElementById('tema').value = pengaturanGlobal.theme || 'Light'
+document.getElementById('tema').addEventListener('change', e=>{
+  document.documentElement.classList.remove('dark','hade')
+  const v = e.target.value.toLowerCase()
+  if(v==='dark') document.documentElement.classList.add('dark')
+  if(v==='hade') document.documentElement.classList.add('dark','hade')
+  // Simpan ke pengaturan global juga biar konsisten
+  const pg = PG('pengaturan', {}) || {}
+  pg.theme = e.target.value; localStorage.setItem('pengaturan', JSON.stringify(pg))
+})
+
+/* ========== Helpers IDR & DOM ========== */
+const $ = s=>document.querySelector(s);
+const toIDR = n=> 'Rp '+Number(n||0).toFixed(0).replace(/\B(?=(\d{3})+(?!\d))/g,'.');
+const fromIDR = s=> Number(String(s||'').replace(/[^0-9]/g,'')||0);
+
+/* ========== State default ========== */
+function defaultPPh(){
+  return {
+    ptkp: { TK0:54000000,TK1:58500000,TK2:63000000,TK3:67500000, K0:58500000,K1:63000000,K2:67500000,K3:72000000 },
+    nonObjekRegex: "^(reimburse|uang\\smakan\\sreimburse)$",
+    metodeDefault: "Tarif Efektif Bulanan",
+    roundTo: 100,
+    teb: [ // Tarif Efektif Bulanan (contoh)
+      {limit: 4500000, rate: 0.005},
+      {limit: 10000000, rate: 0.025},
+      {limit: 20000000, rate: 0.05},
+      {limit: 999999999, rate: 0.1}
+    ],
+    teh: [ // Tarif Efektif Harian (contoh)
+      {limit: 450000, rate: 0.005},
+      {limit: 1000000, rate: 0.025},
+      {limit: 99999999, rate: 0.05}
+    ]
+  }
+}
+const st = (()=>{
+  const root = PG('pengaturanKaryawan', {}) || {};
+  root.pph21x = root.pph21x || defaultPPh();
+  localStorage.setItem('pengaturanKaryawan', JSON.stringify(root));
+  return root;
+})();
+
+/* ========== Reflect UI ========== */
+function renderTable(id, arr){
+  const tb = $(id+' tbody'); tb.innerHTML='';
+  (arr||[]).forEach((row,i)=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML = `<td><input data-i="${i}" data-k="limit" value="${row.limit}"/></td>
+                    <td class="right"><input data-i="${i}" data-k="rate" value="${row.rate}"/></td>`;
+    tb.appendChild(tr);
+  });
+  tb.querySelectorAll('input').forEach(inp=>{
+    inp.addEventListener('change', e=>{
+      const i = Number(e.target.dataset.i), k = e.target.dataset.k;
+      const cfg = st.pph21x;
+      cfg[id.includes('TEB')?'teb':'teh'][i][k] = Number(e.target.value);
+      localStorage.setItem('pengaturanKaryawan', JSON.stringify(st));
+    });
+  });
+}
+
+function reflect(){
+  $('#ptkpJson').value = JSON.stringify(st.pph21x.ptkp, null, 2);
+  $('#nonObjekRegex').value = st.pph21x.nonObjekRegex || '';
+  $('#metodeDefault').value = st.pph21x.metodeDefault || 'Tarif Efektif Bulanan';
+  $('#roundTo').value = String(st.pph21x.roundTo||100);
+  renderTable('#tblTEB', st.pph21x.teb);
+  renderTable('#tblTEH', st.pph21x.teh);
+}
+reflect();
+
+/* ========== Add rows TEB/TEH ========== */
+$('#addTEB').onclick = ()=>{
+  const limit = Number($('#tebLimit').value||0), rate = Number($('#tebRate').value||0);
+  st.pph21x.teb.push({limit,rate}); st.pph21x.teb.sort((a,b)=>a.limit-b.limit);
+  localStorage.setItem('pengaturanKaryawan', JSON.stringify(st)); renderTable('#tblTEB', st.pph21x.teb);
+};
+$('#addTEH').onclick = ()=>{
+  const limit = Number($('#tehLimit').value||0), rate = Number($('#tehRate').value||0);
+  st.pph21x.teh.push({limit,rate}); st.pph21x.teh.sort((a,b)=>a.limit-b.limit);
+  localStorage.setItem('pengaturanKaryawan', JSON.stringify(st)); renderTable('#tblTEH', st.pph21x.teh);
+};
+
+/* ========== Save / Export / Import / Reset ========== */
+$('#btnSimpan').onclick = ()=>{
+  try{
+    st.pph21x.ptkp = JSON.parse($('#ptkpJson').value||'{}');
+    st.pph21x.nonObjekRegex = $('#nonObjekRegex').value||'';
+    st.pph21x.metodeDefault = $('#metodeDefault').value;
+    st.pph21x.roundTo = Number($('#roundTo').value||100);
+    localStorage.setItem('pengaturanKaryawan', JSON.stringify(st));
+    alert('Disimpan.');
+  }catch(e){ alert('Format PTKP salah: '+e.message); }
+};
+$('#btnExport').onclick = ()=>{
+  const blob = new Blob([JSON.stringify(st.pph21x,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pph21_config.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('#btnImport').onchange = (e)=>{
+  const f = e.target.files?.[0]; if(!f) return;
+  const r = new FileReader(); r.onload = ()=>{
+    try{
+      const obj = JSON.parse(r.result||'{}'); st.pph21x = obj;
+      localStorage.setItem('pengaturanKaryawan', JSON.stringify(st)); reflect(); alert('Import sukses.');
+    }catch(err){ alert('Gagal import: '+err.message); }
+  }; r.readAsText(f);
+};
+$('#btnReset').onclick = ()=>{
+  if(!confirm('Reset ke default PPh21?')) return;
+  st.pph21x = defaultPPh();
+  localStorage.setItem('pengaturanKaryawan', JSON.stringify(st)); reflect();
+};
+
+/* ========== Mesin Hitung PPh21 (sederhana & configurable) ========== */
+function pickRate(tiers, bruto){
+  let rate = 0;
+  for(const t of tiers){ if(bruto <= t.limit){ rate = t.rate; break; } }
+  return rate;
+}
+function roundTo(n, step){ step = step||100; return Math.round((n||0)/step)*step; }
+function isNonObjek(name, re){
+  if(!name) return false;
+  try{ return new RegExp(re,'i').test(name); }catch{ return false }
+}
+
+/**
+ * PPH21.calc
+ * @param {Object} opts
+ *  - metode: "Tarif Efektif Bulanan"|"Tarif Efektif Harian"|"Non-Gross Up (Basic)"|"Gross-Up"
+ *  - status: "TK0".."TK3"|"K0".."K3"
+ *  - brutoBulanan: number (jika Harian gunakan brutoHarian)
+ *  - brutoHarian: number
+ *  - hariKerja: number (untuk harian)
+ *  - komponen: [{name, amount}]  // untuk tandai non-objek
+ * @returns {Object} { pph21, dasar, rate, note }
+ */
+function calcPPh21(opts={}){
+  const cfg = (PG('pengaturanKaryawan', {})||{}).pph21x || defaultPPh();
+  const metode = opts.metode || cfg.metodeDefault || 'Tarif Efektif Bulanan';
+  const status = opts.status || 'TK0';
+  const ptkp = Number(cfg.ptkp?.[status]||0);
+  const nonObjRe = cfg.nonObjekRegex||'^$';
+  const rounding = Number(cfg.roundTo||100);
+
+  // Hitung objek pajak (exclude komponen non-objek kalau diberikan)
+  let brutoBulanan = Number(opts.brutoBulanan||0);
+  if(Array.isArray(opts.komponen)){
+    let nonObj = 0;
+    for(const c of opts.komponen){ if(isNonObjek(c.name, nonObjRe)) nonObj += Number(c.amount||0); }
+    brutoBulanan = Math.max(0, brutoBulanan - nonObj);
+  }
+
+  if(metode === 'Tarif Efektif Harian'){
+    const hari = Number(opts.hariKerja||26);
+    const brutoHarian = Number(opts.brutoHarian || (brutoBulanan/hari));
+    const rate = pickRate(cfg.teh||[], brutoHarian);
+    const pph = roundTo(brutoHarian * rate * hari, rounding);
+    return { pph21: pph, dasar: brutoHarian*hari, rate, note:'TEP Harian' };
+  }
+
+  if(metode === 'Tarif Efektif Bulanan'){
+    const rate = pickRate(cfg.teb||[], brutoBulanan);
+    const pph = roundTo(brutoBulanan * rate, rounding);
+    return { pph21: pph, dasar: brutoBulanan, rate, note:'TEP Bulanan' };
+  }
+
+  if(metode === 'Gross-Up'){
+    // Cari tunjangan pajak X sehingga PPh dari (bruto + X) = X
+    // Aproksimasi iteratif sederhana
+    let low=0, high=brutoBulanan*0.5+1_000_000, X=0;
+    for(let i=0;i<20;i++){
+      const mid=(low+high)/2;
+      const rate = pickRate((cfg.teb||[]), brutoBulanan+mid);
+      const tax = (brutoBulanan+mid)*rate;
+      if(tax>mid) high=mid; else low=mid;
+      X=mid;
+    }
+    const rate = pickRate(cfg.teb||[], brutoBulanan+X);
+    const pph = roundTo(X, rounding);
+    return { pph21: pph, dasar: brutoBulanan+X, rate, note:'Gross-Up (tunjangan pajak = potongan)' };
+  }
+
+  // Non-Gross Up (Basic) — ilustrasi sederhana berbasis TEP bulanan
+  {
+    const rate = pickRate(cfg.teb||[], brutoBulanan);
+    const pph = roundTo(brutoBulanan * rate, rounding);
+    return { pph21: pph, dasar: brutoBulanan, rate, note:'Basic' };
+  }
+}
+window.PPH21 = { calc: calcPPh21 };
+
+/* ========== Simulasi UI ========== */
+function sim(){
+  const metode = $('#simMetode').value;
+  const status = $('#simStatus').value;
+  const hari = Number($('#simHari').value||26);
+  const bruto = fromIDR($('#simBruto').value);
+  const nonObj = fromIDR($('#simNonObj').value);
+  const res = calcPPh21({
+    metode, status, hariKerja:hari,
+    brutoBulanan: bruto,
+    komponen: [{name:'non-objek', amount: nonObj}]
+  });
+  $('#simHasil').textContent = `PPh21: ${toIDR(res.pph21)}  •  Rate: ${res.rate}  •  ${res.note}`;
+}
+$('#simBruto,#simNonObj').addEventListener('input', e=>{
+  const raw = fromIDR(e.target.value); e.target.value = toIDR(raw);
+});
+$('#btnHitung').onclick = sim;
+</script>
+</body>
+</html>

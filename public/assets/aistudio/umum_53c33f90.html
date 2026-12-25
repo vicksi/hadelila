@@ -1,0 +1,961 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pengaturan (Unified)</title>
+<style>
+  /* ====== COLOR TOKENS (LIGHT DEFAULT) ====== */
+  :root{
+    --bg:#ffffff; --fg:#111111; --muted:#64748b; --line:#e5edf5; --card:#f7fbff;
+    --brand:#1877f2; --brand-weak:#e8f0fe; --accent:#2563eb;
+    --warn-bg:#fffbe6; --warn-bd:#ffe58f; --warn-fg:#614700;
+    --ui-font: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif;
+    --ui-size:14px;
+
+    /* Hade gradient colors */
+    --hade-red:#e11d27; --hade-yellow:#facc15; --hade-green:#16a34a; --hade-blue:#0ea5e9;
+    --grad: linear-gradient(90deg,var(--hade-red),var(--hade-yellow),var(--hade-green),var(--hade-blue));
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0f14; --fg:#f8fafc; --muted:#9aa8b5; --line:#1e293b; --card:#0f172a;
+      --brand:#1877f2; --brand-weak:#0b2230; --accent:#60a5fa;
+      --warn-bg:#2a2108; --warn-bd:#6b4f00; --warn-fg:#ffe9a8;
+    }
+  }
+
+  /* ====== BASE ====== */
+  html,body{background:var(--bg);color:var(--fg);font:var(--ui-size)/1.5 var(--ui-font)}
+  .wrap{max-width:1000px;margin:24px auto;padding:0 16px}
+  h1{font-size:22px;margin:0 0 10px}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:16px}
+
+  /* ====== BUTTONS ====== */
+  .btn{padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer;color:var(--fg)}
+  .btn-primary{background:var(--brand);border-color:var(--brand);color:#fff}
+  .btn-quiet{background:transparent}
+  .btn-danger{background:#ef4444;border-color:#ef4444;color:#fff}
+  @media (prefers-color-scheme: dark){
+    .btn{background:#0b1622}
+  }
+  /* Hade gradient buttons (applied via .theme-hade on body) */
+  .theme-hade .btn-primary{background-image:var(--grad);border-color:transparent;color:#fff}
+  .theme-hade .btn{border-color:#122333}
+  .theme-hade .btn-quiet{background:transparent;border-color:#1e293b;color:#fff}
+
+  /* ====== CARDS & ACCORDION ====== */
+  .card{border:1px solid var(--line);border-radius:14px;margin:12px 0;overflow:hidden;background:var(--card)}
+  .acc-head{display:flex;gap:10px;align-items:center;padding:12px 14px}
+  .acc-head h2{margin:0;font-size:16px}
+  .acc .arrow{margin-left:6px;transition:transform .2s ease}
+  .acc.open .arrow{transform:rotate(90deg)}
+  .acc-body{padding:12px;display:none;background:var(--bg)}
+  .acc.open .acc-body{display:block}
+  .acc-tools{margin-left:auto;display:flex;gap:8px}
+
+  .pill{display:inline-block;padding:4px 8px;border:1px solid var(--line);border-radius:999px;background:var(--brand-weak);font-size:12px}
+  .warn{background:var(--warn-bg);border:1px solid var(--warn-bd);color:var(--warn-fg);padding:8px 12px;border-radius:10px;font-size:13px}
+  .help{font-size:12px;color:var(--muted)}
+  .line{border-top:1px dashed var(--line);margin:8px 0}
+
+  /* ====== GRID ====== */
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+  .col-12{grid-column:span 12}.col-8{grid-column:span 8}.col-6{grid-column:span 6}
+  .col-4{grid-column:span 4}.col-3{grid-column:span 3}.col-2{grid-column:span 2}
+  label{display:block;font-weight:600;margin-bottom:4px}
+
+  input[type="text"],input[type="number"],input[type="file"],select,textarea{
+    width:100%;padding:8px;border:1px solid var(--line);border-radius:10px;background:transparent;color:var(--fg);font:inherit
+  }
+  textarea{min-height:80px;resize:vertical}
+
+  /* ====== BRANDING ala Facebook ====== */
+  .fb-header{height:120px;position:relative;background:var(--brand)}
+  .theme-hade .fb-header{background-image:var(--grad)} /* header ikut gradient saat Hade */
+  .fb-avatar{position:relative;display:flex;gap:12px;align-items:flex-end;padding:0 14px;transform:translateY(-42px)}
+  .fb-avatar img{width:84px;height:84px;border-radius:999px;border:4px solid var(--bg);object-fit:cover;background:#fff}
+
+  .brandRow{display:flex;gap:12px;align-items:flex-start;margin-top:-22px}
+  .preview{padding:8px 10px;border:1px dashed var(--line);border-radius:10px;font-family:ui-monospace,Consolas,monaco,monospace}
+
+  /* Force text contrast for dark/light */
+  .theme-dark{--bg:#0b0f14;--fg:#f8fafc;--card:#0f172a;--line:#1e293b}
+  .theme-light{--bg:#ffffff;--fg:#111111;--card:#f7fbff;--line:#e5edf5}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pengaturan</h1>
+  <div class="sub">Unified panel (tanpa kunci), tema gradient “Hade”, dark/light kontras, fonts & ukuran font.</div>
+
+  <!-- ====== BACKUP ====== -->
+  <section class="card acc open" data-acc-id="backup_security">
+    <div class="acc-head">
+      <h2>Backup & Keamanan</h2>
+      <span class="arrow">▶</span>
+      <div class="acc-tools">
+        <button class="btn acc-save">Simpan versi</button>
+        <button class="btn acc-undo">Kembalikan</button>
+        <button class="btn acc-hist">Riwayat</button>
+      </div>
+    </div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-6">
+          <label>Export Pengaturan (JSON)</label>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-primary" id="btnExport">Export JSON</button>
+            <div class="help">Simpan salinan pengaturan (localStorage) ke file .json</div>
+          </div>
+        </div>
+        <div class="col-6">
+          <label>Import Pengaturan (JSON)</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <input type="file" id="importFile" accept=".json">
+            <button class="btn" id="btnImport">Import</button>
+          </div>
+          <div class="help">Import akan menimpa pengaturan sekarang.</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== BRANDING (facebook-like) ====== -->
+  <section class="card acc" data-acc-id="branding_toko">
+    <div class="fb-header"></div>
+    <div class="fb-avatar">
+      <img id="logoPrev" alt="Logo"/>
+      <div>
+        <div style="font-weight:700;font-size:18px" id="brandTitle">—</div>
+        <div class="help" id="brandInfo">—</div>
+      </div>
+    </div>
+
+    <div class="acc-head" style="padding-top:0">
+      <h2>Branding Toko</h2>
+      <span class="arrow">▶</span>
+      <div class="acc-tools">
+        <button class="btn acc-save">Simpan versi</button>
+        <button class="btn acc-undo">Kembalikan</button>
+        <button class="btn acc-hist">Riwayat</button>
+      </div>
+    </div>
+
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-6">
+          <label>Logo (klik logo di atas untuk ganti)</label>
+          <input type="file" id="logoFile" accept="image/*"/>
+          <div class="help">Tersimpan sebagai base64 di browser.</div>
+        </div>
+        <div class="col-6">
+          <label>Tagline (opsional)</label>
+          <input id="toko_tagline" type="text" placeholder="Tagline"/>
+        </div>
+        <div class="col-6">
+          <label>Nama Toko</label>
+          <input id="toko_nama" type="text" placeholder="NAMA TOKO"/>
+        </div>
+        <div class="col-6">
+          <label>Telepon/WA</label>
+          <input id="toko_telp" type="text" placeholder="08xxxx"/>
+        </div>
+        <div class="col-12">
+          <label>Alamat</label>
+          <textarea id="toko_alamat" placeholder="Alamat lengkap"></textarea>
+        </div>
+        <!-- Perubahan: pecah 2 kolom (email/footer) jadi 3 kolom (email/npwp/footer) -->
+        <div class="col-4">
+          <label>Email</label>
+          <input id="toko_email" type="text" placeholder="email@domain.com"/>
+        </div>
+        <div class="col-4">
+          <label>NPWP</label>
+          <input id="toko_npwp" type="text" placeholder="99.999.999.9-999.999"/>
+        </div>
+        <div class="col-4">
+          <label>Footer Struk (opsional)</label>
+          <input id="footer_struk" type="text" placeholder="Terima kasih!" />
+        </div>
+      </div>
+    </div>
+  </section>
+
+
+
+  <!-- ====== ADMIN & OTORISASI ====== -->
+  <section class="card acc" data-acc-id="admin_settings">
+    <div class="acc-head">
+      <h2>Admin & Otorisasi</h2>
+      <span class="arrow">▶</span>
+      <div class="acc-tools">
+        <button class="btn acc-save">Simpan versi</button>
+        <button class="btn acc-undo">Kembalikan</button>
+        <button class="btn acc-hist">Riwayat</button>
+      </div>
+    </div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-3"><label>NIK</label><input id="admin_nik" type="text" placeholder="Scan/Ketik NIK"></div>
+        <div class="col-3"><label>Nama</label><input id="admin_nama" type="text"></div>
+        <div class="col-3"><label>Jabatan</label><input id="admin_jabatan" type="text"></div>
+        <div class="col-3"><label>Telepon</label><input id="admin_telp" type="text"></div>
+
+        <div class="col-12 line"></div>
+
+        <div class="col-4">
+          <label>Foto Admin (klik gambar untuk ganti)</label>
+          <img id="admin_foto_prev" alt="Foto Admin" style="width:84px;height:84px;border-radius:12px;border:1px dashed var(--line);object-fit:cover;background:#fff;display:block;margin-bottom:6px;cursor:pointer"/>
+          <input id="admin_foto" type="file" accept="image/*" style="display:none">
+        </div>
+        <div class="col-8">
+          <label>Tanda Tangan</label>
+          <div style="display:flex;gap:8px;align-items:center">
+            <button class="btn" id="btnTtdDraw">Gambar</button>
+            <button class="btn" id="btnTtdHapus">Hapus</button>
+            <img id="admin_ttd_prev" alt="TTD" style="height:38px;border:1px dashed var(--line);border-radius:8px;background:#fff;padding:4px"/>
+          </div>
+        </div>
+
+        <div class="col-12" style="display:flex;gap:8px;justify-content:flex-end">
+          <button class="btn" id="adminReset">Reset</button>
+          <button class="btn btn-primary" id="adminSave">Simpan</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+<!-- ===================== PATCH: INVOICE / QR / SIGNATURE ===================== -->
+<section class="card acc" data-acc-id="invoice_signature_qr">
+  <div class="acc-head">
+    <h2>Invoice: QR & Tanda Tangan</h2>
+    <span class="arrow">▶</span>
+    <div class="acc-tools">
+      <button class="btn" id="isqSave">Simpan</button>
+      <button class="btn acc-undo" id="isqReset">Reset</button>
+    </div>
+  </div>
+  <div class="acc-body">
+    <div class="grid">
+      <!-- QR Kustom -->
+      <div class="col-12">
+        <label>Custom QR Link (opsional)</label>
+        <input id="custom_qr_link" type="text" placeholder="Contoh: https://wa.me/62xxx?text= ... atau https://maps.app.goo.gl/xxxxx">
+        <div class="help">Jika diisi, invoice akan memakai tautan ini untuk QR saat kondisi WA-QR terpenuhi. Query standar (invoice, total, nama, toko) otomatis ditambahkan.</div>
+      </div>
+
+      <!-- Toggle QR Transfer -->
+      <div class="col-4">
+        <label>Aktifkan QR Transfer</label>
+        <select id="enable_qr_transfer">
+          <option value="true">Aktif</option>
+          <option value="false">Nonaktif</option>
+        </select>
+        <div class="help">Jika nonaktif, QR Transfer (tempo & belum lunas) tidak akan ditampilkan.</div>
+      </div>
+
+      <!-- Website toko -->
+      <div class="col-8">
+        <label>Website Toko (opsional)</label>
+        <input id="toko_website" type="text" placeholder="https://domain-toko.com">
+      </div>
+
+      <div class="col-12"><div class="line"></div></div>
+
+      <!-- Signature mode -->
+      <div class="col-4">
+        <label>Mode Tanda Tangan</label>
+        <select id="sign_mode">
+          <option value="company">Company (default)</option>
+          <option value="admin">Admin</option>
+          <option value="line">Garis saja</option>
+        </select>
+      </div>
+      <div class="col-8">
+        <label>Nama Perusahaan (untuk mode Company)</label>
+        <input id="company_name" type="text" placeholder="PT. Kita Hade Indonesia">
+      </div>
+
+      <!-- Cap perusahaan -->
+      <div class="col-4">
+        <label>Tampilkan Cap Perusahaan</label>
+        <select id="show_company_stamp">
+          <option value="true">Ya, tampilkan</option>
+          <option value="false">Sembunyikan</option>
+        </select>
+      </div>
+      <div class="col-4">
+        <label>Upload Cap Perusahaan (PNG transparan disarankan)</label>
+        <input id="company_stamp_file" type="file" accept="image/*">
+        <div class="help">Gambar disimpan sebagai base64 di browser.</div>
+      </div>
+      <div class="col-4">
+        <label>Pratinjau Cap</label>
+        <div style="border:1px dashed var(--line);border-radius:10px;height:120px;display:flex;align-items:center;justify-content:center;background:#fff">
+          <img id="company_stamp_prev" alt="cap" style="max-width:100%;max-height:100%;object-fit:contain;opacity:.9"/>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+  <!-- modal TTD -->
+  <div id="ttdModal" style="position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:9999">
+    <div class="box" style="background:var(--bg);color:var(--fg);padding:12px;border-radius:12px;min-width:340px;max-width:90vw">
+      <div style="font-weight:600;margin-bottom:8px">Gambar Tanda Tangan</div>
+      <canvas id="ttdCanvas" width="520" height="200" style="border:1px dashed var(--line);border-radius:8px;background:#fff"></canvas>
+      <div style="margin-top:8px;display:flex;gap:8px;justify-content:flex-end">
+        <button class="btn" id="ttdClear">Bersihkan</button>
+        <button class="btn" id="ttdCancel">Batal</button>
+        <button class="btn btn-primary" id="ttdSave">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+
+
+  <!-- ====== PENOMORAN (rtv_/rfc_) ====== -->
+  <section class="card acc" data-acc-id="doc_numbering">
+    <div class="acc-head">
+      <h2>Penomoran Dokumen</h2>
+      <span class="pill">Default: INV/SJ/RTV/RFC-KHI/YYYYMMDD/001</span>
+      <span class="arrow">▶</span>
+      <div class="acc-tools">
+        <button class="btn acc-save">Simpan versi</button>
+        <button class="btn acc-undo">Kembalikan</button>
+        <button class="btn acc-hist">Riwayat</button>
+      </div>
+    </div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-6"><label>Format Invoice</label><input id="inv_fmt" type="text" placeholder="INV-KHI/YYYYMMDD/001"></div>
+        <div class="col-6"><label>Preview</label><div class="preview" id="inv_preview">—</div></div>
+
+        <div class="col-6"><label>Format Surat Jalan</label><input id="sj_fmt" type="text" placeholder="SJ-KHI/YYYYMMDD/001"></div>
+        <div class="col-6"><label>Preview</label><div class="preview" id="sj_preview">—</div></div>
+
+        <div class="col-6"><label>Format Return to Vendor</label><input id="rtv_fmt" type="text" placeholder="RTV-KHI/YYYYMMDD/001"></div>
+        <div class="col-6"><label>Preview</label><div class="preview" id="rtv_preview">—</div></div>
+
+        <div class="col-6"><label>Format Return from Customer</label><input id="rfc_fmt" type="text" placeholder="RFC-KHI/YYYYMMDD/001"></div>
+        <div class="col-6"><label>Preview</label><div class="preview" id="rfc_preview">—</div></div>
+
+        <div class="col-12 help">Token: <code>YYYY</code> <code>MM</code> <code>DD</code>. Contoh: INV-KHI/20251230/001</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== TRANSFER ====== -->
+  <section class="card acc" data-acc-id="transfer_bank">
+    <div class="acc-head">
+      <h2>Transfer & Pembayaran</h2>
+      <span class="arrow">▶</span>
+      <div class="acc-tools">
+        <button class="btn acc-save">Simpan versi</button>
+        <button class="btn acc-undo">Kembalikan</button>
+        <button class="btn acc-hist">Riwayat</button>
+      </div>
+    </div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-4"><label>Nama Bank</label><input id="bank_nama" type="text"></div>
+        <div class="col-4"><label>No. Rekening</label><input id="bank_rek" type="text"></div>
+        <div class="col-4"><label>Atas Nama</label><input id="bank_an" type="text"></div>
+        <div class="col-4"><label>Jenis QR</label>
+          <select id="qr_transfer_type">
+            <option value="">—</option>
+            <option value="image">Gambar QR</option>
+            <option value="payload">Teks Payload</option>
+          </select>
+        </div>
+        <div class="col-8"><label>Catatan WA (opsional)</label><input id="pay_wa_note" type="text" placeholder="Template konfirmasi pembayaran"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== WATERMARK ====== -->
+  <section class="card acc" data-acc-id="watermark_cetak">
+    <div class="acc-head">
+      <h2>Watermark Cetak</h2>
+      <span class="arrow">▶</span>
+      <div class="acc-tools"><button class="btn acc-save">Simpan versi</button><button class="btn acc-undo">Kembalikan</button><button class="btn acc-hist">Riwayat</button></div>
+    </div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-3"><label>Invoice</label><select id="wm_invoice_show"><option value="0">Nonaktif</option><option value="1">Aktif</option></select></div>
+        <div class="col-3"><label>Surat Jalan</label><select id="wm_sj_show"><option value="0">Nonaktif</option><option value="1">Aktif</option></select></div>
+        <div class="col-3"><label>Retur</label><select id="wm_retur_show"><option value="0">Nonaktif</option><option value="1">Aktif</option></select></div>
+        <div class="col-3"><label>Struk</label><select id="wm_struk_show"><option value="0">Nonaktif</option><option value="1">Aktif</option></select></div>
+        <div class="col-6"><label>Teks Watermark Invoice</label><input id="wm_invoice_text" type="text" placeholder="PAID / DRAFT / COPY"></div>
+        <div class="col-6"><label>Teks Watermark Retur</label><input id="wm_retur_text" type="text" placeholder="RETURN"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== HARGA GLOBAL ====== -->
+  <section class="card acc" data-acc-id="harga_global">
+    <div class="acc-head">
+      <h2>Harga & Perhitungan Global</h2>
+      <span class="pill" id="hargaInfo">—</span>
+      <span class="arrow">▶</span>
+      <div class="acc-tools"><button class="btn acc-save">Simpan versi</button><button class="btn acc-undo">Kembalikan</button><button class="btn acc-hist">Riwayat</button></div>
+    </div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-3"><label>PPN (%)</label><input id="ppn" type="number" step="0.1" placeholder="12"></div>
+        <div class="col-3"><label>Harga Include PPN?</label><select id="harga_include_ppn"><option value="true">Ya</option><option value="false">Tidak</option></select></div>
+        <div class="col-3"><label>Pembulatan Global</label><input id="pembulatan" type="number" step="1" placeholder="100"></div>
+        <div class="col-3"><label>Metode HPP</label><select id="hpp_method"><option value="average">Average</option><option value="fifo">FIFO</option><option value="last">Last Purchase</option></select></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PRESET CHANNEL ====== -->
+  <section class="card acc" data-acc-id="preset_channel">
+    <div class="acc-head"><h2>Preset Channel</h2><span class="arrow">▶</span><div class="acc-tools"><button class="btn acc-save">Simpan versi</button><button class="btn acc-undo">Kembalikan</button><button class="btn acc-hist">Riwayat</button></div></div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-4"><label>Offline (pembulatan)</label><input id="round_offline" type="number" step="1" value="100"></div>
+        <div class="col-4"><label>Online (pembulatan)</label><input id="round_online" type="number" step="1" value="100"></div>
+        <div class="col-4"><label>Gunakan Preset?</label><select id="round_policy"><option value="global" selected>Ikuti Global</option><option value="channel">Gunakan preset channel</option></select></div>
+        <div class="col-12 line"></div>
+        <div class="col-12" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="presetReset">Reset</button><button class="btn btn-primary" id="presetSave">Simpan</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== HPP SUPPLIER ====== -->
+  <section class="card acc" data-acc-id="hpp_supplier">
+    <div class="acc-head"><h2>HPP Berbasis Supplier</h2><span class="pill" id="hppSupInfo">—</span><span class="arrow">▶</span><div class="acc-tools"><button class="btn acc-save">Simpan versi</button><button class="btn acc-undo">Kembalikan</button><button class="btn acc-hist">Riwayat</button></div></div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-4"><label>Mode HPP</label><select id="hpp_supplier_mode"><option value="all" selected>Semua supplier</option><option value="whitelist">Hanya supplier terpilih</option></select></div>
+        <div class="col-8"><label>Pilih Supplier (Whitelist)</label><select id="hpp_supplier_whitelist" multiple size="6" style="width:100%"></select><div class="help">Daftar supplier diambil dari data <code>stock</code> yang sudah dimuat di browser.</div></div>
+        <div class="col-12 line"></div>
+        <div class="col-12" style="display:flex;gap:10px;justify-content:flex-end"><button class="btn" id="hppSupReset">Reset</button><button class="btn btn-primary" id="hppSupSave">Simpan</button></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== PRICELIST NORMAL ====== -->
+  <section class="card acc" data-acc-id="pricelist_normal">
+    <div class="acc-head"><h2>Markup Pricelist Normal (Offline)</h2><span class="pill">Dipakai Pricelist Normal & basis Diskon Member</span><span class="arrow">▶</span><div class="acc-tools"><button class="btn acc-save">Simpan versi</button><button class="btn acc-undo">Kembalikan</button><button class="btn acc-hist">Riwayat</button></div></div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-2"><label>Ecer (%)</label><input type="number" id="pln_m1" step="0.1" value="100"></div>
+        <div class="col-2"><label>Lusin/Kodi (%)</label><input type="number" id="pln_m2" step="0.1" value="70"></div>
+        <div class="col-2"><label>&gt;120 pcs (%)</label><input type="number" id="pln_m3" step="0.1" value="60"></div>
+        <div class="col-2"><label>&gt;600 pcs (%)</label><input type="number" id="pln_m4" step="0.1" value="50"></div>
+        <div class="col-2"><label>&gt;1200 pcs (%)</label><input type="number" id="pln_m5" step="0.1" value="45"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== EVENT ONLINE ====== -->
+  <section class="card acc" data-acc-id="markup_event">
+    <div class="acc-head"><h2>Markup & Event (Online)</h2><span class="arrow">▶</span><div class="acc-tools"><button class="btn acc-save">Simpan versi</button><button class="btn acc-undo">Kembalikan</button><button class="btn acc-hist">Riwayat</button></div></div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-3"><label>Normal (%)</label><input type="number" id="mk_normal" step="0.1" value="45"></div>
+        <div class="col-3"><label>Promo Harian (%)</label><input type="number" id="mk_promo_harian" step="0.1" value="40"></div>
+        <div class="col-3"><label>Flash Sale Harian (%)</label><input type="number" id="mk_fs_harian" step="0.1" value="38"></div>
+        <div class="col-3"><label>Gajian (%)</label><input type="number" id="mk_gajian" step="0.1" value="35"></div>
+        <div class="col-3"><label>FS Gajian (%)</label><input type="number" id="mk_fs_gajian" step="0.1" value="33"></div>
+        <div class="col-3"><label>Double Date (%)</label><input type="number" id="mk_dd" step="0.1" value="32"></div>
+        <div class="col-3"><label>FS Double Date (%)</label><input type="number" id="mk_fs_dd" step="0.1" value="30"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== DISKON MEMBER (BARU: LEVEL + MIN. BELANJA) ====== -->
+  <section class="card acc open" data-acc-id="member_discount">
+    <div class="acc-head">
+      <h2>Diskon Member (Level & Minimal Total Belanja)</h2>
+      <span class="arrow">▶</span>
+      <div class="acc-tools">
+        <button class="btn acc-save" id="mdSave">Simpan</button>
+        <button class="btn acc-undo" id="mdReset">Reset</button>
+      </div>
+    </div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-12" style="overflow:auto">
+          <table style="width:100%;border-collapse:collapse">
+            <thead>
+            <tr style="background:#EEF2FF">
+              <th style="text-align:left;padding:8px;border:1px solid var(--line)">Level</th>
+              <th style="text-align:right;padding:8px;border:1px solid var(--line)">Diskon (%)</th>
+              <th style="text-align:right;padding:8px;border:1px solid var(--line)">Min. Total Belanja (Rp)</th>
+            </tr>
+            </thead>
+            <tbody id="mdTbody">
+              <tr>
+                <td style="padding:8px;border:1px solid var(--line)"><b>Bronze</b></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="disc_bronze" type="number" step="0.1" value="2"></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="min_bronze" type="text" value="2.500.000" placeholder="2.500.000"></td>
+              </tr>
+              <tr>
+                <td style="padding:8px;border:1px solid var(--line)"><b>Silver</b></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="disc_silver" type="number" step="0.1" value="5"></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="min_silver" type="text" value="10.000.000" placeholder="10.000.000"></td>
+              </tr>
+              <tr>
+                <td style="padding:8px;border:1px solid var(--line)"><b>Gold</b></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="disc_gold" type="number" step="0.1" value="8"></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="min_gold" type="text" value="50.000.000" placeholder="50.000.000"></td>
+              </tr>
+              <tr>
+                <td style="padding:8px;border:1px solid var(--line)"><b>Diamond</b></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="disc_diamond" type="number" step="0.1" value="10"></td>
+                <td style="padding:8px;border:1px solid var(--line)"><input id="min_diamond" type="text" value="100.000.000" placeholder="100.000.000"></td>
+              </tr>
+            </tbody>
+          </table>
+          <div class="help" style="margin-top:8px">
+            Pricelist <b>member</b> akan otomatis mengurangi harga sesuai <b>level</b> yang ditentukan oleh <b>minimal total belanja</b>. Data ini juga dibaca oleh <code>member.html / member2.html</code> dan kasir.
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ====== UI (Tema & Font) ====== -->
+  <section class="card acc" data-acc-id="ui_theme">
+    <div class="acc-head"><h2>Tampilan (Tema & Font)</h2><span class="arrow">▶</span><div class="acc-tools"><button class="btn acc-save">Simpan versi</button><button class="btn acc-undo">Kembalikan</button><button class="btn acc-hist">Riwayat</button></div></div>
+    <div class="acc-body">
+      <div class="grid">
+        <div class="col-5">
+          <label>Jenis Font</label>
+          <select id="ui_font_family">
+            <option value="system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Default (System)</option>
+            <option value="Oswald,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Oswald</option>
+            <option value="Agency FB,Oswald,Segoe UI,Roboto,Ubuntu,sans-serif">Agency FB</option>
+            <option value="Inter,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Inter</option>
+            <option value="Poppins,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Poppins</option>
+            <option value="Nunito,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Nunito</option>
+            <option value="Montserrat,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Montserrat</option>
+            <option value="Raleway,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Raleway</option>
+            <option value="Rubik,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Rubik</option>
+            <option value="Barlow,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Barlow</option>
+            <option value="Muli,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Muli</option>
+            <option value="Lato,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Lato</option>
+            <option value="Open Sans,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Open Sans</option>
+            <option value="Source Sans Pro,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Source Sans Pro</option>
+            <option value="PT Sans,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">PT Sans</option>
+            <option value="Work Sans,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Work Sans</option>
+            <option value="IBM Plex Sans,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">IBM Plex Sans</option>
+            <option value="Fira Sans,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Fira Sans</option>
+            <option value="Hind,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Hind</option>
+            <option value="Karla,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Karla</option>
+            <option value="Manrope,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Manrope</option>
+            <option value="Asap,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Asap</option>
+            <option value="Heebo,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Heebo</option>
+            <option value="Mulish,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Mulish</option>
+            <option value="Titillium Web,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Titillium Web</option>
+            <option value="Ubuntu,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Ubuntu</option>
+            <option value="Teko,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Teko</option>
+            <option value="Barlow Condensed,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Barlow Condensed</option>
+            <option value="Exo 2,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Exo 2</option>
+            <option value="Quicksand,system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif">Quicksand</option>
+          </select>
+          <div class="help">Font memakai yang tersedia di sistem; jika tidak ada, fallback otomatis.</div>
+        </div>
+        <div class="col-3">
+          <label>Ukuran Font (px)</label>
+          <input id="ui_font_size" type="number" min="11" max="22" value="14">
+        </div>
+        <div class="col-4">
+          <label>Tema Warna</label>
+          <select id="ui_theme">
+            <option value="auto">Auto (ikut OS)</option>
+            <option value="light">Light</option>
+            <option value="dark">Dark</option>
+            <option value="hade">Hade (gradient warna-warni)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+
+<script>
+  /* ====== DEFAULT LOGO (HaDe SVG) ====== */
+  const HADE_SVG = `
+  <svg xmlns='http://www.w3.org/2000/svg' width='512' height='512' viewBox='0 0 512 512'>
+    <rect rx='56' ry='56' width='512' height='512' fill='#000'/>
+    <g font-family='Arial Black,Arial,Helvetica,sans-serif' font-weight='900'>
+      <text x='60' y='210' font-size='200' fill='#e11d27'>H</text>
+      <text x='240' y='210' font-size='200' fill='#facc15'>a</text>
+      <text x='60' y='410' font-size='200' fill='#16a34a'>D</text>
+      <text x='260' y='410' font-size='200' fill='#0ea5e9'>e</text>
+    </g>
+  </svg>`;
+  const DEFAULT_LOGO = 'data:image/svg+xml;utf8,' + encodeURIComponent(HADE_SVG);
+
+  /* ====== SHORTCUTS & STORAGE ====== */
+  const $=s=>document.querySelector(s); const $$=s=>document.querySelectorAll(s);
+  const merge=(t,s)=>{ t=t||{}; for(const k in s){ if(s[k]&&typeof s[k]==='object'&&!Array.isArray(s[k])) t[k]=merge(t[k]||{},s[k]); else t[k]=s[k]; } return t; };
+  const load=()=>{ try{return JSON.parse(localStorage.getItem('pengaturan')||'{}')}catch{return{}} };
+  const save=(c)=>{ localStorage.setItem('pengaturan',JSON.stringify(c)); };
+
+  /* ====== ACCORDION ====== */
+  $$('.acc').forEach(acc=>{ acc.querySelector('.acc-head')?.addEventListener('click',e=>{ if(e.target.closest('.acc-tools')) return; acc.classList.toggle('open'); }); });
+
+  /* ====== HISTORY (snapshot per section) ====== */
+  const ACC_HIST_PREFIX='acc_hist__', nowID=()=>new Date().toISOString().replace(/[:.TZ-]/g,'');
+  const loadHist=id=>{ try{return JSON.parse(localStorage.getItem(ACC_HIST_PREFIX+id)||'[]')}catch{return[]} };
+  const saveHist=(id,arr)=>localStorage.setItem(ACC_HIST_PREFIX+id, JSON.stringify(arr.slice(0,120)));
+  function collectBySection(secId){
+    const map=new Map([
+      ['backup_security',['btnExport','btnImport','importFile']],
+      // Perubahan: tambahkan 'toko_npwp' ke snapshot Branding Toko
+      ['branding_toko',['logoFile','toko_tagline','toko_nama','toko_telp','toko_alamat','toko_email','toko_npwp','footer_struk']],
+      ['admin_settings',['admin_nik','admin_nama','admin_jabatan','admin_telp','admin_foto_prev','admin_ttd_prev']],
+      ['doc_numbering',['inv_fmt','sj_fmt','rtv_fmt','rfc_fmt']],
+      ['transfer_bank',['bank_nama','bank_rek','bank_an','qr_transfer_type','pay_wa_note']],
+      ['watermark_cetak',['wm_invoice_show','wm_sj_show','wm_retur_show','wm_struk_show','wm_invoice_text','wm_retur_text']],
+      ['harga_global',['ppn','harga_include_ppn','pembulatan','hpp_method']],
+      ['preset_channel',['round_offline','round_online','round_policy']],
+      ['hpp_supplier',['hpp_supplier_mode','hpp_supplier_whitelist']],
+      ['pricelist_normal',['pln_m1','pln_m2','pln_m3','pln_m4','pln_m5']],
+      ['markup_event',['mk_normal','mk_promo_harian','mk_fs_harian','mk_gajian','mk_fs_gajian','mk_dd','mk_fs_dd']],
+      /* updated member section keys for history */
+      ['member_discount',['disc_bronze','disc_silver','disc_gold','disc_diamond','min_bronze','min_silver','min_gold','min_diamond']],
+      ['ui_theme',['ui_font_family','ui_font_size','ui_theme']],
+    ]);
+    const d=load(), out={}, keys=map.get(secId)||[]; keys.forEach(k=>{ if(d[k]!==undefined) out[k]=d[k]; }); return out;
+  }
+  function saveBySection(id){ const d=load(); const sec=collectFromDOM(id); save(merge(d,sec)); applyUI(); alert('Pengaturan disimpan ✓'); }
+  function collectFromDOM(id){
+    const map={
+      // Perubahan: simpan NPWP juga
+      'branding_toko':()=>({logo_base64:$('#logoPrev').src?.startsWith('data:')?$('#logoPrev').src:'',
+        toko_tagline:$('#toko_tagline').value.trim(), toko_nama:$('#toko_nama').value.trim(),
+        toko_telp:$('#toko_telp').value.trim(), toko_alamat:$('#toko_alamat').value.trim(),
+        toko_email:$('#toko_email').value.trim(), toko_npwp:$('#toko_npwp').value.trim(), footer_struk:$('#footer_struk').value.trim()}),
+      'admin_settings':()=>({ admin:{ nik:$('#admin_nik').value.trim(), nama:$('#admin_nama').value.trim(),
+          jabatan:$('#admin_jabatan').value.trim(), telp:$('#admin_telp').value.trim(),
+          foto_base64:$('#admin_foto_prev').getAttribute('src')||'', ttd_base64:$('#admin_ttd_prev').getAttribute('src')||'' } }),
+      'doc_numbering':()=>({ inv_fmt:$('#inv_fmt').value.trim(), sj_fmt:$('#sj_fmt').value.trim(),
+        rtv_fmt:$('#rtv_fmt').value.trim(), rfc_fmt:$('#rfc_fmt').value.trim()}),
+      'transfer_bank':()=>({ bank_nama:$('#bank_nama').value.trim(), bank_rek:$('#bank_rek').value.trim(),
+        bank_an:$('#bank_an').value.trim(), qr_transfer_type:$('#qr_transfer_type').value, pay_wa_note:$('#pay_wa_note').value.trim()}),
+      'watermark_cetak':()=>({ wm_invoice_show:$('#wm_invoice_show').value, wm_sj_show:$('#wm_sj_show').value,
+        wm_retur_show:$('#wm_retur_show').value, wm_struk_show:$('#wm_struk_show').value,
+        wm_invoice_text:$('#wm_invoice_text').value.trim(), wm_retur_text:$('#wm_retur_text').value.trim()}),
+      'harga_global':()=>({ ppn:Number($('#ppn').value||12), harga_include_ppn:$('#harga_include_ppn').value,
+        pembulatan:Number($('#pembulatan').value||100), hpp_method:$('#hpp_method').value }),
+      'preset_channel':()=>({ round_offline:Number($('#round_offline').value||100), round_online:Number($('#round_online').value||100), round_policy:$('#round_policy').value }),
+      'hpp_supplier':()=>({ hpp_supplier_mode:$('#hpp_supplier_mode').value, hpp_supplier_whitelist:Array.from($('#hpp_supplier_whitelist').selectedOptions).map(o=>o.value) }),
+      'pricelist_normal':()=>({ pln_m1:+($('#pln_m1').value||0), pln_m2:+($('#pln_m2').value||0), pln_m3:+($('#pln_m3').value||0), pln_m4:+($('#pln_m4').value||0), pln_m5:+($('#pln_m5').value||0) }),
+      'markup_event':()=>({ mk_normal:+($('#mk_normal').value||0), mk_promo_harian:+($('#mk_promo_harian').value||0),
+        mk_fs_harian:+($('#mk_fs_harian').value||0), mk_gajian:+($('#mk_gajian').value||0),
+        mk_fs_gajian:+($('#mk_fs_gajian').value||0), mk_dd:+($('#mk_dd').value||0), mk_fs_dd:+($('#mk_fs_dd').value||0) }),
+      /* NEW: save as member_rules + legacy keys */
+      'member_discount':()=>{
+        const toNum = s => Number(String(s||'').replace(/[^\d]/g,''))||0;
+        const rules=[
+          {level:'Bronze',  disc:+($('#disc_bronze').value||0),  min:toNum($('#min_bronze').value)},
+          {level:'Silver',  disc:+($('#disc_silver').value||0),  min:toNum($('#min_silver').value)},
+          {level:'Gold',    disc:+($('#disc_gold').value||0),    min:toNum($('#min_gold').value)},
+          {level:'Diamond', disc:+($('#disc_diamond').value||0), min:toNum($('#min_diamond').value)},
+        ].sort((a,b)=>a.min-b.min);
+
+        /* legacy compatibility keys */
+        const out={
+          member_rules:rules,
+          member_disc_bronze:  rules.find(x=>x.level==='Bronze')?.disc  ?? 2,
+          member_disc_silver:  rules.find(x=>x.level==='Silver')?.disc  ?? 5,
+          member_disc_gold:    rules.find(x=>x.level==='Gold')?.disc    ?? 8,
+          member_disc_diamond: rules.find(x=>x.level==='Diamond')?.disc ?? 10
+        };
+        /* also expose raw inputs so history snapshot sees them */
+        out.disc_bronze = out.member_disc_bronze; out.disc_silver=out.member_disc_silver;
+        out.disc_gold = out.member_disc_gold; out.disc_diamond=out.member_disc_diamond;
+        out.min_bronze = rules.find(r=>r.level==='Bronze')?.min ?? 2500000;
+        out.min_silver = rules.find(r=>r.level==='Silver')?.min ?? 10000000;
+        out.min_gold   = rules.find(r=>r.level==='Gold')?.min   ?? 50000000;
+        out.min_diamond= rules.find(r=>r.level==='Diamond')?.min?? 100000000;
+        return out;
+      },
+      'ui_theme':()=>({ ui_font_family:$('#ui_font_family').value, ui_font_size:+($('#ui_font_size').value||14), ui_theme:$('#ui_theme').value }),
+    }; return (map[id]||(()=>({})))();
+  }
+  function wireAccTools(){ $$('.card.acc').forEach(sec=>{ const id=sec.getAttribute('data-acc-id');
+    sec.querySelector('.acc-save')?.addEventListener('click',()=>saveBySection(id));
+    sec.querySelector('.acc-undo')?.addEventListener('click',()=>{ renderAll(); alert('Dikembalikan ✓'); });
+    sec.querySelector('.acc-hist')?.addEventListener('click',()=>{ const arr=loadHist(id); arr.unshift({id:nowID(),data:collectBySection(id)}); saveHist(id,arr); alert('Snapshot disimpan ✓'); });
+  })}
+
+  /* ====== RENDERERS ====== */
+  function renderBrand(){
+    const c=load();
+    if(c.logo_base64){ $('#logoPrev').src=c.logo_base64; } else { $('#logoPrev').src=DEFAULT_LOGO; }
+    $('#toko_tagline').value=c.toko_tagline||'';
+    $('#toko_nama').value=c.toko_nama||'PT. Kita Hade Indonesia';
+    $('#toko_telp').value=c.toko_telp||'081296868287';
+    $('#toko_email').value=c.toko_email||'Kitahadeindonesia@gmail.com';
+    $('#toko_alamat').value=c.toko_alamat||'Jl.HM.Syarifudin (SBJ) No.171 Kp.Pilar 2 Kelurahan Bubulak\nKota Bogor - Indonesia, Kode Pos 16115';
+    $('#toko_npwp').value=c.toko_npwp||'';
+    $('#footer_struk').value=c.footer_struk||'';
+    $('#brandTitle').textContent=$('#toko_nama').value||'Nama Toko';
+    // Perubahan: sertakan NPWP di info ringkas
+    $('#brandInfo').textContent=[($('#toko_tagline').value||'-'), ($('#toko_telp').value||'-'), ($('#toko_email').value||'-'), ($('#toko_npwp').value||'-')].join(' • ');
+  }
+  function renderHarga(){ const c=load();
+    $('#ppn').value = (c.ppn!=null?c.ppn:12); $('#harga_include_ppn').value=String(c.harga_include_ppn??'true');
+    $('#pembulatan').value=(c.pembulatan!=null?c.pembulatan:100); $('#hpp_method').value=c.hpp_method||'average';
+    $('#hargaInfo').textContent = `${$('#harga_include_ppn').value==='true'?'Include':'Exclude'} PPN • PPN ${$('#ppn').value}% • ↑ ${$('#pembulatan').value}`;
+  }
+  function renderPresetChannel(){ const c=load(); $('#round_offline').value=c.round_offline??100; $('#round_online').value=c.round_online??100; $('#round_policy').value=c.round_policy||'global'; }
+  function renderHppSupplier(){ const c=load(); $('#hpp_supplier_mode').value=c.hpp_supplier_mode||'all'; const sel=$('#hpp_supplier_whitelist'); sel.innerHTML=''; (c.__supplier_list||[]).forEach(n=>{ const o=document.createElement('option'); o.value=o.textContent=n; o.selected=(c.hpp_supplier_whitelist||[]).includes(n); sel.appendChild(o); }); $('#hppSupInfo').textContent=(c.hpp_supplier_mode||'all')==='all'?'Semua supplier':'Whitelist aktif'; }
+  function renderPLN(){ const c=load(); $('#pln_m1').value=c.pln_m1??100; $('#pln_m2').value=c.pln_m2??70; $('#pln_m3').value=c.pln_m3??60; $('#pln_m4').value=c.pln_m4??50; $('#pln_m5').value=c.pln_m5??45; }
+  function renderEvent(){ const c=load(); $('#mk_normal').value=c.mk_normal??45; $('#mk_promo_harian').value=c.mk_promo_harian??40; $('#mk_fs_harian').value=c.mk_fs_harian??38; $('#mk_gajian').value=c.mk_gajian??35; $('#mk_fs_gajian').value=c.mk_fs_gajian??33; $('#mk_dd').value=c.mk_dd??32; $('#mk_fs_dd').value=c.mk_fs_dd??30; }
+
+  /* NEW: render member rules UI */
+  function renderMemberDisc(){
+    const c=load();
+    const fmt = n => (Number(n)||0).toLocaleString('id-ID');
+    const rules = (Array.isArray(c.member_rules) && c.member_rules.length)
+      ? c.member_rules.slice().sort((a,b)=>a.min-b.min)
+      : [
+          {level:'Bronze',disc:c.member_disc_bronze??2,min: 2500000},
+          {level:'Silver',disc:c.member_disc_silver??5,min:10000000},
+          {level:'Gold',  disc:c.member_disc_gold??8,  min:50000000},
+          {level:'Diamond',disc:c.member_disc_diamond??10,min:100000000}
+        ];
+    const get=(lvl,prop,def)=> (rules.find(x=>x.level===lvl)?.[prop]) ?? def;
+
+    $('#disc_bronze').value   = get('Bronze','disc',2);
+    $('#disc_silver').value   = get('Silver','disc',5);
+    $('#disc_gold').value     = get('Gold','disc',8);
+    $('#disc_diamond').value  = get('Diamond','disc',10);
+
+    $('#min_bronze').value    = fmt(get('Bronze','min',  2500000));
+    $('#min_silver').value    = fmt(get('Silver','min', 10000000));
+    $('#min_gold').value      = fmt(get('Gold','min',   50000000));
+    $('#min_diamond').value   = fmt(get('Diamond','min',100000000));
+  }
+  function renderAdmin(){ const c=load(); const a=c.admin||{}; $('#admin_nik').value=a.nik||''; $('#admin_nama').value=a.nama||''; $('#admin_jabatan').value=a.jabatan||''; $('#admin_telp').value=a.telp||''; if(a.foto_base64) $('#admin_foto_prev').src=a.foto_base64; }
+  function renderDocNumbering(){ const c=load(); $('#inv_fmt').value=c.inv_fmt||'INV-KHI/YYYYMMDD/001'; $('#sj_fmt').value=c.sj_fmt||'SJ-KHI/YYYYMMDD/001'; $('#rtv_fmt').value=c.rtv_fmt||'RTV-KHI/YYYYMMDD/001'; $('#rfc_fmt').value=c.rfc_fmt||'RFC-KHI/YYYYMMDD/001';
+    const dt=new Date(), p=n=>String(n).padStart(2,'0'), preview=f=>f.replace('YYYY',dt.getFullYear()).replace('MM',p(dt.getMonth()+1)).replace('DD',p(dt.getDate()));
+    $('#inv_preview').textContent=preview($('#inv_fmt').value); $('#sj_preview').textContent=preview($('#sj_fmt').value); $('#rtv_preview').textContent=preview($('#rtv_fmt').value); $('#rfc_preview').textContent=preview($('#rfc_fmt').value); }
+  function renderUI(){ const c=load(); $('#ui_font_family').value=c.ui_font_family||getComputedStyle(document.documentElement).getPropertyValue('--ui-font').trim(); $('#ui_font_size').value=c.ui_font_size??14; $('#ui_theme').value=c.ui_theme||'auto'; }
+
+  /* ====== EVENTS ====== */
+  // Export/Import
+  $('#btnExport').addEventListener('click', ()=>{ const cfg=load(); const blob=new Blob([JSON.stringify(cfg,null,2)],{type:'application/json'}); const d=new Date(),p=n=>String(n).padStart(2,'0'); const fname=`pengaturan_backup_${d.getFullYear()}${p(d.getMonth()+1)}${p(d.getDate())}.json`; const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=fname; a.click(); });
+  $('#btnImport').addEventListener('click', ()=>{ const f=$('#importFile').files?.[0]; if(!f) return alert('Pilih file JSON dulu.'); const r=new FileReader(); r.onload=e=>{ try{ const obj=JSON.parse(e.target.result); if(typeof obj!=='object'||Array.isArray(obj)) throw new Error('Format tidak valid'); save(obj); alert('Import berhasil ✓'); location.reload(); }catch(err){ alert('Gagal import: '+err.message); } }; r.readAsText(f); });
+
+  // Logo picker via click avatar
+  $('#logoPrev').addEventListener('click', ()=> $('#logoFile').click());
+  $('#logoFile').addEventListener('change', ()=>{ const f=$('#logoFile').files?.[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ $('#logoPrev').src=fr.result; const c=load(); c.logo_base64=fr.result; save(c); renderBrand(); }; fr.readAsDataURL(f); });
+
+  // Foto admin: klik gambar untuk ganti
+  $('#admin_foto_prev').addEventListener('click', ()=> $('#admin_foto').click());
+  $('#admin_foto').addEventListener('change', ()=>{ const f=$('#admin_foto').files?.[0]; if(!f) return; const fr=new FileReader(); fr.onload=()=>{ $('#admin_foto_prev').src=fr.result; const c=load(); c.admin=c.admin||{}; c.admin.foto_base64=fr.result; save(c); }; fr.readAsDataURL(f); });
+
+  // Admin save/reset
+  $('#adminReset').addEventListener('click', ()=> renderAdmin());
+  $('#adminSave').addEventListener('click', ()=>{ const d=load(); d.admin=d.admin||{}; d.admin.nik=$('#admin_nik').value.trim(); d.admin.nama=$('#admin_nama').value.trim(); d.admin.jabatan=$('#admin_jabatan').value.trim(); d.admin.telp=$('#admin_telp').value.trim(); d.admin.foto_base64=$('#admin_foto_prev').getAttribute('src')||''; d.admin.ttd_base64=$('#admin_ttd_prev').getAttribute('src')||''; save(d); alert('Data admin disimpan ✓'); });
+
+  // Ambil otomatis data karyawan saat input NIK (lookup localStorage "karyawan")
+  $('#admin_nik').addEventListener('input', e=>{
+    const nik = e.target.value.trim();
+    if(!nik) return;
+    try{
+      const staff = JSON.parse(localStorage.getItem('karyawan')||'[]').find(x=>String(x.nik||'').toLowerCase()===nik.toLowerCase());
+      if(staff){
+        $('#admin_nama').value = staff.nama||'';
+        $('#admin_jabatan').value = staff.jabatan||'';
+        $('#admin_telp').value = staff.telp||staff.wa||'';
+        if(staff.foto) $('#admin_foto_prev').src = staff.foto;
+      }
+    }catch{}
+  });
+
+  // Modal TTD sederhana
+  (function(){ const modal=$('#ttdModal'), cvs=$('#ttdCanvas'), ctx=cvs.getContext('2d'); let drawing=false,last=null;
+    function pos(e){const r=cvs.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:(t.clientX-r.left),y:(t.clientY-r.top)}}
+    function start(e){drawing=true; last=pos(e)} function move(e){ if(!drawing) return; const p=pos(e); ctx.strokeStyle='#222'; ctx.lineWidth=2; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; } function end(){drawing=false}
+    $('#btnTtdDraw').addEventListener('click',()=>{ ctx.clearRect(0,0,cvs.width,cvs.height); modal.style.display='flex'; });
+    $('#btnTtdHapus').addEventListener('click',()=>{ const c=load(); if(c.admin) c.admin.ttd_base64=''; save(c); $('#admin_ttd_prev').removeAttribute('src'); });
+    $('#ttdClear').addEventListener('click',()=>ctx.clearRect(0,0,cvs.width,cvs.height));
+    $('#ttdCancel').addEventListener('click',()=>modal.style.display='none');
+    $('#ttdSave').addEventListener('click',()=>{ const data=cvs.toDataURL('image/png'); $('#admin_ttd_prev').src=data; const p=load(); p.admin=p.admin||{}; p.admin.ttd_base64=data; save(p); modal.style.display='none'; });
+    cvs.addEventListener('mousedown',start); window.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+    cvs.addEventListener('touchstart',start,{passive:false}); cvs.addEventListener('touchmove',(e)=>{e.preventDefault();move(e)},{passive:false}); window.addEventListener('touchend',end);
+  })();
+
+  // Preset channel buttons
+  $('#presetReset').addEventListener('click', ()=>{ const c=load(); c.round_offline=100; c.round_online=100; c.round_policy='global'; save(c); renderPresetChannel(); });
+  $('#presetSave').addEventListener('click', ()=>{ const c=load(); Object.assign(c, collectFromDOM('preset_channel')); save(c); alert('Preset channel disimpan ✓'); });
+
+  // Member buttons (save/reset) — now uses new member_rules
+  $('#mdSave').addEventListener('click', ()=>{ const c=load(); Object.assign(c, collectFromDOM('member_discount')); save(c); alert('Diskon Member disimpan ✓'); });
+  $('#mdReset').addEventListener('click', ()=>{ const c=load();
+    Object.assign(c,{
+      member_rules:[
+        {level:'Bronze',disc:2,min:2500000},
+        {level:'Silver',disc:5,min:10000000},
+        {level:'Gold',disc:8,min:50000000},
+        {level:'Diamond',disc:10,min:100000000}
+      ],
+      member_disc_bronze:2, member_disc_silver:5, member_disc_gold:8, member_disc_diamond:10
+    });
+    save(c); renderMemberDisc();
+  });
+
+  // Live preview numbering
+  ['inv_fmt','sj_fmt','rtv_fmt','rfc_fmt'].forEach(id=> document.addEventListener('input', e=>{ if(e.target && e.target.id===id) renderDocNumbering(); }));
+
+  // Format input uang di member section
+  ['min_bronze','min_silver','min_gold','min_diamond'].forEach(id=>{
+    document.addEventListener('input', e=>{
+      if(e.target && e.target.id===id){
+        const toNum = s => Number(String(s||'').replace(/[^\d]/g,''))||0;
+        const n=toNum(e.target.value); e.target.value = n? n.toLocaleString('id-ID') : '';
+      }
+    });
+  });
+
+  /* ====== UI APPLY ====== */
+  function applyUI(){
+    const c=load();
+    document.documentElement.style.setProperty('--ui-font', c.ui_font_family || "system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,sans-serif");
+    document.documentElement.style.setProperty('--ui-size', (c.ui_font_size||14)+'px');
+
+    document.body.classList.remove('theme-dark','theme-light','theme-hade');
+    const mode = c.ui_theme || 'auto';
+    if(mode==='hade'){ document.body.classList.add('theme-hade'); /* Hade = gelap high-contrast */ document.body.classList.add('theme-dark'); }
+    else if(mode==='dark'){ document.body.classList.add('theme-dark'); }
+    else if(mode==='light'){ document.body.classList.add('theme-light'); }
+    // Auto: biarkan CSS prefers-color-scheme mengatur (tetap memastikan kontras var(--fg) sesuai)
+  }
+
+  function renderAll(){ renderBrand(); renderAdmin(); renderDocNumbering(); renderHarga(); renderPresetChannel(); renderHppSupplier(); renderPLN(); renderEvent(); renderMemberDisc(); renderUI(); applyUI(); }
+  wireAccTools();
+
+  document.addEventListener('DOMContentLoaded', ()=>{
+    // Migrasi lama: rts_/rtp_ → rtv_/rfc_
+    const c=load();
+    if(c.rts_fmt && !c.rtv_fmt) c.rtv_fmt=c.rts_fmt;
+    if(c.rtp_fmt && !c.rfc_fmt) c.rfc_fmt=c.rtp_fmt;
+
+    // Default toko
+    if(!c.toko_nama) c.toko_nama='PT. Kita Hade Indonesia';
+    if(!c.toko_telp) c.toko_telp='081296868287';
+    if(!c.toko_email) c.toko_email='Kitahadeindonesia@gmail.com';
+    if(!c.toko_alamat) c.toko_alamat='Jl.HM.Syarifudin (SBJ) No.171 Kp.Pilar 2 Kelurahan Bubulak\nKota Bogor - Indonesia, Kode Pos 16115';
+    if(!c.logo_base64) c.logo_base64=DEFAULT_LOGO;
+    if(c.toko_npwp==null) c.toko_npwp='';
+
+    // Default angka global
+    if(c.ppn==null) c.ppn=12;
+    if(c.harga_include_ppn==null) c.harga_include_ppn='true';
+    if(c.pembulatan==null) c.pembulatan=100;
+    if(!c.inv_fmt) c.inv_fmt='INV-KHI/YYYYMMDD/001';
+    if(!c.sj_fmt)  c.sj_fmt ='SJ-KHI/YYYYMMDD/001';
+    if(!c.rtv_fmt) c.rtv_fmt='RTV-KHI/YYYYMMDD/001';
+    if(!c.rfc_fmt) c.rfc_fmt='RFC-KHI/YYYYMMDD/001';
+
+    // Default member rules jika belum ada
+    if(!Array.isArray(c.member_rules) || !c.member_rules.length){
+      c.member_rules=[
+        {level:'Bronze',disc:c.member_disc_bronze??2,min:2500000},
+        {level:'Silver',disc:c.member_disc_silver??5,min:10000000},
+        {level:'Gold',disc:c.member_disc_gold??8,min:50000000},
+        {level:'Diamond',disc:c.member_disc_diamond??10,min:100000000}
+      ];
+    }
+
+    save(c);
+    renderAll();
+  });
+
+
+<!-- =================== INVOICE / QR / SIGNATURE =================== -->
+
+(function(){
+  // Utilities kecil mengikuti gaya file
+  const $ = sel => document.querySelector(sel);
+  function load(){ try{ return JSON.parse(localStorage.getItem('pengaturan')||'{}') }catch{ return {} } }
+  function save(obj){ localStorage.setItem('pengaturan', JSON.stringify(obj||{})); }
+  function merge(a,b){ return Object.assign({}, a||{}, b||{}); }
+
+  // Render nilai dari storage ke form
+  function renderISQ(){
+    const c = load();
+    $('#custom_qr_link') && ($('#custom_qr_link').value = c.custom_qr_link || '');
+    $('#enable_qr_transfer') && ($('#enable_qr_transfer').value = String(c.enable_qr_transfer ?? true));
+    $('#toko_website') && ($('#toko_website').value = c.toko_website || '');
+
+    $('#sign_mode') && ($('#sign_mode').value = (c.sign_mode || 'company'));
+    $('#company_name') && ($('#company_name').value = c.company_name || 'PT. Kita Hade Indonesia');
+    $('#show_company_stamp') && ($('#show_company_stamp').value = String(c.show_company_stamp ?? true));
+
+    const cap = c.company_stamp || '';
+    if ($('#company_stamp_prev')) $('#company_stamp_prev').src = cap || '';
+  }
+
+  // File → base64 helper
+  function fileToBase64(file){
+    return new Promise((resolve,reject)=>{
+      const r = new FileReader();
+      r.onload = () => resolve(r.result);
+      r.onerror = reject;
+      r.readAsDataURL(file);
+    });
+  }
+
+  // Simpan hanya field patch ini (tidak mengganggu keys lain)
+  async function saveISQ(){
+    const cur = load();
+    const out = {
+      custom_qr_link: ($('#custom_qr_link')?.value || '').trim(),
+      enable_qr_transfer: ($('#enable_qr_transfer')?.value==='true'),
+      toko_website: ($('#toko_website')?.value || '').trim(),
+      sign_mode: $('#sign_mode')?.value || 'company',
+      company_name: ($('#company_name')?.value || 'PT. Kita Hade Indonesia').trim(),
+      show_company_stamp: ($('#show_company_stamp')?.value==='true'),
+    };
+
+    const file = $('#company_stamp_file')?.files?.[0];
+    if (file){
+      out.company_stamp = await fileToBase64(file);
+    } else {
+      const prev = $('#company_stamp_prev')?.getAttribute('src');
+      if (prev) out.company_stamp = prev; // pertahankan cap lama
+    }
+
+    save(merge(cur,out));
+    alert('Pengaturan Invoice/QR/Signature disimpan ✓');
+    renderISQ();
+  }
+
+  // Reset (reload dari storage saat ini)
+  function resetISQ(){
+    renderISQ();
+    alert('Dikembalikan ✓');
+  }
+
+  // Wire buttons (pakai optional chaining agar aman bila elemen belum ada)
+  $('#isqSave')?.addEventListener('click', saveISQ);
+  $('#isqReset')?.addEventListener('click', resetISQ);
+  $('#company_stamp_file')?.addEventListener('change', async (e)=>{
+    const f = e.target.files?.[0]; if(!f) return;
+    const b64 = await fileToBase64(f);
+    if ($('#company_stamp_prev')) $('#company_stamp_prev').src = b64;
+  });
+
+  // Inisialisasi awal
+  document.addEventListener('DOMContentLoaded', renderISQ);
+})();
+</script>
+<!-- ================= END INVOICE / QR / SIGNATURE (FIXED) ================ -->
+
+</script>
+</body>
+</html>

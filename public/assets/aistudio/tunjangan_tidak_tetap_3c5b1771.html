@@ -1,0 +1,606 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karyawan_Tunjangan_Tidak_Tetap — Dinamis, Export XLSX, Print A4</title>
+
+<!-- SheetJS untuk import/export Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.19.3/dist/xlsx.full.min.js"></script>
+
+<style>
+  :root{
+    --bg:#ffffff; --fg:#0f172a; --muted:#64748b; --line:#e5e7eb; --card:#ffffff;
+    --accent:#2563eb; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --ring:rgba(37,99,235,.22)
+  }
+  html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Inter}
+  .wrap{max-width:1150px;margin:26px auto;padding:0 16px}
+  h1{margin:0 0 8px;font-size:22px}
+  .sub{margin:0 0 16px;color:var(--muted)}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  .toolbar .spacer{flex:1}
+  button,input,select,textarea{font:inherit}
+  .btn{padding:9px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+  .ghost{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#111;cursor:pointer}
+  .ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .warn{background:var(--warn);border-color:var(--warn);color:#111}
+  .danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 22px rgba(0,0,0,.05)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .col{flex:1;min-width:220px}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+  .inp{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px}
+  .hint{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+  th{background:#f8fafc}
+  .right{text-align:right}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:#f8fafc}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:#f1f5f9}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+  button:focus, .inp:focus, select:focus, textarea:focus{box-shadow:0 0 0 4px var(--ring);outline:none}
+
+  /* PRINT HEADER */
+  .print-header{display:none;text-align:center;margin-bottom:8px}
+  .print-brand{display:flex;align-items:center;justify-content:center;gap:12px}
+  .print-brand img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #ddd}
+  .print-brand .name{font-weight:800;font-size:18px}
+  .print-sub{font-size:12px;color:#475569;line-height:1.4;margin-top:2px}
+  .print-title{font-weight:800;font-size:16px;margin:8px 0 6px}
+  .print-meta{display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-top:6px}
+
+  /* PRINT RULES: hanya header + tabel */
+  @page { size: A4; margin: 14mm 12mm 14mm 12mm; }
+  @media print{
+    .no-print{display:none!important}
+    .wrap{max-width:none}
+    body{background:#fff}
+    .print-header{display:block}
+    table{font-size:12px}
+    th,td{padding:6px 6px;border-bottom:1px solid #e5e7eb}
+    .print-only{display:inline}
+  }
+  .print-only{display:none}
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999}
+  .box{background:#fff;color:#111;max-width:860px;width:92vw;border-radius:14px;border:1px solid #ddd;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:12px}
+  .pick-list{max-height:520px;overflow:auto;border:1px solid #e5e7eb;border-radius:10px}
+  .pick-row{display:grid;grid-template-columns:24px 120px 1fr 1fr;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px dashed #eee}
+  .pick-row:hover{background:#f7fafc}
+  .nik{font-weight:700} .jab{font-size:12px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="no-print">Tunjangan Tidak Tetap Karyawan</h1>
+  <p class="sub no-print">Kelola tunjangan <b>tidak tetap</b> (lembur/insentif/bonus/proyek). Jenis bisa dipilih dari daftar atau ketik jenis baru—otomatis tersimpan sebagai pilihan.</p>
+
+  <!-- Toolbar -->
+  <div class="toolbar no-print">
+    <span class="pill">
+      <span class="hint">Periode</span>
+      <input id="inpPeriode" class="inp" type="month" style="width:165px">
+    </span>
+
+    <span class="pill">
+      <span class="hint">Filter (NIK/Nama/Jabatan/Jenis)</span>
+      <input id="inpCari" class="inp" placeholder="2027 / Amelia / Lembur …">
+    </span>
+
+    <span class="spacer"></span>
+
+    <button class="ok" id="btnTambah">Tambah Tunjangan</button>
+    <button class="ghost" id="btnExportXLSX">Export XLSX</button>
+    <button class="ghost" id="btnExportCSV">Export CSV</button>
+    <label class="pill" style="cursor:pointer">
+      <input type="file" id="btnImportXLSX" accept=".xlsx,.xls" hidden>Import XLSX
+    </label>
+    <button class="btn" id="btnPrint">Print A4</button>
+  </div>
+
+  <!-- Mass Edit -->
+  <div class="card no-print" style="margin-bottom:12px">
+    <div class="row" style="align-items:flex-end">
+      <div class="col" style="max-width:220px">
+        <label>Ubah Status Massal</label>
+        <select id="massStatus" class="inp">
+          <option>Aktif</option>
+          <option>Nonaktif</option>
+        </select>
+      </div>
+      <div class="col" style="max-width:200px">
+        <button class="ok" id="btnApplyStatus">Terapkan ke Semua</button>
+      </div>
+      <div class="col">
+        <span class="hint">Kolom editable: <b>Nominal</b>, <b>Status</b>, <b>Catatan</b>. Catatan default: “Tunjangan Tidak Tetap Bulan [Nama Bulan] [Tahun]”.</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Ringkasan -->
+  <div class="card no-print">
+    <div class="row">
+      <div class="col"><b>Total Baris</b><div id="sumRows">0</div></div>
+      <div class="col"><b>Total Nominal</b><div id="sumTotal">Rp.0</div></div>
+      <div class="col"><b>Per Jenis</b><div id="sumJenis" class="hint">—</div></div>
+    </div>
+  </div>
+
+  <!-- PRINT HEADER -->
+  <div id="printHeader" class="print-header">
+    <div class="print-brand">
+      <img id="phLogo" alt="logo">
+      <div>
+        <div class="name" id="phName">Nama Perusahaan</div>
+        <div class="print-sub" id="phAddr">Alamat perusahaan</div>
+        <div class="print-sub" id="phTel">No. Tlp/WA: -</div>
+      </div>
+    </div>
+    <div class="print-title" id="phTitle">REKAP TUNJANGAN TIDAK TETAP</div>
+    <div class="print-meta">
+      <div id="phSort" class="left"></div>
+      <div id="phDate" class="right"></div>
+    </div>
+  </div>
+
+  <!-- Tabel hasil (yang dicetak bersama header) -->
+  <div class="card" id="printArea" style="margin-top:12px">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th style="width:40px">No</th>
+          <th>Nama</th>
+          <th>Jabatan</th>
+          <th style="width:120px">NIK</th>
+          <th style="width:120px">Jenis Pekerja</th>
+          <th>Jenis Tunjangan</th>
+          <th class="right" style="width:150px">Nominal (Rp)</th>
+          <th style="width:120px">Periode</th>
+          <th style="width:100px">Status</th>
+          <th>Catatan</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="empty" class="hint" style="padding:8px;display:none">Belum ada data. Klik <b>Tambah Tunjangan</b>.</div>
+  </div>
+
+  <div class="row no-print" style="margin-top:10px">
+    <button class="ghost" id="btnClear">Bersihkan Tabel</button>
+    <button class="ok" id="btnSimpan">Simpan ke Storage</button>
+  </div>
+</div>
+
+<!-- Modal: Tambah/Edit -->
+<div id="modalForm" class="modal no-print">
+  <div class="box">
+    <h3 style="margin:0 0 8px">Tunjangan Tidak Tetap</h3>
+    <div class="grid2">
+      <div>
+        <label>Periode</label>
+        <input id="f_periode" type="month" class="inp">
+      </div>
+      <div>
+        <label>NIK</label>
+        <div class="row">
+          <input id="f_nik" class="inp" placeholder="Klik pilih…" readonly>
+          <button class="ghost" id="pickNik">Pilih</button>
+        </div>
+      </div>
+      <div>
+        <label>Nama</label>
+        <input id="f_nama" class="inp" placeholder="Otomatis dari NIK" readonly>
+      </div>
+      <div>
+        <label>Jabatan</label>
+        <input id="f_jabatan" class="inp" placeholder="Otomatis dari NIK" readonly>
+      </div>
+      <div>
+        <label>Jenis Pekerja</label>
+        <input id="f_jenis_pekerja" class="inp" placeholder="Otomatis dari NIK" readonly>
+      </div>
+      <div>
+        <label>Jenis Tunjangan</label>
+        <input list="dJenis" id="f_jenis" class="inp" placeholder="Lembur / Bonus / …">
+        <datalist id="dJenis"></datalist>
+      </div>
+      <div>
+        <label>Nominal (Rp)</label>
+        <input id="f_nominal" class="inp idr" placeholder="Rp.0">
+      </div>
+      <div>
+        <label>Catatan</label>
+        <input id="f_catatan" class="inp" placeholder="Tunjangan Tidak Tetap Bulan …">
+      </div>
+      <div>
+        <label>Status</label>
+        <select id="f_status" class="inp">
+          <option>Aktif</option>
+          <option>Nonaktif</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button class="ok" id="f_simpan">Simpan</button>
+      <button class="ghost" id="f_batal">Batal</button>
+    </div>
+  </div>
+</div>
+
+<!-- Modal: Picker Karyawan -->
+<div id="modalPick" class="modal no-print">
+  <div class="box">
+    <div class="row" style="align-items:center;margin-bottom:8px">
+      <b>Pilih Karyawan</b>
+      <span class="spacer"></span>
+      <input id="pickSearch" class="inp" placeholder="Cari NIK / Nama / Jabatan" style="max-width:320px">
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="ghost" id="pickAll">Pilih Semua (filter)</button>
+      <button class="ghost" id="pickNone">Kosongkan</button>
+      <span class="hint">Klik baris untuk memilih (single pick).</span>
+    </div>
+    <div id="pickList" class="pick-list"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
+      <button class="ok" id="pickOK">OK</button>
+      <button class="ghost" id="pickClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Helpers ===== */
+const $=s=>document.querySelector(s);
+const J=(k,d=null)=>{ try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d} };
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const toIDR=n=>'Rp.'+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(n||0));
+const fromIDR=s=>Number(String(s||'').replace(/[^\d-]/g,''))||0;
+const bulanID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+const hariID=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+function tanggalID(d){ const dt=new Date(d); return `${hariID[dt.getDay()]}, ${String(dt.getDate()).padStart(2,'0')} ${bulanID[dt.getMonth()]} ${dt.getFullYear()}`; }
+function monthLabel(ym){ if(!ym) return ''; const [y,m]=ym.split('-').map(Number); return `${bulanID[(m||1)-1]} ${y}`; }
+
+/* ===== Rupiah live ===== */
+function bindIDROne(el){
+  const fmt=()=>{ const raw=fromIDR(el.value||el.dataset.value||''); el.dataset.value=String(raw); el.value=raw?toIDR(raw):''; };
+  el.addEventListener('input',fmt); el.addEventListener('blur',fmt); fmt();
+}
+
+/* ===== Keys & State ===== */
+const KEY_STORE='tunjangan_tidak_tetap';
+const KEY_JENIS_VAR='tunjangan_jenis_tidak_tetap';
+const KEY_KAR='dataKaryawan';
+const KEY_KAR_ALT='dataKaryawan10';
+let rows = [];
+let editingId='';
+
+/* ===== Default jenis (tidak tetap) ===== */
+const DEFAULT_JENIS_VAR = [
+  'Lembur','Bonus','Insentif Penjualan','Proyek','Kehadiran Harian','Shift Malam','Transport Harian'
+];
+
+/* ===== Init ===== */
+const thisYM = new Date().toISOString().slice(0,7);
+$('#inpPeriode').value = thisYM;
+bindIDROne($('#f_nominal'));
+loadJenisOptions();
+render();
+
+/* ===== Data Karyawan ===== */
+function loadKaryawan(){
+  let arr = J(KEY_KAR, null);
+  if(!Array.isArray(arr)) arr = J(KEY_KAR_ALT, []);
+  return (arr||[]).map(k=>({
+    nik: String(k.nik || k.NIK || '').trim(),
+    nama: k.nama || k.Nama || '',
+    jabatan: k.jabatan || k.Jabatan || '',
+    jenis_pekerja: (k.jenis_pekerja || k.status_pekerjaan || k.status || '').toString().toUpperCase()
+  })).filter(k=>k.nik || k.nama);
+}
+
+/* ===== Storage ===== */
+function loadAll(){ return Array.isArray(J(KEY_STORE,[])) ? J(KEY_STORE,[]) : []; }
+function saveAll(all){ S(KEY_STORE, all); }
+
+/* ===== Form ===== */
+function openForm(rec=null){
+  $('#modalForm').style.display='flex';
+  $('#f_periode').value = $('#inpPeriode').value;
+  if(rec){
+    editingId = rec.id;
+    $('#f_nik').value = rec.nik; $('#f_nama').value = rec.nama; $('#f_jabatan').value = rec.jabatan; $('#f_jenis_pekerja').value = rec.jenis_pekerja;
+    $('#f_jenis').value = rec.jenis;
+    $('#f_nominal').dataset.value = String(rec.nominal||0); $('#f_nominal').value = toIDR(rec.nominal||0);
+    $('#f_catatan').value = rec.catatan || defaultNote($('#f_periode').value);
+    $('#f_status').value = rec.status || 'Aktif';
+  }else{
+    editingId = '';
+    $('#f_nik').value=''; $('#f_nama').value=''; $('#f_jabatan').value=''; $('#f_jenis_pekerja').value='';
+    $('#f_jenis').value='';
+    $('#f_nominal').dataset.value='0'; $('#f_nominal').value='';
+    $('#f_catatan').value = defaultNote($('#f_periode').value);
+    $('#f_status').value='Aktif';
+  }
+}
+function closeForm(){ $('#modalForm').style.display='none'; }
+
+$('#btnTambah').onclick = ()=> openForm();
+$('#f_batal').onclick = closeForm;
+
+$('#pickNik').onclick = ()=> openPicker();
+$('#f_simpan').onclick = ()=>{
+  const rec = {
+    id: editingId || (Math.random().toString(36).slice(2)+Date.now().toString(36)),
+    periode: $('#f_periode').value,
+    nik: $('#f_nik').value.trim(),
+    nama: $('#f_nama').value.trim(),
+    jabatan: $('#f_jabatan').value.trim(),
+    jenis_pekerja: $('#f_jenis_pekerja').value.trim().toUpperCase(),
+    jenis: $('#f_jenis').value.trim(),
+    nominal: fromIDR($('#f_nominal').dataset.value || $('#f_nominal').value),
+    catatan: $('#f_catatan').value.trim() || defaultNote($('#f_periode').value),
+    status: $('#f_status').value || 'Aktif'
+  };
+  if(!rec.nik){ alert('Pilih karyawan.'); return; }
+  if(!rec.jenis){ alert('Isi jenis tunjangan.'); return; }
+  if(!rec.nominal || rec.nominal<=0){ alert('Nominal harus > 0.'); return; }
+
+  const all = loadAll();
+  const idx = all.findIndex(x=>x.id===rec.id);
+  if(idx>=0) all[idx]=rec; else all.push(rec);
+  saveAll(all);
+
+  addJenis(rec.jenis); // simpan jenis baru bila ada
+
+  closeForm();
+  render();
+};
+
+/* ===== Picker Karyawan ===== */
+function openPicker(){
+  $('#modalPick').style.display='flex';
+  const box=$('#pickList'); const search=$('#pickSearch');
+  function draw(q=''){
+    box.innerHTML='';
+    const filtered = loadKaryawan().filter(k=>{
+      if(!q) return true;
+      const s=(k.nik+' '+k.nama+' '+k.jabatan).toLowerCase();
+      return s.includes(q.toLowerCase());
+    });
+    filtered.forEach(k=>{
+      const el=document.createElement('div');
+      el.className='pick-row';
+      el.innerHTML = `
+        <input type="radio" name="pickone" data-nik="${k.nik}">
+        <div class="nik">${k.nik||'-'}</div>
+        <div>${k.nama||'-'}<div class="jab">${k.jabatan||'-'}</div></div>
+        <div><span class="tag">${k.jenis_pekerja||'-'}</span></div>
+      `;
+      el.addEventListener('click', ()=>{
+        el.querySelector('input[type="radio"]').checked = true;
+        $('#f_nik').value=k.nik; $('#f_nama').value=k.nama; $('#f_jabatan').value=k.jabatan||''; $('#f_jenis_pekerja').value=k.jenis_pekerja||'';
+      });
+      box.appendChild(el);
+    });
+  }
+  draw();
+  search.oninput = e=> draw(e.target.value);
+  $('#pickAll').onclick = ()=>{}; // single pick
+  $('#pickNone').onclick = ()=>{ $('#f_nik').value=''; $('#f_nama').value=''; $('#f_jabatan').value=''; $('#f_jenis_pekerja').value=''; };
+  $('#pickOK').onclick = ()=>{ $('#modalPick').style.display='none'; };
+  $('#pickClose').onclick = ()=>{ $('#modalPick').style.display='none'; };
+  $('#modalPick').addEventListener('click', e=>{ if(e.target===$('#modalPick')) $('#modalPick').style.display='none'; });
+}
+
+/* ===== Jenis Tunjangan (dropdown + custom) ===== */
+function loadJenisOptions(){
+  const set = new Set([...(J(KEY_JENIS_VAR,[])||[]), ...DEFAULT_JENIS_VAR]);
+  loadAll().forEach(r=>{ if(r?.jenis) set.add(r.jenis); });
+
+  const d = $('#dJenis'); d.innerHTML='';
+  Array.from(set).sort((a,b)=>a.localeCompare(b,'id')).forEach(j=>{
+    const o=document.createElement('option'); o.value=j; d.appendChild(o);
+  });
+}
+function addJenis(name){
+  const nameT = name.trim(); if(!nameT) return;
+  const set = new Set(J(KEY_JENIS_VAR,[])||[]);
+  if(!set.has(nameT)){
+    set.add(nameT); S(KEY_JENIS_VAR, Array.from(set));
+    loadJenisOptions();
+  }
+}
+
+/* ===== Render Tabel ===== */
+function render(){
+  const ym = $('#inpPeriode').value||thisYM;
+  const tb=$('#tbl tbody'); tb.innerHTML='';
+
+  const q = ($('#inpCari').value||'').toLowerCase().trim();
+  const all = loadAll().filter(r=> (r.periode||'').slice(0,7) === ym);
+  rows = all.filter(r=>{
+    if(!q) return true;
+    const s = [r.nik,r.nama,r.jabatan,r.jenis,r.status].join(' ').toLowerCase();
+    return s.includes(q);
+  });
+
+  if(!rows.length){ $('#empty').style.display='block'; } else { $('#empty').style.display='none'; }
+
+  let total=0; const perJenis={};
+  rows.forEach((r,i)=>{
+    total += Number(r.nominal||0);
+    perJenis[r.jenis] = (perJenis[r.jenis]||0) + (r.nominal||0);
+
+    const tr=document.createElement('tr');
+    tr.innerHTML = `
+      <td>${i+1}</td>
+      <td>${r.nama||''}</td>
+      <td>${r.jabatan||''}</td>
+      <td>${r.nik||''}</td>
+      <td><span class="tag">${r.jenis_pekerja||'-'}</span></td>
+      <td>${r.jenis||''}</td>
+      <td class="right">
+        <input data-id="${r.id}" data-field="nominal" class="inp no-print idr" style="max-width:140px" value="${toIDR(r.nominal||0)}">
+        <span class="print-only">${toIDR(r.nominal||0)}</span>
+      </td>
+      <td>${monthLabel(r.periode||ym)}</td>
+      <td>
+        <select data-id="${r.id}" data-field="status" class="inp no-print" style="min-width:100px">
+          <option ${r.status==='Aktif'?'selected':''}>Aktif</option>
+          <option ${r.status==='Nonaktif'?'selected':''}>Nonaktif</option>
+        </select>
+        <span class="print-only">${r.status||''}</span>
+      </td>
+      <td>
+        <input data-id="${r.id}" data-field="catatan" class="inp no-print" value="${(r.catatan||'').replace(/"/g,'&quot;')}" placeholder="Catatan">
+        <span class="print-only">${r.catatan||''}</span>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  // ringkasan
+  $('#sumRows').textContent = String(rows.length);
+  $('#sumTotal').textContent = toIDR(total);
+  $('#sumJenis').textContent = Object.keys(perJenis).length ? Object.entries(perJenis).map(([k,v])=>`${k}: ${toIDR(v)}`).join(' | ') : '—';
+
+  // bind Rp + perubahan
+  tb.querySelectorAll('.idr').forEach(el=>{
+    const fmt=()=>{ const raw=fromIDR(el.value||el.dataset.value||''); el.dataset.value=String(raw); el.value=raw?toIDR(raw):''; };
+    el.addEventListener('input',fmt); el.addEventListener('blur',fmt); fmt();
+  });
+  tb.querySelectorAll('input[data-field], select[data-field]').forEach(el=>{
+    el.onchange = e=>{
+      const id = e.target.dataset.id;
+      const field = e.target.dataset.field;
+      const all = loadAll();
+      const idx = all.findIndex(x=>x.id===id);
+      if(idx<0) return;
+      if(field==='nominal'){
+        all[idx].nominal = fromIDR(e.target.dataset.value || e.target.value);
+      }else if(field==='status'){
+        all[idx].status = e.target.value;
+      }else if(field==='catatan'){
+        all[idx].catatan = e.target.value;
+      }
+      saveAll(all);
+      render();
+    };
+  });
+
+  hydratePrintHeader();
+}
+
+/* ===== Default Catatan ===== */
+function defaultNote(ym){
+  return `Tunjangan Tidak Tetap Bulan ${monthLabel(ym)}`;
+}
+
+/* ===== Events ===== */
+$('#inpPeriode').onchange = ()=> render();
+$('#inpCari').oninput = ()=> render();
+$('#btnApplyStatus').onclick = ()=>{
+  const val = $('#massStatus').value || 'Aktif';
+  const ym = $('#inpPeriode').value||thisYM;
+  const all = loadAll();
+  all.forEach(r=>{ if((r.periode||'').slice(0,7)===ym){ r.status = val; } });
+  saveAll(all);
+  render();
+};
+
+/* ===== Export / Import ===== */
+$('#btnExportXLSX').onclick = ()=>{
+  if(!rows.length){ alert('Tidak ada data untuk diexport.'); return; }
+  const header = ['No','Nama','Jabatan','NIK','Jenis Pekerja','Jenis Tunjangan','Nominal (Rp)','Periode','Status','Catatan'];
+  const data = rows.map((r,i)=>[
+    i+1, r.nama, r.jabatan, r.nik, r.jenis_pekerja, r.jenis, r.nominal, monthLabel(r.periode), r.status, r.catatan||''
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([header, ...data]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'TunjTidakTetap');
+  XLSX.writeFile(wb, `tunjangan_tidak_tetap_${($('#inpPeriode').value||thisYM)}.xlsx`);
+};
+
+$('#btnExportCSV').onclick = ()=>{
+  if(!rows.length){ alert('Tidak ada data untuk diexport.'); return; }
+  const header = ['No','Nama','Jabatan','NIK','Jenis Pekerja','Jenis Tunjangan','Nominal (Rp)','Periode','Status','Catatan'];
+  const lines=[header.join(',')];
+  rows.forEach((r,i)=>{
+    const row=[i+1,r.nama,r.jabatan,r.nik,r.jenis_pekerja,r.jenis,(r.nominal||0),monthLabel(r.periode),r.status||'',('"'+String(r.catatan||'').replace(/"/g,'""')+'"')];
+    lines.push(row.join(','));
+  });
+  const blob=new Blob([lines.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=`tunjangan_tidak_tetap_${($('#inpPeriode').value||thisYM)}.csv`; a.click();
+};
+
+$('#btnImportXLSX').onchange = async e=>{
+  const f=e.target.files?.[0]; if(!f) return;
+  try{
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const arr = XLSX.utils.sheet_to_json(ws, {defval:''});
+    if(!Array.isArray(arr) || arr.length===0) throw new Error('Sheet kosong');
+
+    const ym = $('#inpPeriode').value||thisYM;
+    const all = loadAll();
+    arr.forEach((r,i)=>{
+      const rec = {
+        id: Math.random().toString(36).slice(2)+Date.now().toString(36),
+        periode: ym,
+        nama: r['Nama']||'',
+        jabatan: r['Jabatan']||'',
+        nik: String(r['NIK']||''),
+        jenis_pekerja: r['Jenis Pekerja']||'',
+        jenis: r['Jenis Tunjangan']||'',
+        nominal: Number(r['Nominal (Rp)']||0)||0,
+        catatan: r['Catatan']||defaultNote(ym),
+        status: r['Status']||'Aktif'
+      };
+      if(rec.nik && rec.jenis && rec.nominal>0){
+        all.push(rec);
+        addJenis(rec.jenis);
+      }
+    });
+    saveAll(all);
+    render();
+    alert('Import XLSX selesai.');
+  }catch(err){
+    alert('Gagal import XLSX: '+err.message);
+  }finally{ e.target.value=''; }
+};
+
+$('#btnClear').onclick = ()=>{ rows=[]; render(); };
+$('#btnSimpan').onclick = ()=>{ alert('Data tersimpan otomatis tiap perubahan. Tidak perlu simpan lagi.'); };
+
+/* ===== Print A4 ===== */
+$('#btnPrint').onclick = ()=>{ hydratePrintHeader(); window.print(); };
+function hydratePrintHeader(){
+  const peng = J('pengaturan',{})||{};
+  const pk = J('pengaturanKaryawan',{})||{};
+  const logo = peng.logo || (pk.idcard?.logo) || '';
+  const nama = peng.namaPerusahaan || peng.nama || peng.company || 'Nama Perusahaan';
+  const alamat = peng.alamat || peng.address || '';
+  const kontak = peng.kontak || peng.telepon || peng.telp || peng.wa || '';
+  const ym = $('#inpPeriode').value||thisYM;
+  if(logo){ $('#phLogo').src = logo; $('#phLogo').style.display=''; } else { $('#phLogo').style.display='none'; }
+  $('#phName').textContent = nama;
+  $('#phAddr').textContent = alamat || '—';
+  $('#phTel').textContent  = 'No. Tlp/WA: ' + (kontak || '-');
+  $('#phTitle').textContent = `REKAP TUNJANGAN TIDAK TETAP — ${monthLabel(ym)}`;
+  $('#phSort').textContent = `< Filter: ${monthLabel(ym)} >`;
+  $('#phDate').textContent = `> ${tanggalID(new Date())}`;
+}
+
+/* ===== Global events ===== */
+document.querySelectorAll('.modal').forEach(m=>{
+  m.addEventListener('click', e=>{ if(e.target===m) m.style.display='none'; });
+});
+document.addEventListener('keydown', (e)=>{
+  if(e.key.toLowerCase()==='n' && !document.querySelector('.modal[style*="display: flex"]')) openForm();
+});
+</script>
+</body>
+</html>

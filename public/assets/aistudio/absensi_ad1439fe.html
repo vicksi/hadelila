@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Rekap Absensi Karyawan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg: #f4f5fb;
+  --bg-soft: #fdfbff;
+  --fg: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --card: #ffffff;
+  --brand1: #2563eb;
+  --brand2: #8b5cf6;
+  --accent1:#22c55e;
+  --accent2:#f97316;
+  --accent3:#e11d48;
+  --radius: 16px;
+  --shadow: 0 14px 40px rgba(15,23,42,.10);
+  --mono: ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  --transition: all .2s ease;
+  --page-size: 10;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  background: radial-gradient(circle at top left,#eef2ff,#fdf2ff 40%,#f4f4fb 80%);
+  color:var(--fg);
+  font:14px/1.5 system-ui,-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,Ubuntu,sans-serif;
+}
+.wrap{
+  max-width:1200px;
+  margin:22px auto 32px;
+  padding:0 14px 18px;
+}
+h1{margin:0 0 4px}
+.sub{margin:0;color:var(--muted);font-size:12px}
+.card{
+  background:var(--card);
+  border-radius:var(--radius);
+  border:1px solid rgba(148,163,253,.18);
+  box-shadow:var(--shadow);
+  padding:14px;
+  margin-bottom:10px;
+  backdrop-filter:blur(10px);
+}
+.logo-wrap{
+  width:60px;height:60px;
+  border-radius:18px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 30% 0,#22c55e,#111827);
+  box-shadow:0 10px 24px rgba(15,23,42,.25);
+}
+.logo{
+  width:48px;height:48px;
+  border-radius:16px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-family:system-ui, sans-serif;
+  font-weight:900;
+  font-size:20px;
+  letter-spacing:0;
+  color:#fff;
+  background:#000;
+  position:relative;
+  overflow:hidden;
+}
+.logo span{
+  position:absolute;
+  line-height:1;
+}
+.logo .ha{
+  top:4px;left:6px;
+  font-size:22px;
+  color:#ef4444; /* merah */
+}
+.logo .de{
+  bottom:2px;left:6px;
+  font-size:22px;
+}
+.logo .de span:nth-child(1){
+  color:#22c55e; /* hijau */
+}
+.logo .de span:nth-child(2){
+  margin-left:12px;
+  color:#3b82f6; /* biru */
+}
+.logo-img{
+  width:48px;height:48px;
+  border-radius:16px;
+  object-fit:cover;
+  display:none;
+}
+
+/* badge, buttons */
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:11px;
+  border:1px solid rgba(148,163,253,.35);
+  background:rgba(255,255,255,.9);
+  color:var(--muted);
+}
+.badge-soft{
+  background:#eef2ff;
+  color:#4f46e5;
+  border-color:transparent;
+}
+.muted{color:var(--muted)}
+.right{text-align:right}
+.mono{font-family:var(--mono)}
+.small{font-size:12px}
+
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  align-items:center;
+  margin:6px 0;
+}
+input,select,button{
+  padding:8px 10px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:#fff;
+  color:var(--fg);
+  font:inherit;
+  outline:none;
+  transition:var(--transition);
+}
+input:focus,select:focus{
+  border-color:var(--brand1);
+  box-shadow:0 0 0 2px rgba(37,99,235,.14);
+}
+button{
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  white-space:nowrap;
+}
+.btn{
+  background:linear-gradient(180deg,#ffffff,#f5f7ff);
+}
+.btn-primary{
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  color:#fff;
+  border-color:transparent;
+}
+.btn-soft{
+  background:#eef2ff;
+  color:#4f46e5;
+  border-color:transparent;
+}
+.btn-ghost{
+  background:transparent;
+  border-color:transparent;
+  color:var(--muted);
+}
+button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 14px rgba(15,23,42,.16);
+}
+
+/* layout */
+.layout{
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+}
+.side{
+  flex:0 0 260px;
+  max-width:100%;
+}
+.main{
+  flex:1;
+  min-width:260px;
+}
+
+/* table */
+.table-wrap{
+  overflow:auto;
+  border-radius:14px;
+  border:1px solid rgba(226,232,240,.9);
+  background:var(--bg-soft);
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:12px;
+}
+th,td{
+  padding:6px 8px;
+  border-bottom:1px solid rgba(226,232,240,.9);
+}
+th{
+  background:linear-gradient(90deg,rgba(129,140,248,.12),rgba(236,72,153,.04));
+  font-weight:600;
+  color:#111827;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+tr:nth-child(even) td{
+  background:rgba(249,250,251,.94);
+}
+.status-pill{
+  padding:2px 8px;
+  border-radius:999px;
+  font-size:10px;
+  display:inline-block;
+}
+.st-hadir{background:#dcfce7;color:#166534;}
+.st-izin{background:#e0f2fe;color:#075985;}
+.st-sakit{background:#fee2e2;color:#991b1b;}
+.st-alpha{background:#fee2e2;color:#b91c1c;}
+.st-cuti{background:#fef9c3;color:#854d0e;}
+.st-libur{background:#e5e7eb;color:#374151;}
+
+/* pagination */
+.pagination{
+  display:flex;
+  justify-content:center;
+  gap:4px;
+  margin-top:6px;
+  flex-wrap:wrap;
+}
+.page-btn{
+  min-width:26px;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:11px;
+  border:1px solid rgba(209,213,219,1);
+  background:#fff;
+  cursor:pointer;
+}
+.page-btn.active{
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  color:#fff;
+  border-color:transparent;
+}
+.page-btn:hover{
+  box-shadow:0 3px 8px rgba(148,163,253,.6);
+  transform:translateY(-1px);
+}
+
+/* summary */
+.summary{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+  margin-top:6px;
+}
+.summary-item{
+  padding:6px 8px;
+  border-radius:12px;
+  background:rgba(255,255,255,.96);
+  border:1px solid rgba(226,232,240,1);
+  font-size:11px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+
+/* print header */
+.print-header{
+  display:none;
+  margin-bottom:8px;
+}
+.print-header-inner{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+.print-logo{
+  width:32px;
+  height:32px;
+  border-radius:10px;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-weight:900;
+  font-size:14px;
+  color:#fff;
+  position:relative;
+  overflow:hidden;
+}
+.print-logo span{
+  position:absolute;
+  line-height:1;
+}
+.print-logo .ha{
+  top:1px;left:4px;color:#ef4444;font-size:15px;
+}
+.print-logo .de{
+  bottom:1px;left:4px;font-size:15px;
+}
+.print-logo .de span:nth-child(1){color:#22c55e;}
+.print-logo .de span:nth-child(2){margin-left:8px;color:#3b82f6;}
+
+.print-title-block{
+  display:flex;
+  flex-direction:column;
+}
+.print-title{
+  font-weight:900;
+  font-size:16px;
+}
+.print-company{
+  font-size:12px;
+}
+.print-meta{
+  display:flex;
+  justify-content:space-between;
+  margin-top:2px;
+  color:#6b7280;
+  font-size:10px;
+}
+
+/* print: hanya header + tabel */
+@media print{
+  .no-print{display:none!important;}
+  body{
+    background:#ffffff;
+  }
+  .wrap{
+    max-width:none;
+    margin:0;
+    padding:8mm;
+  }
+  .print-header{display:block!important;}
+  th,td{
+    font-size:9px;
+    padding:3px 4px;
+  }
+}
+
+/* footer */
+.footer{
+  margin-top:8px;
+  font-size:9px;
+  color:#9ca3af;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HEADER UI -->
+  <div class="card no-print">
+    <div style="display:flex;gap:12px;align-items:center">
+      <div class="logo-wrap">
+        <!-- default HaDe -->
+        <div id="brandLogoBox" class="logo">
+          <span class="ha">Ha</span>
+          <span class="de">
+            <span>De</span>
+          </span>
+        </div>
+        <img id="brandLogoImg" class="logo-img" alt="Logo">
+      </div>
+      <div style="flex:1">
+        <h1>Rekap Absensi Karyawan</h1>
+        <p class="sub" id="brandName">Perusahaan</p>
+        <p class="sub" id="brandAddr">—</p>
+        <p class="sub" id="brandTel">—</p>
+      </div>
+      <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+        <span class="badge">Data dari Absensi Harian • WIB (GMT+7)</span>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+          <button class="btn-soft" id="btnSeed">🧪 Demo</button>
+          <button class="btn" id="btnExport">⬇️ Export CSV</button>
+          <button class="btn-primary" id="btnPrint">🖨️ Print / PDF</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PRINT HEADER (simple) -->
+  <div class="print-header">
+    <div class="print-header-inner">
+      <div class="print-logo">
+        <span class="ha">Ha</span>
+        <span class="de"><span>De</span></span>
+      </div>
+      <div class="print-title-block">
+        <div class="print-title">REKAP ABSENSI KARYAWAN</div>
+        <div class="print-company" id="phCompany">Perusahaan</div>
+        <div class="print-company" id="phAddress"></div>
+      </div>
+    </div>
+    <div class="print-meta">
+      <div id="printFilter">Periode: -</div>
+      <div id="printDate">-</div>
+    </div>
+  </div>
+
+  <!-- LAYOUT -->
+  <div class="layout">
+
+    <!-- FILTER -->
+    <div class="side no-print">
+      <div class="card" style="margin-bottom:0">
+        <div class="badge badge-soft">🎯 Filter & Sortir</div>
+
+        <div class="toolbar" style="flex-direction:column;align-items:stretch;margin-top:8px">
+          <label class="small muted">Mode Periode</label>
+          <select id="periodeMode">
+            <option value="bulanan">Bulanan</option>
+            <option value="harian">Harian</option>
+            <option value="rentang">Rentang Tanggal</option>
+          </select>
+
+          <div id="blokBulan">
+            <label class="small muted">Pilih Bulan</label>
+            <input type="month" id="periodeBulan">
+          </div>
+
+          <div id="blokTanggal" style="display:none">
+            <label class="small muted">Tanggal</label>
+            <input type="date" id="tglAwal">
+          </div>
+
+          <div id="blokRentang" style="display:none">
+            <label class="small muted">Rentang Tanggal</label>
+            <input type="date" id="rentangAwal" style="margin-bottom:4px">
+            <input type="date" id="rentangAkhir">
+          </div>
+
+          <label class="small muted" style="margin-top:6px">Cari NIK / Nama</label>
+          <input id="filterQ" placeholder="Ketik NIK atau Nama">
+
+          <label class="small muted" style="margin-top:4px">Status Absensi</label>
+          <select id="filterStatus">
+            <option value="">Semua</option>
+            <option value="Hadir">Hadir</option>
+            <option value="Izin">Izin</option>
+            <option value="Sakit">Sakit</option>
+            <option value="Alpha">Alpha</option>
+            <option value="Cuti">Cuti</option>
+            <option value="Libur">Libur</option>
+          </select>
+
+          <label class="small muted" style="margin-top:4px">Urutkan</label>
+          <select id="sortBy">
+            <option value="tanggal_asc">Tanggal ↑</option>
+            <option value="tanggal_desc">Tanggal ↓</option>
+            <option value="nik_asc">NIK ↑</option>
+            <option value="nik_desc">NIK ↓</option>
+            <option value="nama_asc">Nama ↑</option>
+            <option value="nama_desc">Nama ↓</option>
+          </select>
+
+          <button class="btn-primary" id="btnApply" style="margin-top:8px">⚙️ Terapkan</button>
+          <button class="btn-ghost" id="btnReset">↺ Reset</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- MAIN -->
+    <div class="main">
+      <div class="card no-print" style="margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
+          <div>
+            <span class="badge">📊 Rekap Absensi</span>
+            <span class="badge" id="infoPeriode">Periode: -</span>
+          </div>
+          <div>
+            <span class="badge" id="infoCount">0 data</span>
+            <span class="badge">Per halaman: 10 baris</span>
+          </div>
+        </div>
+        <div class="summary" id="summaryBar"></div>
+      </div>
+
+      <div class="table-wrap">
+        <table id="tblAbsensi">
+          <thead>
+            <tr>
+              <th>Tanggal</th>
+              <th>NIK</th>
+              <th>Nama</th>
+              <th>Shift</th>
+              <th>Jam Masuk</th>
+              <th>Jam Pulang</th>
+              <th>Total Jam</th>
+              <th>Lembur</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="tbodyAbsensi">
+          </tbody>
+        </table>
+      </div>
+
+      <div class="pagination no-print" id="pager"></div>
+    </div>
+
+  </div>
+
+  <div class="footer no-print">
+    Made with ♡ by Vicksi
+  </div>
+</div>
+
+<script>
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function J(key,def){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw===null || raw===undefined || raw==="") return def;
+    return JSON.parse(raw);
+  }catch(e){return def;}
+}
+function S(key,val){localStorage.setItem(key,JSON.stringify(val));}
+function toID(n){return (Number(n)||0).toLocaleString('id-ID');}
+function todayISO(){
+  var d=new Date();
+  return d.toISOString().slice(0,10);
+}
+function fmtDateLong(iso){
+  if(!iso) return '-';
+  return new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{
+    weekday:'long',year:'numeric',month:'long',day:'numeric'
+  });
+}
+function toISODate(d){
+  return new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+}
+function fmtDateRangeLabel(s,e){
+  var o={year:'numeric',month:'long',day:'numeric'};
+  return s.toLocaleDateString('id-ID',o)+' s/d '+e.toLocaleDateString('id-ID',o);
+}
+
+/* BRAND & DEFAULT LOGO */
+(function(){
+  var p=J('pengaturan',{});
+  var hr=J('pengaturanKaryawan',{});
+  var nama=p.toko_nama||p.namaToko||p.namaPerusahaan||p.nama||'Hade Indonesia';
+  var alamat=p.alamat||p.alamat_toko||'';
+  var kontak=p.kontak||p.telepon||p.telp||p.nohp||'';
+  var logo=p.logo||p.logo_toko||hr.logo||'';
+
+  $('#brandName').textContent=nama;
+  $('#brandAddr').textContent=alamat||'';
+  $('#brandTel').textContent=kontak?'Telp/WA: '+kontak:'';
+
+  $('#phCompany').textContent=nama;
+  $('#phAddress').textContent=alamat||'';
+
+  if(logo){
+    var img=$('#brandLogoImg');
+    img.src=logo;
+    img.style.display='block';
+    $('#brandLogoBox').style.display='none';
+  }
+})();
+
+/* LOAD ABSENSI dari data_absensi & absensi_YYYY-MM */
+function loadAbsensiInRange(startISO,endISO){
+  var items=[];
+
+  // 1. data_absensi (array flat)
+  try{
+    var da=J('data_absensi',[]);
+    if(Array.isArray(da)){
+      da.forEach(function(r){
+        if(!r || !r.tanggal) return;
+        if(r.tanggal>=startISO && r.tanggal<=endISO){
+          items.push(normalizeRow(r));
+        }
+      });
+    }
+  }catch(e){}
+
+  // 2. absensi_YYYY-MM (kompatibel)
+  for(var i=0;i<localStorage.length;i++){
+    var key=localStorage.key(i);
+    if(!key) continue;
+    var lk=key.toLowerCase();
+    if(lk.indexOf('absensi_')!==0) continue;
+    try{
+      var arr=JSON.parse(localStorage.getItem(key) || '[]');
+      if(!Array.isArray(arr)) continue;
+      arr.forEach(function(r){
+        if(!r || !r.tanggal) return;
+        if(r.tanggal>=startISO && r.tanggal<=endISO){
+          items.push(normalizeRow(r));
+        }
+      });
+    }catch(e){}
+  }
+
+  return items;
+}
+
+function normalizeRow(r){
+  return {
+    tanggal: r.tanggal,
+    nik: r.nik || '',
+    nama: r.nama || '',
+    shift: r.shift || '',
+    jamMasuk: r.jamMasuk || r.masuk || '',
+    jamPulang: r.jamPulang || r.pulang || '',
+    totalJam: Number(r.totalJam || r.jamKerja || 0),
+    lemburJam: Number(r.lemburJam || r.jamLembur || 0),
+    status: r.status || 'Hadir'
+  };
+}
+
+/* RANGE dari UI */
+function getRangeFromUI(){
+  var mode=$('#periodeMode').value;
+  if(mode==='bulanan'){
+    var ym=$('#periodeBulan').value;
+    if(!ym) return null;
+    var p=ym.split('-');
+    var y=parseInt(p[0],10),m=parseInt(p[1],10);
+    var s=new Date(y,m-1,1);
+    var e=new Date(y,m,0);
+    return {startISO:toISODate(s),endISO:toISODate(e),label:fmtDateRangeLabel(s,e)};
+  }
+  if(mode==='harian'){
+    var d=$('#tglAwal').value;
+    if(!d) return null;
+    var dt=new Date(d+'T00:00:00');
+    return {startISO:d,endISO:d,label:fmtDateLong(d)};
+  }
+  if(mode==='rentang'){
+    var a=$('#rentangAwal').value;
+    var b=$('#rentangAkhir').value;
+    if(!a||!b) return null;
+    var s=new Date(a+'T00:00:00');
+    var e=new Date(b+'T00:00:00');
+    return {startISO:a,endISO:b,label:fmtDateRangeLabel(s,e)};
+  }
+  return null;
+}
+
+/* STATE */
+var allRows=[];
+var filteredRows=[];
+var currentPage=1;
+
+/* RENDER */
+function renderTable(){
+  var body=$('#tbodyAbsensi');
+  body.innerHTML='';
+  var pageSize=10;
+  var total=filteredRows.length;
+  var maxPage=total?Math.ceil(total/pageSize):1;
+  currentPage=Math.max(1,Math.min(currentPage,maxPage));
+  var s=(currentPage-1)*pageSize;
+  var e=Math.min(s+pageSize,total);
+
+  for(var i=s;i<e;i++){
+    var r=filteredRows[i];
+    var tr=document.createElement('tr');
+    var st=(r.status||'').toLowerCase();
+    var stClass='st-hadir';
+    if(st==='izin')stClass='st-izin';
+    else if(st==='sakit')stClass='st-sakit';
+    else if(st==='alpha')stClass='st-alpha';
+    else if(st==='cuti')stClass='st-cuti';
+    else if(st==='libur')stClass='st-libur';
+
+    tr.innerHTML =
+      '<td>'+fmtDateLong(r.tanggal)+'</td>'+
+      '<td class="mono">'+(r.nik||'')+'</td>'+
+      '<td>'+(r.nama||'')+'</td>'+
+      '<td>'+(r.shift||'')+'</td>'+
+      '<td>'+(r.jamMasuk||'')+'</td>'+
+      '<td>'+(r.jamPulang||'')+'</td>'+
+      '<td class="right">'+(r.totalJam?String(r.totalJam):'-')+'</td>'+
+      '<td class="right">'+(r.lemburJam?String(r.lemburJam):'-')+'</td>'+
+      '<td><span class="status-pill '+stClass+'">'+(r.status||'-')+'</span></td>';
+    body.appendChild(tr);
+  }
+
+  $('#infoCount').textContent=total+' data';
+  renderPager(total,pageSize);
+  renderSummary(filteredRows);
+}
+
+function renderPager(total,pageSize){
+  var pager=$('#pager');
+  pager.innerHTML='';
+  if(total<=pageSize) return;
+  var maxPage=Math.ceil(total/pageSize);
+  for(var p=1;p<=maxPage;p++){
+    var btn=document.createElement('button');
+    btn.className='page-btn'+(p===currentPage?' active':'');
+    btn.textContent=p;
+    (function(page){
+      btn.onclick=function(){currentPage=page;renderTable();};
+    })(p);
+    pager.appendChild(btn);
+  }
+}
+
+function renderSummary(rows){
+  var bar=$('#summaryBar');
+  bar.innerHTML='';
+  if(!rows.length) return;
+  var totalJam=0,totalLembur=0;
+  var c={Hadir:0,Izin:0,Sakit:0,Alpha:0,Cuti:0,Libur:0};
+  rows.forEach(function(r){
+    totalJam+=Number(r.totalJam||0);
+    totalLembur+=Number(r.lemburJam||0);
+    var st=(r.status||'');
+    if(c[st]!==undefined)c[st]++;
+  });
+
+  function badge(label,val,icon){
+    var d=document.createElement('div');
+    d.className='summary-item';
+    d.innerHTML='<span>'+icon+'</span><span class="small">'+label+' <b>'+toID(val)+'</b></span>';
+    return d;
+  }
+  bar.appendChild(badge('Hadir',c.Hadir,'✅'));
+  bar.appendChild(badge('Izin',c.Izin,'📝'));
+  bar.appendChild(badge('Sakit',c.Sakit,'🤒'));
+  bar.appendChild(badge('Alpha',c.Alpha,'❌'));
+  bar.appendChild(badge('Cuti',c.Cuti,'🏖️'));
+  bar.appendChild(badge('Libur',c.Libur,'📅'));
+  bar.appendChild(badge('Total Jam',totalJam,'⏱️'));
+  bar.appendChild(badge('Total Lembur',totalLembur,'🔥'));
+}
+
+/* FILTER */
+function applyFilter(){
+  var range=getRangeFromUI();
+  if(!range){
+    allRows=[];filteredRows=[];
+    $('#infoPeriode').textContent='Periode: -';
+    $('#printFilter').textContent='Periode: -';
+    renderTable();
+    return;
+  }
+
+  allRows=loadAbsensiInRange(range.startISO,range.endISO);
+
+  var q=($('#filterQ').value||'').toLowerCase();
+  var st=$('#filterStatus').value;
+  var sort=$('#sortBy').value;
+
+  var list=[];
+  allRows.forEach(function(r){
+    if(q){
+      var hay=(r.nik+' '+r.nama).toLowerCase();
+      if(hay.indexOf(q)===-1) return;
+    }
+    if(st && r.status!==st) return;
+    list.push(r);
+  });
+
+  list.sort(function(a,b){
+    if(sort==='tanggal_asc') return a.tanggal.localeCompare(b.tanggal)||String(a.nik).localeCompare(b.nik);
+    if(sort==='tanggal_desc') return b.tanggal.localeCompare(a.tanggal)||String(a.nik).localeCompare(b.nik);
+    if(sort==='nik_asc') return String(a.nik).localeCompare(String(b.nik))||a.tanggal.localeCompare(b.tanggal);
+    if(sort==='nik_desc') return String(b.nik).localeCompare(String(a.nik))||a.tanggal.localeCompare(b.tanggal);
+    if(sort==='nama_asc') return String(a.nama).localeCompare(String(b.nama))||a.tanggal.localeCompare(b.tanggal);
+    if(sort==='nama_desc') return String(b.nama).localeCompare(String(a.nama))||a.tanggal.localeCompare(b.tanggal);
+    return 0;
+  });
+
+  filteredRows=list;
+  currentPage=1;
+
+  $('#infoPeriode').textContent='Periode: '+range.label;
+  $('#printFilter').textContent='Periode: '+range.label+(q?(' | Filter: '+q):'')+(st?(' | Status: '+st):'');
+  renderTable();
+}
+
+/* PRINT */
+function updatePrintDate(){
+  $('#printDate').textContent=fmtDateLong(todayISO());
+}
+$('#btnPrint').onclick=function(){
+  updatePrintDate();
+  window.print();
+};
+
+/* EXPORT CSV */
+$('#btnExport').onclick=function(){
+  if(!filteredRows.length){
+    alert('Tidak ada data untuk diexport.');
+    return;
+  }
+  var header=['Tanggal','NIK','Nama','Shift','Jam Masuk','Jam Pulang','Total Jam','Lembur','Status'];
+  var lines=[header.join(',')];
+  filteredRows.forEach(function(r){
+    var row=[
+      r.tanggal,
+      '"'+(r.nik||'')+'"',
+      '"'+(r.nama||'')+'"',
+      '"'+(r.shift||'')+'"',
+      '"'+(r.jamMasuk||'')+'"',
+      '"'+(r.jamPulang||'')+'"',
+      r.totalJam||0,
+      r.lemburJam||0,
+      '"'+(r.status||'')+'"'
+    ];
+    lines.push(row.join(','));
+  });
+  var csv=lines.join('\r\n');
+  var blob=new Blob([csv],{type:'text/csv;charset=utf-8;'});
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='rekap_absensi.csv';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+};
+
+/* EVENTS */
+$('#periodeMode').onchange=function(){
+  var m=this.value;
+  $('#blokBulan').style.display=(m==='bulanan')?'':'none';
+  $('#blokTanggal').style.display=(m==='harian')?'':'none';
+  $('#blokRentang').style.display=(m==='rentang')?'':'none';
+};
+$('#btnApply').onclick=applyFilter;
+$('#btnReset').onclick=function(){
+  $('#filterQ').value='';
+  $('#filterStatus').value='';
+  $('#sortBy').value='tanggal_asc';
+  var d=new Date();
+  var ym=d.getFullYear()+'-'+(d.getMonth()+1<10?'0'+(d.getMonth()+1):d.getMonth()+1);
+  $('#periodeMode').value='bulanan';
+  $('#periodeMode').dispatchEvent(new Event('change'));
+  $('#periodeBulan').value=ym;
+  applyFilter();
+};
+$('#filterQ').oninput=applyFilter;
+$('#filterStatus').onchange=applyFilter;
+$('#sortBy').onchange=applyFilter;
+
+/* DEMO DATA */
+$('#btnSeed').onclick=function(){
+  var ym='2025-01';
+  var key='absensi_'+ym;
+  var demo=[
+    {tanggal:'2025-01-20',nik:'KHI202501010001',nama:'Siti Aminah',shift:'Pagi',jamMasuk:'08:02',jamPulang:'17:01',totalJam:8,lemburJam:0,status:'Hadir'},
+    {tanggal:'2025-01-20',nik:'KHI202501010002',nama:'Budi Santoso',shift:'Pagi',jamMasuk:'08:15',jamPulang:'17:10',totalJam:7.5,lemburJam:0.5,status:'Hadir'},
+    {tanggal:'2025-01-21',nik:'KHI202501010001',nama:'Siti Aminah',shift:'Pagi',jamMasuk:'08:00',jamPulang:'17:00',totalJam:8,lemburJam:0,status:'Hadir'},
+    {tanggal:'2025-01-21',nik:'KHI202501010002',nama:'Budi Santoso',shift:'Pagi',jamMasuk:'-',jamPulang:'-',totalJam:0,lemburJam:0,status:'Sakit'}
+  ];
+  S(key,demo);
+  alert('Data demo '+ym+' dibuat, rekap diperbarui.');
+  applyFilter();
+};
+
+/* INIT */
+(function init(){
+  var d=new Date();
+  var ym=d.getFullYear()+'-'+(d.getMonth()+1<10?'0'+(d.getMonth()+1):d.getMonth()+1);
+  $('#periodeBulan').value=ym;
+  $('#periodeMode').value='bulanan';
+  $('#periodeMode').dispatchEvent(new Event('change'));
+  updatePrintDate();
+  applyFilter();
+})();
+</script>
+</body>
+</html>

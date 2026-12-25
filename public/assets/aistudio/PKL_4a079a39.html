@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="id"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PERJANJIAN KERJA LEPAS (PKL)</title>
+<style>
+/* gunakan CSS yang sama seperti di PHL */
+@page{ size:A4; margin:16mm } html,body{ background:#fff; color:#111; font:12.2px/1.45 "Times New Roman",Times,serif; margin:0 }
+.wrap{ max-width:760px; margin:0 auto; padding:10px 12px } .header{text-align:center;margin-bottom:6px}
+.logo{width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px}
+.comp{font-weight:800;font-size:21px;letter-spacing:.2px}.addr,.contact{margin-top:1px}
+hr.rule{border:0;height:1px;background:#222;opacity:.25;margin:6px auto 8px}
+.judul{font-weight:800;text-decoration:underline;text-align:center;margin:6px 0}.nomor{text-align:center;margin-bottom:6px}
+p{margin:5px 0;text-align:justify}.kv{display:grid;grid-template-columns:155px 1fr;gap:4px 10px;margin:4px 0}.kv b{display:inline-block}
+.date{text-align:right;margin-top:8px}.signs{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.sign{text-align:center}.sign .jab{font-weight:700;margin-bottom:10px}
+.pad{height:64px;display:flex;align-items:center;justify-content:center;cursor:pointer}
+.pad img{max-height:64px;max-width:100%}.nm{font-weight:700;margin-top:6px}.nik{margin-top:2px;cursor:pointer;text-decoration:underline}
+@media print{ .ctrl,.modal{display:none!important} }
+.ctrl{font-family:system-ui,Segoe UI,Arial,sans-serif;font-size:12px;margin-bottom:8px;display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.ctrl input,.ctrl select{padding:6px 8px;border:1px solid #ddd;border-radius:8px}
+.ctrl button{padding:6px 10px;border:1px solid #ddd;border-radius:8px;background:#111;color:#fff;cursor:pointer}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;z-index:1000}
+.box{background:#fff;color:#111;border-radius:10px;padding:12px;width:min(92vw,700px);box-shadow:0 10px 30px rgba(0,0,0,.25)}
+.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:space-between}.box h3{margin:0 0 8px}
+.search{width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;margin-bottom:8px}
+.list{max-height:55vh;overflow:auto;border:1px solid #eee;border-radius:8px}
+.item{padding:8px;border-bottom:1px dashed #eee;cursor:pointer}.item:hover{background:#fafafa}
+.close,.primary{padding:6px 10px;border-radius:8px;cursor:pointer}.close{background:transparent;color:#111;border:1px solid #ddd}
+.primary{background:#111;color:#fff;border:1px solid #111}.file{padding:6px 8px;border:1px solid #ddd;border-radius:8px}
+.hint{font-size:12px;color:#666}canvas{background:#fff;border:1px dashed #bbb;border-radius:8px;display:block;width:100%;max-width:520px;height:auto}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="ctrl">
+    <label>Pilih NIK:</label><select id="pickNik"></select>
+    <label>Penugasan:</label><input id="task" placeholder="Mis. Event X, proyek Y, shift Z">
+    <label>Lokasi:</label><input id="lokasi" placeholder="Bogor">
+    <label>SPK:</label><input id="spk" style="min-width:260px" placeholder="SPK/KHI/PKL/YYYYMMDD/001">
+    <button id="apply">Terapkan</button><button onclick="print()">Cetak</button>
+  </div>
+
+  <div class="header">
+    <img id="logo" class="logo" alt="Logo Perusahaan">
+    <div class="comp" id="tokoNama">PT. Kita Hade Indonesia</div>
+    <div class="addr" id="tokoAlamat">Jl.HM.Syarifudin (SBJ) No.171 Kp.Pilar 2 Kelurahan Bubulak, Kota Bogor - Indonesia, Kode Pos 16115</div>
+    <div class="contact" id="tokoKontak">Email: kitahadeindonesia@gmail.com • WA/Tlp: 081296868287</div>
+    <hr class="rule">
+    <div class="judul">PERJANJIAN KERJA LEPAS (PKL)</div>
+    <div class="nomor">Nomor: <span id="spkText">SPK/KHI/PKL/—</span></div>
+  </div>
+
+  <p>Yang bertandatangan di bawah ini:</p>
+  <div class="kv" id="pihak1"></div>
+  <p>Selanjutnya disebut <b>PIHAK PERTAMA</b>.</p>
+  <div class="kv" id="pihak2"></div>
+  <p>Selanjutnya disebut <b>PIHAK KEDUA</b>.</p>
+
+  <p>Para Pihak sepakat mengadakan Perjanjian Kerja Lepas sebagai berikut:</p>
+
+  <p class="judul">PASAL 1<br>STATUS & RUANG LINGKUP</p>
+  <p>PIHAK KEDUA melaksanakan pekerjaan lepas pada jabatan <b id="jabatanTxt">—</b> untuk penugasan: <b id="taskTxt">—</b>. Hubungan kerja bersifat tidak tetap sesuai penugasan.</p>
+
+  <p class="judul">PASAL 2<br>JANGKA WAKTU</p>
+  <p>Penugasan berlaku pada periode yang ditetapkan PIHAK PERTAMA dan dapat diperpanjang berdasarkan kesepakatan tertulis.</p>
+
+  <p class="judul">PASAL 3<br>IMBALAN & PEMBAYARAN</p>
+  <p>Imbalan dibayarkan per penugasan/harian sesuai kesepakatan dan bukti kehadiran/hasil kerja yang disetujui.</p>
+
+  <p class="judul">PASAL 4<br>K3, SOP, & KERAHASIAAN</p>
+  <p>PIHAK KEDUA wajib mematuhi K3 dan SOP serta menjaga kerahasiaan seluruh informasi perusahaan.</p>
+
+  <p class="judul">PASAL 5<br>JAMINAN SOSIAL & KEWAJIBAN PERPAJAKAN</p>
+  <p>Kewajiban jaminan sosial dan pemotongan perpajakan atas penghasilan PIHAK KEDUA dilaksanakan oleh PIHAK PERTAMA sesuai peraturan yang berlaku, dan dicantumkan transparan dalam dokumen pembayaran.</p>
+
+  <p class="judul">PASAL 6<br>FORCE MAJEURE & SENGKETA</p>
+  <p>Keadaan kahar disikapi dengan penyesuaian wajar. Sengketa diselesaikan melalui musyawarah; bila gagal, mengikuti mekanisme hubungan industrial.</p>
+
+  <p class="judul">PASAL 7<br>PENUTUP</p>
+  <p>Perjanjian dibuat dalam dua rangkap asli berkekuatan hukum sama.</p>
+
+  <p class="date"><span id="lokTanggal">Bogor, —</span></p>
+  <div class="signs">
+    <div class="sign">
+      <div class="jab" id="tt1Jabatan">Direktur Utama</div>
+      <div class="pad" id="sig1Box"><img id="sig1Img" alt=""></div>
+      <div class="nm" id="sig1Nama">( — )</div>
+      <div class="nik" id="sig1NIK">—</div>
+    </div>
+    <div class="sign">
+      <div class="jab" id="tt2Jabatan">Pekerja Lepas</div>
+      <div class="pad" id="sig2Box"><img id="sig2Img" alt=""></div>
+      <div class="nm" id="sig2Nama">( — )</div>
+      <div class="nik" id="sig2NIK">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODALs sama -->
+<div class="modal" id="pickModal"><div class="box"><div class="row"><h3>Pilih Karyawan</h3><button class="close" id="pickClose">Tutup</button></div><input id="pickSearch" class="search" placeholder="Cari NIK / nama / jabatan…"><div class="list" id="pickList"></div></div></div>
+<div class="modal" id="sigModal"><div class="box"><div class="row"><h3>Tanda Tangan Digital</h3><button class="close" id="sigClose">Tutup</button></div><div class="row" style="justify-content:flex-start;margin-bottom:6px"><input id="sigFile" class="file" type="file" accept="image/*"><span class="hint">Atau gambar di kanvas di bawah</span></div><canvas id="sigCanvas" width="520" height="180"></canvas><div class="row" style="margin-top:6px"><button class="close" id="sigClear">Bersihkan</button><button class="primary" id="sigSave">Simpan</button></div></div></div>
+
+<script>
+const $=s=>document.querySelector(s), J=k=>{try{return JSON.parse(localStorage.getItem(k)||'null')}catch{return null}}, peng=()=>J('pengaturan')||{}, allK=()=>J('karyawan')||[], byNik=n=>allK().find(x=>String(x.nik)===String(n));
+const tglID=d=>d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}), ymd=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+function nextSPK(prefix){ const today=ymd(new Date()); const key='spk_seq_'+prefix.replace(/[^\w]/g,'_')+'_'+today; let n=(+localStorage.getItem(key)||0)+1; localStorage.setItem(key,String(n)); return `${prefix}/${today}/${String(n).padStart(3,'0')}`; }
+(function header(){ const p=peng(); $('#tokoNama').textContent=p.toko_nama||'PT. Kita Hade Indonesia'; $('#tokoAlamat').textContent=(p.toko_alamat||'—').replace(/\n/g,' '); $('#tokoKontak').textContent=`Email: ${p.toko_email||'kitahadeindonesia@gmail.com'} • WA/Tlp: ${p.toko_telp||'081296868287'}`; if(p.toko_logo_base64)$('#logo').src=p.toko_logo_base64; else $('#logo').style.display='none'; $('#tokoNamaInline').textContent=p.toko_nama||'PT. Kita Hade Indonesia'; })();
+const SIGNER_PRIORITY=['CEO','Direktur Utama','HRD','Personalia','Sekretaris','Manager'];
+function pickSigner(){ const d=allK(); for(const t of SIGNER_PRIORITY){ const c=d.find(k=>(k.jabatan||'').toLowerCase()===t.toLowerCase()); if(c) return c; } return d.find(k=>/manager/i.test(k.jabatan||''))||null; }
+function applyPihak1(nik){ const p=peng(); let s=null; if(nik) s=byNik(nik); else if(p.admin&&(p.admin.nama||p.admin.nik)){ s={nik:p.admin.nik||'',nama:p.admin.nama||'',jabatan:p.admin.jabatan||'Direktur Utama',ttd_base64:p.admin.ttd_base64||''}; } else s=pickSigner()||{nik:'',nama:'',jabatan:'Direktur Utama'}; $('#pihak1').innerHTML=`<b>Nama</b><div>: ${s.nama||'—'}</div><b>Jabatan</b><div>: ${s.jabatan||'Direktur Utama'}</div><b>NIK</b><div>: ${s.nik||'-'}</div><b>Alamat</b><div>: ${(peng().toko_alamat||'—').replace(/\n/g,' ')}</div>`; $('#tt1Jabatan').textContent=s.jabatan||'Direktur Utama'; $('#sig1Nama').textContent=`(${s.nama||'—'})`; $('#sig1NIK').textContent=s.nik||'—'; if(s.ttd_base64) $('#sig1Img').src=s.ttd_base64; }
+function applyPihak2(nik){ const k=byNik(nik); if(!k) return; $('#pihak2').innerHTML=`<b>NIK</b><div>: ${k.nik||'-'}</div><b>Nama</b><div>: ${k.nama||'-'}</div><b>Jenis Kelamin</b><div>: ${k.jenisKelamin||'-'}</div><b>Tempat/Tgl Lahir</b><div>: ${k.tempatLahir||'-'}, ${k.tanggalLahir||'-'}</div><b>Pendidikan Terakhir</b><div>: ${k.tamatan||'-'}</div><b>Asal Sekolah/Universitas</b><div>: ${k.asalSekolah||'-'}</div><b>Jabatan</b><div>: ${k.jabatan||'-'}</div><b>Alamat</b><div>: ${(k.alamat||'-').replace(/\n/g,' ')}</div>`; $('#jabatanTxt').textContent=k.jabatan||'-'; $('#tt2Jabatan').textContent='Pekerja Lepas'; $('#sig2Nama').textContent=`(${k.nama||'-'})`; $('#sig2NIK').textContent=k.nik||'-'; if(k.ttd_base64) $('#sig2Img').src=k.ttd_base64; }
+(function init(){ const loc='Bogor'; $('#lokasi').value=loc; $('#lokTanggal').textContent=`${loc}, ${tglID(new Date())}`; const spk=nextSPK('SPK/KHI/PKL'); $('#spk').value=spk; $('#spkText').textContent=spk; $('#pickNik').innerHTML=allK().map(k=>`<option value="${k.nik}">${k.nik} — ${k.nama} (${k.jabatan||'-'})</option>`).join(''); const u=new URL(location.href); const nikQ=u.searchParams.get('nik')||(localStorage.getItem('kontrak_nik')||'').replace(/"/g,''); if(nikQ) $('#pickNik').value=nikQ; applyPihak1(); applyPihak2($('#pickNik').value); $('#apply').addEventListener('click',()=>{ $('#spkText').textContent=$('#spk').value; $('#taskTxt').textContent=$('#task').value||'—'; const kota=$('#lokasi').value||loc; $('#lokTanggal').textContent=`${kota}, ${tglID(new Date())}`; }); $('#pickNik').addEventListener('change',e=>applyPihak2(e.target.value)); })();
+function openPick(side){ pickingSide=side; $('#pickModal').style.display='flex'; $('#pickSearch').value=''; renderPick(''); }
+function closePick(){ $('#pickModal').style.display='none' }
+function renderPick(q){ const box=$('#pickList'); box.innerHTML=''; const rows=allK().filter(k=>{ const s=[k.nik,k.nama,k.jabatan,k.noKtp,k.tamatan,k.asalSekolah,(k.alamat||'')].join(' ').toLowerCase(); return !q||s.includes(q.toLowerCase());}); rows.forEach(k=>{ const div=document.createElement('div'); div.className='item'; div.innerHTML=`<b>${k.nik}</b> — ${k.nama} <span class="hint">(${k.jabatan||'-'})</span><br><span class="hint">${(k.alamat||'').replace(/\n/g,' • ')}</span>`; div.onclick=()=>{ if(pickingSide===1) applyPihak1(k.nik); else { $('#pickNik').value=k.nik; applyPihak2(k.nik);} closePick(); }; box.appendChild(div);});}
+let pickingSide=2; $('#pickClose').addEventListener('click', closePick); $('#pickSearch').addEventListener('input', e=>renderPick(e.target.value)); $('#sig1NIK').addEventListener('click', ()=>openPick(1)); $('#sig2NIK').addEventListener('click', ()=>openPick(2));
+let activeSig=1; function openSig(w){ activeSig=w; $('#sigModal').style.display='flex'; const c=$('#sigCanvas'),ctx=c.getContext('2d'); ctx.clearRect(0,0,c.width,c.height); }
+function closeSig(){ $('#sigModal').style.display='none' } $('#sigClose').addEventListener('click', closeSig); $('#sig1Box').addEventListener('click', ()=>openSig(1)); $('#sig2Box').addEventListener('click', ()=>openSig(2));
+(function(){ const c=$('#sigCanvas'),ctx=c.getContext('2d'); let drawing=false,last=null; function pos(e){ const r=c.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; } function start(e){ drawing=true; last=pos(e); } function move(e){ if(!drawing) return; const p=pos(e); ctx.strokeStyle='#111'; ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; } function end(){ drawing=false; } c.addEventListener('mousedown',start); window.addEventListener('mousemove',move); window.addEventListener('mouseup',end); c.addEventListener('touchstart',start,{passive:false}); c.addEventListener('touchmove',e=>{e.preventDefault();move(e)},{passive:false}); window.addEventListener('touchend',end); $('#sigClear').addEventListener('click', ()=>ctx.clearRect(0,0,c.width,c.height)); })();
+$('#sigSave').addEventListener('click', ()=>{ const f=$('#sigFile').files?.[0]; if(f){ const rd=new FileReader(); rd.onload=()=>{ setSig(rd.result); closeSig(); }; rd.readAsDataURL(f);} else { const data=$('#sigCanvas').toDataURL('image/png'); setSig(data); closeSig(); }});
+function setSig(u){ if(activeSig===1) $('#sig1Img').src=u; else $('#sig2Img').src=u; }
+</script>
+</body></html>

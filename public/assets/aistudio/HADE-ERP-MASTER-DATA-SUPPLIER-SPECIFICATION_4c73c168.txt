@@ -1,0 +1,2648 @@
+HADE-ERP/docs/master-data/HADE-ERP-MASTER-DATA-SUPPLIER-SPECIFICATION.txt
+
+============================================================
+HADE ERP
+MASTER DATA SUPPLIER & SUPPLIER RELATIONSHIP SPECIFICATION
+VERSION 1.0
+============================================================
+
+DOCUMENT ID
+MD-SUPPLIER-001
+
+DOCUMENT STATUS
+MASTER SPECIFICATION
+
+============================================================
+01. PURPOSE
+============================================================
+
+Dokumen ini mendefinisikan Supplier Master dan Supplier Relationship
+sebagai sumber canonical untuk seluruh hubungan pembelian HADE ERP.
+
+Supplier Master digunakan oleh:
+
+Purchase
+Purchase Request
+Purchase Order
+Goods Receipt
+Supplier Invoice
+Accounts Payable
+Payment
+Supplier Return
+Inventory
+Costing
+Finance
+Accounting
+Production
+Reporting
+CRM Supplier
+AI
+
+============================================================
+02. CORE PRINCIPLE
+============================================================
+
+Satu supplier hanya boleh memiliki satu canonical supplier identity.
+
+Tidak diperbolehkan:
+
+Supplier Master versi Purchase
+Supplier Master versi Warehouse
+Supplier Master versi Finance
+Supplier Master versi AP
+Supplier Master versi Inventory
+
+Semua menggunakan:
+
+SUPPLIER MASTER.
+
+============================================================
+03. SUPPLIER IDENTITY
+============================================================
+
+supplier_id menggunakan UUID.
+
+supplier_id:
+
+UNIQUE
+IMMUTABLE
+NON-REUSABLE
+
+============================================================
+04. SUPPLIER CODE
+============================================================
+
+supplier_code merupakan identifier bisnis.
+
+Contoh:
+
+SUP-000001
+
+Supplier code wajib unique sesuai company scope.
+
+============================================================
+05. SUPPLIER MASTER FIELDS
+============================================================
+
+supplier_id
+company_id
+supplier_code
+supplier_type
+supplier_name
+legal_name
+display_name
+status
+tax_profile_id
+payment_term_id
+currency_id
+credit_limit
+lead_time_days
+rating
+notes
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+06. SUPPLIER TYPE
+============================================================
+
+MANUFACTURER
+DISTRIBUTOR
+WHOLESALER
+IMPORTER
+SERVICE_PROVIDER
+RAW_MATERIAL_SUPPLIER
+PACKAGING_SUPPLIER
+LOGISTICS
+OTHER
+
+Master dapat diperluas.
+
+============================================================
+07. SUPPLIER NAME
+============================================================
+
+supplier_name adalah nama utama supplier.
+
+Tidak boleh kosong.
+
+============================================================
+08. LEGAL NAME
+============================================================
+
+legal_name digunakan untuk identitas legal.
+
+Contoh:
+
+PT. Mega Indo Prima
+
+============================================================
+09. DISPLAY NAME
+============================================================
+
+display_name digunakan untuk tampilan operasional.
+
+Contoh:
+
+Mega Indo
+
+============================================================
+10. SUPPLIER STATUS
+============================================================
+
+DRAFT
+ACTIVE
+INACTIVE
+BLOCKED
+SUSPENDED
+ARCHIVED
+
+============================================================
+11. ACTIVE SUPPLIER
+============================================================
+
+ACTIVE:
+
+dapat digunakan pada transaksi purchase sesuai permission.
+
+============================================================
+12. INACTIVE SUPPLIER
+============================================================
+
+INACTIVE:
+
+tidak dapat digunakan untuk transaksi purchase baru.
+
+Historical transaction tetap tersedia.
+
+============================================================
+13. BLOCKED SUPPLIER
+============================================================
+
+BLOCKED dapat digunakan karena:
+
+quality issue
+fraud
+payment issue
+legal issue
+compliance
+management decision
+
+Supplier blocked tidak dapat digunakan pada transaction tertentu.
+
+============================================================
+14. SUSPENDED SUPPLIER
+============================================================
+
+SUSPENDED berarti hubungan bisnis sementara dihentikan.
+
+Historical data tetap tersedia.
+
+============================================================
+15. SUPPLIER CONTACT
+============================================================
+
+Supplier dapat memiliki banyak contact.
+
+Contoh:
+
+Sales
+Finance
+Owner
+Customer Service
+Warehouse
+
+============================================================
+16. CONTACT FIELDS
+============================================================
+
+supplier_contact_id
+supplier_id
+contact_name
+position
+department
+phone
+WhatsApp
+email
+is_primary
+status
+created_at
+updated_at
+
+============================================================
+17. PRIMARY CONTACT
+============================================================
+
+Supplier dapat memiliki satu primary contact.
+
+Namun supplier dapat memiliki multiple contact.
+
+============================================================
+18. SUPPLIER ADDRESS
+============================================================
+
+Supplier dapat memiliki banyak address.
+
+Contoh:
+
+Office
+Warehouse
+Factory
+Billing
+Pickup
+
+============================================================
+19. ADDRESS FIELDS
+============================================================
+
+supplier_address_id
+supplier_id
+address_type
+label
+recipient_name
+phone
+address_line
+province
+city
+district
+subdistrict
+postal_code
+country_code
+latitude
+longitude
+is_primary
+status
+created_at
+updated_at
+
+============================================================
+20. ADDRESS TYPE
+============================================================
+
+OFFICE
+FACTORY
+WAREHOUSE
+BILLING
+PICKUP
+OTHER
+
+============================================================
+21. SUPPLIER TAX PROFILE
+============================================================
+
+Supplier dapat memiliki:
+
+tax profile
+NPWP
+PKP status
+tax identity
+
+Tax treatment final ditentukan Tax Engine.
+
+============================================================
+22. NPWP
+============================================================
+
+NPWP adalah sensitive information.
+
+Access harus dibatasi.
+
+NPWP tidak boleh ditampilkan ke semua user.
+
+============================================================
+23. PKP STATUS
+============================================================
+
+Contoh:
+
+PKP
+NON_PKP
+UNKNOWN
+
+Nilai final mengikuti Tax Master.
+
+============================================================
+24. TAX ID
+============================================================
+
+Supplier dapat memiliki:
+
+tax_id_type
+tax_id_number
+tax_id_status
+
+============================================================
+25. TAX SNAPSHOT
+============================================================
+
+Supplier invoice/transaction menyimpan tax snapshot saat transaksi.
+
+Perubahan supplier tax profile tidak mengubah transaksi historis.
+
+============================================================
+26. PAYMENT TERM
+============================================================
+
+Supplier dapat memiliki payment term.
+
+Contoh:
+
+COD
+NET 7
+NET 14
+NET 30
+NET 60
+NET 90
+
+============================================================
+27. PAYMENT TERM SNAPSHOT
+============================================================
+
+Purchase/Supplier Invoice dapat menyimpan payment term snapshot.
+
+Perubahan master payment term tidak mengubah histori.
+
+============================================================
+28. DUE DATE
+============================================================
+
+Due date dapat dihitung:
+
+invoice_date
++
+payment_term
+=
+due_date
+
+Due date final disimpan pada supplier invoice/AP transaction.
+
+============================================================
+29. SUPPLIER BANK ACCOUNT
+============================================================
+
+Supplier dapat memiliki banyak bank account.
+
+Fields:
+
+supplier_bank_account_id
+supplier_id
+bank_name
+account_name
+account_number
+currency_id
+is_primary
+verification_status
+status
+
+============================================================
+30. BANK ACCOUNT SECURITY
+============================================================
+
+Account number adalah sensitive.
+
+User tanpa permission tidak boleh melihat full account number.
+
+============================================================
+31. BANK VERIFICATION
+============================================================
+
+Status:
+
+UNVERIFIED
+VERIFIED
+REJECTED
+
+Payment ke supplier dapat mensyaratkan verified bank account.
+
+============================================================
+32. SUPPLIER CREDIT
+============================================================
+
+Supplier dapat memiliki:
+
+credit_limit
+credit_term
+payment_term
+
+Credit limit supplier menggambarkan fasilitas transaksi,
+bukan AP balance.
+
+============================================================
+33. SUPPLIER PRODUCT
+============================================================
+
+Supplier Product Relationship merupakan hubungan supplier
+dengan product/variant tertentu.
+
+Satu supplier dapat menyediakan banyak product.
+
+Satu product dapat memiliki banyak supplier.
+
+============================================================
+34. SUPPLIER PRODUCT FIELDS
+============================================================
+
+supplier_product_id
+supplier_id
+product_id
+variant_id
+supplier_sku
+supplier_product_name
+purchase_uom_id
+purchase_price
+currency_id
+minimum_order_qty
+maximum_order_qty
+lead_time_days
+is_primary
+status
+created_at
+updated_at
+
+============================================================
+35. SUPPLIER SKU
+============================================================
+
+Supplier dapat memiliki SKU sendiri.
+
+Contoh:
+
+Internal SKU:
+HADE-001
+
+Supplier SKU:
+SUP-A-7788
+
+Keduanya tidak boleh disamakan.
+
+============================================================
+36. SUPPLIER PRODUCT NAME
+============================================================
+
+Supplier product name dapat berbeda dengan internal product name.
+
+Internal Product Master tetap menjadi canonical identity.
+
+============================================================
+37. SUPPLIER PRICE
+============================================================
+
+Supplier price adalah reference price.
+
+Purchase transaction menyimpan actual price snapshot.
+
+============================================================
+38. SUPPLIER PRICE HISTORY
+============================================================
+
+Perubahan harga supplier dapat disimpan:
+
+old_price
+new_price
+effective_from
+effective_to
+currency
+reason
+changed_at
+
+============================================================
+39. MINIMUM ORDER QUANTITY
+============================================================
+
+MOQ dapat disimpan per supplier-product.
+
+Contoh:
+
+MOQ = 10 karung.
+
+Purchase Request/PO dapat memvalidasi MOQ.
+
+============================================================
+40. MAXIMUM ORDER QUANTITY
+============================================================
+
+Jika supplier memiliki maximum order:
+
+system dapat memvalidasi quantity PO.
+
+============================================================
+41. LEAD TIME
+============================================================
+
+Lead time dapat disimpan dalam hari.
+
+Contoh:
+
+lead_time_days = 7
+
+Digunakan untuk:
+
+purchase planning
+reorder
+production planning
+
+============================================================
+42. SUPPLIER PERFORMANCE
+============================================================
+
+Supplier performance dapat diukur dari:
+
+delivery
+quality
+price
+response
+compliance
+
+============================================================
+43. SUPPLIER RATING
+============================================================
+
+Rating dapat dihitung atau diinput.
+
+Contoh:
+
+quality_score
+delivery_score
+price_score
+service_score
+overall_score
+
+Formula final harus berada di Supplier/Procurement Engine.
+
+============================================================
+44. DELIVERY PERFORMANCE
+============================================================
+
+KPI:
+
+ordered_date
+expected_date
+received_date
+
+On-time delivery:
+
+received_date <= expected_date
+
+Definisi final mengikuti Procurement Engine.
+
+============================================================
+45. QUALITY PERFORMANCE
+============================================================
+
+Quality dapat dihitung dari:
+
+received_qty
+accepted_qty
+rejected_qty
+return_qty
+
+Quality rate:
+
+accepted_qty
+/
+received_qty
+
+Formula final mengikuti QC Engine.
+
+============================================================
+46. PRICE PERFORMANCE
+============================================================
+
+Supplier dapat dibandingkan berdasarkan:
+
+purchase price
+landed cost
+quality
+lead time
+
+Bukan hanya purchase price.
+
+============================================================
+47. TOTAL COST OF OWNERSHIP
+============================================================
+
+Supplier evaluation dapat mempertimbangkan:
+
+purchase price
+freight
+handling
+duty
+quality loss
+return
+lead time impact
+
+============================================================
+48. SUPPLIER CONTRACT
+============================================================
+
+Supplier dapat memiliki contract.
+
+Fields:
+
+contract_id
+supplier_id
+contract_number
+start_date
+end_date
+terms
+price_list
+payment_terms
+status
+
+============================================================
+49. SUPPLIER CONTRACT PRICE
+============================================================
+
+Contract dapat menentukan:
+
+product
+price
+MOQ
+lead time
+payment term
+effective period
+
+============================================================
+50. SUPPLIER CONTRACT EXPIRY
+============================================================
+
+System dapat memberikan reminder:
+
+contract expiring
+price agreement expiring
+credit term expiring
+
+============================================================
+51. SUPPLIER CATEGORY
+============================================================
+
+Supplier dapat memiliki category.
+
+Contoh:
+
+Tas
+Spunbond
+Tinta
+Packaging
+Jasa
+Logistics
+
+============================================================
+52. SUPPLIER TAG
+============================================================
+
+Supplier dapat memiliki tags.
+
+Contoh:
+
+LOCAL
+IMPORT
+PRIMARY
+BACKUP
+FAST_DELIVERY
+LOW_COST
+HIGH_QUALITY
+
+============================================================
+53. PRIMARY SUPPLIER
+============================================================
+
+Satu product/variant dapat memiliki primary supplier.
+
+Namun supplier alternatif dapat tetap tersedia.
+
+============================================================
+54. BACKUP SUPPLIER
+============================================================
+
+Backup supplier digunakan untuk:
+
+stock shortage
+supplier issue
+price comparison
+emergency purchase
+
+============================================================
+55. SUPPLIER PRODUCT AVAILABILITY
+============================================================
+
+Supplier Product dapat memiliki:
+
+ACTIVE
+INACTIVE
+TEMPORARILY_UNAVAILABLE
+
+============================================================
+56. PURCHASE REQUEST
+============================================================
+
+Purchase Request dapat memilih supplier berdasarkan:
+
+preferred supplier
+price
+MOQ
+lead time
+availability
+
+============================================================
+57. PURCHASE ORDER
+============================================================
+
+PO menggunakan Supplier Master.
+
+PO menyimpan supplier snapshot:
+
+supplier name
+address
+contact
+payment term
+tax information jika diperlukan.
+
+============================================================
+58. SUPPLIER SNAPSHOT
+============================================================
+
+Historical PO/Supplier Invoice menyimpan supplier snapshot.
+
+Perubahan master supplier tidak mengubah historical document.
+
+============================================================
+59. GOODS RECEIPT
+============================================================
+
+Goods Receipt menggunakan supplier reference melalui PO/source transaction.
+
+GR tidak membuat supplier baru.
+
+============================================================
+60. SUPPLIER INVOICE
+============================================================
+
+Supplier Invoice menggunakan:
+
+supplier_id
+PO reference
+GR reference
+invoice number
+invoice date
+due date
+amount
+tax
+
+============================================================
+61. SUPPLIER INVOICE NUMBER
+============================================================
+
+Supplier invoice number adalah external reference.
+
+Tidak boleh menjadi primary key internal.
+
+Internal transaction tetap menggunakan UUID.
+
+============================================================
+62. DUPLICATE SUPPLIER INVOICE
+============================================================
+
+System harus mendeteksi duplicate:
+
+supplier_id
+supplier_invoice_number
+
+sesuai company scope.
+
+Duplicate invoice harus ditolak atau masuk review.
+
+============================================================
+63. ACCOUNTS PAYABLE
+============================================================
+
+AP menggunakan supplier identity.
+
+Flow:
+
+Supplier
+→ PO
+→ GR
+→ Supplier Invoice
+→ AP
+→ Payment
+
+============================================================
+64. AP SUPPLIER BALANCE
+============================================================
+
+Supplier outstanding:
+
+Invoice
+-
+Payment
+-
+Credit
++
+Debit Adjustment
+
+=
+Outstanding AP
+
+============================================================
+65. PAYMENT SUPPLIER
+============================================================
+
+Payment menggunakan:
+
+supplier_id
+AP source
+payment method
+bank/cash account
+amount
+reference
+
+============================================================
+66. PAYMENT ALLOCATION
+============================================================
+
+Satu payment dapat membayar:
+
+satu invoice
+atau
+beberapa invoice.
+
+Satu invoice dapat menerima:
+
+multiple payments.
+
+============================================================
+67. SUPPLIER ADVANCE
+============================================================
+
+Jika perusahaan membayar supplier sebelum invoice:
+
+payment dapat dicatat sebagai:
+
+SUPPLIER ADVANCE
+
+Advance kemudian dapat dialokasikan ke supplier invoice.
+
+============================================================
+68. ADVANCE SECURITY
+============================================================
+
+Advance harus memiliki:
+
+supplier
+payment
+amount
+source account
+approval
+allocation status
+
+============================================================
+69. OVERPAYMENT
+============================================================
+
+Overpayment tidak boleh terjadi tanpa controlled mechanism.
+
+Jika diperbolehkan:
+
+overpayment menjadi supplier advance.
+
+============================================================
+70. SUPPLIER RETURN
+============================================================
+
+RTV flow:
+
+RETURN REQUEST
+→ APPROVAL
+→ STOCK ISSUE
+→ SUPPLIER CREDIT
+→ AP ADJUSTMENT
+
+============================================================
+71. RTV SUPPLIER REFERENCE
+============================================================
+
+RTV wajib memiliki:
+
+supplier_id
+source purchase/GR
+product
+quantity
+reason
+
+============================================================
+72. RTV QUANTITY
+============================================================
+
+Returned quantity tidak boleh melebihi quantity yang tersedia
+untuk dikembalikan sesuai business rule.
+
+============================================================
+73. SUPPLIER QUALITY RETURN
+============================================================
+
+Return reason dapat:
+
+DAMAGED
+WRONG_ITEM
+WRONG_QTY
+QUALITY
+SPECIFICATION
+EXPIRED
+OTHER
+
+============================================================
+74. SUPPLIER CLAIM
+============================================================
+
+Supplier claim dapat menyimpan:
+
+claim_id
+supplier_id
+source_transaction
+claim_amount
+reason
+status
+
+============================================================
+75. SUPPLIER COMMUNICATION
+============================================================
+
+Communication dapat:
+
+email
+WhatsApp
+phone
+meeting
+internal note
+
+============================================================
+76. SUPPLIER ACTIVITY
+============================================================
+
+Supplier Activity berbeda dengan Audit.
+
+Activity:
+
+meeting
+negotiation
+quotation
+follow-up
+complaint
+review
+
+============================================================
+77. SUPPLIER CRM
+============================================================
+
+Supplier Relationship Management dapat menyimpan:
+
+interaction
+contract
+performance
+issue
+evaluation
+
+============================================================
+78. SUPPLIER DOCUMENT
+============================================================
+
+Supplier dapat memiliki:
+
+contract
+PKP document
+NPWP document
+bank document
+certificate
+quotation
+price list
+legal document
+
+File menggunakan File Storage.
+
+============================================================
+79. SUPPLIER DOCUMENT SECURITY
+============================================================
+
+Legal/tax/bank documents hanya dapat dilihat
+user dengan permission.
+
+============================================================
+80. SUPPLIER SEARCH
+============================================================
+
+Search:
+
+supplier_code
+supplier_name
+legal_name
+phone
+email
+NPWP
+supplier_sku
+product
+external reference
+
+============================================================
+81. SUPPLIER FILTER
+============================================================
+
+Filter:
+
+type
+status
+category
+product
+branch
+rating
+primary
+payment term
+lead time
+
+============================================================
+82. SUPPLIER BRANCH
+============================================================
+
+Supplier adalah company-level master.
+
+Supplier dapat digunakan oleh banyak branch.
+
+Branch-specific supplier profile dapat dibuat jika diperlukan.
+
+============================================================
+83. SUPPLIER BRANCH PROFILE
+============================================================
+
+Fields:
+
+supplier_id
+branch_id
+default_payment_term
+default_warehouse
+buyer
+notes
+status
+
+============================================================
+84. SUPPLIER BUYER
+============================================================
+
+Buyer/Procurement Officer dapat ditugaskan ke supplier.
+
+Assignment dapat memiliki history.
+
+============================================================
+85. SUPPLIER ASSIGNMENT HISTORY
+============================================================
+
+History:
+
+supplier_id
+old_buyer
+new_buyer
+effective_date
+reason
+changed_by
+
+============================================================
+86. SUPPLIER PRICE COMPARISON
+============================================================
+
+System dapat membandingkan:
+
+Supplier A
+Supplier B
+Supplier C
+
+berdasarkan:
+
+price
+MOQ
+lead time
+quality
+landed cost
+
+============================================================
+87. SUPPLIER QUOTATION
+============================================================
+
+Supplier quotation dapat disimpan.
+
+Fields:
+
+quotation_id
+supplier_id
+quotation_number
+date
+valid_until
+items
+price
+MOQ
+terms
+attachment
+
+============================================================
+88. SUPPLIER QUOTATION VS PURCHASE
+============================================================
+
+Supplier quotation bukan purchase order.
+
+Flow:
+
+Supplier Quotation
+→ Evaluation
+→ Purchase Decision
+→ PO
+
+============================================================
+89. PROCUREMENT EVALUATION
+============================================================
+
+Evaluation dapat menggunakan weighted score.
+
+Contoh:
+
+Price
+40%
+
+Quality
+30%
+
+Delivery
+20%
+
+Service
+10%
+
+Angka hanya contoh.
+
+Actual weights configurable.
+
+============================================================
+90. SUPPLIER APPROVAL
+============================================================
+
+Supplier baru dapat membutuhkan approval.
+
+Contoh workflow:
+
+DRAFT
+→ REVIEW
+→ APPROVED
+→ ACTIVE
+
+============================================================
+91. SUPPLIER BANK CHANGE
+============================================================
+
+Perubahan bank account harus memiliki approval karena high-risk.
+
+============================================================
+92. SUPPLIER TAX CHANGE
+============================================================
+
+Perubahan tax identity/status harus diaudit.
+
+============================================================
+93. SUPPLIER CREDIT CHANGE
+============================================================
+
+Perubahan credit/term dapat membutuhkan approval.
+
+============================================================
+94. SUPPLIER STATUS CHANGE
+============================================================
+
+Status change penting harus diaudit.
+
+============================================================
+95. SUPPLIER MERGE
+============================================================
+
+Duplicate supplier dapat di-merge:
+
+SOURCE SUPPLIER
+→ TARGET SUPPLIER
+
+Harus mempertahankan:
+
+PO
+GR
+Invoice
+AP
+Payment
+RTV
+performance history
+
+============================================================
+96. SUPPLIER MERGE APPROVAL
+============================================================
+
+Merge supplier yang memiliki transaction history wajib approval.
+
+============================================================
+97. SUPPLIER MERGE AUDIT
+============================================================
+
+Audit:
+
+source_supplier_id
+target_supplier_id
+reason
+approved_by
+merged_at
+
+============================================================
+98. SUPPLIER DUPLICATE DETECTION
+============================================================
+
+Duplicate matching dapat menggunakan:
+
+supplier code
+legal name
+NPWP
+phone
+email
+bank account
+address
+
+============================================================
+99. SUPPLIER MATCH CONFIDENCE
+============================================================
+
+Classification:
+
+EXACT
+HIGH
+POSSIBLE
+NO_MATCH
+
+Possible match:
+
+REVIEW.
+
+============================================================
+100. SUPPLIER DELETE POLICY
+============================================================
+
+Supplier yang pernah digunakan transaksi:
+
+NO HARD DELETE.
+
+Gunakan:
+
+INACTIVE
+BLOCKED
+ARCHIVED
+
+============================================================
+101. SUPPLIER ARCHIVE
+============================================================
+
+Archive tidak menghapus:
+
+PO
+GR
+Invoice
+AP
+Payment
+RTV
+
+============================================================
+102. SUPPLIER DATA PRIVACY
+============================================================
+
+Data:
+
+NPWP
+bank
+legal documents
+
+harus protected.
+
+============================================================
+103. SUPPLIER IMPORT
+============================================================
+
+Import:
+
+STAGING
+→ VALIDATION
+→ DUPLICATE CHECK
+→ PREVIEW
+→ APPROVAL
+→ APPLY
+
+============================================================
+104. SUPPLIER IMPORT REQUIRED
+============================================================
+
+Minimal:
+
+supplier_name
+supplier_type
+
+Opsional:
+
+legal_name
+phone
+email
+address
+NPWP
+PKP
+payment term
+
+============================================================
+105. SUPPLIER IMPORT VALIDATION
+============================================================
+
+Validasi:
+
+duplicate code
+duplicate NPWP
+invalid email
+invalid phone
+invalid type
+invalid tax profile
+invalid payment term
+
+============================================================
+106. SUPPLIER EXPORT
+============================================================
+
+Export:
+
+CSV
+XLSX
+JSON
+
+harus mengikuti permission.
+
+============================================================
+107. SUPPLIER BULK UPDATE
+============================================================
+
+Bulk update dapat:
+
+status
+category
+buyer
+payment term
+lead time
+
+Harus:
+
+audited
+batched
+permission controlled.
+
+============================================================
+108. SUPPLIER API
+============================================================
+
+Minimal:
+
+GET /suppliers
+POST /suppliers
+GET /suppliers/{id}
+PATCH /suppliers/{id}
+GET /suppliers/{id}/products
+GET /suppliers/{id}/purchase-orders
+GET /suppliers/{id}/invoices
+GET /suppliers/{id}/payments
+
+============================================================
+109. SUPPLIER API SECURITY
+============================================================
+
+Backend validasi:
+
+authentication
+permission
+company scope
+branch scope
+sensitive data permission
+
+============================================================
+110. SUPPLIER OFFLINE
+============================================================
+
+Offline cache dapat menyimpan basic supplier reference.
+
+Contoh:
+
+supplier_id
+supplier_code
+supplier_name
+status
+
+Sensitive information tidak wajib dicache.
+
+============================================================
+111. OFFLINE SUPPLIER CREATION
+============================================================
+
+Supplier baru offline:
+
+client_supplier_id
+
+Saat sync:
+
+client_supplier_id
+→ server supplier_id
+
+============================================================
+112. SUPPLIER SYNC
+============================================================
+
+Sync status:
+
+PENDING
+SYNCING
+SYNCED
+FAILED
+CONFLICT
+
+============================================================
+113. SUPPLIER EVENT
+============================================================
+
+Event:
+
+SUPPLIER_CREATED
+SUPPLIER_UPDATED
+SUPPLIER_APPROVED
+SUPPLIER_BLOCKED
+SUPPLIER_MERGED
+SUPPLIER_BANK_CHANGED
+SUPPLIER_TAX_CHANGED
+
+============================================================
+114. SUPPLIER AUDIT
+============================================================
+
+Audit:
+
+created
+updated
+approved
+blocked
+merged
+bank changed
+tax changed
+credit changed
+payment term changed
+
+============================================================
+115. SUPPLIER PERMISSION
+============================================================
+
+Minimal:
+
+supplier.view
+supplier.create
+supplier.edit
+supplier.archive
+supplier.merge
+supplier.import
+supplier.export
+supplier.finance
+supplier.sensitive
+supplier.approve
+
+============================================================
+116. SUPPLIER FINANCIAL PERMISSION
+============================================================
+
+Financial visibility:
+
+supplier.credit_view
+supplier.ap_view
+supplier.payment_view
+supplier.cost_view
+
+dapat dipisahkan.
+
+============================================================
+117. SUPPLIER SENSITIVE PERMISSION
+============================================================
+
+Permission:
+
+supplier.tax_view
+supplier.bank_view
+supplier.legal_view
+
+============================================================
+118. SUPPLIER COST VISIBILITY
+============================================================
+
+Supplier cost hanya dapat dilihat oleh role yang berwenang.
+
+Sales tidak otomatis dapat melihat purchase cost.
+
+============================================================
+119. SUPPLIER ACCOUNTING
+============================================================
+
+Supplier dapat memiliki:
+
+AP control account
+tax profile
+payment term
+
+Accounting treatment tetap melalui Accounting Engine.
+
+============================================================
+120. SUPPLIER PRODUCT COST
+============================================================
+
+Costing dapat menggunakan supplier purchase transaction.
+
+Supplier Master bukan source of truth HPP historical.
+
+Historical cost berasal dari transaction/inventory costing.
+
+============================================================
+121. SUPPLIER INVENTORY RELATION
+============================================================
+
+Supplier tidak langsung mengubah stock.
+
+Flow:
+
+Supplier
+→ Purchase
+→ GR
+→ Inventory Receipt
+
+============================================================
+122. SUPPLIER PAYMENT RELATION
+============================================================
+
+Supplier payment:
+
+Supplier
+→ AP
+→ Payment
+
+Tidak boleh:
+
+Supplier Master
+→ direct balance mutation.
+
+============================================================
+123. SUPPLIER RETURN RELATION
+============================================================
+
+Supplier return:
+
+Supplier
+→ RTV
+→ Inventory Issue
+→ AP Credit
+
+============================================================
+124. SUPPLIER REPORTING
+============================================================
+
+Report:
+
+purchase value
+purchase quantity
+average price
+lead time
+on-time delivery
+quality
+return
+AP
+payment
+supplier performance
+
+============================================================
+125. SUPPLIER SPEND
+============================================================
+
+Spend dapat dihitung:
+
+SUM(posted purchase transaction)
+
+Draft PO tidak dianggap realized purchase spend.
+
+============================================================
+126. SUPPLIER AP
+============================================================
+
+AP report menggunakan:
+
+Supplier Invoice
++
+AP Ledger
++
+Payment Allocation
++
+Adjustment
+
+Bukan hanya field:
+
+hutang
+
+============================================================
+127. SUPPLIER PERFORMANCE REPORT
+============================================================
+
+Performance:
+
+OTD
+Quality Rate
+Return Rate
+Price Competitiveness
+Response Time
+
+============================================================
+128. SUPPLIER RISK
+============================================================
+
+Supplier risk dapat mempertimbangkan:
+
+single-source dependency
+late delivery
+quality failure
+financial issue
+compliance
+capacity
+
+============================================================
+129. SINGLE SOURCE RISK
+============================================================
+
+Jika satu product hanya memiliki satu supplier,
+system dapat memberikan warning:
+
+SINGLE SUPPLIER DEPENDENCY
+
+AI dapat memberikan recommendation alternatif.
+
+============================================================
+130. SUPPLIER AI
+============================================================
+
+AI dapat membantu:
+
+supplier comparison
+supplier recommendation
+purchase recommendation
+price anomaly
+late delivery prediction
+supplier risk
+alternative supplier
+reorder suggestion
+
+============================================================
+131. AI SUPPLIER SECURITY
+============================================================
+
+AI hanya boleh membaca supplier cost,
+contract,
+AP,
+performance
+
+sesuai permission user.
+
+============================================================
+132. SUPPLIER RECOMMENDATION
+============================================================
+
+AI recommendation harus menyimpan:
+
+reason
+confidence
+source data
+timestamp
+
+============================================================
+133. SUPPLIER DATA QUALITY
+============================================================
+
+Health check:
+
+duplicate supplier
+missing name
+invalid email
+invalid phone
+duplicate NPWP
+duplicate bank
+invalid tax profile
+invalid payment term
+orphan supplier product
+orphan contact
+orphan address
+
+============================================================
+134. SUPPLIER INTEGRITY
+============================================================
+
+Tidak boleh:
+
+supplier product tanpa supplier
+supplier product tanpa product
+contact tanpa supplier
+address tanpa supplier
+bank account tanpa supplier
+contract tanpa supplier
+AP tanpa supplier invoice/source
+
+============================================================
+135. SUPPLIER DATABASE CONSTRAINT
+============================================================
+
+Minimal:
+
+supplier_id PK
+supplier_code UNIQUE sesuai scope
+FK company_id
+FK tax_profile_id
+FK payment_term_id
+FK currency_id
+
+Supplier Product:
+
+supplier_product_id PK
+FK supplier_id
+FK product_id
+FK variant_id
+
+Contact:
+
+supplier_contact_id PK
+FK supplier_id
+
+Address:
+
+supplier_address_id PK
+FK supplier_id
+
+Bank:
+
+supplier_bank_account_id PK
+FK supplier_id
+
+============================================================
+136. SUPPLIER UNIQUE
+============================================================
+
+Unique dapat mencakup:
+
+supplier_code + company_id
+
+supplier_invoice_number + supplier_id
+
+supplier external reference sesuai integration scope
+
+============================================================
+137. SUPPLIER SNAPSHOT
+============================================================
+
+Purchase documents dapat menyimpan:
+
+supplier_name_snapshot
+legal_name_snapshot
+address_snapshot
+tax_snapshot
+payment_term_snapshot
+
+============================================================
+138. SUPPLIER TAX SNAPSHOT
+============================================================
+
+Supplier tax profile yang digunakan pada transaction
+harus menjadi snapshot.
+
+============================================================
+139. SUPPLIER PAYMENT TERM SNAPSHOT
+============================================================
+
+Payment term pada supplier invoice/AP harus menjadi snapshot.
+
+============================================================
+140. SUPPLIER BANK SNAPSHOT
+============================================================
+
+Payment transaction dapat menyimpan payment destination snapshot
+untuk audit.
+
+============================================================
+141. SUPPLIER CONTRACT SNAPSHOT
+============================================================
+
+Purchase transaction dapat menyimpan:
+
+contract_id
+contract_version
+
+untuk traceability.
+
+============================================================
+142. SUPPLIER LEGACY SOURCES
+============================================================
+
+Legacy HADE memiliki beberapa Supplier Master:
+
+stock/data_suplier.html
+suplier/data_suplier.html
+suplier/suplier.html
+
+Canonical target:
+
+SUPPLIER MASTER.
+
+============================================================
+143. LEGACY SUPPLIER KEYS
+============================================================
+
+Legacy canonical/fallback:
+
+suppliers
+supplier_list
+
+harus dimapping melalui migration layer.
+
+============================================================
+144. LEGACY SUPPLIER FIELDS
+============================================================
+
+Legacy fields meliputi:
+
+code
+name
+contact
+phone
+email
+address
+PKP
+NPWP
+term
+bank accounts
+status
+note
+timestamps
+
+Fields yang relevan harus dipertahankan.
+
+============================================================
+145. LEGACY SUPPLIER DUPLICATION
+============================================================
+
+Tiga implementasi supplier legacy tidak boleh menjadi
+tiga master pada sistem baru.
+
+Semua:
+
+deduplicate
+→ canonical Supplier Master.
+
+============================================================
+146. LEGACY SUPPLIER DELETE
+============================================================
+
+Legacy hard delete tidak boleh menjadi business rule baru.
+
+Supplier dengan history:
+
+INACTIVE/ARCHIVED.
+
+============================================================
+147. LEGACY SUPPLIER IMPORT
+============================================================
+
+Legacy import yang dapat membuat supplier blank-name
+harus diperbaiki melalui validation.
+
+Supplier name wajib.
+
+============================================================
+148. LEGACY SUPPLIER TIMESTAMP
+============================================================
+
+Import tidak boleh sembarangan mengganti historical timestamps.
+
+Migration harus mempertahankan source timestamp jika tersedia.
+
+============================================================
+149. LEGACY SUPPLIER ATTACHMENT
+============================================================
+
+Legacy attachment reference harus dimigrasikan ke File Storage.
+
+Blob URL sementara tidak boleh menjadi permanent storage.
+
+============================================================
+150. LEGACY SUPPLIER AP
+============================================================
+
+Legacy AP menggunakan beberapa struktur:
+
+hutang_dagang
+hutang_suplier
+rekap
+stock-overloaded AP
+
+Target:
+
+Supplier Invoice
+→ AP Ledger
+→ Payment
+→ Reconciliation
+
+============================================================
+151. LEGACY AP PRINCIPLE
+============================================================
+
+AP tidak boleh lagi menggunakan inventory stock sebagai
+pengganti AP ledger.
+
+============================================================
+152. LEGACY RTV
+============================================================
+
+RTV legacy:
+
+rtv_form
+rtv_laporan
+
+Target:
+
+Return Engine
+→ Inventory
+→ Supplier Credit
+→ AP Adjustment
+
+============================================================
+153. RTV IDEMPOTENCY
+============================================================
+
+RTV confirmation harus idempotent.
+
+Retry tidak boleh:
+
+mengurangi stock dua kali
+atau
+mengurangi AP dua kali.
+
+============================================================
+154. SUPPLIER MIGRATION
+============================================================
+
+Migration order:
+
+Supplier
+→ Supplier Contact
+→ Supplier Address
+→ Supplier Bank
+→ Supplier Product
+→ Supplier Contract
+→ Purchase
+→ GR
+→ Supplier Invoice
+→ AP
+→ Payment
+→ RTV
+
+============================================================
+155. SUPPLIER MIGRATION MAPPING
+============================================================
+
+Mapping:
+
+legacy_supplier_id
+→ supplier_id
+
+legacy_supplier_code
+→ supplier_code/reference
+
+legacy supplier product
+→ supplier_product_id
+
+============================================================
+156. SUPPLIER MIGRATION RECONCILIATION
+============================================================
+
+Harus direkonsiliasi:
+
+supplier count
+purchase total
+AP total
+payment total
+RTV total
+
+============================================================
+157. SUPPLIER MASTER API SOURCE
+============================================================
+
+UI
+↓
+API
+↓
+Supplier Service
+↓
+Supplier Domain
+↓
+Database
+
+Tidak boleh:
+
+UI
+→ localStorage
+→ Supplier Master canonical.
+
+============================================================
+158. SUPPLIER MASTER CONFIGURATION
+============================================================
+
+Configuration dapat mengatur:
+
+payment term
+approval
+credit
+MOQ tolerance
+lead time
+supplier rating
+purchase tolerance
+
+============================================================
+159. SUPPLIER APPROVAL MATRIX
+============================================================
+
+Approval dapat berdasarkan:
+
+supplier type
+risk
+credit
+bank change
+tax change
+
+============================================================
+160. SUPPLIER BANK CHANGE WORKFLOW
+============================================================
+
+BANK CHANGE REQUEST
+→ VERIFICATION
+→ APPROVAL
+→ ACTIVE
+
+Old bank record tetap memiliki history.
+
+============================================================
+161. SUPPLIER TAX CHANGE WORKFLOW
+============================================================
+
+TAX CHANGE
+→ VALIDATION
+→ APPROVAL jika diperlukan
+→ ACTIVE
+
+Historical transaction tetap memakai snapshot lama.
+
+============================================================
+162. SUPPLIER CREDIT WORKFLOW
+============================================================
+
+CREDIT REQUEST
+→ REVIEW
+→ APPROVAL
+→ ACTIVE
+
+============================================================
+163. SUPPLIER BLOCK WORKFLOW
+============================================================
+
+BLOCK REQUEST
+→ REVIEW
+→ APPROVE
+→ BLOCK
+
+Unblocking juga harus memiliki audit.
+
+============================================================
+164. SUPPLIER PROCUREMENT WORKFLOW
+============================================================
+
+REQUEST
+→ SUPPLIER SELECTION
+→ QUOTATION
+→ EVALUATION
+→ PO
+→ GR
+→ INVOICE
+→ AP
+→ PAYMENT
+
+============================================================
+165. SUPPLIER GOLDEN FLOW
+============================================================
+
+SUPPLIER
+↓
+PRODUCT RELATION
+↓
+PRICE/MOQ/LEAD TIME
+↓
+PURCHASE ORDER
+↓
+GOODS RECEIPT
+↓
+SUPPLIER INVOICE
+↓
+AP
+↓
+PAYMENT
+↓
+RECONCILIATION
+
+============================================================
+166. SUPPLIER RTV GOLDEN FLOW
+============================================================
+
+SUPPLIER
+↓
+PURCHASE/GR
+↓
+RETURN REQUEST
+↓
+APPROVAL
+↓
+STOCK OUT
+↓
+SUPPLIER CREDIT
+↓
+AP ADJUSTMENT
+↓
+AUDIT
+
+============================================================
+167. SUPPLIER PERFORMANCE GOLDEN FLOW
+============================================================
+
+PURCHASE
+↓
+DELIVERY
+↓
+RECEIVING
+↓
+QC
+↓
+RETURN
+↓
+PAYMENT
+↓
+PERFORMANCE SCORE
+
+============================================================
+168. SUPPLIER DATABASE RELATION
+============================================================
+
+Supplier:
+
+Company
+↓
+Supplier
+├── Contact
+├── Address
+├── Bank
+├── Product
+├── Contract
+├── Quotation
+├── Purchase Order
+├── Goods Receipt
+├── Supplier Invoice
+├── AP
+├── Payment
+├── RTV
+└── Performance
+
+============================================================
+169. SUPPLIER SECURITY TEST
+============================================================
+
+[ ] unauthorized access
+[ ] cross-branch access
+[ ] bank visibility
+[ ] NPWP visibility
+[ ] contract visibility
+[ ] cost visibility
+[ ] AP visibility
+[ ] export authorization
+[ ] merge authorization
+[ ] bank change approval
+
+============================================================
+170. SUPPLIER TRANSACTION TEST
+============================================================
+
+[ ] create supplier
+[ ] create contact
+[ ] create address
+[ ] create bank
+[ ] create supplier product
+[ ] create quotation
+[ ] create PO
+[ ] receive goods
+[ ] create supplier invoice
+[ ] create AP
+[ ] make payment
+[ ] allocate payment
+[ ] supplier advance
+[ ] RTV
+[ ] AP adjustment
+[ ] reconciliation
+
+============================================================
+171. SUPPLIER DATA QUALITY TEST
+============================================================
+
+[ ] duplicate supplier
+[ ] duplicate NPWP
+[ ] duplicate bank
+[ ] missing supplier name
+[ ] invalid email
+[ ] invalid phone
+[ ] invalid tax profile
+[ ] invalid payment term
+[ ] orphan supplier product
+[ ] orphan contact
+[ ] orphan address
+
+============================================================
+172. SUPPLIER PERFORMANCE TEST
+============================================================
+
+System harus mampu menangani supplier:
+
+10
+100
+1.000
+10.000+
+
+sesuai skala perusahaan.
+
+============================================================
+173. SUPPLIER SEARCH INDEX
+============================================================
+
+Index:
+
+supplier_code
+supplier_name
+legal_name
+NPWP
+phone
+email
+status
+
+Supplier Product:
+
+supplier_id
+product_id
+supplier_sku
+
+============================================================
+174. SUPPLIER AP INDEX
+============================================================
+
+AP query dapat menggunakan:
+
+supplier_id
+due_date
+status
+invoice_date
+payment_status
+
+============================================================
+175. SUPPLIER REPORTING
+============================================================
+
+Reporting harus dapat melihat:
+
+purchase by supplier
+AP by supplier
+payment by supplier
+supplier performance
+supplier quality
+supplier return
+supplier spend
+
+============================================================
+176. SUPPLIER COST REPORT
+============================================================
+
+Cost report dapat membandingkan:
+
+supplier price
+landed cost
+historical purchase price
+average cost
+
+Cost visibility dibatasi permission.
+
+============================================================
+177. SUPPLIER RISK REPORT
+============================================================
+
+Risk report dapat menunjukkan:
+
+single source
+late delivery
+quality problem
+high return
+price increase
+unverified bank
+expired contract
+
+============================================================
+178. SUPPLIER AI REPORT
+============================================================
+
+AI dapat menghasilkan:
+
+supplier recommendation
+supplier risk summary
+purchase recommendation
+price anomaly
+alternative supplier recommendation
+
+AI output bukan final transaction.
+
+============================================================
+179. SUPPLIER OFFLINE POLICY
+============================================================
+
+Offline supplier reference dapat digunakan untuk draft PO.
+
+Final PO posting membutuhkan server validation jika policy mengharuskan.
+
+============================================================
+180. SUPPLIER CACHE
+============================================================
+
+Cache supplier:
+
+supplier_id
+supplier_code
+name
+status
+
+Sensitive data tidak perlu dicache.
+
+============================================================
+181. SUPPLIER EVENT
+============================================================
+
+Event:
+
+SUPPLIER_CREATED
+SUPPLIER_UPDATED
+SUPPLIER_APPROVED
+SUPPLIER_DEACTIVATED
+SUPPLIER_BLOCKED
+SUPPLIER_MERGED
+SUPPLIER_BANK_UPDATED
+SUPPLIER_TAX_UPDATED
+
+============================================================
+182. SUPPLIER AUDIT
+============================================================
+
+Semua perubahan high-risk harus diaudit.
+
+============================================================
+183. SUPPLIER MASTER CONSTITUTION
+============================================================
+
+Supplier Master adalah satu-satunya sumber identitas supplier.
+
+Struktur:
+
+SUPPLIER
+├── CONTACT
+├── ADDRESS
+├── BANK
+├── PRODUCT
+├── CONTRACT
+├── QUOTATION
+└── PERFORMANCE
+
+Transaksi:
+
+SUPPLIER
+→ PURCHASE ORDER
+→ GOODS RECEIPT
+→ SUPPLIER INVOICE
+→ AP
+→ PAYMENT
+
+Return:
+
+SUPPLIER
+→ RTV
+→ INVENTORY
+→ AP ADJUSTMENT
+
+============================================================
+184. FINANCIAL PRINCIPLE
+============================================================
+
+Supplier Master tidak menyimpan AP balance sebagai angka
+yang dapat diedit langsung.
+
+AP berasal dari:
+
+Supplier Invoice
+→ AP Ledger
+→ Payment
+→ Adjustment
+
+============================================================
+185. INVENTORY PRINCIPLE
+============================================================
+
+Supplier tidak boleh mengubah stock secara langsung.
+
+Inventory berubah melalui:
+
+Goods Receipt
+atau
+Supplier Return
+atau
+Adjustment resmi.
+
+============================================================
+186. PURCHASE PRINCIPLE
+============================================================
+
+PO tidak menambah stock.
+
+Goods Receipt yang memposting inventory receipt.
+
+============================================================
+187. COSTING PRINCIPLE
+============================================================
+
+Supplier price adalah input transaction.
+
+Historical inventory cost berasal dari Inventory Costing Engine.
+
+============================================================
+188. LEGACY PRESERVATION
+============================================================
+
+Legacy supplier:
+
+stock/data_suplier.html
+suplier/data_suplier.html
+suplier/suplier.html
+suppliers
+supplier_list
+
+harus diregister sebelum migrasi.
+
+Legacy AP dan RTV logic juga harus diregresikan.
+
+============================================================
+189. NO SILENT LOGIC CHANGE
+============================================================
+
+Perubahan legacy supplier logic harus dikategorikan:
+
+BUG_FIX
+IMPROVEMENT
+CHANGE
+DEPRECATION
+
+dengan:
+
+reason
+impact
+version
+test
+
+============================================================
+190. DEFINITION OF DONE
+============================================================
+
+[ ] Supplier Master
+[ ] Supplier Type
+[ ] Supplier Contact
+[ ] Supplier Address
+[ ] Supplier Bank
+[ ] Tax Profile
+[ ] Payment Term
+[ ] Credit Policy
+[ ] Supplier Product
+[ ] Supplier SKU
+[ ] Supplier Price
+[ ] MOQ
+[ ] Lead Time
+[ ] Supplier Contract
+[ ] Supplier Quotation
+[ ] Supplier Evaluation
+[ ] Supplier Performance
+[ ] Supplier Risk
+[ ] Supplier Buyer
+[ ] Supplier Branch Profile
+[ ] Supplier Merge
+[ ] Duplicate Detection
+[ ] Purchase Integration
+[ ] GR Integration
+[ ] AP Integration
+[ ] Payment Integration
+[ ] RTV Integration
+[ ] Audit
+[ ] Approval
+[ ] Import
+[ ] Export
+[ ] Offline
+[ ] Sync
+[ ] AI
+[ ] Migration
+[ ] Health Check
+[ ] Security
+[ ] Testing
+
+============================================================
+191. FINAL SUPPLIER CONSTITUTION
+============================================================
+
+SATU SUPPLIER
+=
+SATU CANONICAL SUPPLIER IDENTITY.
+
+SUPPLIER MASTER
+menyimpan identitas dan relationship.
+
+PURCHASE ENGINE
+mengelola pembelian.
+
+GOODS RECEIPT ENGINE
+mengelola penerimaan.
+
+INVENTORY ENGINE
+mengelola stock.
+
+AP ENGINE
+mengelola hutang.
+
+PAYMENT ENGINE
+mengelola pembayaran.
+
+RTV ENGINE
+mengelola pengembalian ke supplier.
+
+COSTING ENGINE
+mengelola biaya/HPP.
+
+ACCOUNTING ENGINE
+mengelola accounting treatment.
+
+Supplier Master tidak boleh menjadi tempat penyimpanan
+angka hutang yang diedit manual.
+
+Setiap hutang harus dapat ditelusuri:
+
+SUPPLIER
+→ SUPPLIER INVOICE
+→ AP
+→ PAYMENT
+→ RECONCILIATION
+
+Setiap stock receipt harus dapat ditelusuri:
+
+SUPPLIER
+→ PO
+→ GR
+→ INVENTORY LEDGER
+
+Setiap return harus dapat ditelusuri:
+
+SUPPLIER
+→ RTV
+→ INVENTORY LEDGER
+→ AP ADJUSTMENT
+
+Dengan struktur ini HADE ERP memiliki satu fondasi supplier
+yang dapat digunakan dari:
+
+Purchase
+hingga
+Warehouse
+hingga
+Finance
+hingga
+Accounting
+hingga
+Management.
+
+============================================================
+END OF DOCUMENT
+============================================================

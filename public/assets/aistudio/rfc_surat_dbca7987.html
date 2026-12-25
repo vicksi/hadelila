@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>RFC Surat — Return From Customer</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  :root{
+    --bg:#ffffff; --ink:#0f172a; --muted:#64748b;
+    --line:#e5e7eb; --panel:#ffffff; --accent:#2563eb; --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font:13px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial}
+  .sheet{max-width:800px;margin:24px auto;padding:24px;border:1px solid var(--line);background:#fff}
+  header{display:flex;gap:16px;align-items:center;border-bottom:2px solid var(--line);padding-bottom:12px}
+  .logo{width:64px;height:64px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:#fff}
+  .hgroup{flex:1}
+  .hgroup h1{margin:0 0 4px;font-size:18px;letter-spacing:.2px}
+  .hgroup .sub{color:var(--muted)}
+  .docmeta{min-width:220px;border-left:1px dashed var(--line);padding-left:12px}
+  .docmeta div{display:flex;justify-content:space-between;gap:12px;margin:3px 0}
+  .docmeta b{color:#111827}
+  .section{margin-top:16px}
+  .sec-title{font-weight:800;border-left:4px solid var(--accent);padding-left:8px;margin:0 0 8px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .card{border:1px solid var(--line);padding:12px;border-radius:10px}
+  .small{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse}
+  th,td{border:1px solid var(--line);padding:8px;vertical-align:top}
+  thead th{background:#f8fafc}
+  td.right,th.right{text-align:right}
+  .badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:#f8fafc;font-size:11px}
+  .pill-ok{color:#065f46;background:#ecfdf5;border-color:#a7f3d0}
+  .pill-warn{color:#7c2d12;background:#fff7ed;border-color:#fcd34d}
+  .pill-err{color:#7f1d1d;background:#fef2f2;border-color:#fecaca}
+  .pill-info{color:#1e3a8a;background:#eff6ff;border-color:#bfdbfe}
+  .summary{margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .signs{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;margin-top:22px}
+  .sign{border:1px solid var(--line);border-radius:10px;padding:10px;text-align:center}
+  .sign .line{height:64px;margin:10px 0;border-bottom:1px dashed var(--line)}
+  .foot{margin-top:12px;color:var(--muted);font-size:11px;display:flex;justify-content:space-between}
+  @media print{
+    body{background:#fff}
+    .sheet{margin:0;border:0;box-shadow:none}
+    .noprint{display:none !important}
+  }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+  <header>
+    <img id="logo" class="logo" alt="logo">
+    <div class="hgroup">
+      <h1 id="toko_nama">NAMA TOKO</h1>
+      <div class="sub" id="toko_alamat">Alamat | Telp</div>
+    </div>
+    <div class="docmeta">
+      <div><span>No. RFC</span><b id="rfc_no">-</b></div>
+      <div><span>Tanggal</span><b id="tanggal">-</b></div>
+      <div><span>Invoice</span><b id="invoice_no">-</b></div>
+    </div>
+  </header>
+
+  <div class="section grid">
+    <div class="card">
+      <h3 class="sec-title">Pelanggan</h3>
+      <div><b id="pel_nama">-</b></div>
+      <div id="pel_alamat" class="small">-</div>
+      <div class="small" id="pel_kontak">-</div>
+      <div class="small" id="pel_member">-</div>
+    </div>
+    <div class="card">
+      <h3 class="sec-title">Otorisasi</h3>
+      <div class="small">QC/Pemeriksa: <b id="qc">-</b></div>
+      <div class="small">PIC Penerima: <b id="pic">-</b></div>
+      <div class="small">Referensi: <b id="referensi">-</b></div>
+      <div class="small">Alasan Umum: <b id="alasan_global">-</b></div>
+    </div>
+  </div>
+
+  <div class="section">
+    <h3 class="sec-title">Detail Retur</h3>
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>SKU</th>
+          <th>Nama</th>
+          <th>Gramasi</th>
+          <th class="right">Qty</th>
+          <th class="right">Harga</th>
+          <th class="right">Subtotal</th>
+          <th>Kondisi</th>
+          <th>Keputusan</th>
+          <th>Catatan</th>
+        </tr>
+      </thead>
+      <tbody id="tbody"></tbody>
+      <tfoot>
+        <tr>
+          <th colspan="3" class="right">Total</th>
+          <th class="right" id="tqty">0</th>
+          <th class="right">—</th>
+          <th class="right" id="tval">Rp.0</th>
+          <th colspan="3"></th>
+        </tr>
+      </tfoot>
+    </table>
+
+    <div class="summary">
+      <div class="badge pill-info">Etalase: <b id="sum_etalase">0</b> pcs</div>
+      <div class="badge pill-ok">Rework (SPK): <b id="sum_rework">0</b> pcs</div>
+      <div class="badge pill-err">Scrap/Cacat: <b id="sum_scrap">0</b> pcs</div>
+      <div class="badge">Salah barang: <b id="sum_salah">0</b> pcs</div>
+    </div>
+  </div>
+
+  <div class="section signs">
+    <div class="sign">
+      <div><b>QC / Pemeriksa</b></div>
+      <div class="line" id="qc_sign"></div>
+      <div class="small" id="qc_name">Nama</div>
+    </div>
+    <div class="sign">
+      <div><b>Customer</b></div>
+      <div class="line"></div>
+      <div class="small">Tanda Tangan</div>
+    </div>
+    <div class="sign">
+      <div><b>Supervisor</b></div>
+      <div class="line" id="sup_sign"></div>
+      <div class="small" id="sup_name">Nama</div>
+    </div>
+  </div>
+
+  <div class="foot">
+    <div id="footer_left">Dicetak otomatis</div>
+    <div id="footer_right">RFC • <span id="now"></span></div>
+  </div>
+</div>
+
+<div class="noprint" style="max-width:800px;margin:10px auto;display:flex;gap:8px;justify-content:flex-end">
+  <button onclick="window.print()">Cetak</button>
+</div>
+
+<script>
+(function(){
+  /* ===== Utilities ===== */
+  const $ = s => document.querySelector(s);
+  const $$ = s => document.querySelectorAll(s);
+  function L(k,d){ try{ return JSON.parse(localStorage.getItem(k)||JSON.stringify(d)); }catch(_){ return d; } }
+  function Rp(n){ return 'Rp. ' + (Number(n||0)).toLocaleString('id-ID'); }
+  function toInt(v){ return Number(String(v||'').replace(/[^\d-]/g,''))||0; }
+  function getParam(name){ const u=new URL(location.href); return u.searchParams.get(name); }
+  function skuBase(s){ return String(s||'').split('-')[0].trim().toUpperCase(); }
+
+  /* ===== Load Pengaturan (branding) ===== */
+  const P = L('pengaturan', {});
+  if(P.logo_base64) { $('#logo').src = P.logo_base64; } else { $('#logo').style.visibility='hidden'; }
+  $('#toko_nama').textContent = P.toko_nama || '—';
+  $('#toko_alamat').textContent = [P.toko_alamat, P.toko_telp].filter(Boolean).join(' • ') || '—';
+
+  /* ===== Pick RFC Record ===== */
+  const rfcNoParam = getParam('no');
+  const RFC = (()=>{
+    const recs = L('rfc_records', []);
+    if(!recs || !recs.length) return null;
+    if(rfcNoParam){ return recs.find(r => (r.rfc_no||r.no) === rfcNoParam) || recs[recs.length-1]; }
+    return recs[recs.length-1];
+  })();
+
+  /* ===== Populate Header ===== */
+  function setText(id, v){ const el=$(id); if(el) el.textContent = (v==null||v==='')? '—': v; }
+  if(!RFC){ setText('#rfc_no','—'); setText('#tanggal','—'); setText('#invoice_no','—'); }
+  else{
+    setText('#rfc_no', RFC.rfc_no || RFC.no || '—');
+    setText('#tanggal', RFC.tanggal || '—');
+    setText('#invoice_no', RFC.invoice || '—');
+    const pel = RFC.pelanggan || {};
+    setText('#pel_nama', pel.nama || '—');
+    setText('#pel_alamat', pel.alamat || '—');
+    setText('#pel_kontak', (pel.telp||pel.wa)|| '—');
+    const lv = (pel.tipe||'').toUpperCase();
+    $('#pel_member').textContent = lv==='MEMBER' ? 'Member' : 'Non-Member';
+    setText('#qc', RFC.qc||'—');
+    setText('#pic', RFC.pic||'—');
+    setText('#referensi', RFC.referensi||'—');
+    setText('#alasan_global', RFC.alasan_global||'—');
+    $('#now').textContent = new Date().toLocaleString('id-ID');
+  }
+
+  /* ===== Keputusan per-item + SPK dari retur_log ===== */
+  const rlog = L('retur_log', []);
+  function findSPKFor(rfc_no, sku, gram){
+    if(!rlog || !rlog.length) return '';
+    const row = rlog.find(x => (x && (x.type||'').indexOf('REWORK->SABLON')>=0)
+                   && (x.rfc_no===rfc_no)
+                   && (skuBase(x.sku)===skuBase(sku))
+                   && (String(x.gsm||'')===String(gram||'')));
+    return row && row.sablon_id ? row.sablon_id : '';
+  }
+  function decide(item, rfc_no){
+    const kd = String(item.kondisi||'').toLowerCase();
+    if(kd.includes('rework')){
+      const spk = findSPKFor(rfc_no, item.sku, item.gramasi||item.gsm||'');
+      return spk ? ('REWORK → '+spk) : 'REWORK';
+    }
+    if(kd.includes('scrap') || kd.includes('cacat')) return 'SCRAP/CAcat';
+    if(kd.includes('salah')) return 'ETALASE';
+    if(kd.includes('layak') || kd.includes('baik')) return 'ETALASE';
+    return '—';
+  }
+  function pillClass(dec){
+    if(dec.startsWith('REWORK')) return 'badge pill-ok';
+    if(dec==='ETALASE') return 'badge pill-info';
+    if(dec.startsWith('SCRAP')) return 'badge pill-err';
+    return 'badge';
+  }
+
+  /* ===== Render Tabel ===== */
+  (function render(){
+    if(!RFC){ return; }
+    const tb = $('#tbody'); tb.innerHTML='';
+    let tqty=0, tval=0;
+    let cEt=0, cRw=0, cSc=0, cSa=0;
+
+    (RFC.items||[]).forEach(it=>{
+      const sku = it.sku||'';
+      const nama = it.nama||sku;
+      const gram = it.gramasi || it.gsm || '';
+      const qty  = Number(it.qty||0);
+      const harga= Number(it.harga||0);
+      const sub  = qty*harga;
+      tqty += qty; tval += sub;
+
+      const keputusan = decide(it, RFC.rfc_no||RFC.no||'');
+      if(keputusan==='ETALASE') cEt += qty;
+      else if(keputusan.startsWith('REWORK')) cRw += qty;
+      else if(keputusan.startsWith('SCRAP')) cSc += qty;
+      else if(keputusan==='SALAH' || keputusan==='Salah' || keputusan==='SALAH BARANG') cSa += qty; // guard
+
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>${sku}</td>
+        <td>${nama}</td>
+        <td>${gram||'-'}</td>
+        <td class="right">${qty}</td>
+        <td class="right">${Rp(harga)}</td>
+        <td class="right">${Rp(sub)}</td>
+        <td>${it.kondisi||'-'}</td>
+        <td><span class="${pillClass(keputusan)}">${keputusan}</span></td>
+        <td>${it.alasan||'-'}</td>
+      `;
+      tb.appendChild(tr);
+    });
+
+    $('#tqty').textContent = tqty;
+    $('#tval').textContent = Rp(tval);
+    $('#sum_etalase').textContent = cEt;
+    $('#sum_rework').textContent  = cRw;
+    $('#sum_scrap').textContent   = cSc;
+    $('#sum_salah').textContent   = cSa;
+  })();
+
+  /* ===== Auto-print optional: uncomment jika ingin langsung cetak ===== */
+  // setTimeout(()=>window.print(), 300);
+
+})();
+</script>
+</body>
+</html>

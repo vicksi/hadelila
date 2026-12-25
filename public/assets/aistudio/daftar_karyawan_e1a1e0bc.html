@@ -1,0 +1,1763 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Data Karyawan</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+:root{
+  --font:system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+  --radius-xl:18px;
+  --radius-lg:14px;
+  --radius-md:9px;
+  --shadow-soft:0 14px 40px rgba(15,23,42,.12);
+  --shadow-card:0 18px 48px rgba(15,23,42,.14);
+  --transition-fast:0.16s ease-out;
+
+  /* default: LIGHT (seperti absensi) */
+  --bg-main:#f3f4f6;
+  --card-bg:#ffffff;
+  --side-bg:#ffffff;
+  --accent:#2563eb;
+  --accent2:#4f46e5;
+  --accent-soft:rgba(37,99,235,.07);
+  --accent-soft2:rgba(79,70,229,.06);
+  --muted:#6b7280;
+  --fg:#111827;
+  --line-soft:#e5e7eb;
+  --pill-bg:#f9fafb;
+  --danger:#ef4444;
+  --warn:#f59e0b;
+  --ok:#16a34a;
+  --ring:rgba(37,99,235,.26);
+}
+
+/* THEME: DARK */
+body.theme-dark{
+  --bg-main:#020817;
+  --card-bg:#020817;
+  --side-bg:#020817;
+  --accent:#60a5fa;
+  --accent2:#a78bfa;
+  --accent-soft:rgba(96,165,250,.14);
+  --accent-soft2:rgba(167,139,250,.12);
+  --muted:#9ca3af;
+  --fg:#e5e7eb;
+  --line-soft:#111827;
+  --pill-bg:#030712;
+  --danger:#f97373;
+  --warn:#facc15;
+  --ok:#22c55e;
+  --ring:rgba(96,165,250,.32);
+}
+
+/* THEME: HADE (opsional, bukan default) */
+body.theme-hade{
+  --bg-main:#020817;
+  --card-bg:linear-gradient(145deg,#020817,#020817,#020817,#111827);
+  --side-bg:linear-gradient(160deg,#020817,#020817,#111827);
+  --accent:#38bdf8;
+  --accent2:#f97316;
+  --accent-soft:rgba(56,189,248,.14);
+  --accent-soft2:rgba(249,115,22,.12);
+  --muted:#9ca3af;
+  --fg:#e5e7eb;
+  --line-soft:#111827;
+  --pill-bg:rgba(5,7,16,1);
+  --danger:#f97373;
+  --warn:#fde047;
+  --ok:#22c55e;
+  --ring:rgba(56,189,248,.3);
+}
+
+html,body{
+  margin:0;
+  padding:0;
+  background:var(--bg-main);
+  color:var(--fg);
+  font:11px/1.6 var(--font);
+  -webkit-font-smoothing:antialiased;
+}
+
+.app{
+  max-width:1360px;
+  margin:14px auto 16px;
+  padding:0 10px 14px;
+  display:grid;
+  grid-template-columns:minmax(0,1.95fr) 230px;
+  gap:10px;
+}
+
+/* MAIN PANEL */
+.main-card{
+  background:var(--card-bg);
+  border-radius:20px;
+  padding:10px 10px 9px;
+  border:1px solid var(--line-soft);
+  box-shadow:var(--shadow-soft);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+
+/* HEADER */
+.header{
+  display:flex;
+  gap:8px;
+  align-items:flex-start;
+}
+.brand-block{
+  display:flex;
+  gap:6px;
+  align-items:center;
+}
+.logo-wrap{
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  background:#111827;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 8px 20px rgba(15,23,42,.35);
+  position:relative;
+  overflow:hidden;
+}
+.brand-logo{
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  display:none;
+}
+.hade-svg{
+  width:22px;
+  height:22px;
+}
+.title-wrap{
+  display:flex;
+  flex-direction:column;
+  gap:1px;
+}
+.app-title{
+  font-size:11px;
+  font-weight:700;
+  letter-spacing:.02em;
+}
+.app-sub{
+  font-size:7px;
+  color:var(--muted);
+}
+.chips{
+  display:flex;
+  flex-wrap:wrap;
+  gap:3px;
+  margin-top:2px;
+}
+.chip{
+  padding:2px 7px;
+  border-radius:999px;
+  font-size:7px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:var(--pill-bg);
+  border:1px solid var(--line-soft);
+  color:var(--muted);
+}
+.chip .dot{
+  width:6px;
+  height:6px;
+  border-radius:999px;
+  background:var(--ok);
+}
+.header-right{
+  margin-left:auto;
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+  align-items:flex-end;
+}
+.header-tag{
+  font-size:7px;
+  padding:2px 6px;
+  border-radius:999px;
+  background:var(--pill-bg);
+  border:1px solid var(--line-soft);
+  color:var(--muted);
+  display:inline-flex;
+  gap:4px;
+  align-items:center;
+}
+
+/* TOOLBAR & FILTER */
+.toolbar{
+  display:flex;
+  flex-wrap:wrap;
+  gap:5px;
+  align-items:center;
+}
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea{
+  box-sizing:border-box;
+  padding:4px 7px;
+  border-radius:9px;
+  border:1px solid var(--line-soft);
+  background:#ffffff;
+  color:#111827;
+  font:8px/1.5 var(--font);
+  outline:none;
+  min-width:0;
+  transition:all var(--transition-fast);
+}
+body.theme-dark input,
+body.theme-dark select,
+body.theme-dark textarea,
+body.theme-hade input,
+body.theme-hade select,
+body.theme-hade textarea{
+  background:#020817;
+  color:var(--fg);
+}
+textarea{resize:vertical;min-height:40px;}
+input::placeholder,
+textarea::placeholder{color:#9ca3af;}
+input:focus,
+select:focus,
+textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1px var(--ring);
+  background:#ffffff;
+}
+body.theme-dark input:focus,
+body.theme-dark select:focus,
+body.theme-dark textarea:focus,
+body.theme-hade input:focus,
+body.theme-hade select:focus,
+body.theme-hade textarea:focus{
+  background:#020817;
+}
+.select-sm{max-width:90px;}
+.search-main{
+  flex:1 1 160px;
+}
+
+/* BUTTONS */
+.btn{
+  border:none;
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:8px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  cursor:pointer;
+  background:var(--pill-bg);
+  color:var(--muted);
+  border:1px solid var(--line-soft);
+  transition:all var(--transition-fast);
+  white-space:nowrap;
+}
+.btn span.icon{font-size:9px;}
+.btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 10px rgba(15,23,42,.16);
+  color:var(--fg);
+}
+.btn-primary{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  border-color:transparent;
+  color:#ffffff;
+  font-weight:600;
+  box-shadow:0 8px 18px rgba(15,23,42,.22);
+}
+.btn-danger{
+  background:linear-gradient(90deg,var(--danger),#b91c1c);
+  border-color:transparent;
+  color:#f9fafb;
+}
+.btn-ghost{
+  background:transparent;
+  border-style:dashed;
+}
+.text-xs{font-size:7px;color:var(--muted);}
+
+/* SEPARATOR */
+.sep{
+  height:1px;
+  background:var(--line-soft);
+  margin:2px 0 4px;
+}
+
+/* TABLE */
+.table-wrap{
+  margin-top:2px;
+  background:#ffffff;
+  border-radius:14px;
+  padding:5px;
+  border:1px solid var(--line-soft);
+  box-shadow:var(--shadow-card);
+  overflow:auto;
+}
+body.theme-dark .table-wrap,
+body.theme-hade .table-wrap{
+  background:#020817;
+}
+table{
+  width:100%;
+  border-spacing:0 6px;
+  border-collapse:separate;
+}
+thead th{
+  font-size:7px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  padding:0 7px;
+  text-align:left;
+  white-space:nowrap;
+}
+tbody tr{
+  background:#ffffff;
+  border-radius:9px;
+  box-shadow:0 4px 12px rgba(15,23,42,.10);
+}
+body.theme-dark tbody tr,
+body.theme-hade tbody tr{
+  background:#020817;
+  box-shadow:0 6px 16px rgba(0,0,0,.5);
+}
+tbody td{
+  padding:6px 7px;
+  font-size:8px;
+  border-top:1px solid var(--line-soft);
+  vertical-align:top;
+}
+tbody tr td:first-child{border-top-left-radius:9px;}
+tbody tr td:last-child{border-top-right-radius:9px;}
+.avatar{
+  width:28px;
+  height:28px;
+  border-radius:8px;
+  object-fit:cover;
+  background:#e5e7eb;
+  border:1px solid var(--line-soft);
+}
+body.theme-dark .avatar,
+body.theme-hade .avatar{
+  background:#111827;
+}
+.wrapped-text{
+  max-width:210px;
+  white-space:normal;
+  word-wrap:break-word;
+}
+.flag{
+  display:inline-flex;
+  padding:1px 5px;
+  font-size:6px;
+  border-radius:999px;
+  margin:0 2px 2px 0;
+  border:1px solid transparent;
+  align-items:center;
+  gap:3px;
+}
+.flag-ok{
+  border-color:rgba(22,163,74,.5);
+  background:rgba(22,163,74,.08);
+  color:#15803d;
+}
+.flag-warning{
+  border-color:rgba(245,158,11,.6);
+  background:rgba(245,158,11,.08);
+  color:#92400e;
+}
+.flag-danger{
+  border-color:rgba(239,68,68,.7);
+  background:rgba(239,68,68,.08);
+  color:#b91c1c;
+}
+.flag-info{
+  border-color:rgba(37,99,235,.55);
+  background:rgba(37,99,235,.06);
+  color:#1d4ed8;
+}
+
+/* LAMPIRAN MENU */
+.clip-wrap{position:relative;display:inline-block;}
+.clip-trigger{
+  padding:3px 6px;
+  border-radius:999px;
+  background:var(--pill-bg);
+  border:1px solid var(--line-soft);
+  font-size:7px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  color:var(--muted);
+}
+.clip-trigger:hover{
+  background:var(--accent-soft);
+  color:var(--fg);
+}
+.clip-menu{
+  position:absolute;
+  right:0;
+  top:20px;
+  min-width:180px;
+  background:var(--card-bg);
+  border-radius:10px;
+  border:1px solid var(--line-soft);
+  box-shadow:0 12px 32px rgba(15,23,42,.25);
+  display:none;
+  z-index:40;
+  overflow:hidden;
+}
+.clip-menu button{
+  width:100%;
+  padding:5px 8px;
+  background:transparent;
+  border:0;
+  font-size:7px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:5px;
+  cursor:pointer;
+  border-bottom:1px solid var(--line-soft);
+}
+.clip-menu button:last-child{border-bottom:none;}
+.clip-menu button:hover{
+  background:var(--accent-soft2);
+  color:var(--fg);
+}
+
+/* AKSI */
+.action-stack{
+  display:flex;
+  gap:4px;
+}
+.action-stack .btn{
+  padding:2px 5px;
+  font-size:7px;
+}
+
+/* PAGINATION */
+.pagination{
+  margin-top:3px;
+  display:flex;
+  justify-content:center;
+  gap:3px;
+}
+.page-btn{
+  min-width:14px;
+  padding:2px 4px;
+  border-radius:7px;
+  font-size:7px;
+  border:1px solid var(--line-soft);
+  background:#ffffff;
+  color:var(--muted);
+  cursor:pointer;
+}
+body.theme-dark .page-btn,
+body.theme-hade .page-btn{
+  background:#020817;
+}
+.page-btn.active{
+  background:linear-gradient(90deg,var(--accent),var(--accent2));
+  color:#ffffff;
+  border-color:transparent;
+  box-shadow:0 4px 10px rgba(15,23,42,.25);
+}
+.page-btn:hover{
+  transform:translateY(-1px);
+}
+
+/* SIDEBAR (KANAN) */
+.sidebar{
+  background:var(--side-bg);
+  border-radius:20px;
+  padding:8px 7px 9px;
+  border:1px solid var(--line-soft);
+  box-shadow:var(--shadow-soft);
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.sb-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px;
+}
+.sb-title{
+  font-size:9px;
+  font-weight:600;
+}
+.sb-sub{
+  font-size:7px;
+  color:var(--muted);
+}
+.theme-pill{
+  padding:2px 5px;
+  border-radius:999px;
+  font-size:6px;
+  border:1px solid var(--line-soft);
+  color:var(--muted);
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+  cursor:pointer;
+}
+.sb-nav-label{
+  font-size:6px;
+  text-transform:uppercase;
+  letter-spacing:.12em;
+  color:var(--muted);
+  margin:3px 1px 1px;
+}
+.sb-btn{
+  width:100%;
+  padding:4px 6px;
+  border-radius:9px;
+  border:none;
+  background:transparent;
+  display:flex;
+  align-items:center;
+  gap:5px;
+  cursor:pointer;
+  font-size:7px;
+  color:var(--muted);
+  transition:all var(--transition-fast);
+}
+.sb-btn span.ic{
+  width:13px;
+  height:13px;
+  border-radius:6px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:8px;
+  background:var(--pill-bg);
+}
+.sb-btn.active,
+.sb-btn:hover{
+  background:var(--accent-soft);
+  color:var(--fg);
+  box-shadow:0 4px 12px rgba(15,23,42,.15);
+}
+.sb-foot{
+  margin-top:4px;
+  font-size:6px;
+  color:var(--muted);
+}
+
+/* FORM SLIDE */
+.form-slide-wrap{
+  position:fixed;
+  inset:0;
+  display:none;
+  align-items:flex-start;
+  justify-content:flex-end;
+  background:rgba(15,23,42,.24);
+  backdrop-filter:blur(4px);
+  z-index:90;
+}
+.form-slide{
+  margin:12px 8px 10px;
+  width:340px;
+  max-width:86vw;
+  max-height:calc(100vh - 24px);
+  background:var(--card-bg);
+  border-radius:16px;
+  padding:8px;
+  border:1px solid var(--line-soft);
+  box-shadow:0 16px 40px rgba(15,23,42,.35);
+  overflow:auto;
+}
+.fs-header{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:4px;
+  margin-bottom:4px;
+}
+.fs-title{
+  font-size:9px;
+  font-weight:600;
+}
+.fs-sub{
+  font-size:6px;
+  color:var(--muted);
+}
+.fs-close{
+  border:none;
+  background:transparent;
+  color:var(--muted);
+  cursor:pointer;
+  font-size:9px;
+}
+.fs-grid{
+  display:grid;
+  grid-template-columns:repeat(12,1fr);
+  gap:4px;
+}
+.fs-grid>div{font-size:7px;}
+.fs-label{
+  display:block;
+  font-size:6px;
+  color:var(--muted);
+  margin-bottom:1px;
+}
+.fs-avatar{
+  width:40px;
+  height:40px;
+  border-radius:10px;
+  border:1px solid var(--line-soft);
+  object-fit:cover;
+  background:#e5e7eb;
+  cursor:pointer;
+}
+body.theme-dark .fs-avatar,
+body.theme-hade .fs-avatar{background:#020817;}
+.fs-hint{
+  font-size:6px;
+  color:var(--muted);
+}
+.fs-actions{
+  display:flex;
+  justify-content:flex-end;
+  gap:4px;
+  margin-top:4px;
+}
+
+/* PRINT */
+.print-header{display:none;}
+@media print{
+  body{
+    background:#ffffff;
+    color:#111827;
+    -webkit-print-color-adjust:exact;
+    print-color-adjust:exact;
+  }
+  .app{
+    max-width:100%;
+    margin:0;
+    padding:0;
+    display:block;
+  }
+  .sidebar,
+  .toolbar,
+  .chips,
+  .header,
+  .form-slide-wrap,
+  .action-stack,
+  .clip-wrap,
+  .pagination,
+  .sb-foot,
+  .sb-nav-label,
+  .btn,
+  .theme-pill{display:none !important;}
+
+  .main-card{
+    box-shadow:none;
+    border:none;
+    padding:0;
+    background:#ffffff !important;
+  }
+  .print-header{
+    display:block;
+    text-align:center;
+    margin:0 0 6px;
+  }
+  .print-title{
+    font-size:11px;
+    font-weight:700;
+    margin:0;
+  }
+  .print-meta{
+    font-size:7px;
+    margin:1px 0 0;
+  }
+  .table-wrap{
+    border:none;
+    box-shadow:none;
+    padding:0;
+    border-radius:0;
+    background:#ffffff !important;
+  }
+  table{
+    border-collapse:collapse;
+    border-spacing:0;
+    width:100%;
+  }
+  thead th{
+    font-size:7px;
+    color:#111827;
+    border-bottom:1px solid #111827;
+    padding:4px 3px;
+  }
+  tbody tr{
+    box-shadow:none;
+    background:#ffffff !important;
+  }
+  tbody td{
+    font-size:7px;
+    padding:3px;
+    border:0;
+    border-bottom:0.4px solid #e5e7eb;
+    color:#111827;
+  }
+  /* sembunyikan Lampiran & Aksi saat print */
+  th:nth-last-child(1),
+  td:nth-last-child(1),
+  th:nth-last-child(2),
+  td:nth-last-child(2){
+    display:none;
+  }
+}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .app{
+    grid-template-columns:1fr;
+  }
+  .sidebar{
+    order:-1;
+    flex-direction:row;
+    flex-wrap:wrap;
+    align-items:flex-start;
+    gap:4px;
+    padding:6px;
+  }
+  .sb-nav-label{display:none;}
+  .sb-foot{display:none;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- MAIN -->
+  <section class="main-card">
+    <header class="header">
+      <div class="brand-block">
+        <div class="logo-wrap">
+          <img id="brandLogoImg" class="brand-logo" alt="Logo">
+          <svg id="brandLogoFallback" class="hade-svg" viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
+            <rect x="6" y="6" width="88" height="88" rx="22" fill="#111827"/>
+            <text x="16" y="40" font-size="30" font-weight="700" fill="#2563eb">H</text>
+            <text x="46" y="40" font-size="30" font-weight="700" fill="#4f46e5">R</text>
+            <text x="16" y="78" font-size="30" font-weight="700" fill="#10b981">C</text>
+            <text x="46" y="78" font-size="30" font-weight="700" fill="#f97316">ore</text>
+          </svg>
+        </div>
+        <div class="title-wrap">
+          <div class="app-title">Master Data Karyawan</div>
+          <div class="app-sub" id="companyLabel">Perusahaan · HR Core</div>
+        </div>
+      </div>
+      <div class="header-right">
+        <div class="header-tag">WIB (GMT+7)</div>
+        <div class="header-tag">Format Tanggal: Senin, 20 Januari 2025</div>
+        <div class="header-tag">Mata Uang: IDR (Rp)</div>
+      </div>
+    </header>
+
+    <div class="chips">
+      <div class="chip"><span class="dot"></span>Sinkron: Absensi, Slip, Rekap, ID Card, Kontrak, BPJS, Tunjangan, Dokumen</div>
+      <div class="chip">Key utama: NIK · Data: localStorage.karyawan</div>
+      <div class="chip">KTP → isi otomatis JK & Tgl Lahir · NIK → dari konfigurasi</div>
+    </div>
+
+    <div class="toolbar">
+      <input id="q" class="search-main" type="text" placeholder="Cari nama, NIK, jabatan, KTP, NPWP, BPJS, cabang, dll">
+      <select id="filterStatus" class="select-sm">
+        <option value="">Status</option>
+        <option>Aktif</option>
+        <option>Nonaktif</option>
+      </select>
+      <select id="filterJenis" class="select-sm">
+        <option value="">Jenis</option>
+        <option>PKWT</option>
+        <option>PKWTT</option>
+        <option>Harian Lepas</option>
+        <option>Borongan</option>
+        <option>Magang/PKL</option>
+        <option>Freelance/Outsource</option>
+      </select>
+      <select id="sortBy" class="select-sm">
+        <option value="nama">Nama</option>
+        <option value="nik">NIK</option>
+        <option value="jabatan">Jabatan</option>
+        <option value="tanggalMasuk">Tgl Masuk</option>
+      </select>
+      <select id="sortDir" class="select-sm">
+        <option value="asc">Naik</option>
+        <option value="desc">Turun</option>
+      </select>
+      <button class="btn" id="btnSortApply"><span class="icon">🔃</span>Urut</button>
+      <div style="margin-left:auto;display:flex;gap:4px;align-items:center;">
+        <button class="btn" id="btnExportCSV"><span class="icon">📑</span>CSV</button>
+        <button class="btn" id="btnBackupJson"><span class="icon">📂</span>Backup</button>
+        <label class="btn">
+          <span class="icon">📥</span>Restore
+          <input id="fileRestoreJson" type="file" accept="application/json" hidden>
+        </label>
+        <button class="btn" id="btnPrint"><span class="icon">🖨️</span>Print</button>
+      </div>
+    </div>
+
+    <div class="sep"></div>
+
+    <div class="toolbar">
+      <textarea id="bulkNIK" rows="2" placeholder="Mass update: isi NIK pisah koma/baris untuk ubah status / hapus" style="flex:1"></textarea>
+      <select id="bulkStatus" class="select-sm">
+        <option>Aktif</option>
+        <option>Nonaktif</option>
+      </select>
+      <button class="btn" id="btnSetStatus"><span class="icon">✅</span>Status</button>
+      <button class="btn btn-danger" id="btnHapusMassal"><span class="icon">🗑️</span>Hapus</button>
+      <span class="text-xs">Tampil 10/halaman · Print & export ambil seluruh data.</span>
+    </div>
+
+    <!-- HEADER PRINT -->
+    <div class="print-header">
+      <p class="print-title" id="printCompany">Perusahaan</p>
+      <p class="print-meta" id="printMeta">Alamat & Kontak</p>
+      <p class="print-meta">Daftar Karyawan</p>
+    </div>
+
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>Foto</th>
+            <th>NIK</th>
+            <th>No KTP</th>
+            <th>NPWP</th>
+            <th>BPJS Kes</th>
+            <th>BPJS TK</th>
+            <th>Nama</th>
+            <th>JK</th>
+            <th>Tgl Lahir</th>
+            <th>Usia</th>
+            <th>Jabatan</th>
+            <th>Cabang</th>
+            <th>Jenis</th>
+            <th>Tamatan</th>
+            <th>Sekolah</th>
+            <th>Alamat</th>
+            <th>Jenis Gaji</th>
+            <th>Gaji</th>
+            <th>Status</th>
+            <th>Alasan</th>
+            <th>TMT</th>
+            <th>Masa Kerja</th>
+            <th>Kontrak s/d</th>
+            <th>Flags</th>
+            <th>Lampiran</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="pagination" id="pagination"></div>
+    </div>
+
+    <div class="sep"></div>
+    <div class="toolbar">
+      <span class="text-xs">Lampiran per NIK: ID Card, Slip, Rekap, BPJS, Tunjangan, Kontrak, Dokumen.</span>
+      <span class="text-xs" style="margin-left:auto;">Made with ♡ by Vicksi</span>
+    </div>
+  </section>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sb-head">
+      <div>
+        <div class="sb-title">Navigasi HR</div>
+        <div class="sb-sub">Terhubung ke master karyawan</div>
+      </div>
+      <div class="theme-pill" id="themeToggle">Theme: Light</div>
+    </div>
+    <div class="sb-nav-label">Menu</div>
+    <button class="sb-btn active">
+      <span class="ic">📋</span><span>Daftar Karyawan</span>
+    </button>
+    <button class="sb-btn" id="sbForm">
+      <span class="ic">➕</span><span>Form Karyawan</span>
+    </button>
+    <div class="sb-nav-label">Modul</div>
+    <button class="sb-btn" onclick="openModule('absensi.html')">
+      <span class="ic">🕒</span><span>Absensi</span>
+    </button>
+    <button class="sb-btn" onclick="openModule('gaji/slip_gaji.html')">
+      <span class="ic">💰</span><span>Slip Gaji</span>
+    </button>
+    <button class="sb-btn" onclick="openModule('gaji/rekap_gaji.html')">
+      <span class="ic">📊</span><span>Rekap Gaji</span>
+    </button>
+    <button class="sb-btn" onclick="openModule('tunjangan/tunjangan.html')">
+      <span class="ic">🎁</span><span>Tunjangan</span>
+    </button>
+    <button class="sb-btn" onclick="openModule('tunjangan/bpjs.html')">
+      <span class="ic">🛡️</span><span>BPJS</span>
+    </button>
+    <button class="sb-btn" onclick="openModule('Lainnya/struktur_perusahaan.html')">
+      <span class="ic">🧬</span><span>Struktur</span>
+    </button>
+    <button class="sb-btn" onclick="openModule('pengaturan/pengaturan.html')">
+      <span class="ic">⚙️</span><span>Pengaturan HR</span>
+    </button>
+    <div class="sb-foot">
+      Klik modul untuk buka. Form karyawan slide dari kanan, sidebar tetap rapi.
+    </div>
+  </aside>
+</div>
+
+<!-- FORM SLIDE -->
+<div class="form-slide-wrap" id="formSlide">
+  <div class="form-slide">
+    <div class="fs-header">
+      <div>
+        <div class="fs-title" id="fsTitle">Karyawan Baru</div>
+        <div class="fs-sub">Data ini dipakai Absensi, Slip, Rekap, ID Card, Kontrak.</div>
+      </div>
+      <button class="fs-close" id="fsClose">✕</button>
+    </div>
+    <div class="fs-grid">
+
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Foto</span>
+        <img id="fotoPrev" class="fs-avatar" alt="Foto" title="Klik untuk pilih foto">
+        <input id="fotoInput" type="file" accept="image/*" hidden>
+      </div>
+
+      <div style="grid-column:span 8;">
+        <span class="fs-label">NIK (otomatis)</span>
+        <div style="display:flex;gap:3px;align-items:center;">
+          <input id="nik" type="text" readonly>
+          <button class="btn btn-ghost" id="btnRegenNik"><span class="icon">♻️</span></button>
+        </div>
+        <div class="fs-hint">Format ikut konfigurasi: prefix + jabatan + tanggal + urut.</div>
+      </div>
+
+      <div style="grid-column:span 6;">
+        <span class="fs-label">Tanggal Masuk</span>
+        <input id="tanggalMasuk" type="date">
+      </div>
+      <div style="grid-column:span 6;">
+        <span class="fs-label">Status Pekerja</span>
+        <select id="statusPekerja">
+          <option>PKWT</option>
+          <option>PKWTT</option>
+          <option>Harian Lepas</option>
+          <option>Borongan</option>
+          <option>Magang/PKL</option>
+          <option>Freelance/Outsource</option>
+        </select>
+      </div>
+
+      <div style="grid-column:span 6;">
+        <span class="fs-label">No KTP</span>
+        <input id="noKtp" placeholder="16 digit">
+      </div>
+      <div style="grid-column:span 6;">
+        <span class="fs-label">NPWP</span>
+        <input id="npwp" placeholder="09.123.456.7-890.000">
+      </div>
+
+      <div style="grid-column:span 8;">
+        <span class="fs-label">Nama Lengkap</span>
+        <input id="nama">
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Jenis Kelamin</span>
+        <select id="jenisKelamin">
+          <option value="">-</option>
+          <option>Laki-laki</option>
+          <option>Perempuan</option>
+        </select>
+      </div>
+
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Tempat Lahir</span>
+        <input id="tempatLahir">
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Tanggal Lahir</span>
+        <input id="tanggalLahir" type="date">
+        <div class="fs-hint" id="usiaHint">Usia: —</div>
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Telepon / WA</span>
+        <input id="telp">
+      </div>
+
+      <div style="grid-column:span 6;">
+        <span class="fs-label">Jabatan</span>
+        <select id="jabatan"></select>
+      </div>
+      <div style="grid-column:span 6;">
+        <span class="fs-label">Cabang</span>
+        <select id="cabang"></select>
+      </div>
+
+      <div style="grid-column:span 12;">
+        <span class="fs-label">Alamat</span>
+        <textarea id="alamat" placeholder="Jalan, RT/RW, Kel/Desa, Kec, Kota/Kab, Prov, Kode Pos"></textarea>
+      </div>
+
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Tamatan</span>
+        <input id="tamatan" placeholder="SMA/SMK, D3, S1, ...">
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Asal Sekolah</span>
+        <input id="asalSekolah">
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Status Aktif</span>
+        <select id="status">
+          <option>Aktif</option>
+          <option>Nonaktif</option>
+        </select>
+      </div>
+
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Alasan (Nonaktif)</span>
+        <select id="statusReason">
+          <option value="">-</option>
+          <option>Resign</option>
+          <option>PHK</option>
+          <option>Mutasi</option>
+          <option>Pensiun</option>
+          <option>Lainnya</option>
+        </select>
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">TMT Status</span>
+        <input id="statusDate" type="date">
+      </div>
+      <div style="grid-column:span 2;">
+        <span class="fs-label">Kontrak Mulai</span>
+        <input id="kontrakMulai" type="date">
+      </div>
+      <div style="grid-column:span 2;">
+        <span class="fs-label">Kontrak Selesai</span>
+        <input id="kontrakSelesai" type="date">
+      </div>
+
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Jenis Gaji</span>
+        <select id="tipeGaji">
+          <option>Bulanan</option>
+          <option>Mingguan</option>
+          <option>Harian</option>
+        </select>
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Gaji Bulanan</span>
+        <input id="gajiBulanan" type="number" min="0">
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Gaji Harian/Mingguan</span>
+        <input id="gajiHarian" type="number" min="0" placeholder="opsional">
+      </div>
+
+      <div style="grid-column:span 4;">
+        <span class="fs-label">No Rekening</span>
+        <input id="norek">
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Bank</span>
+        <input id="bank">
+      </div>
+      <div style="grid-column:span 4;">
+        <span class="fs-label">Bonus / Hari</span>
+        <input id="bonus" type="number" min="0">
+      </div>
+
+      <div style="grid-column:span 12;">
+        <label style="font-size:6px;color:var(--muted);">
+          <input type="checkbox" id="ignorePenalty"> Abaikan potongan telat/pulang cepat
+        </label>
+      </div>
+
+      <div style="grid-column:span 12;" class="fs-actions">
+        <button class="btn btn-danger" id="btnHapus" style="display:none;">Hapus</button>
+        <button class="btn" id="btnBatal">Batal</button>
+        <button class="btn btn-primary" id="btnSimpan">Simpan</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Helper */
+const $=s=>document.querySelector(s);
+const $$=s=>Array.from(document.querySelectorAll(s));
+const J=(k,d)=>{try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}};
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const pad=(n,l)=>String(n).padStart(l,'0');
+const IDR=n=>!n?'Rp 0':'Rp '+(+n).toLocaleString('id-ID');
+
+const DATA_KEY='karyawan';
+const CFG_KEY='karyawan_cfg';
+const HR_KEY='pengaturanKaryawan';
+
+const getAll=()=>J(DATA_KEY,[]);
+const setAll=a=>S(DATA_KEY,a);
+
+/* Config dasar */
+const defaultCfg={
+  nikPrefix:'KHI',
+  startUrut:1,
+  jabatan:[
+    {nama:'Direktur Utama',kode:'01'},
+    {nama:'Assisten CEO',kode:'02'},
+    {nama:'Komisaris',kode:'03'},
+    {nama:'HRD',kode:'04'},
+    {nama:'Finance',kode:'05'},
+    {nama:'Kepala Produksi',kode:'06'},
+    {nama:'Kepala Gudang',kode:'07'},
+    {nama:'Staff',kode:'08'},
+    {nama:'Kurir',kode:'09'},
+    {nama:'Magang/PKL',kode:'10'},
+    {nama:'Freelance/Outsource',kode:'11'}
+  ],
+  cabang:[
+    {kode:'01',nama:'Pusat'},
+    {kode:'02',nama:'Cabang 2'}
+  ],
+  bup:55,
+  flagKontrak:'Ya',
+  flagPensiun:'Ya',
+  kontrakBuffer:0,
+  flagMode:'smart'
+};
+const cfg=()=>J(CFG_KEY,defaultCfg);
+const setCfg=v=>S(CFG_KEY,v);
+
+/* Theme dari pengaturan */
+function applyThemeFromSettings(){
+  const hr = J(HR_KEY,null) || J('pengaturan',null) || {};
+  let t = (hr.theme || hr.tampilan || hr.mode || '').toString().toLowerCase();
+  if(!['light','dark','hade'].includes(t)) t='light';
+  setTheme(t,false);
+}
+function setTheme(mode, persist=true){
+  document.body.classList.remove('theme-light','theme-dark','theme-hade');
+  const cls = mode==='dark'?'theme-dark':mode==='hade'?'theme-hade':'theme-light';
+  document.body.classList.add(cls);
+  const pill=$('#themeToggle');
+  if(pill) pill.textContent = 'Theme: '+(mode==='dark'?'Dark':mode==='hade'?'Hade':'Light');
+  if(persist){
+    const hr = J(HR_KEY,null) || J('pengaturan',{}) || {};
+    hr.theme = mode;
+    S(HR_KEY,hr);
+  }
+}
+applyThemeFromSettings();
+$('#themeToggle').onclick=()=>{
+  const hr = J(HR_KEY,null) || J('pengaturan',{}) || {};
+  const cur = (hr.theme || 'light').toLowerCase();
+  const next = cur==='light'?'dark':cur==='dark'?'hade':'light';
+  setTheme(next,true);
+};
+
+/* Brand */
+function applyBrand(){
+  const hr = J(HR_KEY,null) || J('pengaturan',null) || {};
+  const perusahaan = hr.perusahaan || {};
+  const nama =
+    perusahaan.nama ||
+    hr.namaToko ||
+    hr.nama ||
+    'Perusahaan';
+  const alamat =
+    perusahaan.alamat ||
+    hr.alamat ||
+    '';
+  const telp =
+    perusahaan.telepon ||
+    perusahaan.telp ||
+    perusahaan.nohp ||
+    hr.telepon ||
+    hr.telp ||
+    hr.nohp ||
+    '';
+  const logo =
+    perusahaan.logo ||
+    hr.logo ||
+    '';
+
+  const labelEl=$('#companyLabel');
+  const pc=$('#printCompany');
+  const pm=$('#printMeta');
+  const logoImg=$('#brandLogoImg');
+  const logoFallback=$('#brandLogoFallback');
+
+  if(labelEl) labelEl.textContent = nama+' · HR Core';
+  if(pc) pc.textContent = nama;
+  const metaParts=[];
+  if(alamat) metaParts.push(alamat);
+  if(telp) metaParts.push('Tel: '+telp);
+  if(pm) pm.textContent = metaParts.join(' · ') || 'Alamat & Kontak';
+
+  if(logo && logoImg){
+    logoImg.src=logo;
+    logoImg.style.display='block';
+    if(logoFallback) logoFallback.style.display='none';
+  }else{
+    if(logoImg) logoImg.style.display='none';
+    if(logoFallback) logoFallback.style.display='block';
+  }
+}
+applyBrand();
+
+/* Modul */
+function openModule(file){ window.open(file,'_blank'); }
+
+/* NIK */
+function nextUrut(year){
+  const key='nik_seq_'+year;
+  let n=parseInt(localStorage.getItem(key)||cfg().startUrut-1,10)+1;
+  if(n>999) n=1;
+  localStorage.setItem(key,n);
+  return pad(n,3);
+}
+function jabatanCode(label){
+  const c=cfg();
+  const f=(c.jabatan||[]).find(j=>j.nama.toLowerCase()===(label||'').toLowerCase());
+  return f?f.kode:(c.jabatan[0]?.kode||'01');
+}
+function composeNIK(tglMasuk,cab,jab){
+  const c=cfg();
+  const d=tglMasuk?new Date(tglMasuk):new Date();
+  const y=d.getFullYear();
+  const m=pad(d.getMonth()+1,2);
+  const day=pad(d.getDate(),2);
+  const urut=nextUrut(y);
+  const cc=cab||(c.cabang[0]?.kode||'01');
+  const jj=jabatanCode(jab);
+  const pre=(c.nikPrefix||'KHI').toUpperCase();
+  return `${pre}${jj}${String(y).slice(2)}${m}${day}${urut}`;
+}
+
+/* KTP */
+function parseKTP(n){
+  const s=(n||'').replace(/\D/g,'');
+  if(s.length!==16) return null;
+  let dd=+s.slice(6,8);
+  const mm=+s.slice(8,10);
+  const yy=+s.slice(10,12);
+  const female=dd>40;
+  if(female) dd-=40;
+  const year=yy<=69?2000+yy:1900+yy;
+  const p=x=>String(x).padStart(2,'0');
+  return {
+    jenisKelamin:female?'Perempuan':'Laki-laki',
+    tanggalLahir:`${year}-${p(mm)}-${p(dd)}`
+  };
+}
+function usiaFrom(dob){
+  if(!dob) return '';
+  const d=new Date(dob); if(isNaN(d)) return '';
+  const t=new Date();
+  let u=t.getFullYear()-d.getFullYear();
+  const m=t.getMonth()-d.getMonth();
+  if(m<0 || (m===0 && t.getDate()<d.getDate())) u--;
+  return u;
+}
+function masaKerjaFrom(masuk){
+  if(!masuk) return '';
+  const a=new Date(masuk); if(isNaN(a)) return '';
+  const b=new Date();
+  let y=b.getFullYear()-a.getFullYear();
+  let m=b.getMonth()-a.getMonth();
+  let d=b.getDate()-a.getDate();
+  if(d<0){m--;d+=30;}
+  if(m<0){y--;m+=12;}
+  return `${y} th ${m} bln`;
+}
+
+/* Flags */
+function kontrakFlag(x){
+  const c=cfg();
+  const res=[];
+  const mode=c.flagMode||'smart';
+  const usia=usiaFrom(x.tanggalLahir);
+
+  if(c.flagPensiun==='Ya' && usia && usia>=c.bup){
+    res.push({cls:'flag-danger',txt:'Pensiun'});
+  }
+
+  if((x.statusPekerja||'')==='PKWT' && x.kontrakSelesai && c.flagKontrak==='Ya'){
+    const end=new Date(x.kontrakSelesai);
+    const now=new Date();
+    const d=Math.round((end-now)/86400000);
+    const push=(over,day)=>{
+      res.push({
+        cls:over?'flag-danger':'flag-warning',
+        txt:day>=0?`H-${day}`:`H+${Math.abs(day)}`
+      });
+    };
+    if(mode==='gentle' && d<=7) push(d<0,d);
+    else if(mode==='smart' && d<=14) push(d<0,d);
+    else if(mode==='strict' && d<=21) push(d<0,d);
+  }
+
+  if((x.status||'')==='Nonaktif' && x.statusReason){
+    res.push({cls:'flag-warning',txt:x.statusReason});
+  }
+  if(x.ignore_time_penalty){
+    res.push({cls:'flag-info',txt:'Ignore Potongan'});
+  }
+  return res;
+}
+
+/* Dropdown */
+function fillJabatan(){
+  const s=$('#jabatan'); if(!s) return;
+  s.innerHTML='';
+  (cfg().jabatan||[]).forEach(j=>{
+    const o=document.createElement('option');
+    o.value=j.nama;
+    o.textContent=j.nama;
+    s.appendChild(o);
+  });
+}
+function fillCabang(){
+  const s=$('#cabang'); if(!s) return;
+  s.innerHTML='';
+  (cfg().cabang||[]).forEach(c=>{
+    const o=document.createElement('option');
+    o.value=c.kode;
+    o.textContent=`${c.kode} - ${c.nama}`;
+    s.appendChild(o);
+  });
+}
+
+/* RENDER + PAGINATION */
+const PAGE_SIZE=10;
+let currentPage=1;
+
+function render(){
+  const q=$('#q').value.trim().toLowerCase();
+  const fs=$('#filterStatus').value;
+  const fj=$('#filterJenis').value;
+  const by=$('#sortBy').value;
+  const dir=$('#sortDir').value;
+
+  let data=getAll().filter(x=>{
+    const hay=[
+      x.nik,x.noKtp,x.npwp,x.bpjsKes,x.bpjsTk,x.nama,x.jabatan,
+      x.cabang,x.alamat,x.telp,x.tamatan,x.asalSekolah
+    ].join(' ').toLowerCase();
+    if(q && !hay.includes(q)) return false;
+    if(fs && (x.status||'')!==fs) return false;
+    if(fj && (x.statusPekerja||'')!==fj) return false;
+    return true;
+  });
+
+  data.sort((a,b)=>{
+    const A=(a[by]||'').toString().toLowerCase();
+    const B=(b[by]||'').toString().toLowerCase();
+    if(dir==='asc') return A>B?1:A<B?-1:0;
+    return A<B?1:A>B?-1:0;
+  });
+
+  const total=data.length;
+  const maxPage=Math.max(1,Math.ceil(total/PAGE_SIZE));
+  if(currentPage>maxPage) currentPage=maxPage;
+  const start=(currentPage-1)*PAGE_SIZE;
+  const pageData=data.slice(start,start+PAGE_SIZE);
+
+  const tb=$('#rows');
+  tb.innerHTML='';
+
+  pageData.forEach((x,idx)=>{
+    const usia=usiaFrom(x.tanggalLahir)||'-';
+    const mk=masaKerjaFrom(x.tanggalMasuk)||'-';
+    const g=x.tipeGaji==='Bulanan'?x.gajiBulanan:
+            x.tipeGaji==='Harian'?x.gajiHarian:
+            x.gajiBulanan||x.gajiHarian||0;
+    const flags=kontrakFlag(x);
+    const flagsHTML = flags.length
+      ? flags.map(f=>`<span class="flag ${f.cls}">${f.txt}</span>`).join('')
+      : '<span class="flag flag-ok">OK</span>';
+
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td><img class="avatar" src="${x.foto||''}" alt=""></td>
+      <td>${x.nik||''}</td>
+      <td>${x.noKtp||''}</td>
+      <td>${x.npwp||''}</td>
+      <td>${x.bpjsKes||''}</td>
+      <td>${x.bpjsTk||''}</td>
+      <td>${x.nama||''}</td>
+      <td>${x.jenisKelamin||''}</td>
+      <td>${x.tanggalLahir||''}</td>
+      <td>${usia}</td>
+      <td>${x.jabatan||''}</td>
+      <td>${x.cabang||''}</td>
+      <td>${x.statusPekerja||''}</td>
+      <td>${x.tamatan||''}</td>
+      <td>${x.asalSekolah||''}</td>
+      <td class="wrapped-text">${(x.alamat||'').replace(/\n/g,'<br>')}</td>
+      <td>${x.tipeGaji||'-'}</td>
+      <td>${IDR(g)}</td>
+      <td>${x.status||''}</td>
+      <td>${x.statusReason||'-'}</td>
+      <td>${x.statusDate||'-'}</td>
+      <td>${mk}</td>
+      <td>${x.kontrakSelesai||'-'}</td>
+      <td>${flagsHTML}</td>
+      <td>
+        <div class="clip-wrap">
+          <div class="clip-trigger" data-clip="${x.nik}">📎 Lampiran</div>
+          <div class="clip-menu" id="clip-${x.nik}">
+            <button data-idc="${x.nik}">🪪 ID Card</button>
+            <button data-slip="${x.nik}">💰 Slip Gaji Terakhir</button>
+            <button data-hist="${x.nik}">📊 Rekap Gaji</button>
+            <button data-bpjs="${x.nik}">🛡️ Data BPJS</button>
+            <button data-tunjangan="${x.nik}">🎁 Tunjangan</button>
+            <button data-kontrak="${x.nik}">📄 Kontrak Kerja</button>
+            <button data-dok="${x.nik}">📂 Folder Dokumen</button>
+          </div>
+        </div>
+      </td>
+      <td>
+        <div class="action-stack">
+          <button class="btn" data-edit="${start+idx}">✏️</button>
+          <button class="btn btn-danger" data-del="${start+idx}">🗑️</button>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  // pagination
+  const pg=$('#pagination');
+  pg.innerHTML='';
+  for(let i=1;i<=maxPage;i++){
+    const b=document.createElement('button');
+    b.className='page-btn'+(i===currentPage?' active':'');
+    b.textContent=i;
+    b.onclick=()=>{currentPage=i;render();};
+    pg.appendChild(b);
+  }
+
+  // edit/hapus
+  tb.querySelectorAll('[data-edit]').forEach(btn=>{
+    btn.onclick=()=>openForm('edit',+btn.dataset.edit);
+  });
+  tb.querySelectorAll('[data-del]').forEach(btn=>{
+    btn.onclick=()=>{
+      const idx=+btn.dataset.del;
+      const arr=getAll();
+      if(arr[idx] && confirm('Hapus '+(arr[idx].nama||arr[idx].nik)+' ?')){
+        arr.splice(idx,1);
+        setAll(arr);
+        render();
+      }
+    };
+  });
+
+  // lampiran toggle
+  tb.querySelectorAll('[data-clip]').forEach(trig=>{
+    trig.onclick=e=>{
+      e.stopPropagation();
+      const id='clip-'+trig.dataset.clip;
+      const menu=$('#'+id);
+      $$('.clip-menu').forEach(m=>{if(m!==menu)m.style.display='none';});
+      menu.style.display = menu.style.display==='block'?'none':'block';
+    };
+  });
+
+  // lampiran links
+  const link = (sel,fileKey,def)=>tb.querySelectorAll(sel).forEach(b=>{
+    b.onclick=e=>{
+      e.stopPropagation();
+      const nik=b.dataset[fileKey];
+      let file=def;
+      if(fileKey==='kontrak'){
+        // bisa mapping jenis jika mau, sementara pakai PKWT default
+        file='kontrak_pkwt.html';
+      }
+      openLink(file,nik);
+    };
+  });
+
+  link('[data-idc]','idc','karyawan_id_card.html');
+  link('[data-slip]','slip','karyawan_slip_gaji.html');
+  link('[data-hist]','hist','karyawan_rekap_gaji.html');
+  link('[data-bpjs]','bpjs','karyawan_bpjs.html');
+  link('[data-tunjangan]','tunjangan','karyawan_tunjangan.html');
+  link('[data-kontrak]','kontrak','kontrak_pkwt.html');
+  link('[data-dok]','dok','karyawan_dokumen.html');
+
+  document.addEventListener('click',e=>{
+    if(!e.target.closest('.clip-wrap')){
+      $$('.clip-menu').forEach(m=>m.style.display='none');
+    }
+  },{once:true});
+}
+
+/* Open link dengan ?nik= */
+function openLink(file,nik){
+  const url=file+(nik?`?nik=${encodeURIComponent(nik)}`:'');
+  window.open(url,'_blank');
+}
+
+/* FORM SLIDE */
+const formWrap=$('#formSlide');
+function openForm(mode='new',idx=null){
+  formWrap.style.display='flex';
+  $('#fsTitle').textContent = mode==='new'?'Karyawan Baru':'Edit Karyawan';
+  $('#btnSimpan').dataset.mode=mode;
+  $('#btnSimpan').dataset.idx = idx!=null?idx:'';
+  $('#btnHapus').style.display = mode==='edit'?'inline-flex':'none';
+  fillJabatan();
+  fillCabang();
+  if(mode==='new') resetForm(); else loadToForm(idx);
+}
+function closeForm(){formWrap.style.display='none';}
+
+$('#sbForm').onclick=()=>openForm('new');
+$('#fsClose').onclick=closeForm;
+$('#btnBatal').onclick=closeForm;
+
+/* Reset form */
+function resetForm(){
+  $('#fotoPrev').src='';
+  [
+    'nik','noKtp','npwp','nama','tempatLahir','tanggalLahir','telp','alamat',
+    'tamatan','asalSekolah','statusReason','statusDate','gajiBulanan','gajiHarian',
+    'norek','bank','bonus','kontrakMulai','kontrakSelesai'
+  ].forEach(id=>{const el=$('#'+id);if(el)el.value='';});
+  $('#status').value='Aktif';
+  $('#statusPekerja').value='PKWT';
+  $('#tipeGaji').value='Bulanan';
+  $('#ignorePenalty').checked=false;
+  const t=new Date().toISOString().slice(0,10);
+  $('#tanggalMasuk').value=t;
+  regenNik();
+}
+
+/* Load form */
+function loadToForm(i){
+  const x=getAll()[i]; if(!x) return;
+  $('#fotoPrev').src=x.foto||'';
+  $('#nik').value=x.nik||'';
+  $('#noKtp').value=x.noKtp||'';
+  $('#npwp').value=x.npwp||'';
+  $('#nama').value=x.nama||'';
+  $('#jenisKelamin').value=x.jenisKelamin||'';
+  $('#tempatLahir').value=x.tempatLahir||'';
+  $('#tanggalLahir').value=x.tanggalLahir||'';
+  $('#usiaHint').textContent='Usia: '+(usiaFrom(x.tanggalLahir)||'—');
+  $('#telp').value=x.telp||'';
+  $('#alamat').value=x.alamat||'';
+  $('#jabatan').value=x.jabatan||'';
+  $('#cabang').value=x.cabang||'';
+  $('#statusPekerja').value=x.statusPekerja||'PKWT';
+  $('#tamatan').value=x.tamatan||'';
+  $('#asalSekolah').value=x.asalSekolah||'';
+  $('#tipeGaji').value=x.tipeGaji||'Bulanan';
+  $('#gajiBulanan').value=x.gajiBulanan||0;
+  $('#gajiHarian').value=x.gajiHarian||0;
+  $('#norek').value=x.norek||'';
+  $('#bank').value=x.bank||'';
+  $('#bonus').value=x.bonus||0;
+  $('#status').value=x.status||'Aktif';
+  $('#statusReason').value=x.statusReason||'';
+  $('#statusDate').value=x.statusDate||'';
+  $('#tanggalMasuk').value=x.tanggalMasuk||'';
+  $('#kontrakMulai').value=x.kontrakMulai||'';
+  $('#kontrakSelesai').value=x.kontrakSelesai||'';
+  $('#ignorePenalty').checked=!!x.ignore_time_penalty;
+}
+
+/* Foto */
+$('#fotoPrev').onclick=()=>$('#fotoInput').click();
+$('#fotoInput').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{$('#fotoPrev').src=r.result;};
+  r.readAsDataURL(f);
+};
+
+/* KTP autofill */
+$('#noKtp').onchange=()=>{
+  const p=parseKTP($('#noKtp').value);
+  if(p){
+    if(!$('#jenisKelamin').value) $('#jenisKelamin').value=p.jenisKelamin;
+    if(!$('#tanggalLahir').value) $('#tanggalLahir').value=p.tanggalLahir;
+    $('#usiaHint').textContent='Usia: '+(usiaFrom(p.tanggalLahir)||'—');
+  }
+};
+$('#tanggalLahir').onchange=()=>{
+  $('#usiaHint').textContent='Usia: '+(usiaFrom($('#tanggalLahir').value)||'—');
+};
+
+/* NIK regen */
+function regenNik(){
+  const tgl=$('#tanggalMasuk').value||new Date().toISOString().slice(0,10);
+  const cab=$('#cabang').value||(cfg().cabang[0]?.kode||'01');
+  const jab=$('#jabatan').value||(cfg().jabatan[0]?.nama||'Direktur Utama');
+  $('#nik').value=composeNIK(tgl,cab,jab);
+}
+['tanggalMasuk','cabang','jabatan'].forEach(id=>{
+  const el=$('#'+id); if(el) el.addEventListener('change',regenNik);
+});
+
+/* Simpan */
+$('#btnSimpan').onclick=()=>{
+  const mode=$('#btnSimpan').dataset.mode||'new';
+  const idx=parseInt($('#btnSimpan').dataset.idx,10);
+  const arr=getAll();
+
+  const x={
+    foto:$('#fotoPrev').src||'',
+    nik:$('#nik').value.trim(),
+    noKtp:$('#noKtp').value.trim(),
+    npwp:$('#npwp').value.trim(),
+    nama:$('#nama').value.trim(),
+    jenisKelamin:$('#jenisKelamin').value,
+    tempatLahir:$('#tempatLahir').value.trim(),
+    tanggalLahir:$('#tanggalLahir').value,
+    telp:$('#telp').value.trim(),
+    alamat:$('#alamat').value.trim(),
+    jabatan:$('#jabatan').value,
+    cabang:$('#cabang').value,
+    statusPekerja:$('#statusPekerja').value,
+    tamatan:$('#tamatan').value.trim(),
+    asalSekolah:$('#asalSekolah').value.trim(),
+    tipeGaji:$('#tipeGaji').value,
+    gajiBulanan:+$('#gajiBulanan').value||0,
+    gajiHarian:+$('#gajiHarian').value||0,
+    norek:$('#norek').value.trim(),
+    bank:$('#bank').value.trim(),
+    bonus:+$('#bonus').value||0,
+    status:$('#status').value,
+    statusReason:$('#statusReason').value,
+    statusDate:$('#statusDate').value,
+    tanggalMasuk:$('#tanggalMasuk').value,
+    kontrakMulai:$('#kontrakMulai').value,
+    kontrakSelesai:$('#kontrakSelesai').value,
+    ignore_time_penalty:$('#ignorePenalty').checked
+  };
+
+  if(!x.nik){ alert('NIK belum terbentuk.'); return; }
+  if(!x.nama){ alert('Nama tidak boleh kosong.'); return; }
+
+  if(mode==='edit' && !isNaN(idx)){
+    arr[idx]=x;
+  }else{
+    arr.push(x);
+  }
+  setAll(arr);
+  closeForm();
+  render();
+};
+
+/* Hapus dari form */
+$('#btnHapus').onclick=()=>{
+  const idx=parseInt($('#btnSimpan').dataset.idx,10);
+  const arr=getAll();
+  if(!isNaN(idx) && arr[idx]){
+    if(confirm('Hapus '+(arr[idx].nama||arr[idx].nik)+' ?')){
+      arr.splice(idx,1);
+      setAll(arr);
+      closeForm();
+      render();
+    }
+  }
+};
+
+/* Bulk status */
+$('#btnSetStatus').onclick=()=>{
+  const list=($('#bulkNIK').value||'').split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
+  const target=$('#bulkStatus').value;
+  if(!list.length) return;
+  const arr=getAll();
+  arr.forEach(k=>{if(list.includes(String(k.nik)))k.status=target;});
+  setAll(arr);
+  render();
+};
+/* Bulk hapus */
+$('#btnHapusMassal').onclick=()=>{
+  const list=($('#bulkNIK').value||'').split(/[\n,]/).map(s=>s.trim()).filter(Boolean);
+  if(!list.length) return;
+  if(!confirm('Hapus '+list.length+' data berdasarkan NIK?')) return;
+  let arr=getAll();
+  arr=arr.filter(k=>!list.includes(String(k.nik)));
+  setAll(arr);
+  render();
+};
+
+/* Backup / Restore */
+$('#btnBackupJson').onclick=()=>{
+  const blob=new Blob([JSON.stringify(getAll(),null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='karyawan-backup.json';
+  a.click();
+};
+$('#fileRestoreJson').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      const data=JSON.parse(r.result);
+      if(Array.isArray(data)){
+        setAll(data);
+        render();
+      }else alert('Format JSON tidak valid');
+    }catch(err){alert('Gagal baca JSON');}
+  };
+  r.readAsText(f);
+};
+
+/* CSV sederhana */
+$('#btnExportCSV').onclick=()=>{
+  const arr=getAll();
+  const cols=['nik','noKtp','npwp','bpjsKes','bpjsTk','nama','jenisKelamin','tanggalLahir','jabatan','cabang','statusPekerja','tamatan','asalSekolah','alamat','tipeGaji','gajiBulanan','gajiHarian','status','statusReason','tanggalMasuk','kontrakSelesai'];
+  const lines=[];
+  lines.push(cols.join(';'));
+  arr.forEach(x=>{
+    lines.push(cols.map(k=>`"${String(x[k]??'').replace(/"/g,'""')}"`).join(';'));
+  });
+  const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8;'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='karyawan.csv';
+  a.click();
+};
+
+/* Print */
+$('#btnPrint').onclick=()=>{window.print();};
+
+/* Sort/filter */
+$('#btnSortApply').onclick=render;
+$('#filterStatus').onchange=()=>{currentPage=1;render();};
+$('#filterJenis').onchange=()=>{currentPage=1;render();};
+$('#q').oninput=()=>{
+  clearTimeout(window.__qT);
+  window.__qT=setTimeout(()=>{currentPage=1;render();},140);
+};
+
+/* Init */
+fillJabatan();
+fillCabang();
+render();
+</script>
+</body>
+</html>

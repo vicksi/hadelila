@@ -1,0 +1,932 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Finance - Kontrol Stok & Pembelian</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --tx:#0f172a;
+    --ln:#e2e8f0;
+    --mut:#6b7280;
+    --acc:#2563eb;
+    --acc-soft:#dbeafe;
+    --accent2:#22c55e;
+    --danger:#fee2e2;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--tx);
+  }
+  .wrap{
+    max-width:1200px;
+    margin:14px auto 22px;
+    padding:0 10px 18px;
+  }
+
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    padding:8px 4px 4px;
+  }
+  .title-wrap h1{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .title-wrap h1 i{
+    font-size:17px;
+    color:#2563eb;
+  }
+  .subtitle{
+    font-size:10px;
+    color:var(--mut);
+  }
+  .top-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    align-items:flex-end;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:4px 9px;
+    font-size:9px;
+    border-radius:999px;
+    background:var(--acc-soft);
+    color:#1d4ed8;
+  }
+  .btn{
+    cursor:pointer;
+    border-radius:999px;
+    padding:7px 11px;
+    font-size:10px;
+    border:1px solid transparent;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+    background:#f9fafb;
+    color:#111827;
+  }
+  .btn i{font-size:10px;}
+  .btn.primary{background:var(--acc);color:#fff;}
+  .btn.soft{background:var(--acc-soft);color:#1d4ed8;border-color:#bfdbfe;}
+  .btn.ok{background:#dcfce7;color:#166534;border-color:#bbf7d0;}
+  .btn.danger{background:#fee2e2;color:#b91c1c;border-color:#fecaca;}
+  .small{font-size:9px;}
+  .muted{color:var(--mut);}
+
+  .note{
+    margin:4px 0 10px;
+    padding:6px 9px;
+    border-radius:var(--radius);
+    border:1px solid #bfdbfe;
+    background:#eff6ff;
+    font-size:9.5px;
+    color:#1d4ed8;
+    display:flex;
+    gap:6px;
+  }
+  .note i{margin-top:1px;}
+
+  .card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:8px 9px 9px;
+    margin-bottom:10px;
+    border:1px solid var(--ln);
+    box-shadow:0 4px 10px rgba(15,23,42,0.04);
+  }
+  .card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .card-head h2{
+    margin:0;
+    font-size:13px;
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .card-head h2 i{
+    font-size:12px;
+    color:var(--acc);
+  }
+  .tag{
+    font-size:8.5px;
+    padding:2px 7px;
+    border-radius:999px;
+    border:1px solid var(--ln);
+    color:var(--mut);
+    white-space:nowrap;
+  }
+  label{
+    display:block;
+    font-size:9.5px;
+    color:#4b5563;
+    margin:0 0 3px;
+  }
+  input,select{
+    font-family:inherit;
+    font-size:9.5px;
+    border-radius:9px;
+    border:1px solid var(--ln);
+    padding:5px 6px;
+    width:100%;
+    background:#ffffff;
+    color:var(--tx);
+  }
+  input::placeholder{color:#9ca3af;}
+  .row{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px;
+    align-items:center;
+  }
+  .inline{width:auto;}
+  .grid{display:grid;gap:6px;}
+  .g3{grid-template-columns:repeat(3,1fr);}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:900px){.g3,.g4{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.g3,.g4{grid-template-columns:1fr;}}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    background:#ffffff;
+    border-radius:14px;
+    overflow:hidden;
+  }
+  thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#eff6ff;
+    font-size:8.5px;
+    font-weight:600;
+    padding:5px;
+    color:#111827;
+  }
+  th,td{
+    border-top:1px solid var(--ln);
+    padding:3px 4px;
+    font-size:8px;
+    vertical-align:middle;
+    word-break:break-word;
+  }
+  td.num,th.num{text-align:right;}
+  td.center,th.center{text-align:center;}
+  td input,td select{
+    width:100%;
+    padding:3px 4px;
+    font-size:8px;
+    border-radius:7px;
+  }
+  tfoot td,tfoot th{
+    background:#f9fafb;
+    position:sticky;
+    bottom:0;
+    z-index:1;
+  }
+
+  .status-pill{
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    padding:1px 4px;
+    border-radius:999px;
+    font-size:7px;
+    border:1px solid transparent;
+  }
+  .s-menunggu{background:#fef3c7;color:#92400e;border-color:#fde68a;}
+  .s-belum{background:#fee2e2;color:#b91c1c;border-color:#fecaca;}
+  .s-lunas{background:#dcfce7;color:#166534;border-color:#bbf7d0;}
+  .s-cancel{background:#e5e7eb;color:#374151;border-color:#d1d5db;}
+
+  .attach-wrap{
+    display:flex;
+    flex-direction:column;
+    gap:2px;
+    align-items:flex-start;
+  }
+  .attach-row{
+    display:flex;
+    gap:3px;
+    flex-wrap:wrap;
+  }
+  .btn-attach{
+    display:inline-flex;
+    align-items:center;
+    gap:3px;
+    padding:1px 4px;
+    font-size:7px;
+    border-radius:6px;
+    border:1px solid #d1d5db;
+    background:#f9fafb;
+    cursor:pointer;
+  }
+  .btn-attach i{font-size:7px;}
+  .att-has{
+    color:#16a34a;
+  }
+  .att-miss{
+    color:#9ca3af;
+  }
+  .att-link{
+    font-size:7px;
+    color:#2563eb;
+    cursor:pointer;
+    text-decoration:underline;
+  }
+
+  @media(max-width:600px){
+    .btn{padding:7px 9px;font-size:9px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1><i class="fa-solid fa-calculator"></i>Finance - Kontrol Pembelian & Stok</h1>
+      <div class="subtitle">
+        Mengelola harga modal, PPN, invoice, status bayar & lampiran berdasarkan data stok Gudang + Master Produk.
+      </div>
+    </div>
+    <div class="top-buttons">
+      <div class="chip">
+        <i class="fa-solid fa-link"></i>
+        Terhubung dengan localStorage.stock
+      </div>
+      <button id="btnExportExcel" class="btn soft" type="button">
+        <i class="fa-solid fa-file-excel"></i> Export Detail (.xlsx)
+      </button>
+      <button id="btnRecalcAll" class="btn ok" type="button">
+        <i class="fa-solid fa-rotate"></i> Rehitung Semua Total
+      </button>
+    </div>
+  </div>
+
+  <div class="note">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+      Data sumber:
+      <b>localStorage.stock</b> (input Gudang & Finance) dan
+      <b>dm_rows_v4</b> (Master Produk dari produk.html).
+      Finance dapat melengkapi harga modal, PPN, invoice, status bayar,
+      serta menyimpan lampiran Nota/Invoice, Faktur Pajak, dan Bukti Pembayaran
+      secara lokal di browser ini.
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <section class="card">
+    <div class="card-head">
+      <h2><i class="fa-solid fa-filter"></i>Filter & Ringkas</h2>
+      <span class="tag">Untuk review & rekonsiliasi</span>
+    </div>
+    <div class="grid g4">
+      <div>
+        <label>Cari (Suplier / SKU / Model / SJ / Nota)</label>
+        <input id="f_search" placeholder="ketik bebas...">
+      </div>
+      <div>
+        <label>Gudang</label>
+        <select id="f_gudang"></select>
+      </div>
+      <div>
+        <label>Status</label>
+        <select id="f_status">
+          <option value="">Semua</option>
+          <option value="MENUNGGU INVOICE">MENUNGGU INVOICE</option>
+          <option value="BELUM BAYAR">BELUM BAYAR</option>
+          <option value="LUNAS">LUNAS</option>
+          <option value="CANCEL">CANCEL</option>
+        </select>
+      </div>
+      <div>
+        <label>Periode Tgl Masuk (min)</label>
+        <input id="f_tmin" type="date">
+      </div>
+      <div>
+        <label>Periode Tgl Masuk (max)</label>
+        <input id="f_tmax" type="date">
+      </div>
+      <div>
+        <label>Suplier</label>
+        <select id="f_supplier"></select>
+      </div>
+      <div>
+        <label>Hanya yang belum lunas</label>
+        <select id="f_unpaid">
+          <option value="">Tampilkan semua</option>
+          <option value="1">Belum Lunas saja</option>
+        </select>
+      </div>
+    </div>
+    <div class="row" style="margin-top:6px">
+      <span class="small muted">
+        Total baris tampil:
+        <b id="sum_rows">0</b> • Total Qty:
+        <b id="sum_qty">0</b> • Total Modal (incl PPN):
+        <b id="sum_total">0</b>
+      </span>
+      <button id="btnClearFilter" class="btn inline" type="button">
+        <i class="fa-solid fa-eraser"></i> Reset Filter
+      </button>
+    </div>
+  </section>
+
+  <!-- TABEL UTAMA -->
+  <section class="card">
+    <div class="card-head">
+      <h2><i class="fa-solid fa-table-list"></i>Data Pembelian & Stok (Editable Finance)</h2>
+      <span class="tag">Edit langsung di tabel • Lampiran per baris</span>
+    </div>
+    <div style="overflow:auto;max-height:60vh">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Suplier</th>
+            <th>Gudang</th>
+            <th>Tgl Masuk</th>
+            <th>No SJ</th>
+            <th>No Nota</th>
+            <th>SKU</th>
+            <th>Model</th>
+            <th>Ukuran</th>
+            <th>Warna</th>
+            <th>GSM</th>
+            <th class="num">Qty</th>
+            <th class="num">Harga Modal</th>
+            <th class="num">SubTotal</th>
+            <th class="num">PPN %</th>
+            <th class="num">PPN Rp</th>
+            <th class="num">Total+PPN</th>
+            <th>Tgl Faktur</th>
+            <th>Jatuh Tempo</th>
+            <th>FP No</th>
+            <th>Status</th>
+            <th>Lampiran</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <th colspan="10" class="num">TOTAL TAMPIL</th>
+            <th class="num" id="ft_qty">0</th>
+            <th></th>
+            <th class="num" id="ft_sub">0</th>
+            <th></th>
+            <th class="num" id="ft_ppn">0</th>
+            <th class="num" id="ft_grand">0</th>
+            <th colspan="4"></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ========= UTIL ========= */
+const gi=id=>document.getElementById(id);
+const qs=(s,el=document)=>el.querySelector(s);
+const qsa=(s,el=document)=>[...el.querySelectorAll(s)];
+const fmtNum=n=>(Number(n)||0).toLocaleString('id-ID');
+const toNum=v=>{
+  if(v===null||v===undefined) return 0;
+  const s=String(v).replace(/\./g,'').replace(/,/g,'').trim();
+  const n=parseFloat(s);
+  return isNaN(n)?0:n;
+};
+const today=()=>new Date().toISOString().slice(0,10);
+const sortAZ=arr=>[...new Set((arr||[]).filter(Boolean))]
+  .sort((a,b)=>String(a).localeCompare(String(b),'id'));
+
+/* ========= STORAGE KEYS ========= */
+const LS_STOCK='stock';
+const LS_MASTER_ROWS='dm_rows_v4';
+const LS_ATTACH_FIN='finance_attachments_v1'; // lampiran per index
+
+function getStockRaw(){
+  try{return JSON.parse(localStorage.getItem(LS_STOCK)||'[]');}
+  catch{return[];}
+}
+function setStockRaw(rows){
+  localStorage.setItem(LS_STOCK, JSON.stringify(rows||[]));
+}
+function getMasterRows(){
+  try{return JSON.parse(localStorage.getItem(LS_MASTER_ROWS)||'[]');}
+  catch{return[];}
+}
+function getAttachAll(){
+  try{return JSON.parse(localStorage.getItem(LS_ATTACH_FIN)||'{}');}
+  catch{return{};}
+}
+function setAttachAll(o){
+  localStorage.setItem(LS_ATTACH_FIN, JSON.stringify(o||{}));
+}
+
+/* Index master by SKU untuk auto-fill */
+function buildMasterIndex(){
+  const rows=getMasterRows();
+  const map={};
+  rows.forEach(r=>{
+    const sku=(r['SKU']||r['Sku']||r['sku']||'').toUpperCase();
+    if(!sku) return;
+    map[sku]={
+      sku,
+      kategori:(r['Kategori']||r['Category']||'').toUpperCase(),
+      model:((r['Model Alias']||r['Model']||'')+'').toUpperCase(),
+      ukuran:(r['Ukuran (cm)']||r['Ukuran']||'').trim(),
+      gsm:(r['GSM']||r['Gramasi']||'')
+    };
+  });
+  return map;
+}
+let MASTER_BY_SKU = buildMasterIndex();
+
+/* ========= VIEW MODEL ========= */
+/* Simpan index asli di _i untuk sinkron dengan stock[] */
+function loadVM(){
+  const raw=getStockRaw();
+  return raw.map((r,i)=>({
+    _i:i,
+    supplier:(r.supplier||'').toUpperCase(),
+    gudang:(r.gudang||'').toUpperCase(),
+    tgl_masuk:r.tgl_masuk||'',
+    no_sj:r.no_sj||'',
+    no_nota:r.no_nota||'',
+    sku:r.sku||'',
+    kategori:r.kategori||'',
+    model:r.model||'',
+    ukuran:r.ukuran||'',
+    warna:r.warna||'',
+    gramasi:r.gramasi||'',
+    jumlah:Number(r.jumlah||0),
+    harga:Number(r.harga||0),
+    ppn:Number(r.ppn||0),
+    total:Number(r.total||0),
+    fp_no:r.fp_no||'',
+    tgl_faktur:r.tgl_faktur||'',
+    tgl_jatuh:r.tgl_jatuh||'',
+    status:r.status||'MENUNGGU INVOICE'
+  }));
+}
+
+/* Hitung subtotal + PPN */
+function calcRow(r){
+  const qty=Number(r.jumlah||0);
+  const harga=Number(r.harga||0);
+  const subtotal=qty*harga;
+  const ppnField=Number(r.ppn||0);
+  let ppn_rp=0;
+  if(ppnField<=100 && ppnField>0){
+    ppn_rp = subtotal * (ppnField/100);
+  }else if(ppnField>100){
+    ppn_rp = ppnField;
+  }
+  const grand=subtotal+ppn_rp;
+  return {subtotal, ppn_rp, grand};
+}
+
+/* Simpan perubahan ke localStorage.stock by index */
+function updateStock(idx, patch){
+  const rows=getStockRaw();
+  if(idx<0 || idx>=rows.length) return;
+  const r=rows[idx]||{};
+  const merged={...r, ...patch};
+  if(!merged.status) merged.status='MENUNGGU INVOICE';
+  if(merged.jumlah===undefined) merged.jumlah = Number(r.jumlah||0);
+  const temp = {
+    jumlah:Number(merged.jumlah||0),
+    harga:Number(merged.harga||0),
+    ppn:Number(merged.ppn||0)
+  };
+  const h=calcRow(temp);
+  merged.total = h.grand;
+  rows[idx]=merged;
+  setStockRaw(rows);
+}
+
+/* ========= FILTERS ========= */
+let VM = [];
+function initFilters(){
+  const gudang=sortAZ(VM.map(r=>r.gudang));
+  const sup=sortAZ(VM.map(r=>r.supplier));
+  gi('f_gudang').innerHTML =
+    '<option value="">Semua</option>'+gudang.map(g=>'<option>'+g+'</option>').join('');
+  gi('f_supplier').innerHTML =
+    '<option value="">Semua</option>'+sup.map(s=>'<option>'+s+'</option>').join('');
+}
+['f_search','f_gudang','f_status','f_tmin','f_tmax','f_supplier','f_unpaid']
+  .forEach(id=>gi(id).addEventListener('input',renderTable));
+gi('btnClearFilter').onclick=()=>{
+  ['f_search','f_gudang','f_status','f_tmin','f_tmax','f_supplier','f_unpaid']
+    .forEach(id=>gi(id).value='');
+  renderTable();
+};
+
+/* ========= ATTACHMENTS ========= */
+/*
+  Struktur: LS_ATTACH_FIN = {
+    "index": {
+      nota: {name,type,size,data},
+      fp:   {name,type,size,data},
+      bayar:{name,type,size,data}
+    },
+    ...
+  }
+*/
+function attachKey(idx){ return String(idx); }
+
+function markAttachIcons(td, idx){
+  const all=getAttachAll();
+  const row=all[attachKey(idx)]||{};
+  ['nota','fp','bayar'].forEach(type=>{
+    const has = !!row[type];
+    const icon = td.querySelector(`.att-${type}-icon`);
+    if(icon){
+      icon.classList.toggle('att-has',has);
+      icon.classList.toggle('att-miss',!has);
+    }
+    const link = td.querySelector(`.att-${type}-link`);
+    if(link){
+      link.style.display = has ? 'inline-block' : 'none';
+    }
+  });
+}
+
+function openAttachment(idx,type){
+  const all=getAttachAll();
+  const row=all[attachKey(idx)];
+  if(!row || !row[type]){
+    alert('Lampiran belum ada.');
+    return;
+  }
+  const file=row[type];
+  // buka di tab baru via data URL
+  const win=window.open();
+  if(!win){
+    alert('Popup diblokir browser. Izinkan popup untuk melihat lampiran.');
+    return;
+  }
+  win.document.write(`
+    <title>${file.name}</title>
+    <embed src="${file.data}" type="${file.type}" style="width:100%;height:100%;border:0;"/>
+  `);
+}
+
+/* File input global (reuse) */
+const hiddenFileInput=document.createElement('input');
+hiddenFileInput.type='file';
+hiddenFileInput.style.display='none';
+document.body.appendChild(hiddenFileInput);
+
+let pendingAttachIdx=null;
+let pendingAttachType=null;
+
+hiddenFileInput.addEventListener('change',e=>{
+  const file=e.target.files[0];
+  if(!file || pendingAttachIdx===null || !pendingAttachType){
+    e.target.value='';
+    return;
+  }
+  const reader=new FileReader();
+  reader.onload=ev=>{
+    const all=getAttachAll();
+    const key=attachKey(pendingAttachIdx);
+    all[key]=all[key]||{};
+    all[key][pendingAttachType]={
+      name:file.name,
+      type:file.type||'application/octet-stream',
+      size:file.size||0,
+      data:ev.target.result
+    };
+    setAttachAll(all);
+    // update icon tampilan
+    const tr=qs(`tr[data-idx="${pendingAttachIdx}"]`);
+    if(tr){
+      const td=tr.querySelector('td[data-att-cell]');
+      if(td) markAttachIcons(td,pendingAttachIdx);
+    }
+    alert('Lampiran tersimpan lokal untuk baris ini.');
+    hiddenFileInput.value='';
+    pendingAttachIdx=null;
+    pendingAttachType=null;
+  };
+  reader.readAsDataURL(file);
+});
+
+/* ========= RENDER TABLE ========= */
+function renderTable(){
+  const tb=gi('tbl').querySelector('tbody');
+  tb.innerHTML='';
+  const q=(gi('f_search').value||'').trim().toUpperCase();
+  const fg=gi('f_gudang').value||'';
+  const fs=gi('f_status').value||'';
+  const fsup=gi('f_supplier').value||'';
+  const funpaid=gi('f_unpaid').value;
+  const tmin=gi('f_tmin').value;
+  const tmax=gi('f_tmax').value;
+
+  let rows=VM.slice();
+
+  rows=rows.filter(r=>{
+    if(fg && r.gudang!==fg) return false;
+    if(fsup && r.supplier!==fsup) return false;
+    if(fs && r.status!==fs) return false;
+    if(funpaid==='1' && r.status==='LUNAS') return false;
+    if(tmin){
+      const d=(r.tgl_masuk||'').slice(0,10);
+      if(d && d<tmin) return false;
+    }
+    if(tmax){
+      const d=(r.tgl_masuk||'').slice(0,10);
+      if(d && d>tmax) return false;
+    }
+    if(q){
+      const hay = [
+        r.supplier,r.gudang,r.no_sj,r.no_nota,
+        r.sku,r.model,r.ukuran,r.warna,r.fp_no,r.status
+      ].join(' ').toUpperCase();
+      if(!hay.includes(q)) return false;
+    }
+    return true;
+  });
+
+  rows.sort((a,b)=>String(b.tgl_masuk||'').localeCompare(String(a.tgl_masuk||'')));
+
+  let sumQty=0,sumSub=0,sumPpn=0,sumGrand=0;
+  const allAttach=getAttachAll();
+
+  rows.forEach(r=>{
+    const {subtotal,ppn_rp,grand}=calcRow(r);
+    sumQty+=Number(r.jumlah||0);
+    sumSub+=subtotal;
+    sumPpn+=ppn_rp;
+    sumGrand+=grand;
+
+    const tr=document.createElement('tr');
+    tr.dataset.idx=r._i;
+
+    const statusPillClass =
+      r.status==='LUNAS' ? 's-lunas' :
+      r.status==='BELUM BAYAR' ? 's-belum' :
+      r.status==='CANCEL' ? 's-cancel' : 's-menunggu';
+
+    const attRow = allAttach[attachKey(r._i)]||{};
+    const hasNota = !!attRow.nota;
+    const hasFP   = !!attRow.fp;
+    const hasBayar= !!attRow.bayar;
+
+    tr.innerHTML = `
+      <td>${r.supplier||''}</td>
+      <td>${r.gudang||''}</td>
+      <td>${(r.tgl_masuk||'').slice(0,10)}</td>
+      <td>${r.no_sj||''}</td>
+      <td><input data-f="no_nota" value="${r.no_nota||''}"></td>
+      <td><input data-f="sku" list="dlSku" value="${r.sku||''}"></td>
+      <td><input data-f="model" value="${r.model||''}"></td>
+      <td><input data-f="ukuran" value="${r.ukuran||''}"></td>
+      <td><input data-f="warna" value="${r.warna||''}"></td>
+      <td><input data-f="gramasi" value="${r.gramasi||''}"></td>
+      <td class="num"><input data-f="jumlah" value="${r.jumlah||0}"></td>
+      <td class="num"><input data-f="harga" value="${r.harga||0}"></td>
+      <td class="num">${fmtNum(subtotal)}</td>
+      <td class="num"><input data-f="ppn" value="${r.ppn||0}"></td>
+      <td class="num">${fmtNum(ppn_rp)}</td>
+      <td class="num">${fmtNum(grand)}</td>
+      <td><input data-f="tgl_faktur" type="date" value="${(r.tgl_faktur||'').slice(0,10)}"></td>
+      <td><input data-f="tgl_jatuh" type="date" value="${(r.tgl_jatuh||'').slice(0,10)}"></td>
+      <td><input data-f="fp_no" value="${r.fp_no||''}"></td>
+      <td>
+        <select data-f="status">
+          <option value="MENUNGGU INVOICE" ${r.status==='MENUNGGU INVOICE'?'selected':''}>MENUNGGU INVOICE</option>
+          <option value="BELUM BAYAR" ${r.status==='BELUM BAYAR'?'selected':''}>BELUM BAYAR</option>
+          <option value="LUNAS" ${r.status==='LUNAS'?'selected':''}>LUNAS</option>
+          <option value="CANCEL" ${r.status==='CANCEL'?'selected':''}>CANCEL</option>
+        </select>
+        <div class="status-pill ${statusPillClass}">${r.status||'MENUNGGU INVOICE'}</div>
+      </td>
+      <td data-att-cell>
+        <div class="attach-wrap">
+          <div class="attach-row">
+            <span class="btn-attach" data-att="nota">
+              <i class="fa-solid fa-file-invoice"></i> Nota
+              <i class="fa-solid fa-circle att-nota-icon ${hasNota?'att-has':'att-miss'}"></i>
+            </span>
+            <span class="btn-attach" data-att="fp">
+              <i class="fa-solid fa-receipt"></i> FP
+              <i class="fa-solid fa-circle att-fp-icon ${hasFP?'att-has':'att-miss'}"></i>
+            </span>
+            <span class="btn-attach" data-att="bayar">
+              <i class="fa-solid fa-money-check-dollar"></i> Bayar
+              <i class="fa-solid fa-circle att-bayar-icon ${hasBayar?'att-has':'att-miss'}"></i>
+            </span>
+          </div>
+          <div class="attach-row">
+            <span class="att-link att-nota-link" style="display:${hasNota?'inline-block':'none'}" data-open="nota">Lihat Nota</span>
+            <span class="att-link att-fp-link" style="display:${hasFP?'inline-block':'none'}" data-open="fp">Lihat FP</span>
+            <span class="att-link att-bayar-link" style="display:${hasBayar?'inline-block':'none'}" data-open="bayar">Lihat Bayar</span>
+          </div>
+        </div>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  gi('ft_qty').textContent=fmtNum(sumQty);
+  gi('ft_sub').textContent=fmtNum(sumSub);
+  gi('ft_ppn').textContent=fmtNum(sumPpn);
+  gi('ft_grand').textContent=fmtNum(sumGrand);
+
+  gi('sum_rows').textContent=rows.length;
+  gi('sum_qty').textContent=fmtNum(sumQty);
+  gi('sum_total').textContent=fmtNum(sumGrand);
+}
+
+/* ========= EVENT: EDITABLE ========= */
+gi('tbl').addEventListener('change',onEdit);
+gi('tbl').addEventListener('blur',onEdit,true);
+
+function onEdit(e){
+  const target=e.target;
+  const f=target.dataset.f;
+  if(!f) return;
+  const tr=target.closest('tr');
+  if(!tr) return;
+  const idx=parseInt(tr.dataset.idx,10);
+  if(isNaN(idx)) return;
+
+  const patch={};
+  let val=target.value;
+
+  if(f==='jumlah' || f==='harga' || f==='ppn'){
+    val=toNum(val);
+  }
+  if(f==='sku'){
+    val=val.toUpperCase().trim();
+    patch.sku=val;
+    const m=MASTER_BY_SKU[val];
+    if(m){
+      patch.model = m.model || patch.model;
+      patch.ukuran = m.ukuran || patch.ukuran;
+      patch.gramasi = m.gsm || patch.gramasi;
+      patch.kategori = m.kategori || patch.kategori;
+      const inputs=tr.querySelectorAll('input[data-f],select[data-f]');
+      inputs.forEach(inp=>{
+        const field=inp.dataset.f;
+        if(field==='model' && m.model) inp.value=m.model;
+        if(field==='ukuran' && m.ukuran) inp.value=m.ukuran;
+        if(field==='gramasi' && m.gsm) inp.value=m.gsm;
+      });
+    }
+  }else if(f==='status'){
+    patch.status=val;
+  }else{
+    patch[f]=val;
+  }
+
+  updateStock(idx,patch);
+  VM=loadVM();
+  renderTable();
+}
+
+/* ========= EVENT: LAMPIRAN ========= */
+gi('tbl').addEventListener('click',e=>{
+  const btn=e.target.closest('.btn-attach');
+  const link=e.target.closest('.att-link');
+  const tr=e.target.closest('tr');
+  if(!tr) return;
+  const idx=parseInt(tr.dataset.idx,10);
+  if(isNaN(idx)) return;
+
+  if(btn){
+    const type=btn.dataset.att;
+    pendingAttachIdx=idx;
+    pendingAttachType=type;
+    hiddenFileInput.accept = '.pdf,.jpg,.jpeg,.png,.heic,.webp';
+    hiddenFileInput.click();
+  }
+  if(link){
+    const type=link.dataset.open;
+    openAttachment(idx,type);
+  }
+});
+
+/* ========= EXPORT ========= */
+gi('btnExportExcel').onclick=()=>{
+  const tb=gi('tbl').querySelector('tbody');
+  const rows=[...tb.querySelectorAll('tr')];
+  const aoa=[[
+    'Suplier','Gudang','Tgl Masuk','No SJ','No Nota',
+    'SKU','Model','Ukuran','Warna','GSM',
+    'Qty','Harga Modal','SubTotal','PPN %','PPN Rp',
+    'Total+PPN','Tgl Faktur','Jatuh Tempo','FP No','Status'
+  ]];
+
+  rows.forEach(tr=>{
+    const idx=parseInt(tr.dataset.idx,10);
+    const r=VM.find(x=>x._i===idx);
+    if(!r) return;
+    const {subtotal,ppn_rp,grand}=calcRow(r);
+    aoa.push([
+      r.supplier||'',
+      r.gudang||'',
+      (r.tgl_masuk||'').slice(0,10),
+      r.no_sj||'',
+      r.no_nota||'',
+      r.sku||'',
+      r.model||'',
+      r.ukuran||'',
+      r.warna||'',
+      r.gramasi||'',
+      Number(r.jumlah||0),
+      Number(r.harga||0),
+      subtotal,
+      r.ppn||0,
+      ppn_rp,
+      grand,
+      (r.tgl_faktur||'').slice(0,10),
+      (r.tgl_jatuh||'').slice(0,10),
+      r.fp_no||'',
+      r.status||''
+    ]);
+  });
+
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Finance_Detail');
+  XLSX.writeFile(wb,'finance_pembelian_detail.xlsx');
+};
+
+/* ========= REHITUNG MASSAL ========= */
+gi('btnRecalcAll').onclick=()=>{
+  const raw=getStockRaw();
+  raw.forEach((r,i)=>{
+    const temp={
+      jumlah:Number(r.jumlah||0),
+      harga:Number(r.harga||0),
+      ppn:Number(r.ppn||0)
+    };
+    const h=calcRow(temp);
+    raw[i].total = h.grand;
+  });
+  setStockRaw(raw);
+  VM=loadVM();
+  renderTable();
+  alert('Total seluruh baris dihitung ulang dari Qty, Harga, dan PPN.');
+};
+
+/* ========= INIT ========= */
+(function init(){
+  MASTER_BY_SKU = buildMasterIndex();
+  VM = loadVM();
+  initFilters();
+
+  // datalist SKU dari master
+  let dl = document.createElement('datalist');
+  dl.id = 'dlSku';
+  const skuList = sortAZ(Object.keys(MASTER_BY_SKU));
+  dl.innerHTML = skuList.map(s=>`<option value="${s}"></option>`).join('');
+  document.body.appendChild(dl);
+
+  renderTable();
+})();
+
+/* Auto-refresh jika stock/master berubah di tab lain */
+window.addEventListener('storage',e=>{
+  if(e.key===LS_STOCK || e.key===LS_MASTER_ROWS || e.key===LS_ATTACH_FIN){
+    MASTER_BY_SKU = buildMasterIndex();
+    VM = loadVM();
+    initFilters();
+    renderTable();
+  }
+});
+</script>
+</body>
+</html>

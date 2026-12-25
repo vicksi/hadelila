@@ -1,0 +1,87 @@
+dari gambar tangkapan layar pricelist_sablon.html
+
+di table pricelist_sablon.html adalah harga untuk minimal jumlah pembelian dari 50 pcs sampai ke 100000 pcs ke atas
+
+saya ingin sablon_pesanan.html menggunakan pricelist itu sebagai dasar harga untuk perhitungan di form pesanan baru sebelum tambah bacth
+
+Jadi saat user belum mencapai minimal order mengisi jumlah (pcs) nya maka akan tetap menggunakan harga default Rp 1.000
+
+di mana jumlah (pcs) mencapainya maka akan otomatis berubah harga ke harga minimal order di table
+
+jadi
+
+Jumlah (pcs)
+1 sampai dengan 49 pakai harga 100000 + 150%, disitu kita lihat harga 100000 Rp. 400 + 150% = Rp. 1000
+
+50 sampai dengan 99 pakai harga 50
+
+100 dengan 999 pakai harga 100
+
+1000 dengan 9999 pakai harga 1000
+
+10000 sampai dengan 99999 pakai harga 10000
+
+di atas 100000 pakai harga 100000
+
+harga itu akan selalu berubah sesuai Jumlah (pcs) yang di masukannya
+
+jika mengerti tolong terapkan ke sablon_pesanan.html dan kirim full copy paste html nya kembali agar saya bisa salin ke notepad++
+
+
+kolom : Cari sku
+
+sku mencari "SKU, Ukuran dan Gramasi / Gsm dari stock_gudang.html & stock_etalase.html"
+
+jika muncul dropdown SKU
+
+pilih SKU
+Contoh tampil dan memilih
+HLS20-HITAM (Uk.20x26x10 cm 65 gsm)
+
+contoh sku yang di pilih
+
+maka akan auto mengisi
+
+kolom
+SKU barang : HLS20-HITAM
+Model : HLS
+Ukuran : 20x26x10 cm
+Warna tas : Hitam
+Gramasi : 65 gsm
+Jumlah Tas (pcs) : 150
+Jumlah (sisi) : 1
+Pilih Warna Tinta : Hitam, Putih, Merah ( 3 Warna tinta)
+Harga (pcs) : Rp. 700 (Sesuai logika di form jasa sablon tentang menentukan harganya)
+Subtotal : Rp. 210.000
+
+Preview :
+Jasa sablon tas spunbond 65 gsm Model HLS uk. 20x26x10 cm Mode cetak sablon 1 sisi 3 Warna Tinta (Hitam, Putih, Merah) Sebanyak 150 pcs
+
+Tambah Batch
+Gambar | SKU | Jumlah sisi | Jumlah warna | Warna Tinta | Jumlah Tas | Harga (pcs) | Subtotal |
+Gambarnya yang di upload | S1W3-HLS20HITAM | 1 | 3 | 150 | Rp. 2100 | Rp. 315.000
+
+paham?
+
+kolom input lain tetap sama, ini hanya ilustrasi bagaimana kamu memahami logika dan rumusnya
+
+yang lainnya tetap sama logikanya id key dan lain lain
+
+Jumlah tas = Jumlah (pcs) = Qty
+
+Harga (pcs) : Rp.800 ( hanya contoh)
+
+jumlah sisi di isi 1
+
+jumlah sisi maksimal 4 sisi
+
+jumlah warna yang di pilih 3 warna (setiap warna yang di pilih seperti tombol yang sudah ke pilih)
+
+Harga (pcs) atau Harga jasa sablon per pcs untuk S1W3 adalah Jumlah sisi x Jumlah warna x Harga (pcs)
+
+Subtotal = Jumlah Tas atau Jumlah (pcs) x harga jasa sablon S1W3 tadi = jumlah sisi x jumlah warna x harga (pcs yang menurut tier harga atau ketik manual) x Jumlah tas pcs
+
+
+
+
+

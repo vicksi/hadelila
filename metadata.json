@@ -1,0 +1,6 @@
+{
+  "name": "HADE INDONESIA — Spunbond Bag Center & ERP",
+  "description": "Pusat tas spunbond (non-woven) PT. Kita Hade Indonesia: Toko Online, Kiosk Pemesanan 4 Langkah, Kalkulator Sablon, Kasir POS, Stok Gudang & Etalase, Perbandingan Pricelist Pabrik JS vs WC, serta Manajemen HR & Pengaturan.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

@@ -1,0 +1,767 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Manajemen Member</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#f8fafc; --fg:#0b1220;
+    --panel:#ffffff; --panel-fg:#0b1220;
+    --line:#e2e8f0;
+    --table-head-bg:#e5e7eb; --table-head-fg:#0b1220;
+    --table-row-alt:#f8fafc;
+    --btn:#3b82f6; --btn-fg:#fff;
+    --btn-2:#22c55e; --btn-2-fg:#fff;
+    --btn-3:#f59e0b; --btn-3-fg:#0b1220;
+    --btn-4:#ef4444; --btn-4-fg:#fff;
+    --ui-font: system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,Inter,Arial,sans-serif;
+    --ui-size:14px;
+  }
+  *{box-sizing:border-box}
+  html,body{height:100%}
+  body{margin:0; padding:16px; background:var(--bg); color:var(--fg); font:var(--ui-size)/1.6 var(--ui-font)}
+  .top{display:flex;gap:16px;align-items:flex-start;margin-bottom:16px}
+  form{flex:0 0 80%; display:grid;gap:12px;grid-template-columns:1fr 1fr 1fr;
+       background:var(--panel);color:var(--panel-fg); border:1px solid var(--line);border-radius:12px;padding:16px}
+  label{font-weight:700}
+  input,textarea,select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;font:inherit;background:#fff;color:inherit}
+  .tools{flex:0 0 20%;display:flex;flex-direction:column;gap:8px}
+  .btn{padding:10px 12px;border:none;border-radius:10px;font-weight:800;cursor:pointer}
+  .btn.primary{background:var(--btn);color:var(--btn-fg)}
+  .btn.success{background:var(--btn-2);color:var(--btn-2-fg)}
+  .btn.warn{background:var(--btn-3);color:var(--btn-3-fg)}
+  .btn.danger{background:var(--btn-4);color:var(--btn-4-fg)}
+  .row{display:flex;gap:8px;align-items:center}
+  .grow{flex:1}
+
+  .print-header{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:12px 16px; margin-bottom:8px}
+  .ph-grid{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:10px}
+  .ph-left{justify-self:start;display:flex;gap:10px;align-items:center}
+  .ph-logo{width:52px;height:52px;border-radius:10px;object-fit:cover;background:#fff;border:1px solid var(--line)}
+  .ph-brand .name{font-weight:800;font-size:16px}
+  .ph-brand .addr{font-size:12px;opacity:.9}
+  .ph-center{justify-self:center;text-align:center;font-weight:900;font-size:22px;letter-spacing:.5px}
+  .ph-right{justify-self:end;text-align:right;font-size:12px}
+  .ph-right .line{margin:2px 0}
+
+  .filter-bar{background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:10px 12px; margin:8px 0; display:flex; flex-wrap:wrap; gap:8px; align-items:center}
+  .filter-bar .spacer{flex:1}
+
+  table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+  th,td{border:1px solid var(--line);padding:10px 12px;text-align:left;font-size:14px}
+  thead th{background:var(--table-head-bg);color:var(--table-head-fg)}
+  tbody tr:nth-child(even) td{background:var(--table-row-alt)}
+  .num{text-align:right}
+  #print-area{margin-top:8px}
+
+  @media print{
+    body *{visibility:hidden}
+    .print-header, .print-header *, #print-area, #print-area *{visibility:visible}
+    .print-header{position:absolute;left:0;top:0;width:100%}
+    #print-area{position:absolute;left:0;top:120px;width:100%}
+    #tabelMember th:first-child, #tabelMember td:first-child{ display:none !important }
+    input[type="checkbox"]{ display:none !important }
+    .filter-bar{ display:none !important }
+  }
+  @media (max-width:980px){
+    .top{flex-direction:column}
+    form{grid-template-columns:1fr}
+    .tools{flex-direction:row;flex-wrap:wrap}
+    .ph-grid{grid-template-columns:1fr}
+    .ph-center{font-size:18px}
+    .ph-right{text-align:left;justify-self:start}
+  }
+</style>
+</head>
+<body>
+  <div class="top">
+    <!-- FORM (80%) -->
+    <form id="memberForm" onsubmit="return false">
+      <div>
+        <label>ID Member</label>
+        <input id="idMember" type="text" placeholder="M2025001" readonly />
+      </div>
+      <div>
+        <label>Nama</label>
+        <input id="nama" type="text" placeholder="Nama Lengkap" required />
+      </div>
+      <div>
+        <label>No. Tlp/WA</label>
+        <input id="wa" type="text" placeholder="08xxxxxxxxxx" />
+      </div>
+
+      <div style="grid-column:span 3">
+        <label>Alamat</label>
+        <textarea id="alamat" rows="3" placeholder="Alamat lengkap"></textarea>
+      </div>
+
+      <div>
+        <label>Total Belanja (Rp)</label>
+        <input id="totalBelanja" type="text" placeholder="Rp. 1.500.000" oninput="formatRpInput(this); autoLevel()" />
+      </div>
+      <div>
+        <label>Level Member</label>
+        <input id="levelMember" type="text" placeholder="Otomatis" readonly />
+      </div>
+      <div>
+        <label>Tanggal</label>
+        <input id="tanggal" type="date" />
+      </div>
+
+      <!-- STATUS PKP -->
+      <div>
+        <label>Status Pajak</label>
+        <select id="m_pkp" onchange="togglePKPForm()">
+          <option value="false">Non-PKP</option>
+          <option value="true">PKP</option>
+        </select>
+      </div>
+
+      <!-- PKP FIELDS -->
+      <div id="pkpFields" style="grid-column:span 2; display:none">
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+          <div>
+            <label>NPWP / NIK (OP PKP)</label>
+            <input id="m_npwp" type="text" placeholder="99.999.999.9-999.99 atau 16 digit NIK" />
+          </div>
+          <div>
+            <label>Nama PKP (untuk Faktur)</label>
+            <input id="m_namapkp" type="text" placeholder="Nama pada Faktur Pajak" />
+          </div>
+        </div>
+        <div style="margin-top:8px;">
+          <label>Alamat PKP (untuk Faktur)</label>
+          <textarea id="m_alamatpkp" rows="2" placeholder="Alamat pada Faktur Pajak"></textarea>
+        </div>
+      </div>
+
+      <!-- NON-PKP: NIK opsional -->
+      <div id="nonPkpFields" style="grid-column:span 2; display:none">
+        <div>
+          <label>NIK / KTP (opsional, bila ingin faktur)</label>
+          <input id="m_nik" type="text" placeholder="16 digit NIK" />
+          <small style="opacity:.8">Non-PKP bisa minta faktur pajak dengan identitas NIK.</small>
+        </div>
+      </div>
+
+      <div style="grid-column:span 3;display:flex;gap:8px;justify-content:flex-end">
+        <button type="button" class="btn success" onclick="simpanMember()">Simpan</button>
+        <button type="button" class="btn" onclick="resetForm()">Reset</button>
+      </div>
+    </form>
+
+    <!-- TOOLS (20%) -->
+    <div class="tools">
+      <div class="row">
+        <input id="searchID" class="grow" type="text" placeholder="Cari ID (mis. M2025001)" onkeydown="if(event.key==='Enter'){cariID()}" />
+        <button class="btn" onclick="cariID()">Cari/Edit</button>
+      </div>
+      <div class="row">
+        <select id="sortBy" class="grow" onchange="applySortUI()">
+          <option value="id">ID</option>
+          <option value="nama">Nama</option>
+          <option value="npwp">NPWP</option>
+          <option value="wa">WA</option>
+          <option value="alamat">Alamat</option>
+          <option value="totalBelanja">Total Belanja</option>
+          <option value="levelMember">Level</option>
+          <option value="tanggal">Tanggal</option>
+        </select>
+        <select id="sortDir" onchange="applySortUI()">
+          <option value="asc">Asc</option>
+          <option value="desc">Desc</option>
+        </select>
+      </div>
+
+      <button class="btn primary" onclick="exportExcel()">Export Excel</button>
+      <button class="btn primary" onclick="exportExcelBorder()">Export Excel (Border Tebal)</button>
+      <label class="btn">
+        Import Excel
+        <input id="importXLSX" type="file" accept=".xlsx,.xls" style="display:none" onchange="importExcel(event)" />
+      </label>
+
+      <button class="btn danger" onclick="hapusTerpilih()">Hapus Terpilih</button>
+      <button class="btn warn" onclick="printTable()">Print (Tabel)</button>
+    </div>
+  </div>
+
+  <!-- HEADER CETAK -->
+  <div class="print-header">
+    <div class="ph-grid">
+      <div class="ph-left">
+        <img id="phLogo" class="ph-logo" alt="Logo">
+        <div class="ph-brand">
+          <div id="phNamaToko" class="name">NAMA TOKO</div>
+          <div id="phAlamat" class="addr">Alamat toko</div>
+          <div id="phTelp" class="addr">Telp/WA</div>
+        </div>
+      </div>
+      <div class="ph-center">DAFTAR PELANGGAN</div>
+      <div class="ph-right">
+        <div class="line" id="phTanggal">—</div>
+        <div class="line"><strong>Sort by:</strong> <span id="phSort">ID (asc)</span></div>
+        <div class="line"><strong>Oleh:</strong> <span id="phOleh">—</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-bar">
+    <div>
+      <label style="display:block;font-weight:700;margin-bottom:4px">Level</label>
+      <select id="filterLevel" onchange="applyFilterThenRender()">
+        <option value="">Semua</option>
+      </select>
+    </div>
+    <div>
+      <label style="display:block;font-weight:700;margin-bottom:4px">Dari Tanggal</label>
+      <input type="date" id="filterFrom" onchange="applyFilterThenRender()">
+    </div>
+    <div>
+      <label style="display:block;font-weight:700;margin-bottom:4px">Sampai Tanggal</label>
+      <input type="date" id="filterTo" onchange="applyFilterThenRender()">
+    </div>
+    <div class="spacer"></div>
+    <button class="btn" onclick="resetFilter()">Reset Filter</button>
+  </div>
+
+  <!-- PRINT AREA -->
+  <div id="print-area">
+    <div id="table-container">
+      <table id="tabelMember">
+        <thead>
+          <tr>
+            <th><input type="checkbox" id="selectAll" onclick="toggleSelectAll(this)"/></th>
+            <th>ID</th>
+            <th>Nama</th>
+            <th>NPWP</th>
+            <th>WA</th>
+            <th>Alamat</th>
+            <th class="num">Total Belanja</th>
+            <th>Level</th>
+            <th>Tanggal</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+<script>
+/* ======= Tema & Pengaturan ======= */
+function hexToRgb(hex){ if(!hex) return {r:0,g:0,b:0}; hex=hex.replace('#',''); if(hex.length===3){hex=hex.split('').map(c=>c+c).join('');} const n=parseInt(hex,16); return {r:(n>>16)&255,g:(n>>8)&255,b:n&255}; }
+function luminance({r,g,b}){ const L=[r/255,g/255,b/255].map(v=> v<=0.03928? v/12.92 : Math.pow((v+0.055)/1.055,2.4)); return 0.2126*L[0]+0.7152*L[1]+0.0722*L[2]; }
+function bestTextOn(bg){ try{ return luminance(hexToRgb(bg))<0.5 ? '#ffffff' : '#0b1220'; }catch(_){ return '#0b1220'; } }
+function setVar(k,v){ document.documentElement.style.setProperty(k,v); }
+(function applyUnifiedTheme(){
+  let P={}; try{ P = JSON.parse(localStorage.getItem('pengaturan')||'{}') }catch{}
+  let T={}; try{ T = JSON.parse(localStorage.getItem('pengaturan_tema')||'{}') }catch{}
+  const bg = T.bg || '#f8fafc'; const panel = T.panel || '#ffffff'; const line = T.line || '#e2e8f0';
+  const theadBg = T.theadBg || '#e5e7eb'; const rowAlt = T.rowAlt || '#f8fafc';
+  const btnBg = T.btnBg || '#3b82f6'; const brand = T.brand || '#2563eb'; const accent = T.accent || '#16a34a';
+  setVar('--bg', bg); setVar('--fg', bestTextOn(bg)); setVar('--panel', panel); setVar('--panel-fg', bestTextOn(panel));
+  setVar('--line', line); setVar('--table-head-bg', theadBg); setVar('--table-head-fg', bestTextOn(theadBg));
+  setVar('--table-row-alt', rowAlt); setVar('--btn', btnBg); setVar('--btn-fg', bestTextOn(btnBg));
+  setVar('--btn-2', accent); setVar('--btn-2-fg', bestTextOn(accent)); setVar('--btn-3', brand); setVar('--btn-3-fg', bestTextOn(brand));
+  setVar('--btn-4', '#ef4444'); setVar('--btn-4-fg', '#fff');
+  setVar('--ui-font', P.ui_font_family || getComputedStyle(document.documentElement).getPropertyValue('--ui-font').trim());
+  setVar('--ui-size', ((P.ui_font_size!=null)? P.ui_font_size : 14) + 'px');
+  const mode = (P.ui_theme || 'auto'); document.body.classList.remove('theme-dark','theme-light','theme-hade');
+  if(mode==='hade'){ document.body.classList.add('theme-hade','theme-dark'); }
+  else if(mode==='dark'){ document.body.classList.add('theme-dark'); }
+  else if(mode==='light'){ document.body.classList.add('theme-light'); }
+})();
+
+/* ======= Member Rules dari Pengaturan ======= */
+function getMemberRules(){
+  try{
+    const P = JSON.parse(localStorage.getItem('pengaturan')||'{}');
+    if (Array.isArray(P.member_rules) && P.member_rules.length){
+      return P.member_rules.slice().sort((a,b)=>(a.min||0)-(b.min||0));
+    }
+  }catch{}
+  return [
+    {level:'Bronze',  disc:2,  min:  2500000},
+    {level:'Silver',  disc:5,  min: 10000000},
+    {level:'Gold',    disc:8,  min: 50000000},
+    {level:'Diamond', disc:10, min:100000000},
+  ];
+}
+function hitungLevel(total){
+  const t = Number(total)||0;
+  let lvl = (getMemberRules()[0]?.level) || 'Bronze';
+  for(const r of getMemberRules()){ if(t >= (r.min||0)) lvl = r.level; }
+  return lvl;
+}
+
+/* ======= Utils ======= */
+const $ = id => document.getElementById(id);
+const toNum = s => Number(String(s||'').replace(/[^\d]/g,''))||0;
+const fmtRp = n => 'Rp.' + (Number(n)||0).toLocaleString('id-ID');
+let memberList = JSON.parse(localStorage.getItem('memberList') || '[]');
+let editIndex = null;
+
+/* ======= Sort/Filter ======= */
+const SORT_KEY = 'member_sort';
+function loadSort(){ try{ return JSON.parse(localStorage.getItem(SORT_KEY)||'{}'); }catch{ return {}; } }
+function saveSort(s){ localStorage.setItem(SORT_KEY, JSON.stringify(s)); }
+function getSortUI(){ return { by: $('sortBy').value, dir: $('sortDir').value }; }
+function setSortUI(by, dir){ if(by) $('sortBy').value = by; if(dir) $('sortDir').value = dir; }
+function compareLevel(a,b){
+  const order = ['bronze','silver','gold','diamond'];
+  const ai = order.indexOf(String(a||'').toLowerCase());
+  const bi = order.indexOf(String(b||'').toLowerCase());
+  if(ai!==-1 || bi!==-1) return (ai===-1? 999:ai) - (bi===-1? 999:bi);
+  return String(a||'').localeCompare(String(b||''), 'id', {sensitivity:'base'});
+}
+function sortMembers(arr, by, dir){
+  const mul = dir==='desc' ? -1 : 1;
+  const copy = arr.slice();
+  copy.sort((A,B)=>{
+    const a = A[by], b = B[by];
+    if(by==='totalBelanja') return mul * ( (Number(a)||0) - (Number(b)||0) );
+    if(by==='tanggal') return mul * ( new Date(a||'1970-01-01') - new Date(b||'1970-01-01') );
+    if(by==='levelMember') return mul * compareLevel(a,b);
+    if(by==='id'){
+      const pa = (String(a||'').match(/^M(\d{4})(\d{3,})$/i) || [,'0','0']).slice(1).map(Number);
+      const pb = (String(b||'').match(/^M(\d{4})(\d{3,})$/i) || [,'0','0']).slice(1).map(Number);
+      return mul * ( (pa[0]-pb[0]) || (pa[1]-pb[1]) );
+    }
+    return mul * String(a||'').localeCompare(String(b||''), 'id', {sensitivity:'base'});
+  });
+  return copy;
+}
+function applySortUI(){ const s = getSortUI(); saveSort(s); applySortFilterThenRender(); }
+
+/* FILTER */
+const FILTER_KEY = 'member_filter';
+function loadFilter(){ try{ return JSON.parse(localStorage.getItem(FILTER_KEY)||'{}'); }catch{ return {}; } }
+function saveFilter(f){ localStorage.setItem(FILTER_KEY, JSON.stringify(f)); }
+function getFilterUI(){ return { level: $('filterLevel').value || '', from: $('filterFrom').value || '', to: $('filterTo').value || '' }; }
+function setFilterUI(f){ if(f.level!==undefined) $('filterLevel').value = f.level; if(f.from!==undefined) $('filterFrom').value = f.from; if(f.to!==undefined) $('filterTo').value = f.to; }
+function applyFilter(arr, f){
+  return arr.filter(m=>{
+    if(f.level && String(m.levelMember||'').toLowerCase() !== String(f.level).toLowerCase()) return false;
+    if(f.from && (new Date(m.tanggal||'1970-01-01') < new Date(f.from))) return false;
+    if(f.to && (new Date(m.tanggal||'9999-12-31') > new Date(f.to))) return false;
+    return true;
+  });
+}
+function resetFilter(){ setFilterUI({level:'',from:'',to:''}); saveFilter({level:'',from:'',to:''}); applySortFilterThenRender(); }
+function applyFilterThenRender(){ const f = getFilterUI(); saveFilter(f); applySortFilterThenRender(); }
+function applySortFilterThenRender(){
+  const s = loadSort(); const by = s.by || 'id'; const dir = s.dir || 'asc';
+  const f = loadFilter();
+  const sorted = sortMembers(memberList, by, dir);
+  const filtered = applyFilter(sorted, f);
+  document.getElementById('phSort').textContent = `${by} (${dir})`;
+  tampilkanTabel(filtered);
+}
+
+/* ======= ID generator MYYYYNNN ======= */
+function currentYear(){ return new Date().getFullYear(); }
+function seqKeyForYear(y){ return 'member_seq_' + y; }
+function parseID(id){ const m = String(id||'').match(/^M(\d{4})(\d{3,})$/i); return m ? {year:+m[1], num:+m[2]} : null; }
+function nextID(){ const y=currentYear(); const key=seqKeyForYear(y); let n=Number(localStorage.getItem(key)||0)+1; localStorage.setItem(key,n); return 'M'+y+String(n).padStart(3,'0'); }
+function nextPreviewID(){ const y=currentYear(); const key=seqKeyForYear(y); let n=Number(localStorage.getItem(key)||0)+1; return 'M'+y+String(n).padStart(3,'0'); }
+
+/* ======= Rupiah formatting ======= */
+function formatRpInput(inp){ const n = toNum(inp.value); inp.value = n ? ('Rp.' + n.toLocaleString('id-ID')) : ''; }
+function autoLevel(){ const t = toNum($('totalBelanja').value); $('levelMember').value = hitungLevel(t); }
+
+/* ===== NPWP & NIK helpers ===== */
+function onlyDigits(s){ return String(s||'').replace(/[^\d]/g, ''); }
+function formatNPWP15(rawDigits){
+  const v = onlyDigits(rawDigits).slice(0,15);
+  const a = v.slice(0,2), b = v.slice(2,5), c = v.slice(5,8), d = v.slice(8,9), e = v.slice(9,12), f = v.slice(12,14);
+  let out = '';
+  if(a) out += a;
+  if(b) out += '.'+b;
+  if(c) out += '.'+c;
+  if(d) out += '.'+d;
+  if(e) out += '-'+e;
+  if(f) out += '.'+f;
+  return out;
+}
+function allSame(s){ return /^(\d)\1+$/.test(s); }
+function isValidNPWP15(s){
+  const d = onlyDigits(s);
+  return d.length===15 && !allSame(d);
+}
+function isValidNIK16(s, {loose=true}={}){
+  const d = onlyDigits(s);
+  if(d.length!==16 || allSame(d)) return false;
+  if(loose) return true;
+  const dd = parseInt(d.slice(6,8),10);
+  const mm = parseInt(d.slice(8,10),10);
+  const ddReal = dd>40 ? dd-40 : dd;
+  if(!(ddReal>=1 && ddReal<=31)) return false;
+  if(!(mm>=1 && mm<=12)) return false;
+  return true;
+}
+function attachNPWPFormatter(inputEl){
+  inputEl.addEventListener('input', (e)=>{
+    const raw = onlyDigits(e.target.value);
+    if(raw.length<=15){
+      e.target.value = formatNPWP15(raw);
+    }else{
+      e.target.value = raw.slice(0,16); // treat 16-digit NIK-as-NPWP
+    }
+  });
+  inputEl.addEventListener('blur', (e)=>{
+    const raw = onlyDigits(e.target.value);
+    if(raw.length===15) e.target.value = formatNPWP15(raw);
+    else if(raw.length===16) e.target.value = raw;
+  });
+}
+function validateNPWPField(value){
+  const raw = onlyDigits(value);
+  if(raw.length===15) return isValidNPWP15(raw);
+  if(raw.length===16) return isValidNIK16(raw, {loose:true});
+  return false;
+}
+
+/* ======= Toggle PKP fields ======= */
+function togglePKPForm(){
+  const isPKP = $('m_pkp').value === 'true';
+  $('pkpFields').style.display    = isPKP ? 'block' : 'none';
+  if($('nonPkpFields')) $('nonPkpFields').style.display = isPKP ? 'none'  : 'block';
+}
+
+/* ======= CRUD ======= */
+let _oldSaveRef = null;
+function resetForm(){
+  editIndex = null;
+  ['idMember','nama','wa','alamat','totalBelanja','levelMember','tanggal','m_npwp','m_namapkp','m_alamatpkp','m_nik'].forEach(id=> $(id) && ($(id).value=''));
+  $('idMember').readOnly = true;
+  $('idMember').value = nextPreviewID();
+  $('m_pkp').value = 'false';
+  togglePKPForm();
+}
+function simpanMember(){
+  const nama = $('nama').value.trim();
+  if(!nama){ alert('Nama wajib diisi.'); return; }
+  let idVal = $('idMember').value.trim();
+  if(!idVal){ idVal = nextID(); }
+
+  const isPKP = $('m_pkp').value === 'true';
+  const npwpRaw = $('m_npwp')?.value || '';
+  const nikRaw  = $('m_nik')?.value  || '';
+
+  if(isPKP){
+    if(!validateNPWPField(npwpRaw)){
+      alert('NPWP wajib & harus valid. Format 15 digit (99.999.999.9-999.99) atau 16 digit (NIK sebagai NPWP).');
+      $('m_npwp').focus(); return;
+    }
+  }else{
+    if(npwpRaw && !validateNPWPField(npwpRaw)){
+      alert('NPWP yang diisi tidak valid. Kosongkan atau isi dengan format benar.');
+      $('m_npwp').focus(); return;
+    }
+    if(nikRaw && !isValidNIK16(nikRaw, {loose:true})){
+      alert('NIK yang diisi tidak valid (16 digit numerik).');
+      $('m_nik').focus(); return;
+    }
+  }
+
+  const data = {
+    id: idVal,
+    nama,
+    npwp: (isPKP ? npwpRaw.trim() : (npwpRaw?.trim() || '')),
+    nik:  (!isPKP ? nikRaw.trim() : ''), // simpan NIK hanya untuk Non-PKP
+    faktur_nama: isPKP ? $('m_namapkp').value.trim() : '',
+    faktur_alamat: isPKP ? $('m_alamatpkp').value.trim() : '',
+    pkp: isPKP,
+    wa: $('wa').value.trim(),
+    alamat: $('alamat').value.trim(),
+    totalBelanja: toNum($('totalBelanja').value),
+    levelMember: $('levelMember').value || hitungLevel(toNum($('totalBelanja').value)),
+    tanggal: $('tanggal').value || new Date().toISOString().split('T')[0]
+  };
+
+  if(editIndex!==null){
+    memberList[editIndex] = data;
+  }else{
+    if(memberList.some(m=>m.id===data.id)){ data.id = nextID(); }
+    const y = currentYear(), key = seqKeyForYear(y);
+    let seq = Number(localStorage.getItem(key)||0);
+    const cap = parseID(data.id);
+    if(cap && cap.year===y && cap.num>seq){ localStorage.setItem(key, cap.num); }
+    memberList.push(data);
+  }
+  localStorage.setItem('memberList', JSON.stringify(memberList));
+  applySortFilterThenRender();
+  resetForm();
+}
+
+/* Cari & Edit by ID */
+function cariID(){
+  const q = $('searchID').value.trim();
+  if(!q){ alert('Masukkan ID (mis. M2025001).'); return; }
+  const idx = memberList.findIndex(m=> (m.id||'').toLowerCase() === q.toLowerCase());
+  if(idx<0){ alert('ID tidak ditemukan.'); return; }
+  const m = memberList[idx];
+  editIndex = idx;
+  $('idMember').readOnly = true;
+  $('idMember').value = m.id||'';
+  $('nama').value = m.nama||'';
+  $('wa').value = m.wa||'';
+  $('alamat').value = m.alamat||'';
+  $('totalBelanja').value = m.totalBelanja ? ('Rp.'+ (m.totalBelanja).toLocaleString('id-ID')) : '';
+  $('levelMember').value = m.levelMember||hitungLevel(m.totalBelanja||0);
+  $('tanggal').value = m.tanggal||'';
+  $('m_pkp').value = m.pkp ? 'true' : 'false';
+  $('m_npwp').value = m.npwp || '';
+  $('m_namapkp').value = m.faktur_nama || '';
+  $('m_alamatpkp').value = m.faktur_alamat || '';
+  $('m_nik').value = m.nik || '';
+  togglePKPForm();
+}
+
+/* Hapus Massal */
+function toggleSelectAll(chk){ document.querySelectorAll('.row-select').forEach(b=> b.checked = chk.checked); }
+function hapusTerpilih(){
+  const ids = [...document.querySelectorAll('.row-select:checked')].map(b=> b.dataset.id);
+  if(!ids.length){ alert('Tidak ada baris terpilih.'); return; }
+  if(!confirm(`Hapus ${ids.length} data terpilih?`)) return;
+  memberList = memberList.filter(m=> !ids.includes(m.id));
+  localStorage.setItem('memberList', JSON.stringify(memberList));
+  applySortFilterThenRender();
+  const sa = document.getElementById('selectAll'); if(sa) sa.checked=false;
+}
+
+/* Tabel & Cetak */
+function rowCheckbox(id){ return `<input type="checkbox" class="row-select" data-id="${id}">`; }
+function tampilkanTabel(arr){
+  const data = Array.isArray(arr)? arr : memberList;
+  const tb = document.querySelector('#tabelMember tbody');
+  tb.innerHTML = data.map(m=>`
+    <tr>
+      <td>${rowCheckbox(m.id)}</td>
+      <td>${m.id}</td>
+      <td>${m.nama}</td>
+      <td>${m.npwp||'-'}</td>
+      <td>${m.wa||''}</td>
+      <td>${m.alamat||''}</td>
+      <td class="num">${fmtRp(m.totalBelanja||0)}</td>
+      <td>${m.levelMember||''}</td>
+      <td>${m.tanggal||''}</td>
+    </tr>
+  `).join('');
+}
+function printTable(){ window.print(); }
+
+/* Import / Export (SheetJS) */
+function exportExcel(){
+  let P={}; try{ P = JSON.parse(localStorage.getItem('pengaturan')||'{}') }catch{}
+  const namaToko = P.toko_nama || '', alamat = P.toko_alamat || '', telp = P.toko_telp || '';
+  const admin = (P.admin && P.admin.nama) ? P.admin.nama : '';
+  const tanggalStr = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  const s = loadSort(), f = loadFilter();
+  const by = s.by || 'id', dir = s.dir || 'asc';
+  const sorted = sortMembers(memberList, by, dir);
+  const filtered = applyFilter(sorted, f);
+
+  const headerCols = ['ID','Nama','NPWP','WA','Alamat','Total Belanja','Level','Tanggal'];
+  const rows = filtered.map(m=>[
+    m.id, m.nama, m.npwp||'', m.wa||'', m.alamat||'',
+    Number(m.totalBelanja||0), m.levelMember||'', m.tanggal||''
+  ]);
+
+  const aoa = [
+    [ `${namaToko}`, '', 'DAFTAR PELANGGAN', '', '', 'Tanggal:', tanggalStr ],
+    [ `${alamat}`,   '', '',                 '', '', 'Sort by:', `${by} (${dir})` ],
+    [ `Telp/WA: ${telp}`, '', '',            '', '', 'Oleh:', admin ],
+    headerCols,
+    ...rows
+  ];
+  const ws = XLSX.utils.aoa_to_sheet(aoa);
+  ws['!merges'] = [
+    {s:{r:0,c:0}, e:{r:0,c:1}},
+    {s:{r:1,c:0}, e:{r:1,c:1}},
+    {s:{r:2,c:0}, e:{r:2,c:1}},
+    {s:{r:0,c:2}, e:{r:1,c:4}},
+    {s:{r:0,c:5}, e:{r:0,c:6}},
+    {s:{r:1,c:5}, e:{r:1,c:6}},
+    {s:{r:2,c:5}, e:{r:2,c:6}},
+  ];
+  ws['!cols'] = [{wch:12},{wch:22},{wch:22},{wch:16},{wch:36},{wch:16},{wch:12},{wch:14}];
+
+  for(let r=4; r<aoa.length; r++){
+    const ref = XLSX.utils.encode_cell({r,c:5}); // kolom F (Total Belanja)
+    const cell = ws[ref];
+    if(cell && typeof cell.v === 'number'){ cell.t='n'; cell.z='"Rp." #,##0'; }
+  }
+
+  const wb = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb, ws, 'Member');
+  XLSX.writeFile(wb, 'member.xlsx');
+}
+function esc(s){ return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+function exportExcelBorder(){
+  let P={}; try{ P = JSON.parse(localStorage.getItem('pengaturan')||'{}') }catch{}
+  const namaToko = P.toko_nama || '', alamat = P.toko_alamat || '', telp = P.toko_telp || '';
+  const admin = (P.admin && P.admin.nama) ? P.admin.nama : '';
+  const tanggalStr = new Date().toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+
+  const s = loadSort(), f = loadFilter();
+  const by = s.by || 'id', dir = s.dir || 'asc';
+  const sorted = sortMembers(memberList, by, dir);
+  const filtered = applyFilter(sorted, f);
+
+  const thead = `
+    <tr>
+      <th style="border:2px solid #000;">ID</th>
+      <th style="border:2px solid #000;">Nama</th>
+      <th style="border:2px solid #000;">NPWP</th>
+      <th style="border:2px solid #000;">WA</th>
+      <th style="border:2px solid #000;">Alamat</th>
+      <th style="border:2px solid #000;">Total Belanja</th>
+      <th style="border:2px solid #000;">Level</th>
+      <th style="border:2px solid #000;">Tanggal</th>
+    </tr>`;
+  const tbody = filtered.map(m=>`
+    <tr>
+      <td style="border:1px solid #000;">${esc(m.id)}</td>
+      <td style="border:1px solid #000;">${esc(m.nama)}</td>
+      <td style="border:1px solid #000;">${esc(m.npwp||'')}</td>
+      <td style="border:1px solid #000;">${esc(m.wa||'')}</td>
+      <td style="border:1px solid #000;">${esc(m.alamat||'')}</td>
+      <td style="border:1px solid #000;">${esc(fmtRp(m.totalBelanja||0))}</td>
+      <td style="border:1px solid #000;">${esc(m.levelMember||'')}</td>
+      <td style="border:1px solid #000;">${esc(m.tanggal||'')}</td>
+    </tr>
+  `).join('');
+
+  const hdr = `
+    <table style="border-collapse:collapse;margin-bottom:6px;">
+      <tr>
+        <td colspan="2" style="border:0;font-weight:bold;">${esc(namaToko)}</td>
+        <td colspan="4" style="border:0;text-align:center;font-weight:bold;font-size:16px;">DAFTAR PELANGGAN</td>
+        <td colspan="2" style="border:0;text-align:right;"><b>Tanggal:</b> ${esc(tanggalStr)}</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="border:0;">${esc(alamat)}</td>
+        <td colspan="4" style="border:0;"></td>
+        <td colspan="2" style="border:0;text-align:right;"><b>Sort by:</b> ${esc(by)} (${esc(dir)})</td>
+      </tr>
+      <tr>
+        <td colspan="2" style="border:0;">Telp/WA: ${esc(telp)}</td>
+        <td colspan="4" style="border:0;"></td>
+        <td colspan="2" style="border:0;text-align:right;"><b>Oleh:</b> ${esc(admin)}</td>
+      </tr>
+    </table>`;
+
+  const html =
+`<!DOCTYPE html>
+<html><head><meta charset="UTF-8">
+<style>table{border-collapse:collapse}td,th{font-family:Arial,sans-serif;font-size:12pt}</style>
+</head><body>
+${hdr}
+<table>
+  <thead>${thead}</thead>
+  <tbody>${tbody}</tbody>
+</table>
+</body></html>`;
+  const blob = new Blob([html], {type: 'application/vnd.ms-excel'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = 'member_border.xls';
+  document.body.appendChild(a); a.click();
+  setTimeout(()=>{ URL.revokeObjectURL(a.href); a.remove(); }, 0);
+}
+function importExcel(ev){
+  const file = ev?.target?.files?.[0]; if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e=>{
+    const data = new Uint8Array(e.target.result);
+    const wb = XLSX.read(data, {type:'array'});
+    const sheet = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(sheet, {defval:''});
+
+    const y = currentYear(), key = seqKeyForYear(y);
+    let seq = Number(localStorage.getItem(key)||0);
+
+    memberList = rows.map((r,idx)=>{
+      let id = (r.id || r.ID || '').toString().trim();
+      let wa = r.wa || r.WA || r['No WA'] || r['No. WA'] || r['No.Tlp'] || r['No. Tlp'] || r['No. Telp'] || r['No. Telepon'] || '';
+      if(!id){ seq += 1; id = 'M' + y + String(seq).padStart(3,'0'); }
+      else {
+        const cap = parseID(id);
+        if(cap && cap.year === y && cap.num > seq){ seq = cap.num; }
+      }
+      const isPKP = String(r.pkp||r.PKP||'').toLowerCase() === 'true';
+      return {
+        id,
+        nama: r.nama || r.Nama || '',
+        npwp: (r.npwp || r.NPWP || '').toString().trim(),
+        nik:  (r.nik  || r.NIK  || '').toString().trim(),
+        faktur_nama: r.faktur_nama || r['Nama PKP'] || '',
+        faktur_alamat: r.faktur_alamat || r['Alamat PKP'] || '',
+        pkp: isPKP,
+        wa: String(wa||'').trim(),
+        alamat: r.alamat || r.Alamat || '',
+        totalBelanja: toNum(r.totalBelanja ?? r['Total Belanja'] ?? r.total ?? r.Total),
+        levelMember: r.levelMember || r['Level'] || '',
+        tanggal: r.tanggal || r.Tanggal || new Date().toISOString().split('T')[0],
+      };
+    });
+
+    localStorage.setItem(key, seq);
+    localStorage.setItem('memberList', JSON.stringify(memberList));
+    ev.target.value='';
+    applySortFilterThenRender();
+    resetForm();
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* Header Cetak branding/admin dari pengaturan */
+function hydratePrintHeader(){
+  let P={}; try{ P = JSON.parse(localStorage.getItem('pengaturan')||'{}') }catch{}
+  const nama = P.toko_nama || '—';
+  const alamat = P.toko_alamat || '—';
+  const telp = P.toko_telp || '—';
+  const logo = P.logo_base64 || '';
+  const adminNama = (P.admin && P.admin.nama) ? P.admin.nama : '—';
+
+  const $img = document.getElementById('phLogo');
+  if(logo){ $img.src = logo; } else { $img.removeAttribute('src'); $img.style.background='#fff'; }
+
+  document.getElementById('phNamaToko').textContent = nama;
+  document.getElementById('phAlamat').textContent = alamat;
+  document.getElementById('phTelp').textContent = telp;
+  document.getElementById('phOleh').textContent = adminNama;
+
+  const now = new Date();
+  const tanggalStr = now.toLocaleDateString('id-ID', { weekday:'long', day:'numeric', month:'long', year:'numeric' });
+  document.getElementById('phTanggal').textContent = tanggalStr;
+}
+
+/* Hydrate filter level options */
+function hydrateFilterLevels(){
+  const levels = Array.from(new Set(getMemberRules().map(r=> r.level))).sort((a,b)=>compareLevel(a,b));
+  const sel = $('filterLevel');
+  for(let i=sel.options.length-1;i>=1;i--) sel.remove(i);
+  levels.forEach(l=>{
+    const opt = document.createElement('option');
+    opt.value = l; opt.textContent = l;
+    sel.appendChild(opt);
+  });
+}
+
+/* Init & wire NPWP formatter */
+(function init(){
+  hydratePrintHeader();
+  hydrateFilterLevels();
+  const s = loadSort(); setSortUI(s.by||'id', s.dir||'asc');
+  const f = loadFilter(); setFilterUI(f);
+  applySortFilterThenRender();
+  resetForm();
+  const npwpEl = $('m_npwp'); if(npwpEl) attachNPWPFormatter(npwpEl);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pricelist Normal (Offline)</title>
+
+<!-- Libs -->
+<script src="https://cdn.jsdelivr.net/npm/qrious@4.0.2/dist/qrious.min.js"></script>
+
+<style>
+:root{--bg:#f6f8fb;--text:#0b2540;--muted:#6b8199;--line:#dfe7f1;--pri:#0d6efd}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,Segoe UI,Roboto,Arial}
+.wrap{max-width:1240px;margin:22px auto;padding:0 14px}
+.sheet{background:#fff;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+
+/* ===== HEADER ===== */
+.header{display:grid;grid-template-columns:58% 42%;border-bottom:3px solid var(--line);align-items:center;padding:12px 16px 6px 16px;gap:6px 18px}
+.brandRow{display:grid;grid-template-columns:auto 1fr;gap:12px;align-items:center}
+.brandLogo{width:78px;height:78px;border:1px dashed var(--line);border-radius:8px;object-fit:contain;background:#fff;cursor:pointer}
+.brandTxt .name{font-weight:900;font-size:28px;letter-spacing:.5px}
+.brandTxt .tagline{font-style:italic;font-weight:600;color:#2b7a0b;margin-top:2px}
+.brandTxt .addr{font-size:12px;white-space:pre-line;color:#2b2b2b}
+.brandTxt .tel{font-size:12px;color:#2b2b2b;margin-top:2px}
+.brandTxt [contenteditable="true"]{outline:2px dashed transparent;border-radius:6px;padding:2px 4px}
+.brandTxt [contenteditable="true"]:focus{outline:2px dashed #9ec5ff;background:#f4f9ff}
+
+.titleBox{text-align:right}
+.titleBox .plist{font-size:26px;font-weight:900;color:#18345a}
+.titleBox .subtitle{font-size:16px;margin-top:2px;color:#2b7a0b}
+.titleBox .update{font-size:12px;color:#6b8199;margin-top:6px}
+
+/* ===== toolbar ===== */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:10px 12px;border:1px dashed var(--line);border-left:0;border-right:0;background:#f9fbfe}
+input,select,button{padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff}
+.btn{cursor:pointer}.btnP{background:var(--pri);color:#fff;border-color:var(--pri)}
+.tag{font-size:12px;padding:3px 8px;border:1px solid var(--line);border-radius:999px;background:#eef5ff}
+
+/* ===== tabel ===== */
+.tableWrap{padding:12px}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid var(--line)}
+th,td{border-top:1px solid var(--line);padding:7px 8px;font-size:13px}
+thead th{background:#eaf0fb;text-align:center}
+td.num,th.num{text-align:right} td.left,th.left{text-align:left}
+td.editable{cursor:pointer;position:relative}
+td.editable input{width:100%;text-align:right;padding:6px 8px;border:1px solid #cfe0ff;border-radius:8px}
+td.over{background:#fff8e1}
+
+/* ===== FOOTER ===== */
+.footer{display:grid;grid-template-columns:30% 70%;gap:10px;padding:12px 16px 16px;border-top:3px solid var(--line)}
+.qrCol{display:flex;flex-direction:column;align-items:center}
+.qrBox{display:flex;flex-direction:column;align-items:center;gap:6px}
+.qrTitle[contenteditable]{outline:2px dashed transparent;border-radius:6px;padding:2px 4px}
+.qrTitle[contenteditable]:focus{outline:2px dashed #9ec5ff;background:#f4f9ff}
+.qrCanvas{width:130px;height:130px;border:1px dashed var(--line);border-radius:12px;object-fit:contain;background:#fff;cursor:pointer}
+.qrNote{font-size:12px;margin-top:6px;text-align:center}
+.qrCtrl{display:flex;flex-direction:column;gap:6px;margin-top:8px;width:100%}
+.qrCtrl input[type="text"]{width:100%}
+
+.rightCol{display:grid;grid-template-rows:auto auto;gap:12px}
+
+/* Palet warna (dibiarkan, tidak mempengaruhi logic) */
+.paletteCard{border:1px solid #333;border-radius:8px;overflow:hidden}
+.paletteHead{background:#f5f6f9;border-bottom:1px solid #333;text-align:center;font-weight:800;padding:6px 8px}
+.sw{display:grid;grid-template-columns:repeat(10,1fr);border-top:1px solid #333}
+.sw>div{display:flex;flex-direction:column;align-items:center;justify-content:center;height:32px;border-right:1px solid #333}
+.sw>div:last-child{border-right:none}
+.sw span{font-size:10px;font-weight:800;color:#000;text-shadow:0 1px 0 rgba(255,255,255,.6)}
+.c-merah{background:#ff0f0f}.c-marun{background:#6f0c0c}.c-pink{background:#ff8eb6}
+.c-magenta{background:#ff2aa6}.c-ungu{background:#7d3cff}
+.c-hitam{background:#0b0b0b;color:#fff}
+.c-abu{background:#7a7d80}.c-putih{background:#ececec}
+.c-krem{background:#fff4c6}.c-coklat{background:#7d3f00}
+.c-hijtua{background:#147517}.c-hijmud{background:#22ff22}
+.c-tosca{background:#1abc9c}.c-kuning{background:#ffe800}
+.c-orange{background:#ff7f00}.c-birtua{background:#0032ff}
+.c-birmud{background:#9dd7ff}.c-birpoc{background:#2b77ea}
+.c-navy{background:#0b2239;color:#fff}
+.c-mix{background:linear-gradient(90deg,#ff0f0f 0%,#ffe800 20%,#22ff22 40%,#0032ff 60%,#ff2aa6 80%,#0b0b0b 100%);color:#000}
+
+/* baris bawah */
+.bottomRow{display:grid;grid-template-columns:1fr 40%;gap:16px}
+.noteBox{font-size:13px}
+.noteBox b{display:block;margin-bottom:6px}
+.noteEdit{border:1px dashed var(--line);border-radius:8px;padding:8px;background:#fcfdff;min-height:88px}
+.noteEdit:focus{outline:2px dashed #9ec5ff;background:#f4f9ff}
+
+.signBox{text-align:center}
+.signRole{font-weight:700;margin-bottom:8px;cursor:pointer}
+.signImg{height:64px;object-fit:contain}
+.signLine{margin-top:10px;border-top:1px solid var(--line);padding-top:6px}
+.clickable{cursor:pointer}
+
+/* ===== CETAK ===== */
+@media print{
+  *{-webkit-print-color-adjust:exact; print-color-adjust:exact}
+  body{background:#fff}
+  .wrap{max-width:none;margin:0;padding:0}
+  .sheet{border:none}
+  .bar,.qrCtrl,.modal{display:none !important}
+  input,select,button{display:none !important}
+  .paletteCard .sw{display:none !important}
+  #palImg{display:block !important;width:100%;border-top:1px solid #333}
+}
+@media screen{ #palImg{display:none} }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="sheet" id="sheet">
+
+    <!-- ===== HEADER ===== -->
+    <div class="header">
+      <div class="brandRow">
+        <img id="logoImg" class="brandLogo" alt="Logo" title="Klik untuk ganti logo">
+        <input type="file" id="logoFile" accept="image/*" style="display:none">
+        <div class="brandTxt">
+          <div class="name" id="bname" contenteditable="true" spellcheck="false" title="Klik untuk ubah nama toko">NAMA TOKO</div>
+          <div class="tagline" id="btag" contenteditable="true" spellcheck="false" title="Klik untuk ubah tagline">Tagline toko</div>
+          <div class="addr" id="baddr" contenteditable="true" spellcheck="false" title="Klik untuk ubah alamat">Alamat toko</div>
+          <div class="tel"  id="btelp" contenteditable="true" spellcheck="false" title="Klik untuk ubah telepon">Telp: —</div>
+        </div>
+      </div>
+      <div class="titleBox">
+        <div class="plist">Price List</div>
+        <div class="subtitle" id="psub">OFS</div>
+        <div class="update">Update: <span id="updatedAt"></span></div>
+      </div>
+    </div>
+
+    <!-- ===== toolbar ===== -->
+    <div class="bar">
+      <input id="q" placeholder="Cari Kategori / Model / Ukuran / SKU..." style="min-width:260px">
+      <label>Supplier
+        <select id="fSup" multiple size="1" style="min-width:220px"></select>
+      </label>
+      <label>Periode
+        <select id="fPeriode">
+          <option value="bulan_ini">Bulan ini</option>
+          <option value="1b">1 bulan</option>
+          <option value="3b" selected>3 bulan</option>
+          <option value="6b">6 bulan</option>
+          <option value="12b">12 bulan</option>
+          <option value="all">Semua</option>
+          <option value="custom">Tanggal–Tanggal…</option>
+        </select>
+      </label>
+      <input type="date" id="fFrom" style="display:none">
+      <input type="date" id="fTo"   style="display:none">
+
+      <span class="tag" id="hppBadge">HPP: —</span>
+      <span class="tag">Override: <span id="tagOV">0</span> sel</span>
+
+      <span style="margin-left:auto"></span>
+      <button class="btn" id="btnActivate">Aktifkan ke Kasir</button>
+      <button class="btn" id="btnSaveSnap">Simpan ke Riwayat</button>
+      <button class="btn" id="btnHistory">Lihat Riwayat</button>
+      <button class="btn btnP" onclick="window.print()">🖨️ Print</button>
+    </div>
+
+    <!-- ===== tabel ===== -->
+    <div class="tableWrap">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th>Kategori</th><th class="left">Model</th><th>Ukuran</th><th>Gramasi</th><th>SKU</th>
+            <th class="num">Ecer</th><th class="num">Lusin / Kodi</th><th class="num">&gt;120 pcs</th><th class="num">&gt;600 pcs</th><th class="num">&gt;1200 pcs</th><th class="left">Keterangan</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+
+    <!-- ===== FOOTER (dipertahankan) ===== -->
+    <div class="footer">
+      <div class="qrCol">
+        <div class="qrBox">
+          <div id="qrTitle" class="qrTitle" contenteditable="true" spellcheck="false" title="Klik untuk ubah judul">Scan di sini</div>
+          <canvas id="qrCanvas" class="qrCanvas" title="Klik untuk upload gambar QR"></canvas>
+          <input id="qrUpload" type="file" accept="image/*" style="display:none">
+        </div>
+        <div class="qrCtrl">
+          <input type="text" id="qrText" placeholder="Tulis link/teks untuk QR">
+          <button class="btn" id="btnQR">Generate QR</button>
+        </div>
+        <div class="qrNote">QR dapat diupload manual (klik gambar) atau di-generate dari teks/link.</div>
+      </div>
+      <div class="rightCol">
+        <div class="paletteCard">
+          <div class="paletteHead">Pilihan warna</div>
+          <div class="sw">
+            <div class="c-merah"><span>MERAH</span></div>
+            <div class="c-marun"><span>MARUN</span></div>
+            <div class="c-pink"><span>PINK</span></div>
+            <div class="c-magenta"><span>MAGENTA</span></div>
+            <div class="c-ungu"><span>UNGU</span></div>
+            <div class="c-hitam"><span>HITAM</span></div>
+            <div class="c-abu"><span>ABU-ABU</span></div>
+            <div class="c-putih"><span>PUTIH</span></div>
+            <div class="c-krem"><span>KREM</span></div>
+            <div class="c-coklat"><span>COKELAT</span></div>
+          </div>
+          <div class="sw">
+            <div class="c-hijtua"><span>HIJAU TUA</span></div>
+            <div class="c-hijmud"><span>HIJAU MUDA</span></div>
+            <div class="c-tosca"><span>TOSCA</span></div>
+            <div class="c-kuning"><span>KUNING</span></div>
+            <div class="c-orange"><span>ORANGE</span></div>
+            <div class="c-birtua"><span>BIRU TUA</span></div>
+            <div class="c-birmud"><span>BIRU MUDA</span></div>
+            <div class="c-birpoc"><span>BIRU POCARI</span></div>
+            <div class="c-navy"><span>BIRU NAVY</span></div>
+            <div class="c-mix"><span>MIX</span></div>
+          </div>
+          <img id="palImg" alt="Palet warna">
+        </div>
+
+        <div class="bottomRow">
+          <div class="noteBox">
+            <b>Catatan:</b>
+            <div id="noteEdit" class="noteEdit" contenteditable="true" spellcheck="false" title="Klik untuk mengubah catatan">
+• Harga dapat berubah sewaktu waktu tanpa pemberitahuan terlebih dahulu
+• Kami menjual tanpa minimal order
+• Menerima jasa kustom logo, ukuran atau gramasi
+• Pre order 2–7 hari tergantung kondisi
+• Hubungi marketing kami untuk info lebih lanjut
+            </div>
+          </div>
+          <div class="signBox">
+            <div class="signRole clickable" id="roleLabel">Marketing,</div>
+            <img id="signImg" class="signImg clickable" alt="TTD (klik untuk isi)">
+            <div class="signLine clickable" id="signLine">( <span id="personName" class="clickable">_____________________</span> )</div>
+            <div style="margin-top:8px">
+              <input type="file" id="signUpload" accept="image/*">
+              <button class="btn" id="btnClearSign" type="button">Hapus TTD</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- /footer -->
+  </div>
+</div>
+
+<script>
+/* ===== util ===== */
+const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
+const L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch{return d}}
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const today=()=>new Date().toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'});
+const fmtIDR=n=> 'Rp. ' + (Number(n)||0).toLocaleString('id-ID');
+const ceilTo=(v,step)=>Math.ceil((Number(v)||0)/Number(step||100))*Number(step||100);
+const titleCase = (s)=> String(s||'').toLowerCase().replace(/\b([a-zà-ž])([a-zà-ž]*)/gi,(m,a,b)=>a.toUpperCase()+b);
+
+/* ===== pengaturan sinkron + header inline ===== */
+const OV_KEY='pl_normal__header_override_v3';
+function cfgAll(){
+  const c=L('pengaturan', {});
+  // pembulatan: global vs preset channel
+  const policy=c.round_policy||'global';
+  const effectiveRound=(policy==='channel')?Number(c.round_offline ?? c.pembulatan ?? 100):Number(c.pembulatan ?? 100);
+  // supplier whitelist
+  const supMode = c.hpp_supplier_mode || 'all';
+  const supWL = Array.isArray(c.hpp_supplier_whitelist)? c.hpp_supplier_whitelist : [];
+  return {
+    toko_nama: c.toko_nama||'NAMA TOKO',
+    toko_tagline: c.toko_tagline||'',
+    toko_alamat: c.toko_alamat||'—',
+    toko_telp: c.toko_telp||c.telp||'—',
+    logo: c.logo_base64 || c._logo_base64 || '',
+    round: effectiveRound,
+    // markup offline
+    pln_m1: Number(c.pln_m1 ?? 100),
+    pln_m2: Number(c.pln_m2 ?? 70),
+    pln_m3: Number(c.pln_m3 ?? 60),
+    pln_m4: Number(c.pln_m4 ?? 50),
+    pln_m5: Number(c.pln_m5 ?? 45),
+    // HPP method & supplier scope
+    hpp_method: (c.hpp_method||'average').toLowerCase(), // average|avg_max|avg_min|fifo|last|last_max
+    hpp_sup_mode: supMode,
+    hpp_sup_whitelist: supWL
+  };
+}
+function headerData(){
+  const c=cfgAll(), ov=L(OV_KEY,{});
+  return { name: ov.name??c.toko_nama, tag: ov.tag??c.toko_tagline, addr: ov.addr??c.toko_alamat, telp: ov.telp??c.toko_telp, logo: ov.logo||c.logo };
+}
+function applyHeader(){
+  const h=headerData();
+  $('#bname').textContent=h.name; $('#btag').textContent=h.tag; $('#baddr').textContent=h.addr; $('#btelp').textContent='Telp: '+(h.telp||'—');
+  if(h.logo) $('#logoImg').src=h.logo; else $('#logoImg').removeAttribute('src');
+  $('#updatedAt').textContent=today();
+}
+function bindInlineHeader(){
+  const save=()=>{ S(OV_KEY,{ name:$('#bname').textContent.trim(), tag:$('#btag').textContent.trim(), addr:$('#baddr').textContent.trim(), telp:($('#btelp').textContent||'').replace(/^Telp:\s*/i,'').trim(), logo:L(OV_KEY,{}).logo||'' }); };
+  ['bname','btag','baddr','btelp'].forEach(id=>{
+    $('#'+id).addEventListener('blur', save);
+    $('#'+id).addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); }});
+  });
+  $('#logoImg').onclick=()=>$('#logoFile').click();
+  $('#logoFile').addEventListener('change', e=>{
+    const f=e.target.files?.[0]; if(!f) return;
+    const r=new FileReader(); r.onload=ev=>{ const ov=L(OV_KEY,{}); ov.logo=ev.target.result; S(OV_KEY,ov); applyHeader(); };
+    r.readAsDataURL(f);
+  });
+}
+
+/* ===== badges & toolbar ===== */
+const OV_PRICE_KEY='pl_normal_price_overrides';
+function syncBadges(){ $('#tagOV').textContent = Object.values(L(OV_PRICE_KEY,{})).reduce((a,o)=>a+Object.keys(o).length,0); }
+$('#fPeriode').addEventListener('change', e=>{
+  const v=e.target.value; const show=(v==='custom'); $('#fFrom').style.display=show?'inline-block':'none'; $('#fTo').style.display=show?'inline-block':'none';
+  renderRows();
+});
+$('#fFrom').addEventListener('change', renderRows);
+$('#fTo').addEventListener('change', renderRows);
+$('#q').addEventListener('input', renderRows);
+
+/* ===== sumber data: dari GUDANG ===== */
+function readStock(){ return L('stock', []); }  // stok_gudang.html ✔
+
+/* ===== supplier filter dari STOCK (juga sinkron dgn whitelist di pengaturan) ===== */
+function listSuppliersFromStock(stock){
+  const s=new Set();
+  (stock||[]).forEach(r=>{
+    const sup = r.supplier || r.suplier || r['Suplier'] || r['Nama Suplier'] || r['nama supplier'];
+    if(sup) s.add(String(sup));
+  });
+  return Array.from(s).sort();
+}
+function fillSuppliers(){
+  const sel=$('#fSup'); const stock=readStock(); const arr=listSuppliersFromStock(stock);
+  sel.innerHTML='';
+  const optAll=document.createElement('option'); optAll.value='__ALL__'; optAll.textContent='(Semua supplier)'; sel.appendChild(optAll);
+  arr.forEach(n=>{ const o=document.createElement('option'); o.value=n; o.textContent=n; sel.appendChild(o); });
+  sel.addEventListener('change', renderRows);
+}
+function chosenSuppliers(){
+  const sel=$('#fSup'); const vals=[...sel.selectedOptions].map(o=>o.value);
+  return (vals.length===0 || vals.includes('__ALL__')) ? null : new Set(vals);
+}
+
+/* ===== QR (tetap) ===== */
+function drawQR(text){ new QRious({element:$('#qrCanvas'), value:text||'https://maps.google.com', size:130}); }
+function bindQR(){
+  const keyT='pl_qr_text', keyI='pl_qr_img', keyTitle='pl_qr_title';
+  const t=L(keyT,null); const img=L(keyI,null); const ttl=L(keyTitle,'Scan di sini');
+  $('#qrTitle').textContent = ttl||'Scan di sini';
+  if(img){ const c=$('#qrCanvas'); const ctx=c.getContext('2d'); const i=new Image(); i.onload=()=>{ c.width=130;c.height=130; ctx.drawImage(i,0,0,130,130); }; i.src=img; }
+  else drawQR(t||'');
+  $('#btnQR').onclick=()=>{ const v=$('#qrText').value.trim()||location.href; drawQR(v); S(keyT,v); localStorage.removeItem(keyI); };
+  $('#qrCanvas').onclick=()=>$('#qrUpload').click();
+  $('#qrUpload').addEventListener('change', e=>{
+    const f=e.target.files?.[0]; if(!f) return; const r=new FileReader(); r.onload=ev=>{ const c=$('#qrCanvas'); const ctx=c.getContext('2d'); const i=new Image(); i.onload=()=>{ c.width=130;c.height=130; ctx.drawImage(i,0,0,130,130); S(keyI,ev.target.result); }; i.src=ev.target.result; };
+    r.readAsDataURL(f);
+  });
+  $('#qrTitle').addEventListener('blur', ()=> S(keyTitle, $('#qrTitle').textContent.trim()||'Scan di sini'));
+  $('#qrTitle').addEventListener('keydown', e=>{ if(e.key==='Enter'){ e.preventDefault(); e.target.blur(); }});
+}
+
+/* ===== MAPPING kolom dari stock_gudang ===== */
+function toDate(s){ if(!s) return null; const t=Date.parse(String(s).replace(' ','T')); return isNaN(t)?null:new Date(t); }
+function get(r, names, def=null){
+  for(const k of names){
+    if(r==null) break;
+    if(k in r && r[k]!=null && r[k]!=='') return r[k];
+    const alt = Object.keys(r).find(x=>x.toLowerCase()===String(k).toLowerCase());
+    if(alt && r[alt]!=null && r[alt]!=='') return r[alt];
+  }
+  return def;
+}
+function stSupplier(r){ return get(r, ['supplier','suplier','Suplier','Nama Suplier','nama supplier'], null); }
+function stModel(r){ return String(get(r, ['Model','model'], '')).trim().toUpperCase(); }
+function stUkuran(r){ return String(get(r, ['Ukuran','ukuran','Size','size'], '')).trim(); }
+function stGramasi(r){ return String(get(r, ['GSM','gsm','Gramasi','gramasi'], '')).trim(); }
+function stKategori(r){ return String(get(r, ['Kategori','kategori','Motif','motif'], '—')).trim(); }
+function stSKUraw(r){ return String(get(r, ['SKU','Sku','sku'], '')).trim().toUpperCase(); }
+function stHargaPcs(r){ return Number(String(get(r, ['Harga/pcs','harga/pcs','harga per pcs','Harga per pcs','hpp','modal','harga'], 0)).replace(/[^\d.-]/g,''))||0; }
+function stTanggal(r){ return toDate(get(r, ['Tgl Masuk','TglMasuk','tgl_masuk','Tanggal','tanggal','tgl_masuk'], null)); }
+
+/* ===== Group key & base SKU ===== */
+function firstNumberBeforeX(ukuran){
+  const m = String(ukuran||'').match(/(\d+)\s*x/i); return m? m[1] : '';
+}
+function baseSkuFrom(model, ukuran, skuRaw){
+  const sk = (skuRaw||'').trim().toUpperCase();
+  if(sk) return sk.split('-')[0]; // ambil sebelum "-"
+  const n = firstNumberBeforeX(ukuran);
+  return (String(model||'').trim().toUpperCase() + String(n||'')).trim();
+}
+
+/* ===== Periode ===== */
+function periodRange(per){
+  const now=new Date(); let from=null,to=null;
+  if(per==='bulan_ini'){ from=new Date(now.getFullYear(), now.getMonth(), 1); to=now; }
+  else if(/^\d+b$/.test(per)){ const m=Number(per.replace('b','')); from=new Date(now); from.setMonth(now.getMonth()-m); to=now; }
+  else if(per==='all'){ from=null; to=null; }
+  else if(per==='custom'){ from=$('#fFrom').value?new Date($('#fFrom').value):null; to=$('#fTo').value?new Date($('#fTo').value):null; }
+  return {from,to};
+}
+function inRange(dt, from, to){ if(!dt) return true; const t=+dt; if(from && t < +new Date(from)) return false; if(to && t > +new Date(to)) return false; return true; }
+
+/* ===== Supplier scope (ALL vs WHITELIST dari pengaturan) ===== */
+function supplierAllowed(sup, cfg){
+  if(!sup) return false;
+  if(cfg.hpp_sup_mode==='whitelist'){
+    return cfg.hpp_sup_whitelist.includes(String(sup));
+  }
+  return true; // all
+}
+
+/* ===== HPP METHODS ===== */
+function hppAverage(items){ // rata-rata sederhana
+  const arr = items.map(stHargaPcs).filter(h=>h>0);
+  if(!arr.length) return 0;
+  return arr.reduce((a,b)=>a+b,0)/arr.length;
+}
+function hppAvgByMax(items){ // rata-rata dari harga MAKSIMUM per supplier
+  const bySup=new Map();
+  items.forEach(r=>{
+    const s=stSupplier(r)||'-'; const v=stHargaPcs(r);
+    if(!bySup.has(s)) bySup.set(s, v); else bySup.set(s, Math.max(bySup.get(s), v));
+  });
+  const arr=[...bySup.values()].filter(h=>h>0);
+  return arr.length? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+}
+function hppAvgByMin(items){ // rata-rata dari harga MINIMUM per supplier
+  const bySup=new Map();
+  items.forEach(r=>{
+    const s=stSupplier(r)||'-'; const v=stHargaPcs(r);
+    if(!bySup.has(s)) bySup.set(s, v); else bySup.set(s, Math.min(bySup.get(s), v));
+  });
+  const arr=[...bySup.values()].filter(h=>h>0);
+  return arr.length? arr.reduce((a,b)=>a+b,0)/arr.length : 0;
+}
+function hppFIFO(items){ // harga pembelian paling awal (first-in)
+  if(!items.length) return 0;
+  const sorted=items.slice().sort((a,b)=>(+stTanggal(a))-(+stTanggal(b)));
+  return stHargaPcs(sorted.find(r=>stHargaPcs(r)>0) || {}) || 0;
+}
+function hppLast(items){ // harga pembelian paling akhir (last purchase)
+  if(!items.length) return 0;
+  const sorted=items.slice().sort((a,b)=>(+stTanggal(b))-(+stTanggal(a)));
+  return stHargaPcs(sorted.find(r=>stHargaPcs(r)>0) || {}) || 0;
+}
+// Opsional: last_max = ambil "harga terakhir" per supplier lalu pakai yang TERTINGGI
+function hppLastMax(items){
+  // group by supplier → ambil record terbaru masing-masing → ambil harga tertinggi
+  const bySup=new Map();
+  items.forEach(r=>{
+    const s=stSupplier(r)||'-'; const t=+stTanggal(r)||0;
+    const cur=bySup.get(s);
+    if(!cur || t>(cur.t||0)) bySup.set(s,{t,h:stHargaPcs(r)});
+  });
+  const arr=[...bySup.values()].map(x=>x.h).filter(h=>h>0);
+  if(!arr.length) return 0;
+  return Math.max(...arr); // sesuai skenario "tertinggi dari harga terakhir"
+}
+
+/* ===== Overrides harga per sel ===== */
+function getOverrides(){ return L('pl_normal_price_overrides',{}); }
+function setOverride(key, tier, value){
+  const map=getOverrides(); if(!map[key]) map[key]={};
+  if(value==null || value==='') delete map[key][tier]; else map[key][tier]=Number(value)||0;
+  S('pl_normal_price_overrides',map);
+  syncBadges();
+}
+function getOverrideFor(key, tier){ const map=getOverrides(); return map[key]?.[tier] ?? null; }
+
+/* ===== Build & Render Rows dari STOCK ===== */
+function renderRows(){
+  const cfg = cfgAll();
+  $('#hppBadge').textContent = 'HPP: ' + (cfg.hpp_method||'average').toUpperCase();
+
+  const stock = readStock() || [];
+  const q = ($('#q').value||'').trim().toUpperCase();
+  const supFilterSel = chosenSuppliers(); // dari UI (multiselect)
+  const {from,to} = periodRange($('#fPeriode').value);
+
+  // grup: Model + Ukuran + Gramasi + baseSKU (warna diabaikan)
+  const groups = new Map();
+  stock.forEach(r=>{
+    const sup = stSupplier(r);
+    // filter: whitelist dari pengaturan
+    if(!supplierAllowed(sup, cfg)) return;
+    // filter: pilihan supplier di toolbar (jika ada)
+    if(supFilterSel && !supFilterSel.has(String(sup))) return;
+
+    const dt = stTanggal(r); if(!inRange(dt, from, to)) return;
+
+    const model = stModel(r);
+    const ukuran = stUkuran(r);
+    const gramasi = stGramasi(r);
+    const baseSKU = baseSkuFrom(model, ukuran, stSKUraw(r));
+    if(!model || !ukuran || !gramasi || !baseSKU) return;
+
+    const key = [model,ukuran,gramasi,baseSKU].join('|');
+    if(!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(r);
+  });
+
+  // pilih fungsi HPP
+  const method = (cfg.hpp_method||'average');
+  const hppFn = ({
+    'average': hppAverage,
+    'avg_max': hppAvgByMax,
+    'avg_min': hppAvgByMin,
+    'fifo':    hppFIFO,
+    'last':    hppLast,
+    'last_max': hppLastMax
+  })[method] || hppAverage;
+
+  const rows=[];
+  groups.forEach((items, key)=>{
+    const [model, ukuran, gramasi, baseSKU] = key.split('|');
+
+    // kategori: Title Case dari gudang (mode)
+    const katCounts=new Map();
+    items.forEach(r=>{ const k=titleCase(stKategori(r)); katCounts.set(k,(katCounts.get(k)||0)+1); });
+    const kategori = [...katCounts.entries()].sort((a,b)=>b[1]-a[1])[0]?.[0] || '—';
+
+    // HPP by method
+    const hpp = hppFn(items);
+
+    // Markup dari pengaturan_global (ecer=m1, lusin/kodi=m2, >120=m3, >600=m4, >1200=m5)
+    const p1 = getOverrideFor(key,'m1') ?? ceilTo(hpp * (1 + cfg.pln_m1/100), cfg.round);
+    const p2 = getOverrideFor(key,'m2') ?? ceilTo(hpp * (1 + cfg.pln_m2/100), cfg.round);
+    const p3 = getOverrideFor(key,'m3') ?? ceilTo(hpp * (1 + cfg.pln_m3/100), cfg.round);
+    const p4 = getOverrideFor(key,'m4') ?? ceilTo(hpp * (1 + cfg.pln_m4/100), cfg.round);
+    const p5 = getOverrideFor(key,'m5') ?? ceilTo(hpp * (1 + cfg.pln_m5/100), cfg.round);
+
+    // Pencarian
+    const text = [kategori, model, ukuran, gramasi, baseSKU].join(' ').toUpperCase();
+    if(q && !text.includes(q)) return;
+
+    rows.push({key, kategori, model, ukuran, gramasi, sku:baseSKU, prices:[p1,p2,p3,p4,p5]});
+  });
+
+  const tb=$('#tbody'); tb.innerHTML='';
+  rows.sort((a,b)=> (a.model+a.ukuran).localeCompare(b.model+b.ukuran,'id',{numeric:true}) );
+  rows.forEach(r=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${r.kategori}</td>
+      <td class="left">${r.model}</td>
+      <td>${r.ukuran}</td>
+      <td>${r.gramasi}</td>
+      <td>${r.sku}</td>
+      <td class="num editable" data-tier="m1">${fmtIDR(r.prices[0])}</td>
+      <td class="num editable" data-tier="m2">${fmtIDR(r.prices[1])}</td>
+      <td class="num editable" data-tier="m3">${fmtIDR(r.prices[2])}</td>
+      <td class="num editable" data-tier="m4">${fmtIDR(r.prices[3])}</td>
+      <td class="num editable" data-tier="m5">${fmtIDR(r.prices[4])}</td>
+      <td class="left"></td>`;
+    // Override manual per sel (tetap)
+    [...tr.querySelectorAll('.editable')].forEach((td,i)=>{
+      td.addEventListener('click',()=>{
+        if(td.querySelector('input')) return;
+        const val=(td.textContent||'').replace(/[^\d]/g,'');
+        const inp=document.createElement('input'); inp.type='number'; inp.value=val||'';
+        td.innerHTML=''; td.appendChild(inp); inp.focus(); td.classList.add('over');
+        const commit=()=>{ const num=Number(inp.value||0); const v= num>0? fmtIDR(num):''; const tier=td.dataset.tier; td.innerHTML=v||'—'; td.classList.remove('over'); setOverride(r.key, tier, num>0?num:null); };
+        inp.addEventListener('blur',commit);
+        inp.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); inp.blur(); } if(e.key==='Escape'){ td.innerHTML=fmtIDR(r.prices[i]); td.classList.remove('over'); }});
+      });
+    });
+    tb.appendChild(tr);
+  });
+
+  syncBadges();
+}
+
+/* ===== Snapshot + Aktivasi ke Kasir (tetap) ===== */
+const HIST='pricelist_history_normal';
+function buildPriceMapFromDOM(){
+  const rows=[...document.querySelectorAll('#tbl tbody tr')];
+  const map={};
+  rows.forEach(tr=>{
+    const tds=[...tr.querySelectorAll('td')];
+    if(tds.length<11) return;
+    const sku=(tds[4].textContent||'').trim().toUpperCase();
+    const t1   = Number((tds[5].textContent||'').replace(/[^\d]/g,''))||0;
+    const t12  = Number((tds[6].textContent||'').replace(/[^\d]/g,''))||0;
+    const t120 = Number((tds[7].textContent||'').replace(/[^\d]/g,''))||0;
+    const t600 = Number((tds[8].textContent||'').replace(/[^\d]/g,''))||0;
+    const t1200= Number((tds[9].textContent||'').replace(/[^\d]/g,''))||0;
+    if(sku) map[sku]={ t1, t12, t120, t600, t1200 };
+  });
+  return map;
+}
+function activateForKasir(source){
+  const map = buildPriceMapFromDOM();
+  S('pricelist_offline_map', map);
+  localStorage.setItem('pricelist_offline_updated_at', new Date().toLocaleString('id-ID',{hour12:false}));
+  if(source && source.id){
+    localStorage.setItem('pricelist_active_id', source.id);
+    localStorage.setItem('pricelist_active_title', source.title||'');
+    localStorage.setItem('pricelist_active_ts', source.ts||new Date().toISOString());
+  }
+  alert('Pricelist aktif untuk kasir.\nHarga default kasir sudah mengikuti tabel ini.');
+}
+function makeSnapshotHTML(){
+  const sheet=document.getElementById('sheet').cloneNode(true);
+  sheet.querySelectorAll('.bar').forEach(b=>b.remove());
+  const css=[...document.styleSheets].map(ss=>{ try{return [...ss.cssRules].map(r=>r.cssText).join('');}catch{return''} }).join('\n');
+  return `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Snapshot Pricelist Normal</title><style>${css}</style></head><body>${sheet.outerHTML}</body></html>`;
+}
+function saveSnapshot(auto=false){
+  const html=makeSnapshotHTML(); const ts=new Date().toISOString(); const id='PLN-'+ts.replace(/[:.TZ-]/g,'');
+  const list=L(HIST,[]); const title=(auto?'[AUTO] ':'')+'Pricelist Normal — '+today();
+  const rec={id,ts,title,html};
+  list.unshift(rec); S(HIST,list.slice(0,120));
+  activateForKasir({id,ts,title});
+  if(!auto){ const blob=new Blob([html],{type:'text/html'}); const url=URL.createObjectURL(blob); window.open(url,'_blank'); }
+}
+function openHistory(){
+  const list=L(HIST,[]);
+  const doc=`<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><title>Riwayat Pricelist Normal</title>
+  <style>body{font-family:system-ui,Segoe UI,Roboto,Arial;margin:16px;color:#0b2540}.card{border:1px solid #dfe7f1;border-radius:12px;padding:14px;margin-bottom:10px}
+  a.btn{display:inline-block;padding:8px 10px;border:1px solid #dfe7f1;border-radius:10px;text-decoration:none;margin-right:8px}</style></head><body>
+  <h2>Riwayat Pricelist Normal</h2>
+  ${list.map(r=>`<div class="card"><div><b>${r.title}</b></div><div style="color:#6b8199">${new Date(r.ts).toLocaleString('id-ID')}</div>
+  <div style="margin-top:8px">
+  <a class="btn" href="data:text/html;charset=utf-8,${encodeURIComponent(r.html)}" target="_blank">Buka</a>
+  <a class="btn" download="${r.id}.html" href="data:text/html;charset=utf-8,${encodeURIComponent(r.html)}">Unduh HTML</a>
+  <a class="btn" onclick="localStorage.setItem('pricelist_active_id','${r.id}'); alert('Pricelist aktif untuk kasir: ${r.title}');">Aktifkan di Kasir</a>
+  </div></div>`).join('')}
+  </body></html>`;
+  const blob=new Blob([doc],{type:'text/html'}); const url=URL.createObjectURL(blob); window.open(url,'_blank');
+}
+document.getElementById('btnSaveSnap').addEventListener('click',()=>saveSnapshot(false));
+document.getElementById('btnHistory').addEventListener('click',openHistory);
+document.getElementById('btnActivate').addEventListener('click', ()=> activateForKasir(null));
+
+/* ===== Notes & QR ===== */
+function bindNotes(){
+  const key='pl_notes'; const v=localStorage.getItem(key); if(v) $('#noteEdit').innerText=v;
+  $('#noteEdit').addEventListener('blur', ()=> localStorage.setItem(key, $('#noteEdit').textContent.trim()));
+}
+function bindTTD(){
+  $('#signUpload').addEventListener('change', e=>{
+    const f=e.target.files?.[0]; if(!f) return; const r=new FileReader();
+    r.onload=ev=>{ $('#signImg').src=ev.target.result; localStorage.setItem('pl_normal_sign_img', ev.target.result); };
+    r.readAsDataURL(f);
+  });
+  $('#btnClearSign').onclick=()=>{ $('#signImg').removeAttribute('src'); localStorage.removeItem('pl_normal_sign_img'); }
+  const prevImg=localStorage.getItem('pl_normal_sign_img'); if(prevImg) $('#signImg').src=prevImg;
+}
+
+/* ===== INIT ===== */
+document.addEventListener('DOMContentLoaded', ()=>{
+  applyHeader(); bindInlineHeader(); syncBadges(); fillSuppliers(); bindQR(); bindNotes(); bindTTD(); renderRows();
+  window.addEventListener('storage', e=>{
+    if(e.key==='pengaturan'){ renderRows(); applyHeader(); }
+    if(e.key==='stock'){ renderRows(); fillSuppliers(); }
+  });
+});
+</script>
+</body>
+</html>

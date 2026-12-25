@@ -1,0 +1,229 @@
+#Vicksi2025
+
+
+Form Jasa Sablon
+
+Tanggal (data-f="tanggal")
+
+Batas Kirim (data-f="batas_kirim")
+
+Jika kolom PO diisi angka (mis. 7), maka:
+
+tanggal = today
+
+batas_kirim = today + 7 hari
+
+
+
+Status (data-f="status"): ML, AD, SD, AC, SDC, PAK, KRM, SLS, RET.
+
+Sumber (data-f="sumber"): Offline, Shopee, Tokopedia, RFC, dsb.
+
+Nama/Toko/RFC (data-f="sumber_nama"):
+
+Auto-suggest per sumber.
+
+Default kandidat: Hade, Vicksi.
+
+Input baru otomatis tersimpan (histori) dan muncul di sesi berikutnya.
+
+
+Invoice (data-f="invoice") & No. Pre Order (data-f="no_preorder"):
+
+Auto-generate berurutan (seq harian) dengan prefix dari pengaturan2.
+
+Jika salah satu sudah ada, pasang pasangan nomor sesuai pola & seq yang sama.
+
+
+Cari SKU (gabung stock_gudang + stock_etalase) dengan dropdown:
+
+Format item: SKU (Uk. … … gsm)
+
+Pilih → auto-isi:
+
+SKU barang (readonly)
+
+Model ← diambil dari kolom model di stok (bukan parsing)
+
+Ukuran
+
+Warna tas
+
+Gramasi (ditampilkan “… gsm”)
+
+Harga (pcs) dasar (jika kolom belum diisi manual)
+
+
+
+Jumlah Tas (pcs) (#fQty)
+
+Jumlah (sisi) (#fSisi, 1–4)
+
+Warna Tinta (palet checkbox):
+
+Tiap warna saat dipilih tampak “tertekan” (chip .active).
+
+Jumlah warna terpilih = W.
+
+
+Harga (pcs) dasar (#fHarga):
+
+Auto-tier saat Qty berubah jika belum ditimpa manual.
+
+Tier:
+
+Qty 1–49 → t100000 × 2.5
+
+50–99 → t50
+
+100–999 → t100
+
+1.000–9.999 → t1000
+
+10.000–99.999 → t10000
+
+≥100.000 → t100000
+
+
+
+Derivasi otomatis:
+
+SKU Jasa: S{S}W{W}-{BASE}, BASE = SKU barang dibersihkan (huruf/angka).
+
+Harga jasa/pcs (efektif) = harga_dasar × S × W.
+
+Subtotal = Qty × harga_dasar × S × W.
+
+Preview deskripsi sesuai kasir (model asli stok, ukuran, gramasi, sisi, daftar warna, qty).
+
+
+
+Batch (Form → Tabel Batch)
+
+Kolom: Gambar | SKU (SxWy-…) | S | W | Warna Tinta | Qty | Harga (pcs) | Subtotal | Aksi.
+
+Harga (pcs) yang ditampilkan = harga efektif (harga_dasar × S × W).
+
+Subtotal = Qty × harga efektif.
+
+Aksi: hapus baris batch.
+
+
+Tabel Daftar Pesanan (Sablon-only)
+
+Sumber data: localStorage.pesanan_sablon_list (hanya baris SKU S\d+W\d+-…).
+
+Kolom:
+
+Tanggal, Batas
+
+Sumber: tampil gabungan "{sumber} {sumber_nama}" → contoh: Shopee Hade
+
+Nama (pemesan)
+
+No. PO, Invoice
+
+Gambar (thumbnail)
+
+Model, Ukuran, Warna Tas, Tinta (join koma), Gramasi
+
+SKU (SxWy-…)
+
+S, W, Qty
+
+Harga (pcs) = harga efektif (harga_dasar × S × W)
+
+Subtotal
+
+Status (ML/…/RET)
+
+Keterangan
+
+Aksi: Ubah | Kartu | Retur | Hapus
+
+
+Fitur:
+
+Pencarian (nama/invoice/PO/SKU/keterangan), filter status, filter tanggal (hari/minggu/bulan/reset).
+
+Select all & checkbox per baris.
+
+Cetak Tabel (header menampilkan logo/nama/alamat/WA dari pengaturan).
+
+Cetak Kartu (terpilih): buka beberapa kartu per invoice/PO sesuai baris tercentang.
+
+
+
+Kartu Produksi (sablon_kartu.html)
+
+Parameter: ?inv=… atau ?po=… → ambil semua baris sablon di dokumen itu.
+
+Header:
+
+Logo, Nama Toko, Alamat, WA (dari pengaturan)
+
+Sumber, Nama Toko/Channel, Invoice, PO, Tanggal
+
+
+Setiap kartu menampilkan: Gambar, SKU Jasa, Model, Ukuran, Warna Tas, Gramasi, S, W, Warna Tinta (join), Qty, Harga (pcs) efektif, Subtotal, Status, Keterangan.
+
+Harga efektif dihitung sama: harga_pcs × S × W.
+
+Print-friendly.
+
+
+Sumber Data & Key Penyimpanan
+
+Stok: stock_gudang, stock_etalase (fallback stock)
+
+Dipakai untuk SKU, model (asli), ukuran, warna tas, gramasi.
+
+
+Harga:
+
+pricelist_sablon_map.__GLOBAL__ = { t50, t100, t1000, t10000, t100000 }
+
+Fallback lama: pls_harga = { "1":t50, "2":t100, "3":t1000, "4":t10000, "5":t100000 }
+
+
+Pengaturan UI/dokumen: pengaturan, pengaturan2 (prefix nomor dokumen)
+
+Pesanan: pesanan_sablon_list
+
+Inbox kasir: kasir_inbox (type sablon → draine ke daftar)
+
+Batch sementara: sablon_batches
+
+Nama toko per sumber:
+
+Seed/map: market_toko_map (default mengandung Hade, Vicksi)
+
+Histori: hist_toko_{sumber}
+
+
+
+Aturan Penting (konstan)
+
+Model wajib ambil langsung dari kolom model stok. Tidak diparse dari SKU.
+
+Sumber di tabel harus gabungan "Sumber NamaToko" (misal Shopee Hade).
+
+Auto-tier aktif hanya saat Harga (pcs) belum ditimpa manual.
+
+Retur: status RET didukung; penandaan tampil di tabel. (Penyesuaian stok mengikuti logika yang sudah ada; tidak diubah.)
+
+
+Aksi & Interaksi
+
+Tambah Batch → append ke tabel batch.
+
+Simpan Pesanan → simpan tiap batch sebagai baris pesanan S/W; generate INV & PO sesuai urutan harian (prefix dari pengaturan2); simpan histori nama toko per sumber.
+
+Sortir/Filter: by tanggal/status/preset range.
+
+Cetak: tabel & kartu (terpilih / per baris).
+
+Ubah/Hapus/Retur: dari kolom Aksi (menggunakan struktur id/field yang sudah ada).
+
+
+Struktur di atas tetap menjaga ID, key, fungsi, rumus, dan alur yang sudah ada; hanya menambah otomatisasi dan tampilan sesuai instruksi. Siap dipakai untuk patch final tanpa mengubah relasi halaman lain.

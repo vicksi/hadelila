@@ -1,0 +1,781 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Invoice</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root{
+      --font-main:"Inter",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      --font-mono:"SF Mono","JetBrains Mono","Fira Mono",monospace;
+      --bg:#ffffff;
+      --text:#0f172a;
+      --muted:#6b7280;
+      --soft:#e5e7eb;
+      --accent:#22c55e;
+      --accent2:#0ea5e9;
+      --radius:10px;
+    }
+    *{box-sizing:border-box;}
+    html,body{
+      margin:0;
+      padding:0;
+      background:#f1f5f9;
+      color:var(--text);
+      font-family:var(--font-main);
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    body{
+      padding:14px;
+      display:flex;
+      justify-content:center;
+    }
+    .page{
+      width:100%;
+      max-width:900px;
+      background:var(--bg);
+      padding:18px 20px 14px;
+      box-shadow:0 10px 40px rgba(15,23,42,.18);
+      border-radius:14px;
+      position:relative;
+    }
+
+    .hdr{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;}
+    .hdrL{display:flex;gap:10px;align-items:flex-start;}
+    #logoBox{
+      width:54px;height:54px;border-radius:12px;
+      background:#000;display:flex;align-items:center;justify-content:center;
+      overflow:hidden;flex-shrink:0;
+    }
+    #logoBox svg{width:100%;height:100%;display:block;}
+    #logoBox img{width:100%;height:100%;object-fit:contain;}
+    .toko{display:flex;flex-direction:column;gap:2px;font-size:11px;line-height:1.4;}
+    #toko_nama{font-size:18px;font-weight:800;letter-spacing:.2px;}
+    .toko .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;color:#4b5563;}
+    .toko .row a{color:#2563eb;text-decoration:none;font-weight:500;}
+    .toko .row a:hover{text-decoration:underline;}
+    .hdrR{text-align:right;font-size:10px;}
+    .hdrR .title{font-size:11px;letter-spacing:2px;font-weight:700;color:#6b7280;}
+    .hdrR .no{margin-top:2px;font-size:13px;font-weight:700;}
+    #barcode{margin-top:4px;height:40px;max-width:220px;}
+
+    .band{
+      margin:12px 0 10px;
+      height:4px;
+      background:linear-gradient(90deg,#22c55e,#22c55e,#0ea5e9);
+      border-radius:3px;
+    }
+
+    .info{
+      display:grid;
+      grid-template-columns:1.4fr 1.2fr 1fr;
+      gap:12px;
+      font-size:11px;
+    }
+    .card{
+      border:1px solid var(--soft);
+      border-radius:var(--radius);
+      padding:8px 10px;
+      min-height:66px;
+    }
+    .card h3{
+      margin:0 0 4px;
+      font-size:11px;
+      font-weight:700;
+      text-transform:uppercase;
+      letter-spacing:.5px;
+      color:#6b7280;
+    }
+    .kv{
+      display:flex;
+      justify-content:space-between;
+      gap:4px;
+      padding:1px 0;
+    }
+    .kv .k{color:#6b7280;}
+    .kv .v{text-align:right;font-weight:500;color:#111827;}
+    .mono{font-family:var(--font-mono);}
+
+    .midwrap{position:relative;margin-top:14px;}
+    .stamp{
+      position:absolute;
+      left:50%;top:50%;
+      transform:translate(-50%,-50%) rotate(-10deg);
+      padding:18px 28px;
+      font-size:40px;
+      font-weight:900;
+      border:4px solid var(--accent);
+      border-radius:14px;
+      text-transform:uppercase;
+      letter-spacing:6px;
+      color:var(--accent);
+      opacity:.16;
+      mix-blend-mode:multiply;
+      pointer-events:none;
+      z-index:2;
+      display:none;
+    }
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:11px;
+      position:relative;
+      z-index:1;
+    }
+    thead th{
+      padding:8px 8px;
+      background:#f9fafb;
+      border:1px solid var(--soft);
+      font-weight:600;
+      color:#111827;
+    }
+    tbody td{
+      padding:6px 8px;
+      border:1px solid var(--soft);
+      vertical-align:top;
+    }
+    th:nth-child(1){width:42%;}
+    th:nth-child(2){width:20%;}
+    th:nth-child(3){width:9%;}
+    th:nth-child(4){width:13%;}
+    th:nth-child(5){width:16%;}
+    .right{text-align:right;}
+
+    .bottom{
+      display:grid;
+      grid-template-columns:2.1fr 1.3fr;
+      gap:14px;
+      margin-top:8px;
+      align-items:flex-start;
+    }
+    .notes-box{
+      border:1px solid var(--soft);
+      border-radius:var(--radius);
+      padding:8px 10px 10px;
+      min-height:96px;
+    }
+    .notes-box h4{
+      margin:0 0 3px;
+      font-size:11px;font-weight:600;color:#6b7280;
+    }
+    #notes_text{
+      font-size:10px;
+      white-space:pre-wrap;
+      color:#111827;
+      min-height:60px;
+    }
+    .sum-box{
+      border:1px solid var(--soft);
+      border-radius:var(--radius);
+      padding:8px 10px 6px;
+      font-size:10px;
+    }
+    .sum-row{
+      display:flex;
+      justify-content:space-between;
+      gap:6px;
+      padding:1px 0;
+    }
+    .sum-row .label{color:#6b7280;}
+    .sum-row .val{text-align:right;}
+    .sum-total{
+      margin-top:4px;
+      padding-top:4px;
+      border-top:1px solid #d1d5db;
+      font-weight:700;
+      font-size:12px;
+    }
+    #terbilang{
+      margin-top:1px;
+      font-size:9px;
+      color:#6b7280;
+      font-style:italic;
+    }
+
+    .bottom2{
+      display:grid;
+      grid-template-columns:1.7fr 1.9fr;
+      gap:14px;
+      margin-top:10px;
+      align-items:flex-start;
+    }
+    .pay-box{
+      border:1px solid var(--soft);
+      border-radius:var(--radius);
+      padding:8px 10px 10px;
+      font-size:10px;
+      min-height:80px;
+    }
+    .pay-box h4{
+      margin:0 0 4px;
+      font-size:11px;font-weight:600;color:#6b7280;
+    }
+    .pay-line{padding:1px 0;}
+
+    .sign-wrap{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:18px;
+    }
+    .sign-box{
+      border:1px solid var(--soft);
+      border-radius:var(--radius);
+      padding:8px 10px 10px;
+      font-size:10px;
+      text-align:center;
+      position:relative;
+      min-height:80px;
+    }
+    .sign-box h4{
+      margin:0 0 20px;
+      font-size:11px;
+      font-weight:600;
+      color:#6b7280;
+    }
+    .sign-line{
+      margin-top:32px;
+      border-top:1px solid #9ca3af;
+      padding-top:2px;
+      font-size:10px;
+      font-weight:600;
+    }
+    .sign-sub{
+      font-size:9px;
+      color:#6b7280;
+    }
+    #capBox{
+      position:absolute;
+      left:50%;
+      top:26px;
+      transform:translateX(-50%);
+      max-width:130px;
+      max-height:60px;
+      opacity:.98;
+    }
+    #capBox img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+    }
+
+    #btnPrint{
+      margin:10px auto 0;
+      padding:5px 16px;
+      font-size:10px;
+      border-radius:999px;
+      border:1px solid #d1d5db;
+      background:#f9fafb;
+      cursor:pointer;
+      display:inline-flex;
+      gap:6px;
+      align-items:center;
+    }
+    #btnPrint i{font-style:normal;}
+    #btnPrint:hover{
+      background:#111827;
+      color:#f9fafb;
+      border-color:#111827;
+    }
+    .print-wrap{display:flex;justify-content:center;}
+
+    @media print{
+      html,body{
+        margin:0;
+        padding:0;
+        background:#ffffff;
+      }
+      body *{
+        visibility:hidden;
+      }
+      .page, .page *{
+        visibility:visible;
+      }
+      .page{
+        margin:0;
+        box-shadow:none;
+        border-radius:0;
+        padding:12px 14px 10px;
+      }
+      #btnPrint{
+        display:none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="page">
+  <div class="hdr">
+    <div class="hdrL">
+      <div id="logoBox"></div>
+      <div class="toko">
+        <div id="toko_nama">Hade Indonesia</div>
+        <div id="toko_alamat" class="row"></div>
+        <div class="row">
+          <span id="toko_wa"></span>
+          <span id="toko_email"></span>
+          <span id="toko_web"></span>
+        </div>
+        <div class="row"><span id="toko_npwp"></span></div>
+      </div>
+    </div>
+    <div class="hdrR">
+      <div class="title">INVOICE</div>
+      <div id="inv_no" class="no">-</div>
+      <svg id="barcode"></svg>
+    </div>
+  </div>
+
+  <div class="band"></div>
+
+  <div class="info">
+    <div class="card">
+      <h3>Tagihan Kepada</h3>
+      <div class="kv"><div class="k">Pelanggan</div><div class="v" id="cust_nama">-</div></div>
+      <div class="kv"><div class="k">Status</div><div class="v" id="cust_status">-</div></div>
+      <div class="kv" id="cust_npwp_row" style="display:none"><div class="k">NPWP</div><div class="v mono" id="cust_npwp">-</div></div>
+      <div class="kv"><div class="k">Alamat</div><div class="v" id="cust_alamat" style="white-space:pre-wrap;text-align:left;"></div></div>
+      <div class="kv"><div class="k">Telp/WA</div><div class="v" id="cust_telp"></div></div>
+      <div class="kv" id="dropship_row" style="display:none"><div class="k">Dropship</div><div class="v" id="dropship_to"></div></div>
+    </div>
+
+    <div class="card">
+      <h3>Rincian</h3>
+      <div class="kv"><div class="k">Tanggal</div><div class="v" id="tgl">-</div></div>
+      <div class="kv"><div class="k">Jatuh Tempo</div><div class="v" id="due">-</div></div>
+      <div class="kv"><div class="k">Kasir</div><div class="v" id="kasir">-</div></div>
+      <div class="kv"><div class="k">Metode</div><div class="v" id="metode">-</div></div>
+      <div class="kv"><div class="k">Referensi</div><div class="v" id="ref">-</div></div>
+    </div>
+
+    <div class="card">
+      <h3>Pengiriman</h3>
+      <div class="kv"><div class="k">Kurir</div><div class="v" id="ship_kurir">-</div></div>
+      <div class="kv"><div class="k">Mode</div><div class="v" id="ship_mode">-</div></div>
+      <div class="kv"><div class="k">Ongkir</div><div class="v" id="ship_fee">Rp 0</div></div>
+      <div class="kv"><div class="k">Penerima</div><div class="v" id="ship_to">-</div></div>
+      <div class="kv" id="preorder_row" style="display:none"><div class="k">Pre-order</div><div class="v" id="preorder_info"></div></div>
+      <div class="kv" id="po_row" style="display:none"><div class="k">No. PO</div><div class="v mono" id="po_no"></div></div>
+      <div class="kv" id="sj_row" style="display:none"><div class="k">No. Surat Jalan</div><div class="v mono" id="sj_no"></div></div>
+    </div>
+  </div>
+
+  <div class="midwrap">
+    <div id="stamp" class="stamp"></div>
+    <table>
+      <thead>
+      <tr>
+        <th>Nama barang / jasa</th>
+        <th>SKU</th>
+        <th class="right">Qty</th>
+        <th class="right">Harga</th>
+        <th class="right">Subtotal</th>
+      </tr>
+      </thead>
+      <tbody id="tbl_body"></tbody>
+    </table>
+  </div>
+
+  <div class="bottom">
+    <div class="notes-box">
+      <h4>Catatan</h4>
+      <div id="notes_text"></div>
+    </div>
+    <div class="sum-box">
+      <div class="sum-row"><div class="label">Subtotal</div><div class="val" id="sum_sub">Rp 0</div></div>
+      <div class="sum-row"><div class="label">Diskon</div><div class="val" id="sum_disc">Rp 0</div></div>
+      <div class="sum-row"><div class="label">DPP (Dasar Pengenaan Pajak)</div><div class="val" id="sum_dpp">Rp 0</div></div>
+      <div class="sum-row"><div class="label">PPN</div><div class="val" id="sum_ppn">Rp 0</div></div>
+      <div class="sum-row"><div class="label">Ongkir</div><div class="val" id="sum_ship">Rp 0</div></div>
+      <div class="sum-row"><div class="label">DP / Pembayaran</div><div class="val" id="sum_pay">Rp 0</div></div>
+      <div class="sum-row"><div class="label">Sisa</div><div class="val" id="sum_due">Rp 0</div></div>
+      <div class="sum-row sum-total"><div class="label">TOTAL</div><div class="val" id="sum_total">Rp 0</div></div>
+      <div id="terbilang"></div>
+    </div>
+  </div>
+
+  <div class="bottom2">
+    <div class="pay-box" id="pay_box">
+      <h4>Informasi Pembayaran</h4>
+      <div class="pay-line" id="pay_bank">Bank: -</div>
+      <div class="pay-line" id="pay_rek">No. Rekening:  -</div>
+      <div class="pay-line" id="pay_an">Atas nama: -</div>
+    </div>
+    <div class="sign-wrap">
+      <div class="sign-box">
+        <h4>Penerima / Pembeli</h4>
+        <div class="sign-line" id="cust_sign_name">________________</div>
+        <div class="sign-sub" id="cust_sign_extra"></div>
+      </div>
+      <div class="sign-box">
+        <h4>Hormat Kami</h4>
+        <div id="capBox"></div>
+        <div class="sign-line" id="admin_nama">________________</div>
+        <div class="sign-sub" id="admin_jabatan"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="print-wrap">
+    <button id="btnPrint"><i>🖨</i> Cetak</button>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script>
+  const $id = id => document.getElementById(id);
+  const fmtRp = n => 'Rp ' + (Number(n||0)).toLocaleString('id-ID');
+
+  function toNumber(v){
+    if(v==null) return 0;
+    if(typeof v==='number') return isFinite(v)?v:0;
+    const s = String(v).replace(/[^0-9\-.,]/g,'').replace(/\./g,'').replace(',', '.');
+    const n = parseFloat(s);
+    return isNaN(n)?0:n;
+  }
+
+  function loadPengaturan(){
+    try{return JSON.parse(localStorage.getItem('pengaturan')||'{}')||{};}catch{return{};}
+  }
+  function loadPayload(){
+    try{
+      const raw = localStorage.getItem('kasir_print_payload');
+      if(!raw) return null;
+      const d = JSON.parse(raw);
+      if(!d || typeof d!=='object') return null;
+      return d;
+    }catch{return null;}
+  }
+
+  function setDefaultLogo(){
+    $id('logoBox').innerHTML = `
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="512" height="512" rx="80" fill="#000000"/>
+        <text x="60" y="190" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#ff1d1d">H</text>
+        <text x="270" y="190" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#ffcc00">a</text>
+        <text x="60" y="395" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#13b10a">D</text>
+        <text x="270" y="395" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#1e90ff">e</text>
+      </svg>`;
+  }
+
+  function initHeader(p,d){
+    if(p.logo){
+      const img=document.createElement('img');
+      img.src=p.logo;
+      $id('logoBox').innerHTML='';
+      $id('logoBox').appendChild(img);
+    }else{
+      setDefaultLogo();
+    }
+
+    $id('toko_nama').textContent = p.nama_toko || p.nama || 'Hade Indonesia';
+    $id('toko_alamat').textContent = p.alamat || '';
+    $id('toko_wa').textContent = p.wa || '';
+    $id('toko_email').textContent = p.email || '';
+    $id('toko_web').textContent = p.web || '';
+
+    const npwpPerusahaan = p.npwp || '12.345.678.9-012.345';
+    $id('toko_npwp').textContent = 'NPWP : ' + npwpPerusahaan;
+
+    const inv = d.invoice || d.no_invoice || '-';
+    $id('inv_no').textContent = inv;
+    if(inv && inv!=='-'){
+      try{JsBarcode("#barcode", inv, {format:"CODE128", displayValue:false, height:40, margin:0});}catch(e){}
+    }
+  }
+
+  function renderInfo(d,p){
+    const pel = d.pelanggan || {};
+    const ds  = d.dropship || null;
+    const ship = d.shipping || {};
+
+    const namaPel = pel.nama || (pel.tipe==='member'?'Member':'Pelanggan Umum');
+    $id('cust_nama').textContent = namaPel || '-';
+    $id('cust_alamat').textContent = pel.alamat || '';
+    $id('cust_telp').textContent   = pel.telp || pel.wa || '';
+
+    const pajakMode = (pel.pajak || '').toLowerCase();
+    let status = 'Non PKP';
+    if(pel.tipe === 'member') status = 'Member';
+    if(pajakMode === 'pkp') status = 'PKP';
+    $id('cust_status').textContent = status;
+
+    if(pajakMode === 'pkp' && pel.npwp){
+      $id('cust_npwp_row').style.display='flex';
+      $id('cust_npwp').textContent=pel.npwp;
+    }else{
+      $id('cust_npwp_row').style.display='none';
+    }
+
+    if(ds && (ds.nama||ds.alamat||ds.wa||ds.telp)){
+      $id('dropship_row').style.display='flex';
+      $id('dropship_to').textContent=[ds.nama,ds.wa||ds.telp,ds.alamat].filter(Boolean).join(' • ');
+    }else{
+      $id('dropship_row').style.display='none';
+    }
+
+    const printed = d.printed_at || d.tanggal || new Date().toLocaleString('id-ID');
+    $id('tgl').textContent = printed;
+
+    let dueTxt='-';
+    if(d.jatuh_tempo) dueTxt=d.jatuh_tempo;
+    else if(d.po_hari || d.tempo_hari){
+      const h = Number(d.po_hari || d.tempo_hari || 0);
+      if(h>0) dueTxt=h+' hari';
+    }
+    $id('due').textContent=dueTxt;
+
+    const kasir = d.kasir || p.kasir_nama || p.admin_nama || (p.admin && p.admin.nama) || 'Kasir';
+    $id('kasir').textContent=kasir;
+
+    const metode = (d.metode || d.metode_bayar || '-').toString().toUpperCase();
+    $id('metode').textContent=metode;
+
+    $id('ref').textContent = d.pay_ref || d.referensi || d.no_ref || '-';
+
+    const kurirName = ship.kurir || ship.ekspedisi || ship.type || '-';
+    $id('ship_kurir').textContent=kurirName;
+    let modeLabel='-';
+    if(ship.mode==='gratis') modeLabel='Gratis';
+    else if(ship.mode==='bayar') modeLabel='Bayar';
+    $id('ship_mode').textContent=modeLabel;
+    const ongkir = (ship.mode==='bayar') ? toNumber(ship.ongkir) : 0;
+    $id('ship_fee').textContent=fmtRp(ongkir);
+
+    let penerima = ship.penerima || null;
+    if(!penerima){
+      if(ds) penerima = {nama:ds.nama,telp:ds.wa||ds.telp,alamat:ds.alamat};
+      else   penerima = {nama:namaPel,telp:pel.telp||pel.wa,alamat:pel.alamat};
+    }
+    const penerimaStr=[penerima.nama,penerima.telp,penerima.alamat].filter(Boolean).join(' • ') || '-';
+    $id('ship_to').textContent=penerimaStr;
+
+    const poHari = d.pre_order_hari ?? d.po_hari;
+    const poNo   = d.po_no ?? d.no_preorder;
+    if(poHari && poNo){
+      $id('preorder_row').style.display='flex';
+      $id('preorder_info').textContent=poHari+' Hari';
+      $id('po_row').style.display='flex';
+      $id('po_no').textContent=poNo;
+    }else{
+      $id('preorder_row').style.display='none';
+      $id('po_row').style.display='none';
+    }
+
+    // Nomor Surat Jalan - patch: toleran ke berbagai key, tampil hanya jika ada dan pengiriman bukan ambil di tempat
+    const sjNo =
+      d.no_surat_jalan ||
+      d.surat_jalan_no ||
+      d.surat_jalan ||
+      ship.no_surat_jalan ||
+      ship.surat_jalan_no ||
+      ship.surat_jalan ||
+      '';
+
+    const shipType = (ship.type || ship.metode || ship.metode_pengiriman || '').toLowerCase();
+
+    if (sjNo && shipType !== 'ambil di tempat') {
+      $id('sj_row').style.display = 'flex';
+      $id('sj_no').textContent = sjNo;
+    } else {
+      $id('sj_row').style.display = 'none';
+    }
+
+    $id('cust_sign_name').textContent = penerima.nama || namaPel || '________________';
+    $id('cust_sign_extra').textContent = '';
+  }
+
+  function renderItems(d){
+    const tb=$id('tbl_body');
+    const items=Array.isArray(d.items)?d.items:[];
+    if(items.length===0){
+      tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:10px 4px">Tidak ada item.</td></tr>';
+      return;
+    }
+    tb.innerHTML=items.map(it=>{
+      const nama=(it.nama||'').toString();
+      const sku=(it.sku||'').toString();
+      const qty=toNumber(it.qty||it.jumlah||0);
+      const harga=toNumber(it.harga||it.price||0);
+      const sub=qty*harga;
+      return `<tr>
+        <td>${nama}</td>
+        <td>${sku}</td>
+        <td class="right">${qty}</td>
+        <td class="right">${fmtRp(harga)}</td>
+        <td class="right">${fmtRp(sub)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  function computeAll(d){
+    const items=Array.isArray(d.items)?d.items:[];
+    let sub=0;
+    items.forEach(it=>{
+      sub += toNumber(it.qty||it.jumlah)*toNumber(it.harga||it.price);
+    });
+    if(toNumber(d.subtotal)>0) sub=toNumber(d.subtotal);
+
+    const diskon=toNumber(d.diskon);
+    const afterDisc=Math.max(sub-diskon,0);
+
+    const rate=(d.ppn_rate!=null)?Number(d.ppn_rate):0.12;
+    const include=(d.ppn_mode || (d.ppn_include?'include':'exclude'))==='include';
+
+    let dpp=afterDisc;
+    let ppn=0;
+    if(rate>0){
+      if(include){
+        dpp=Math.round(afterDisc/(1+rate));
+        ppn=afterDisc-dpp;
+      }else{
+        dpp=afterDisc;
+        ppn=Math.round(dpp*rate);
+      }
+    }
+
+    const ship=d.shipping||{};
+    const ongkir=(ship.mode==='bayar')?toNumber(ship.ongkir):0;
+
+    let total = d.grand ? toNumber(d.grand) : (dpp+ppn+ongkir);
+
+    const metode = (d.metode || d.metode_bayar || '').toLowerCase();
+    let bayar = 0;
+    if(d.total_bayar!=null) bayar=toNumber(d.total_bayar);
+    else if(d.bayar!=null) bayar=toNumber(d.bayar);
+    else if(d.dp!=null) bayar=toNumber(d.dp);
+
+    if(metode==='cash' && total>0 && bayar===0) bayar=total;
+
+    const sisa=Math.max(total-bayar,0);
+    return {sub,diskon,dpp,ppn,ongkir,total,bayar,sisa,metode};
+  }
+
+  function renderTotals(d){
+    const {sub,diskon,dpp,ppn,ongkir,total,bayar,sisa}=computeAll(d);
+    $id('sum_sub').textContent=fmtRp(sub);
+    $id('sum_disc').textContent=fmtRp(diskon);
+    $id('sum_dpp').textContent=fmtRp(dpp);
+    $id('sum_ppn').textContent=fmtRp(ppn);
+    $id('sum_ship').textContent=fmtRp(ongkir);
+    $id('sum_pay').textContent=fmtRp(bayar);
+    $id('sum_due').textContent=fmtRp(sisa);
+    $id('sum_total').textContent=fmtRp(total);
+    $id('terbilang').textContent = total>0 ? ('Terbilang: '+terbilangID(total)+' rupiah') : '';
+  }
+
+  function renderNotes(d){
+    const txt=(d.catatan||d.note||'').toString().trim();
+    $id('notes_text').textContent=txt || 'Terima kasih telah berbelanja.';
+  }
+
+  function renderPayment(d,p){
+    const metode = (d.metode || d.metode_bayar || '').toLowerCase();
+    const payBox = $id('pay_box');
+
+    if(metode==='tempo' || metode==='transfer'){
+      const bank = d.bank_nama || p.bank_nama || p.bank || '';
+      const rek  = d.bank_rek  || p.bank_rek  || p.rekening || '';
+      const an   = d.bank_an   || p.bank_an   || p.atas_nama || p.an || '';
+      $id('pay_bank').textContent='Bank: '+(bank||'-');
+      $id('pay_rek').textContent='No. Rekening:  '+(rek||'-');
+      $id('pay_an').textContent='Atas nama: '+(an||'-');
+      payBox.style.display='block';
+    }else{
+      payBox.style.display='none';
+    }
+  }
+
+  function renderSign(d,p){
+    if(p.cap_url){
+      const img=document.createElement('img');
+      img.src=p.cap_url;
+      $id('capBox').appendChild(img);
+    }
+    const nama=p.admin_ttd_nama || p.admin_nama || (p.admin && p.admin.nama) || '';
+    const jab=p.admin_ttd_jabatan || p.admin_jabatan || 'Admin';
+    $id('admin_nama').textContent = nama || '________________';
+    $id('admin_jabatan').textContent = jab;
+  }
+
+  function renderStamp(d){
+    const {total,bayar}=computeAll(d);
+    const st=$id('stamp');
+
+    if(d.from_draft || d.draft){
+      st.textContent='DRAFT';
+      st.style.borderColor='#f97316';
+      st.style.color='#f97316';
+      st.style.display='block';
+      return;
+    }
+    if(total<=0){
+      st.style.display='none';
+      return;
+    }
+    if(bayar >= total - 100){
+      st.textContent='LUNAS';
+      st.style.borderColor='#22c55e';
+      st.style.color='#22c55e';
+      st.style.display='block';
+    }else{
+      st.textContent='PIUTANG';
+      st.style.borderColor='#f97316';
+      st.style.color='#f97316';
+      st.style.display='block';
+    }
+  }
+
+  function terbilangID(n){
+    const s=["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"];
+    function w(x){
+      x=Math.floor(x);
+      if(x<12) return s[x];
+      if(x<20) return w(x-10)+" belas";
+      if(x<100) return w(x/10)+" puluh "+w(x%10);
+      if(x<200) return " puluh"?"" : "" ,w(x%10);
+      if(x<200) return "seratus "+w(x-100);
+      if(x<1000) return w(x/100)+" ratus "+w(x%100);
+      if(x<2000) return "seribu "+w(x-1000);
+      if(x<1000000) return w(x/1000)+" ribu "+w(x%1000);
+      if(x<1000000000) return w(x/1000000)+" juta "+w(x%1000000);
+      if(x<1000000000000) return w(x/1000000000)+" miliar "+w(x%1000000000);
+      return "";
+    }
+    return w(n).replace(/\s+/g,' ').trim();
+  }
+
+  function autoPrintIfNeeded(d,p){
+    const auto = d.auto_print || d.print_invoice || (p.kasir_auto_print_invoice==='1');
+    if(auto){setTimeout(()=>window.print(),300);}
+  }
+
+  (function(){
+    const p=loadPengaturan();
+    const d=loadPayload();
+
+    if(!d){
+      setDefaultLogo();
+      $id('notes_text').textContent='Data invoice tidak ditemukan. Pastikan kasir_print_payload tersimpan sebelum membuka halaman ini.';
+      $id('tbl_body').innerHTML='<tr><td colspan="5" style="text-align:center;color:#9ca3af;padding:10px 4px">Tidak ada data.</td></tr>';
+      return;
+    }
+
+    initHeader(p,d);
+    renderInfo(d,p);
+    renderItems(d);
+    renderTotals(d);
+    renderNotes(d);
+    renderPayment(d,p);
+    renderSign(d,p);
+    renderStamp(d);
+    autoPrintIfNeeded(d,p);
+  })();
+
+  $id('btnPrint').addEventListener('click',()=>window.print());
+</script>
+</body>
+</html>

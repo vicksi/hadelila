@@ -1,0 +1,2564 @@
+HADE-ERP/docs/master-data/HADE-ERP-MASTER-DATA-CUSTOMER-MEMBER-SPECIFICATION.txt
+
+============================================================
+HADE ERP
+MASTER DATA CUSTOMER & MEMBER SPECIFICATION
+VERSION 1.0
+============================================================
+
+DOCUMENT ID
+MD-CUSTOMER-001
+
+DOCUMENT STATUS
+MASTER SPECIFICATION
+
+============================================================
+01. PURPOSE
+============================================================
+
+Dokumen ini mendefinisikan Customer & Member Master HADE ERP.
+
+Customer Master menjadi sumber data canonical untuk:
+
+Sales
+Kasir
+CRM
+Quotation
+Sales Order
+Invoice
+AR
+Payment
+Return
+Marketing
+Marketplace
+Loyalty
+Reporting
+AI
+
+============================================================
+02. CORE PRINCIPLE
+============================================================
+
+Customer hanya memiliki satu master canonical.
+
+Tidak diperbolehkan:
+
+Member Master versi Kasir
+Customer Master versi CRM
+Customer Master versi Marketplace
+Customer Master versi Sales
+
+Semua menggunakan:
+
+CUSTOMER MASTER.
+
+============================================================
+03. CUSTOMER VS MEMBER
+============================================================
+
+CUSTOMER:
+
+entitas pelanggan.
+
+MEMBER:
+
+customer yang memiliki membership/loyalty relationship.
+
+Artinya:
+
+Customer
+→ dapat menjadi Member
+
+tetapi:
+
+Member
+→ tetap merupakan Customer.
+
+Member bukan master terpisah.
+
+============================================================
+04. CUSTOMER TYPES
+============================================================
+
+INDIVIDUAL
+BUSINESS
+CORPORATE
+RESELLER
+AGENT
+WHOLESALE
+GOVERNMENT
+MARKETPLACE_CUSTOMER
+OTHER
+
+Master dapat diperluas.
+
+============================================================
+05. CUSTOMER ID
+============================================================
+
+customer_id menggunakan UUID.
+
+customer_id:
+
+UNIQUE
+IMMUTABLE
+NON-REUSABLE
+
+============================================================
+06. CUSTOMER CODE
+============================================================
+
+customer_code merupakan identifier bisnis.
+
+Contoh:
+
+CUS-000001
+
+Customer code harus unique sesuai scope.
+
+============================================================
+07. CUSTOMER MASTER FIELDS
+============================================================
+
+customer_id
+customer_code
+customer_type
+customer_name
+legal_name
+display_name
+status
+customer_group_id
+customer_level_id
+salesperson_id
+default_currency_id
+tax_profile_id
+credit_limit
+payment_term_id
+notes
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+08. CUSTOMER NAME
+============================================================
+
+customer_name merupakan nama utama customer.
+
+Tidak boleh kosong.
+
+============================================================
+09. LEGAL NAME
+============================================================
+
+Untuk business/corporate:
+
+legal_name menyimpan nama legal.
+
+Contoh:
+
+PT Contoh Indonesia
+
+============================================================
+10. DISPLAY NAME
+============================================================
+
+display_name digunakan untuk kebutuhan UI.
+
+Contoh:
+
+Toko Jaya
+
+Legal name:
+
+PT Jaya Makmur Indonesia
+
+============================================================
+11. CUSTOMER STATUS
+============================================================
+
+LEAD
+ACTIVE
+INACTIVE
+BLOCKED
+ARCHIVED
+
+LEAD dapat digunakan jika organisasi memilih CRM lead berada
+dalam Customer Master.
+
+Alternatifnya lead dapat berada di CRM Prospect Master.
+
+============================================================
+12. ACTIVE CUSTOMER
+============================================================
+
+ACTIVE:
+
+dapat digunakan dalam transaksi sesuai permission.
+
+============================================================
+13. INACTIVE CUSTOMER
+============================================================
+
+INACTIVE:
+
+tidak dapat digunakan untuk transaksi baru.
+
+Historical transaction tetap tersedia.
+
+============================================================
+14. BLOCKED CUSTOMER
+============================================================
+
+BLOCKED dapat digunakan untuk:
+
+fraud
+overdue
+internal restriction
+compliance
+other business reason
+
+Blocked customer tidak dapat membuat transaksi tertentu.
+
+============================================================
+15. CUSTOMER GROUP
+============================================================
+
+Customer Group mengelompokkan customer.
+
+Contoh:
+
+Retail
+B2B
+Corporate
+Reseller
+Agent
+Wholesale
+
+============================================================
+16. CUSTOMER LEVEL
+============================================================
+
+Customer Level digunakan untuk pricing/benefit.
+
+Contoh:
+
+Retail
+Member
+Silver
+Gold
+Platinum
+Reseller
+Agent
+
+============================================================
+17. GROUP VS LEVEL
+============================================================
+
+GROUP:
+
+klasifikasi customer.
+
+LEVEL:
+
+tingkat benefit/pricing.
+
+Contoh:
+
+Group:
+RESELLER
+
+Level:
+GOLD
+
+============================================================
+18. CUSTOMER LEVEL FIELDS
+============================================================
+
+customer_level_id
+level_code
+level_name
+priority
+minimum_purchase
+discount_rule
+price_list_id
+status
+effective_from
+effective_to
+
+============================================================
+19. CUSTOMER LEVEL HISTORY
+============================================================
+
+Perubahan level harus dapat disimpan.
+
+Contoh:
+
+Retail
+→ Member
+→ Silver
+→ Gold
+
+History:
+
+customer_id
+old_level
+new_level
+effective_date
+reason
+changed_by
+
+============================================================
+20. MEMBERSHIP
+============================================================
+
+Membership dapat memiliki:
+
+membership_id
+customer_id
+membership_number
+level_id
+join_date
+expiry_date
+status
+points_balance
+created_at
+updated_at
+
+============================================================
+21. MEMBERSHIP NUMBER
+============================================================
+
+Membership number harus unique.
+
+Contoh:
+
+MEM-000001
+
+Membership number berbeda dengan customer_id.
+
+============================================================
+22. CUSTOMER CONTACT
+============================================================
+
+Customer dapat memiliki multiple contact.
+
+Contoh:
+
+Phone
+WhatsApp
+Email
+Other
+
+============================================================
+23. CONTACT FIELDS
+============================================================
+
+customer_contact_id
+customer_id
+contact_type
+contact_value
+is_primary
+is_verified
+status
+created_at
+updated_at
+
+============================================================
+24. CONTACT TYPE
+============================================================
+
+PHONE
+WHATSAPP
+EMAIL
+OTHER
+
+============================================================
+25. PRIMARY CONTACT
+============================================================
+
+Customer dapat memiliki:
+
+1 primary phone
+1 primary email
+
+sesuai policy.
+
+============================================================
+26. CONTACT VERIFICATION
+============================================================
+
+Contact dapat memiliki:
+
+UNVERIFIED
+VERIFIED
+REJECTED
+
+Verifikasi dapat dilakukan melalui:
+
+OTP
+manual verification
+integration
+
+============================================================
+27. CUSTOMER ADDRESS
+============================================================
+
+Customer dapat memiliki banyak address.
+
+Contoh:
+
+Billing
+Shipping
+Office
+Home
+Warehouse
+
+============================================================
+28. ADDRESS FIELDS
+============================================================
+
+customer_address_id
+customer_id
+address_type
+label
+recipient_name
+phone
+address_line
+province
+city
+district
+subdistrict
+postal_code
+country_code
+latitude
+longitude
+is_primary
+status
+created_at
+updated_at
+
+============================================================
+29. ADDRESS TYPE
+============================================================
+
+BILLING
+SHIPPING
+OFFICE
+HOME
+WAREHOUSE
+OTHER
+
+============================================================
+30. PRIMARY ADDRESS
+============================================================
+
+Customer dapat memiliki:
+
+primary billing address
+primary shipping address
+
+============================================================
+31. HISTORICAL ADDRESS
+============================================================
+
+Address lama tidak boleh mengubah address snapshot pada
+historical transaction.
+
+Invoice lama tetap menggunakan address saat transaksi.
+
+============================================================
+32. TRANSACTION ADDRESS SNAPSHOT
+============================================================
+
+Invoice/Sales Order/Shipment dapat menyimpan:
+
+recipient_name
+phone
+address_line
+province
+city
+district
+subdistrict
+postal_code
+country
+
+sebagai snapshot.
+
+============================================================
+33. TAX PROFILE
+============================================================
+
+Customer dapat memiliki tax profile.
+
+Contoh:
+
+non-PKP
+PKP
+corporate
+individual
+
+Tax Engine menentukan perlakuan final.
+
+============================================================
+34. NPWP
+============================================================
+
+NPWP dapat disimpan sebagai sensitive field.
+
+Access harus dibatasi.
+
+============================================================
+35. NIK
+============================================================
+
+Jika NIK diperlukan:
+
+data harus diperlakukan sebagai sensitive personal data.
+
+Tidak boleh ditampilkan ke seluruh user.
+
+============================================================
+36. TAX ID TYPE
+============================================================
+
+Tax identity dapat berupa:
+
+NPWP
+NIK
+OTHER
+
+============================================================
+37. CUSTOMER CREDIT
+============================================================
+
+Customer dapat memiliki:
+
+credit_limit
+payment_term
+credit_status
+
+============================================================
+38. CREDIT LIMIT
+============================================================
+
+Credit limit bukan saldo piutang.
+
+Credit limit adalah batas exposure yang diizinkan.
+
+============================================================
+39. CREDIT USED
+============================================================
+
+Credit used dihitung dari outstanding exposure sesuai policy.
+
+Contoh:
+
+Outstanding AR
++
+Reserved Credit
+
+============================================================
+40. AVAILABLE CREDIT
+============================================================
+
+Formula:
+
+AVAILABLE CREDIT
+=
+CREDIT LIMIT
+-
+CREDIT USED
+
+Jika hasil <= 0:
+
+credit transaction dapat ditolak.
+
+============================================================
+41. CREDIT BLOCK
+============================================================
+
+Customer dapat diblokir jika:
+
+overdue
+exceed credit limit
+risk status
+manual block
+
+============================================================
+42. PAYMENT TERM
+============================================================
+
+Customer dapat memiliki payment term.
+
+Contoh:
+
+COD
+NET 7
+NET 14
+NET 30
+NET 60
+
+Payment term dapat berasal dari master.
+
+============================================================
+43. DUE DATE
+============================================================
+
+Invoice credit:
+
+invoice_date
++
+payment_term
+=
+due_date
+
+Due date disimpan sebagai transaction snapshot.
+
+============================================================
+44. SALES PERSON
+============================================================
+
+Customer dapat memiliki assigned salesperson.
+
+Namun salesperson bukan owner eksklusif data customer jika
+permission tidak mengharuskannya.
+
+============================================================
+45. SALES ASSIGNMENT HISTORY
+============================================================
+
+Perubahan salesperson dapat disimpan:
+
+customer_id
+old_salesperson
+new_salesperson
+effective_date
+reason
+changed_by
+
+============================================================
+46. CUSTOMER SOURCE
+============================================================
+
+Customer dapat berasal dari:
+
+OFFLINE
+WEBSITE
+MARKETPLACE
+WHATSAPP
+SALES
+IMPORT
+CRM
+REFERRAL
+OTHER
+
+============================================================
+47. CUSTOMER ACQUISITION
+============================================================
+
+CRM dapat menyimpan:
+
+source
+campaign
+referrer
+first_touch
+created_channel
+
+untuk analisis acquisition.
+
+============================================================
+48. MARKETPLACE CUSTOMER
+============================================================
+
+Marketplace customer dapat memiliki:
+
+external_customer_id
+marketplace_account_id
+display_name
+
+External ID tidak menjadi customer_id internal.
+
+============================================================
+49. MARKETPLACE CUSTOMER MAPPING
+============================================================
+
+Relationship:
+
+Customer
+↔ Marketplace Account
+↔ External Customer ID
+
+Satu customer dapat memiliki mapping ke banyak marketplace.
+
+============================================================
+50. CUSTOMER DEDUPLICATION
+============================================================
+
+Duplicate customer dapat terjadi karena:
+
+phone
+email
+name
+address
+marketplace account
+manual input
+
+System harus memiliki duplicate detection.
+
+============================================================
+51. DUPLICATE CUSTOMER
+============================================================
+
+Duplicate detection dapat memberikan:
+
+EXACT MATCH
+HIGH CONFIDENCE
+POSSIBLE MATCH
+NO MATCH
+
+============================================================
+52. AUTO MERGE
+============================================================
+
+Auto merge tidak diperbolehkan untuk kondisi berisiko tinggi
+tanpa policy/approval.
+
+Default:
+
+POSSIBLE MATCH
+→ REVIEW.
+
+============================================================
+53. CUSTOMER MERGE
+============================================================
+
+Customer merge:
+
+SOURCE CUSTOMER
+→ TARGET CUSTOMER
+
+Harus mempertahankan:
+
+historical transaction
+AR
+payment
+CRM activity
+marketplace mapping
+membership history
+
+============================================================
+54. MERGE AUDIT
+============================================================
+
+Merge wajib mencatat:
+
+source_customer_id
+target_customer_id
+reason
+approved_by
+merged_at
+
+============================================================
+55. CUSTOMER ALIAS
+============================================================
+
+Customer dapat memiliki alias.
+
+Contoh:
+
+nama toko
+nama legal
+nama marketplace
+nama panggilan
+
+Alias digunakan untuk search.
+
+============================================================
+56. CUSTOMER SEARCH
+============================================================
+
+Search berdasarkan:
+
+customer_code
+customer_name
+legal_name
+phone
+WhatsApp
+email
+NPWP
+external_customer_id
+membership_number
+
+============================================================
+57. CUSTOMER FILTER
+============================================================
+
+Filter:
+
+type
+group
+level
+status
+branch
+salesperson
+source
+city
+last_order
+outstanding
+overdue
+
+============================================================
+58. CUSTOMER BRANCH
+============================================================
+
+Customer dapat bertransaksi di banyak branch.
+
+Customer master bersifat company-level.
+
+Transaction menyimpan branch context.
+
+============================================================
+59. CUSTOMER BRANCH RELATION
+============================================================
+
+Jika dibutuhkan:
+
+Customer
+→ Customer Branch Profile
+
+dapat menyimpan:
+
+default price list
+salesperson
+credit policy
+notes
+
+============================================================
+60. CUSTOMER STORE
+============================================================
+
+Customer dapat bertransaksi di banyak store.
+
+Store tidak membuat customer baru secara otomatis.
+
+============================================================
+61. CUSTOMER CHANNEL
+============================================================
+
+Customer dapat berasal dari banyak channel.
+
+Contoh:
+
+Offline
+Shopee
+Tokopedia
+WhatsApp
+
+Semua tetap dapat terhubung ke satu Customer Master.
+
+============================================================
+62. CUSTOMER PRICE
+============================================================
+
+Customer dapat memiliki:
+
+standard price
+level price
+contract price
+special price
+
+Pricing Engine menentukan harga final.
+
+============================================================
+63. CUSTOMER CONTRACT
+============================================================
+
+Contract price dapat memiliki:
+
+customer_id
+product_id/variant_id
+price
+currency
+minimum_qty
+effective_from
+effective_to
+approval_status
+
+============================================================
+64. CUSTOMER DISCOUNT
+============================================================
+
+Discount customer dapat berasal dari:
+
+level
+contract
+promotion
+voucher
+manual approved discount
+
+============================================================
+65. CUSTOMER PROMOTION
+============================================================
+
+Customer segment dapat digunakan Promotion Engine.
+
+Contoh:
+
+Member Gold
+→ promo khusus.
+
+============================================================
+66. CUSTOMER LOYALTY
+============================================================
+
+Loyalty dapat memiliki:
+
+points
+tier
+reward
+transaction history
+
+============================================================
+67. LOYALTY POINTS
+============================================================
+
+Points harus memiliki ledger.
+
+Tidak boleh hanya menyimpan:
+
+points_balance
+
+tanpa history.
+
+============================================================
+68. LOYALTY LEDGER
+============================================================
+
+Jenis:
+
+EARN
+REDEEM
+ADJUSTMENT
+EXPIRED
+REVERSAL
+
+============================================================
+69. POINTS FORMULA
+============================================================
+
+Formula points harus configurable.
+
+Contoh:
+
+Rp10.000
+=
+1 point
+
+Ini hanya contoh.
+
+Actual rule ditentukan Loyalty Engine.
+
+============================================================
+70. POINTS SNAPSHOT
+============================================================
+
+Transaction menyimpan points earned/redeemed jika diperlukan.
+
+Perubahan rule loyalty tidak mengubah histori.
+
+============================================================
+71. CUSTOMER ORDER HISTORY
+============================================================
+
+Customer dapat memiliki:
+
+quotation
+sales order
+invoice
+payment
+return
+shipment
+
+history.
+
+============================================================
+72. CUSTOMER PURCHASE VALUE
+============================================================
+
+CRM dapat menghitung:
+
+total_orders
+total_revenue
+average_order_value
+last_order_date
+first_order_date
+
+berdasarkan posted transaction.
+
+============================================================
+73. CUSTOMER AOV
+============================================================
+
+Formula:
+
+AOV
+=
+TOTAL SALES VALUE
+/
+NUMBER OF ORDERS
+
+Definisi order harus konsisten dengan Reporting Engine.
+
+============================================================
+74. CUSTOMER RECENCY
+============================================================
+
+Recency:
+
+current date
+-
+last order date
+
+Digunakan CRM.
+
+============================================================
+75. CUSTOMER FREQUENCY
+============================================================
+
+Frequency:
+
+jumlah order
+dalam periode tertentu.
+
+============================================================
+76. CUSTOMER MONETARY
+============================================================
+
+Monetary:
+
+nilai pembelian customer
+dalam periode tertentu.
+
+============================================================
+77. RFM
+============================================================
+
+CRM dapat menggunakan:
+
+Recency
+Frequency
+Monetary
+
+untuk customer segmentation.
+
+============================================================
+78. CUSTOMER SEGMENT
+============================================================
+
+Segment dapat:
+
+VIP
+High Value
+Regular
+New
+At Risk
+Inactive
+Potential
+Wholesale
+
+Segment dihitung CRM.
+
+============================================================
+79. SEGMENT SOURCE
+============================================================
+
+Segment dapat berasal dari:
+
+manual
+rule
+AI recommendation
+
+AI recommendation harus dapat direview.
+
+============================================================
+80. CUSTOMER ACTIVITY
+============================================================
+
+CRM activity:
+
+call
+WhatsApp
+email
+meeting
+follow-up
+note
+quotation
+complaint
+
+============================================================
+81. ACTIVITY FIELDS
+============================================================
+
+activity_id
+customer_id
+activity_type
+subject
+description
+scheduled_at
+completed_at
+assigned_to
+status
+created_by
+created_at
+
+============================================================
+82. ACTIVITY VS AUDIT
+============================================================
+
+CRM Activity bukan Audit Log.
+
+Audit mencatat system action.
+
+Activity mencatat customer relationship activity.
+
+============================================================
+83. CUSTOMER TASK
+============================================================
+
+CRM dapat membuat task:
+
+follow-up quotation
+call customer
+renewal
+payment reminder
+repeat order
+
+Task terhubung customer.
+
+============================================================
+84. CUSTOMER REMINDER
+============================================================
+
+Reminder dapat berasal dari:
+
+due date
+quotation expiry
+repeat cycle
+follow-up
+CRM task
+
+============================================================
+85. REPEAT OPPORTUNITY
+============================================================
+
+Legacy CRM memiliki konsep repeat opportunity berdasarkan
+last order dan cycle.
+
+Konsep tersebut dipertahankan sebagai legacy reference.
+
+Formula/logic final harus ditempatkan di CRM Engine.
+
+============================================================
+86. CUSTOMER LIFECYCLE
+============================================================
+
+Potential
+→ First Purchase
+→ Active
+→ Repeat
+→ Loyal
+→ At Risk
+→ Inactive
+
+Status/segment tidak selalu sama dengan customer master status.
+
+============================================================
+87. CUSTOMER COMPLAINT
+============================================================
+
+Complaint dapat terhubung:
+
+customer
+sales order
+invoice
+shipment
+product
+return
+
+============================================================
+88. CUSTOMER RETURN
+============================================================
+
+Return menggunakan Return Engine.
+
+Customer Master hanya menyediakan customer identity.
+
+============================================================
+89. CUSTOMER SERVICE
+============================================================
+
+Customer Service dapat melihat:
+
+order
+invoice
+shipment
+payment
+return
+complaint
+
+sesuai permission.
+
+============================================================
+90. CUSTOMER FINANCE VISIBILITY
+============================================================
+
+Sales tidak otomatis dapat melihat seluruh financial information.
+
+Contoh:
+
+AR
+credit limit
+payment history
+
+harus memiliki permission.
+
+============================================================
+91. CUSTOMER DATA SECURITY
+============================================================
+
+Sensitive fields:
+
+NPWP
+NIK
+bank information
+private address
+financial exposure
+
+harus dilindungi.
+
+============================================================
+92. CUSTOMER BANK ACCOUNT
+============================================================
+
+Jika customer menerima refund/transfer:
+
+bank account dapat disimpan.
+
+Fields:
+
+bank_name
+account_name
+account_number
+verification_status
+
+Access dibatasi.
+
+============================================================
+93. CUSTOMER BANK SECURITY
+============================================================
+
+Account number tidak boleh ditampilkan penuh kepada user
+yang tidak berhak.
+
+============================================================
+94. CUSTOMER CONSENT
+============================================================
+
+Marketing consent dapat disimpan:
+
+email_marketing
+whatsapp_marketing
+sms_marketing
+other
+
+Status:
+
+OPT_IN
+OPT_OUT
+UNKNOWN
+
+============================================================
+95. CONSENT HISTORY
+============================================================
+
+Consent change harus memiliki history.
+
+============================================================
+96. CUSTOMER PRIVACY
+============================================================
+
+Customer dapat memiliki:
+
+privacy preference
+marketing preference
+data processing preference
+
+sesuai kebutuhan.
+
+============================================================
+97. CUSTOMER DATA EXPORT
+============================================================
+
+Customer data export harus mengikuti permission.
+
+Data sensitive dapat dimasking.
+
+============================================================
+98. CUSTOMER DATA RETENTION
+============================================================
+
+Customer inactive dapat diarsipkan.
+
+Historical transaction tidak boleh dihapus hanya karena
+customer menjadi inactive.
+
+============================================================
+99. CUSTOMER ANONYMIZATION
+============================================================
+
+Jika diperlukan karena legal/privacy policy,
+personal data dapat dianonimkan melalui controlled process.
+
+Transaction identity tetap dipertahankan.
+
+============================================================
+100. CUSTOMER IMPORT
+============================================================
+
+Import:
+
+STAGING
+→ VALIDATION
+→ PREVIEW
+→ DEDUPLICATION
+→ APPROVAL
+→ APPLY
+
+============================================================
+101. CUSTOMER IMPORT REQUIRED
+============================================================
+
+Minimal:
+
+customer_name
+customer_type
+
+Optional:
+
+phone
+email
+address
+tax identity
+group
+level
+
+============================================================
+102. CUSTOMER IMPORT VALIDATION
+============================================================
+
+Validasi:
+
+duplicate phone
+duplicate email
+invalid email
+invalid phone
+invalid customer type
+invalid group
+invalid level
+invalid branch
+invalid tax profile
+
+============================================================
+103. CUSTOMER IMPORT DEDUPLICATION
+============================================================
+
+System harus memberikan kemungkinan:
+
+MERGE
+CREATE NEW
+SKIP
+REVIEW
+
+============================================================
+104. CUSTOMER EXPORT
+============================================================
+
+Export:
+
+CSV
+XLSX
+JSON
+
+dengan permission.
+
+============================================================
+105. CUSTOMER BULK UPDATE
+============================================================
+
+Bulk update dapat:
+
+change level
+assign salesperson
+change group
+change status
+update branch profile
+
+Harus memiliki:
+
+batch_id
+audit
+permission
+
+============================================================
+106. CUSTOMER BULK DELETE
+============================================================
+
+Bulk delete tidak diperbolehkan untuk customer yang telah memiliki
+transaction history.
+
+Gunakan bulk archive/inactive.
+
+============================================================
+107. CUSTOMER API
+============================================================
+
+Minimal:
+
+GET /customers
+POST /customers
+GET /customers/{id}
+PATCH /customers/{id}
+GET /customers/{id}/orders
+GET /customers/{id}/invoices
+GET /customers/{id}/payments
+GET /customers/{id}/activities
+
+============================================================
+108. CUSTOMER API SECURITY
+============================================================
+
+Backend memvalidasi:
+
+authentication
+permission
+company scope
+branch scope
+sensitive data permission
+
+============================================================
+109. CUSTOMER API SEARCH
+============================================================
+
+Search harus memiliki pagination.
+
+Tidak boleh mengirim seluruh customer database ke frontend.
+
+============================================================
+110. CUSTOMER OFFLINE
+============================================================
+
+POS dapat memiliki offline customer cache.
+
+Cache dapat berisi:
+
+customer_id
+customer_code
+name
+phone
+basic address
+level
+
+Sensitive fields dapat dikecualikan.
+
+============================================================
+111. OFFLINE CUSTOMER CREATION
+============================================================
+
+Customer baru saat offline memiliki:
+
+client_customer_id
+
+Saat sync:
+
+client_customer_id
+→ server customer_id
+
+============================================================
+112. OFFLINE DUPLICATE
+============================================================
+
+Jika customer dibuat offline dan ternyata duplicate:
+
+Sync Engine melakukan:
+
+duplicate detection
+→ merge/review/create decision.
+
+Tidak boleh silent merge.
+
+============================================================
+113. CUSTOMER SYNC
+============================================================
+
+Sync status:
+
+PENDING
+SYNCING
+SYNCED
+FAILED
+CONFLICT
+
+============================================================
+114. CUSTOMER SYNC LOG
+============================================================
+
+Minimal:
+
+sync_id
+entity_id
+device_id
+operation
+status
+attempt
+error
+timestamp
+
+============================================================
+115. CUSTOMER EVENT
+============================================================
+
+Event:
+
+CUSTOMER_CREATED
+CUSTOMER_UPDATED
+CUSTOMER_ACTIVATED
+CUSTOMER_BLOCKED
+CUSTOMER_MERGED
+MEMBERSHIP_CREATED
+MEMBERSHIP_LEVEL_CHANGED
+
+============================================================
+116. CUSTOMER AUDIT
+============================================================
+
+Audit penting:
+
+customer created
+customer updated
+customer merged
+credit limit changed
+level changed
+tax profile changed
+blocked/unblocked
+sensitive data changed
+
+============================================================
+117. CUSTOMER PERMISSION
+============================================================
+
+Minimal:
+
+customer.view
+customer.create
+customer.edit
+customer.archive
+customer.merge
+customer.import
+customer.export
+customer.finance
+customer.sensitive
+customer.marketing
+
+============================================================
+118. CUSTOMER FINANCIAL PERMISSION
+============================================================
+
+Permission:
+
+customer.credit_view
+customer.credit_edit
+customer.ar_view
+customer.payment_view
+
+dapat dipisahkan.
+
+============================================================
+119. CUSTOMER SENSITIVE PERMISSION
+============================================================
+
+Permission:
+
+customer.tax_view
+customer.identity_view
+customer.bank_view
+
+============================================================
+120. CUSTOMER MASTER RELATION
+============================================================
+
+Customer:
+
+→ Membership
+→ Contact
+→ Address
+→ Group
+→ Level
+→ Price/Contract
+→ Salesperson
+→ Sales
+→ Invoice
+→ Payment
+→ AR
+→ Return
+→ Shipment
+→ CRM Activity
+→ Marketplace Mapping
+
+============================================================
+121. CUSTOMER TRANSACTION RELATION
+============================================================
+
+Sales:
+
+Customer
+→ Sales Order
+→ Invoice
+→ Payment/AR
+
+Return:
+
+Customer
+→ Return
+→ Refund/Credit
+
+============================================================
+122. CUSTOMER SUPPLIER SEPARATION
+============================================================
+
+Customer dan Supplier adalah master berbeda.
+
+Satu legal entity dapat secara bisnis menjadi:
+
+Customer
+dan
+Supplier
+
+tetapi identity domain tetap harus jelas.
+
+Jika perusahaan ingin mendukung dual role,
+gunakan Business Partner abstraction atau controlled relationship.
+
+============================================================
+123. BUSINESS PARTNER OPTION
+============================================================
+
+Arsitektur dapat menyediakan:
+
+Business Partner
+|
++-- Customer Role
++-- Supplier Role
+
+Namun implementasi domain tetap menjaga aturan Customer/Supplier
+masing-masing.
+
+============================================================
+124. CUSTOMER ACCOUNTING
+============================================================
+
+Customer dapat terhubung ke:
+
+AR control account
+tax profile
+payment terms
+
+Accounting mapping tetap berada di Accounting Engine.
+
+============================================================
+125. CUSTOMER TAX SNAPSHOT
+============================================================
+
+Invoice menyimpan tax information saat transaksi.
+
+Perubahan customer tax profile tidak mengubah invoice lama.
+
+============================================================
+126. CUSTOMER PRICE SNAPSHOT
+============================================================
+
+Invoice menyimpan price/discount snapshot.
+
+Perubahan level customer tidak mengubah invoice lama.
+
+============================================================
+127. CUSTOMER CREDIT SNAPSHOT
+============================================================
+
+Sales Order yang menggunakan credit dapat menyimpan:
+
+credit_limit_snapshot
+credit_policy_snapshot
+
+jika diperlukan.
+
+============================================================
+128. CUSTOMER ADDRESS SNAPSHOT
+============================================================
+
+Shipment/Invoice dapat menyimpan address snapshot.
+
+============================================================
+129. CUSTOMER NAME SNAPSHOT
+============================================================
+
+Transaction menyimpan customer name snapshot.
+
+Perubahan nama customer tidak mengubah histori dokumen.
+
+============================================================
+130. CUSTOMER MARKETPLACE
+============================================================
+
+Marketplace customer tidak boleh membuat duplicate internal customer
+secara otomatis jika identity matching menemukan existing customer.
+
+============================================================
+131. MARKETPLACE CUSTOMER MATCHING
+============================================================
+
+Matching dapat menggunakan:
+
+external_customer_id
+phone
+email
+address
+historical mapping
+
+Confidence threshold harus configurable.
+
+============================================================
+132. CUSTOMER FRAUD
+============================================================
+
+System dapat mendeteksi:
+
+multiple accounts
+repeated refund
+chargeback pattern
+abnormal cancellation
+duplicate identity
+suspicious order behavior
+
+AI dapat membantu detection.
+
+============================================================
+133. CUSTOMER AI
+============================================================
+
+AI dapat membantu:
+
+customer segmentation
+churn prediction
+repeat purchase recommendation
+next best action
+follow-up recommendation
+customer summary
+sales opportunity
+
+============================================================
+134. AI CUSTOMER SECURITY
+============================================================
+
+AI hanya boleh membaca data sesuai permission user.
+
+AI tidak boleh membuka:
+
+NPWP
+NIK
+bank account
+financial exposure
+
+kepada user tanpa authorization.
+
+============================================================
+135. CUSTOMER RECOMMENDATION
+============================================================
+
+AI recommendation harus memiliki:
+
+reason
+confidence
+source data
+timestamp
+
+============================================================
+136. CUSTOMER REPORTING
+============================================================
+
+Report:
+
+customer count
+active customer
+new customer
+repeat customer
+revenue
+AOV
+frequency
+recency
+AR
+overdue
+return rate
+customer lifetime value
+
+============================================================
+137. CUSTOMER LIFETIME VALUE
+============================================================
+
+CLV formula harus didefinisikan Reporting/CRM Engine.
+
+Tidak boleh setiap dashboard membuat formula berbeda.
+
+============================================================
+138. CUSTOMER REVENUE
+============================================================
+
+Revenue report menggunakan posted sales transaction.
+
+Draft quotation tidak dihitung sebagai realized revenue.
+
+============================================================
+139. CUSTOMER PROFITABILITY
+============================================================
+
+Profitability:
+
+Revenue
+-
+COGS
+-
+direct cost
+-
+channel cost
+=
+profit/contribution
+
+Definisi final mengikuti Reporting/Accounting Engine.
+
+============================================================
+140. CUSTOMER DATA QUALITY
+============================================================
+
+Health check:
+
+duplicate customer
+missing name
+invalid phone
+invalid email
+invalid level
+invalid group
+invalid tax profile
+orphan membership
+orphan contact
+orphan address
+invalid marketplace mapping
+
+============================================================
+141. CUSTOMER INTEGRITY
+============================================================
+
+Tidak boleh:
+
+membership tanpa customer
+contact tanpa customer
+address tanpa customer
+transaction tanpa customer jika customer required
+marketplace mapping tanpa customer
+duplicate membership number
+
+============================================================
+142. CUSTOMER DATABASE CONSTRAINT
+============================================================
+
+Minimal:
+
+customer_id PK
+customer_code UNIQUE sesuai scope
+FK customer_group_id
+FK customer_level_id
+FK salesperson_id
+FK payment_term_id
+FK tax_profile_id
+
+Membership:
+
+membership_id PK
+customer_id FK
+membership_number UNIQUE
+
+Contact:
+
+contact_id PK
+customer_id FK
+
+Address:
+
+address_id PK
+customer_id FK
+
+============================================================
+143. CUSTOMER DELETE POLICY
+============================================================
+
+Customer yang telah memiliki transaction:
+
+NO HARD DELETE.
+
+Gunakan:
+
+INACTIVE
+BLOCKED
+ARCHIVED
+
+============================================================
+144. CUSTOMER MERGE SAFETY
+============================================================
+
+Merge tidak boleh menghapus historical transaction.
+
+Semua transaction tetap dapat ditelusuri.
+
+============================================================
+145. CUSTOMER ARCHIVE
+============================================================
+
+Archive hanya mengubah availability master.
+
+Historical:
+
+sales
+invoice
+payment
+AR
+return
+CRM
+
+tetap tersedia.
+
+============================================================
+146. CUSTOMER APPROVAL
+============================================================
+
+Approval dapat diperlukan untuk:
+
+credit limit
+special price
+customer merge
+customer block
+tax profile
+corporate account
+
+============================================================
+147. CREDIT LIMIT APPROVAL
+============================================================
+
+Perubahan credit limit besar dapat membutuhkan approval.
+
+Threshold configurable.
+
+============================================================
+148. CUSTOMER SPECIAL PRICE APPROVAL
+============================================================
+
+Customer-specific pricing harus memiliki approval jika policy
+mengharuskan.
+
+============================================================
+149. CUSTOMER MERGE APPROVAL
+============================================================
+
+Merge harus membutuhkan approval untuk customer dengan:
+
+AR
+payment
+transaction history
+membership
+marketplace mapping
+
+============================================================
+150. CUSTOMER MASTER VERSIONING
+============================================================
+
+Perubahan critical field dapat memiliki history.
+
+Contoh:
+
+credit limit
+customer level
+tax profile
+salesperson
+status
+
+============================================================
+151. CUSTOMER CHANGE HISTORY
+============================================================
+
+History menyimpan:
+
+field
+old_value
+new_value
+changed_by
+changed_at
+reason
+
+============================================================
+152. CUSTOMER DOCUMENT
+============================================================
+
+Customer dapat memiliki:
+
+contract
+NPWP document
+legal document
+purchase agreement
+quotation attachment
+
+File disimpan melalui File Storage.
+
+============================================================
+153. CUSTOMER CONTRACT
+============================================================
+
+Contract dapat memiliki:
+
+contract_number
+customer_id
+start_date
+end_date
+terms
+price_list
+credit_terms
+status
+
+============================================================
+154. CONTRACT PRICE
+============================================================
+
+Contract dapat menentukan pricing.
+
+Pricing Engine membaca contract aktif.
+
+============================================================
+155. CONTRACT EXPIRY
+============================================================
+
+System dapat memberikan reminder sebelum contract expiry.
+
+============================================================
+156. CUSTOMER NOTIFICATION
+============================================================
+
+Notification dapat digunakan untuk:
+
+payment due
+quotation expiry
+repeat purchase
+campaign
+contract expiry
+
+User/customer consent harus dihormati.
+
+============================================================
+157. CUSTOMER COMMUNICATION
+============================================================
+
+Channel:
+
+WhatsApp
+Email
+SMS
+Phone
+Internal
+
+Integration berada di Communication Engine.
+
+============================================================
+158. CUSTOMER COMMUNICATION LOG
+============================================================
+
+Communication dapat memiliki:
+
+communication_id
+customer_id
+channel
+direction
+status
+message_reference
+sent_at
+
+============================================================
+159. COMMUNICATION VS TRANSACTION
+============================================================
+
+Communication tidak otomatis menjadi sales transaction.
+
+Quotation/order/invoice tetap menggunakan Transaction Engine.
+
+============================================================
+160. CUSTOMER MASTER IMPORT LEGACY
+============================================================
+
+Legacy HADE memiliki beberapa customer/member structure.
+
+Contoh:
+
+memberList
+member.html
+member1.html
+member2.html
+CRM customer data
+
+Semua harus dimapping ke Customer Master canonical.
+
+============================================================
+161. LEGACY MEMBER FIELDS
+============================================================
+
+Legacy rich fields harus dipertahankan selama masih relevan.
+
+Migration tidak boleh destructive.
+
+============================================================
+162. LEGACY CUSTOMER MERGE
+============================================================
+
+Jika data legacy memiliki customer duplicate:
+
+deduplicate
+→ review
+→ merge
+→ preserve history
+
+============================================================
+163. LEGACY CUSTOMER WRITE-BACK
+============================================================
+
+New Customer Engine tidak boleh melakukan destructive write-back
+ke legacy structure sebelum migration selesai.
+
+============================================================
+164. CUSTOMER GOLDEN FLOW
+============================================================
+
+CUSTOMER CREATED
+↓
+CONTACT/ADDRESS
+↓
+CUSTOMER LEVEL
+↓
+SALES
+↓
+INVOICE
+↓
+PAYMENT/AR
+↓
+CRM HISTORY
+↓
+LOYALTY
+↓
+REPORTING
+
+============================================================
+165. CUSTOMER GOLDEN B2B FLOW
+============================================================
+
+CORPORATE CUSTOMER
+↓
+CONTRACT
+↓
+PRICE LIST
+↓
+CREDIT LIMIT
+↓
+QUOTATION
+↓
+SALES ORDER
+↓
+INVOICE
+↓
+AR
+↓
+PAYMENT
+↓
+RECONCILIATION
+
+============================================================
+166. CUSTOMER GOLDEN MARKETPLACE FLOW
+============================================================
+
+MARKETPLACE CUSTOMER
+↓
+MATCH INTERNAL CUSTOMER
+↓
+MARKETPLACE ORDER
+↓
+ERP SALES
+↓
+INVOICE/SETTLEMENT
+↓
+SHIPMENT
+↓
+CRM HISTORY
+
+============================================================
+167. CUSTOMER GOLDEN MEMBER FLOW
+============================================================
+
+CUSTOMER
+↓
+MEMBERSHIP
+↓
+LEVEL
+↓
+PURCHASE
+↓
+POINTS EARN
+↓
+LEVEL EVALUATION
+↓
+REWARD/REDEMPTION
+
+============================================================
+168. CUSTOMER API SOURCE OF TRUTH
+============================================================
+
+UI
+↓
+API
+↓
+Customer Service
+↓
+Customer Domain
+↓
+Database
+
+CRM/Kasir/Sales tidak membuat duplicate master.
+
+============================================================
+169. CUSTOMER OFFLINE SOURCE
+============================================================
+
+Offline cache:
+
+reference data.
+
+Server database:
+
+source of truth.
+
+Offline-created customer:
+
+pending synchronization.
+
+============================================================
+170. CUSTOMER TESTING
+============================================================
+
+[ ] create customer
+[ ] create contact
+[ ] create address
+[ ] customer group
+[ ] customer level
+[ ] membership
+[ ] duplicate detection
+[ ] merge
+[ ] credit limit
+[ ] payment term
+[ ] contract
+[ ] special price
+[ ] tax profile
+[ ] marketplace mapping
+[ ] CRM activity
+[ ] loyalty
+[ ] import
+[ ] export
+[ ] offline
+[ ] sync
+[ ] permission
+[ ] audit
+[ ] privacy
+[ ] historical snapshot
+[ ] archive
+
+============================================================
+171. SECURITY TEST
+============================================================
+
+[ ] unauthorized customer access
+[ ] cross-branch access
+[ ] sensitive field access
+[ ] NPWP masking
+[ ] NIK protection
+[ ] bank account protection
+[ ] credit visibility
+[ ] merge authorization
+[ ] export authorization
+[ ] API authorization
+
+============================================================
+172. PERFORMANCE TEST
+============================================================
+
+Customer search harus tetap performant untuk:
+
+10.000
+100.000
+1.000.000+
+
+customer records
+
+sesuai skala perusahaan.
+
+============================================================
+173. CUSTOMER SEARCH INDEX
+============================================================
+
+Index dapat mencakup:
+
+customer_code
+customer_name
+phone
+email
+external_customer_id
+membership_number
+status
+group
+level
+
+============================================================
+174. CUSTOMER REPORTING INDEX
+============================================================
+
+Index untuk:
+
+last_order_date
+status
+level
+branch profile
+salesperson
+
+sesuai query pattern.
+
+============================================================
+175. CUSTOMER MASTER CONSTITUTION
+============================================================
+
+Customer Master adalah satu-satunya sumber identitas pelanggan.
+
+MEMBER bukan master terpisah.
+
+MEMBER adalah role/status/relationship dari CUSTOMER.
+
+Struktur:
+
+CUSTOMER
+├── CONTACT
+├── ADDRESS
+├── MEMBERSHIP
+├── GROUP
+├── LEVEL
+├── CONTRACT
+├── PRICE
+├── CREDIT
+├── MARKETPLACE
+├── CRM
+└── TRANSACTION HISTORY
+
+============================================================
+176. FINANCIAL PRINCIPLE
+============================================================
+
+Customer Master menyimpan:
+
+credit policy
+payment term
+tax profile
+
+Tetapi:
+
+AR
+Payment
+Invoice
+
+tetap berada pada Transaction/Finance domain.
+
+============================================================
+177. PRICING PRINCIPLE
+============================================================
+
+Customer level tidak langsung menentukan harga di UI.
+
+Pricing Engine menentukan harga berdasarkan:
+
+customer
+level
+contract
+channel
+store
+quantity
+promotion
+
+============================================================
+178. CRM PRINCIPLE
+============================================================
+
+CRM membaca Customer Master.
+
+CRM tidak membuat customer duplicate.
+
+============================================================
+179. MARKETPLACE PRINCIPLE
+============================================================
+
+Marketplace customer adalah external identity.
+
+Internal Customer Master tetap menjadi canonical identity.
+
+============================================================
+180. AI PRINCIPLE
+============================================================
+
+AI dapat membantu memahami customer.
+
+AI bukan owner customer data.
+
+============================================================
+181. LEGACY PRESERVATION
+============================================================
+
+Legacy:
+
+memberList
+member structures
+CRM customer
+customer fields
+repeat opportunity
+customer pricing
+marketplace customer
+
+harus diregister dan diuji sebelum migrasi.
+
+============================================================
+182. NO SILENT LOGIC CHANGE
+============================================================
+
+Perubahan terhadap legacy customer logic harus dikategorikan:
+
+BUG_FIX
+IMPROVEMENT
+CHANGE
+DEPRECATION
+
+dan memiliki:
+
+reason
+impact
+version
+test
+
+============================================================
+183. DEFINITION OF DONE
+============================================================
+
+[ ] Customer Master
+[ ] Customer Group
+[ ] Customer Level
+[ ] Membership
+[ ] Contact
+[ ] Address
+[ ] Tax Profile
+[ ] Credit Limit
+[ ] Payment Term
+[ ] Salesperson Assignment
+[ ] Contract
+[ ] Special Price
+[ ] Loyalty
+[ ] CRM Activity
+[ ] Customer Segment
+[ ] Marketplace Mapping
+[ ] Duplicate Detection
+[ ] Merge
+[ ] Import
+[ ] Export
+[ ] Offline Cache
+[ ] Sync
+[ ] Audit
+[ ] Permission
+[ ] Privacy
+[ ] Reporting
+[ ] AI Assistance
+[ ] Migration
+[ ] Health Check
+[ ] Testing
+
+============================================================
+184. FINAL CUSTOMER CONSTITUTION
+============================================================
+
+SATU CUSTOMER
+=
+SATU CANONICAL IDENTITY.
+
+MEMBER
+=
+CUSTOMER + MEMBERSHIP RELATIONSHIP.
+
+CUSTOMER MASTER
+tidak menyimpan transaction ledger.
+
+TRANSACTION ENGINE
+menyimpan transaksi.
+
+AR ENGINE
+menyimpan piutang.
+
+LOYALTY ENGINE
+menyimpan points ledger.
+
+CRM ENGINE
+menyimpan relationship/activity.
+
+PRICING ENGINE
+menentukan harga.
+
+MARKETPLACE CONNECTOR
+menghubungkan external customer identity.
+
+Customer history harus tetap utuh walaupun:
+
+nama berubah
+alamat berubah
+level berubah
+salesperson berubah
+harga berubah
+marketplace berubah
+customer menjadi inactive.
+
+Semua histori harus dapat menjawab:
+
+SIAPA CUSTOMER-NYA
+APA TRANSAKSINYA
+KAPAN TERJADI
+DI STORE MANA
+DI CHANNEL MANA
+SIAPA SALES-NYA
+BERAPA NILAINYA
+BERAPA PIUTANGNYA
+SUDAH DIBAYAR ATAU BELUM
+DAN APA HUBUNGANNYA DENGAN CRM.
+
+============================================================
+END OF DOCUMENT
+============================================================

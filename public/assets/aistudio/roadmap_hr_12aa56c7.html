@@ -1,0 +1,1043 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Roadmap HR & Payroll - Hade Indonesia</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg: #f4f5fb;
+  --bg-soft: #fdfbff;
+  --fg: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --card: #ffffff;
+  --brand1: #2563eb;
+  --brand2: #8b5cf6;
+  --accent-ok:#22c55e;
+  --accent-prog:#f97316;
+  --accent-plan:#6366f1;
+  --accent-risk:#e11d48;
+  --radius: 18px;
+  --shadow: 0 16px 45px rgba(15,23,42,.12);
+  --mono: ui-monospace,Menlo,Consolas,monospace;
+  --transition: all .22s ease;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  background:radial-gradient(circle at top left,#eef2ff,#fdf2ff 36%,#f4f4fb 100%);
+  color:var(--fg);
+  font:14px/1.5 system-ui,-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,Ubuntu,sans-serif;
+}
+.wrap{
+  max-width:1240px;
+  margin:22px auto 26px;
+  padding:0 14px 18px;
+  display:flex;
+  gap:12px;
+}
+
+/* HEADER */
+.header-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:14px;
+  box-shadow:var(--shadow);
+  border:1px solid rgba(148,163,253,.20);
+  backdrop-filter:blur(14px);
+  margin-bottom:10px;
+}
+.logo-wrap{
+  width:64px;
+  height:64px;
+  border-radius:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 20% 0,#22c55e,#111827);
+  box-shadow:0 14px 30px rgba(15,23,42,.40);
+}
+.logo-default{
+  width:50px;
+  height:50px;
+  border-radius:18px;
+  background:#000;
+  position:relative;
+  font-weight:900;
+  font-family:system-ui,sans-serif;
+  overflow:hidden;
+}
+.logo-default span{
+  position:absolute;
+  line-height:1;
+}
+.logo-default .ha{
+  top:6px;left:7px;
+  font-size:22px;
+  color:#ef4444; /* Ha: merah & kuning */
+}
+.logo-default .ha span:last-child{
+  margin-left:18px;
+  color:#facc15;
+}
+.logo-default .de{
+  bottom:4px;left:7px;
+  font-size:22px;
+}
+.logo-default .de span:first-child{
+  color:#22c55e;
+}
+.logo-default .de span:last-child{
+  margin-left:18px;
+  color:#3b82f6;
+}
+.logo-img{
+  width:50px;
+  height:50px;
+  border-radius:18px;
+  object-fit:cover;
+  display:none;
+}
+h1{
+  margin:0 0 4px;
+  font-size:22px;
+}
+.sub{
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:10px;
+  border:1px solid rgba(148,163,253,.35);
+  background:rgba(255,255,255,.96);
+  color:var(--muted);
+}
+.badge-pill{border-radius:999px;}
+.badge-soft{
+  background:#eef2ff;
+  color:#4f46e5;
+  border-color:transparent;
+}
+.badge-ghost{
+  background:transparent;
+  border-color:transparent;
+}
+
+/* STATUS PILL */
+.st{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:600;
+  color:#fff;
+}
+.st-ok{
+  background:linear-gradient(90deg,var(--accent-ok),#16a34a);
+}
+.st-prog{
+  background:linear-gradient(90deg,var(--accent-prog),#fb923c);
+}
+.st-plan{
+  background:linear-gradient(90deg,var(--accent-plan),#a855f7);
+}
+.st-risk{
+  background:linear-gradient(90deg,var(--accent-risk),#f97316);
+}
+
+/* BUTTONS */
+button{
+  cursor:pointer;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,#ffffff,#f5f7ff);
+  font:inherit;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--fg);
+  transition:var(--transition);
+  white-space:nowrap;
+}
+button span.icon{font-size:14px;}
+button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 16px rgba(148,163,253,.55);
+}
+.btn-ghost{
+  background:transparent;
+  border-color:transparent;
+  color:var(--muted);
+  box-shadow:none;
+}
+.btn-ghost:hover{
+  box-shadow:none;
+  color:#4f46e5;
+}
+
+/* MAIN & SIDEBAR */
+.main{
+  flex:1;
+  min-width:0;
+}
+.sidebar{
+  flex:0 0 210px;
+  max-width:210px;
+  position:sticky;
+  top:16px;
+  align-self:flex-start;
+  height:fit-content;
+}
+.side-card{
+  background:rgba(10,16,35,0.96);
+  color:#e5e7eb;
+  border-radius:18px;
+  padding:10px 9px 8px;
+  box-shadow:0 16px 40px rgba(15,23,42,.45);
+}
+.side-title{
+  font-size:11px;
+  font-weight:600;
+  color:#9ca3af;
+  margin:0 0 6px 4px;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 7px;
+  border-radius:999px;
+  font-size:11px;
+  color:#e5e7eb;
+  cursor:pointer;
+  transition:var(--transition);
+}
+.nav-item span.icon{
+  width:16px;
+  text-align:center;
+}
+.nav-item small{
+  color:#9ca3af;
+  font-size:9px;
+}
+.nav-item:hover{
+  background:rgba(79,70,229,0.18);
+  transform:translateX(2px);
+}
+.nav-item.active{
+  background:linear-gradient(90deg,#4f46e5,#22c55e);
+  color:#fff;
+}
+.nav-item.active small{color:#e5e7eb;}
+.side-footer{
+  margin-top:8px;
+  font-size:8px;
+  color:#6b7280;
+  text-align:center;
+}
+
+/* MODULE CARDS */
+.section-title{
+  margin:4px 0 6px;
+  font-size:13px;
+  font-weight:600;
+  color:#4b5563;
+}
+.modules-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:8px;
+}
+.mod{
+  background:var(--card);
+  border-radius:16px;
+  padding:9px 9px 8px;
+  border:1px solid rgba(226,232,240,1);
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+  transition:var(--transition);
+  position:relative;
+}
+.mod:hover{
+  box-shadow:0 12px 30px rgba(15,23,42,.16);
+  transform:translateY(-1px);
+}
+.mod-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:6px;
+}
+.mod-title{
+  font-size:12px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.mod-title span.icon{
+  width:16px;
+  text-align:center;
+  font-size:14px;
+}
+.mod-desc{
+  margin:2px 0 3px;
+  font-size:10px;
+  color:var(--muted);
+}
+.mod-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:2px;
+}
+.tag{
+  padding:2px 6px;
+  border-radius:999px;
+  font-size:8px;
+  background:#eff6ff;
+  color:#1d4ed8;
+}
+.tag-soft{
+  background:#fdf2ff;
+  color:#a855f7;
+}
+.tag-wire{
+  background:#ecfdf5;
+  color:#16a34a;
+}
+
+/* SUMMARY STRIP */
+.summary-strip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:6px 0 4px;
+}
+.summary-pill{
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:10px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:#ffffff;
+  border:1px solid rgba(226,232,240,1);
+}
+
+/* PRINT HEADER (simple) */
+.print-header{
+  display:none;
+  margin-bottom:8px;
+}
+.print-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.print-logo{
+  width:26px;
+  height:26px;
+  border-radius:9px;
+  background:#000;
+  position:relative;
+  overflow:hidden;
+}
+.print-logo span{
+  position:absolute;
+  font-size:11px;
+  font-weight:900;
+  color:#fff;
+  line-height:1;
+}
+.print-logo .ha{
+  top:2px;left:3px;color:#ef4444;
+}
+.print-logo .de{
+  bottom:1px;left:3px;color:#22c55e;
+}
+.print-title{
+  font-weight:800;
+  font-size:14px;
+}
+.print-company{
+  font-size:11px;
+  color:#4b5563;
+}
+.print-meta{
+  display:flex;
+  justify-content:space-between;
+  margin-top:2px;
+  font-size:9px;
+  color:#6b7280;
+}
+
+/* PRINT: hanya roadmap list (tanpa sidebar, tombol, footer) */
+@media print{
+  .sidebar, .no-print{display:none!important;}
+  body{
+    background:#ffffff;
+  }
+  .wrap{
+    max-width:none;
+    margin:0;
+    padding:8mm;
+    display:block;
+  }
+  .print-header{display:block!important;}
+  .header-card{display:none!important;}
+  .modules-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .mod{box-shadow:none;border-radius:10px;}
+}
+
+/* RESPONSIVE */
+@media (max-width:900px){
+  .wrap{flex-direction:column-reverse;}
+  .sidebar{
+    position:static;
+    max-width:none;
+    width:100%;
+  }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- UI HEADER -->
+    <div class="header-card no-print">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="logo-wrap">
+          <div id="brandLogoBox" class="logo-default">
+            <span class="ha"><span>H</span><span>a</span></span>
+            <span class="de"><span>D</span><span>e</span></span>
+          </div>
+          <img id="brandLogoImg" class="logo-img" alt="Logo">
+        </div>
+        <div style="flex:1">
+          <h1>Roadmap HR & Payroll</h1>
+          <p class="sub" id="brandName">Hade Indonesia</p>
+          <p class="sub" id="brandAddr">—</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+          <div>
+            <span class="badge">Status sistem HR internal • Lokal / Offline</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn-ghost" id="btnScan"><span class="icon">🔄</span><span>Scan Modul</span></button>
+            <button id="btnPrint" title="Print / Simpan PDF"><span class="icon">🖨️</span><span>Print</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="summary-strip" id="summaryStrip">
+        <!-- diisi via JS -->
+      </div>
+    </div>
+
+    <!-- PRINT HEADER -->
+    <div class="print-header">
+      <div class="print-top">
+        <div class="print-logo">
+          <span class="ha">Ha</span>
+          <span class="de">De</span>
+        </div>
+        <div>
+          <div class="print-title">ROADMAP HR & PAYROLL</div>
+          <div class="print-company" id="phCompany">Hade Indonesia</div>
+        </div>
+      </div>
+      <div class="print-meta">
+        <div id="phInfo">Peta modul HR & Payroll</div>
+        <div id="phDate"></div>
+      </div>
+    </div>
+
+    <!-- SECTION: CORE & DATA -->
+    <div>
+      <div class="section-title">1. Data Inti & Pengaturan</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="pengaturan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🏁</span>
+              <span>Identitas & Pengaturan Global</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Logo default HaDe, nama perusahaan, alamat, kontak, tema, format tanggal & rupiah, kode cabang, jadi sumber semua halaman.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">pengaturan</div>
+            <div class="tag">branding</div>
+            <div class="tag-wire">dipakai slip, absensi, gaji</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="karyawan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">👤</span>
+              <span>Master Karyawan</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Data NIK, jabatan, divisi, status kerja, gaji dasar, kontak, lampiran, jadi pusat seluruh modul HR.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan.html</div>
+            <div class="tag-wire">sinkron slip & absensi</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="struktur">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🕸️</span>
+              <span>Struktur Jabatan & Divisi</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            File struktur_karyawan: hirarki Direktur–Manajemen–Tim Online/Offline–Produksi–Kurir, auto dropdown ke form & bisa print diagram.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">org chart</div>
+            <div class="tag">jabatan</div>
+            <div class="tag">divisi</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION: ABSENSI -->
+    <div>
+      <div class="section-title">2. Absensi & Kehadiran</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="absensi">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📲</span>
+              <span>Input Absensi Harian</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Pencatatan jam masuk/pulang, lembur, status Hadir/Izin/Sakit/Cuti/Alpha/Libur, disimpan ke <span class="mono">data_absensi</span> / <span class="mono">absensi_YYYY-MM</span>.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-wire">sumber slip gaji</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="rekap_absensi">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📊</span>
+              <span>Rekap Absensi</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Filter periode, status, karyawan. Hitung total jam, lembur, dan statistik hadir. Print hanya logo, judul, dan tabel.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">rekap_absensi.html</div>
+            <div class="tag-wire">sinkron payroll</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📝</span>
+              <span>Manajemen Cuti / Izin</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Pengajuan & approval cuti/izin, saldo cuti tahunan, otomatis mengisi status di absensi.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">PR</div>
+            <div class="tag">workflow</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION: PAYROLL -->
+    <div>
+      <div class="section-title">3. Gaji, Tunjangan, Potongan</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="gaji">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">💰</span>
+              <span>Konfigurasi Gaji</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Skema gaji bulanan/harian/mingguan/borongan, jam kerja, lembur, terhubung ke master karyawan & absensi.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan_gaji.html</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="tunjangan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🎁</span>
+              <span>Tunjangan & Benefit</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Tunjangan tetap & tidak tetap per NIK, masuk otomatik ke slip gaji & rekap gaji.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan_tunjangan.html</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="bpjs">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🩺</span>
+              <span>BPJS Ketenagakerjaan & Kesehatan</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Persentase iuran perusahaan & karyawan, otomatis dihitung di slip & rekap gaji.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan_bpjs.html</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="pph21">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📉</span>
+              <span>PPh21</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            Skema pemotongan PPh21 sederhana, bisa diaktif/nonaktif dari pengaturan, akan distandarkan ke aturan terbaru.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan_pph.html</div>
+            <div class="tag-soft">penyesuaian tarif</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="potongan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">✂️</span>
+              <span>Potongan Lain & Kasbon</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Kasbon, penalty jam, potongan lain tersinkron ke slip dan rekap gaji.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan_potongan.html</div>
+            <div class="tag">karyawan_kasbon.html</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION: SLIP & REKAP GAJI -->
+    <div>
+      <div class="section-title">4. Slip Gaji & Rekap Pembayaran</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="slip">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🧾</span>
+              <span>Slip Gaji (Kartu)</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Generate slip per periode dari absensi & pengaturan. Nomor: <span class="mono">SG-KHI/YYYYMMDD/NNN</span>. Final = nomor + status Lunas.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan_slip_gaji.html</div>
+            <div class="tag-wire">print kartu saja</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="rekap_gaji">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📚</span>
+              <span>Rekap Gaji</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Ringkasan total gaji, tunjangan, potongan per karyawan/periode. Export & bukti audit internal.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">karyawan_rekap_gaji.html</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📈</span>
+              <span>Dashboard Biaya SDM</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Grafik total gaji, overtime, tunjangan, per divisi/cabang, berbasis data rekap gaji yang sudah ada.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">visual</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION: DOKUMEN, SURAT & EXIT -->
+    <div>
+      <div class="section-title">5. Dokumen HR, Surat, Exit</div>
+      <div class="modules-grid">
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📂</span>
+              <span>Arsip Dokumen Karyawan</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            Folder <span class="mono">/dokumen/&lt;NIK&gt;</span> untuk KTP, NPWP, CV, Ijazah, kontrak, slip, otomatis terhubung dari kolom lampiran di karyawan.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">link lampiran</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📜</span>
+              <span>Surat Kontrak, PHK, Pensiun, SP</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Template otomatis dari data karyawan & riwayat: kontrak, perpanjangan, promosi, SP1-3, PHK, pensiun.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">otomatis</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🚪</span>
+              <span>Exit Checklist & Asset</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Checklist keluar: pengembalian aset, blokir akses, final slip & rekap hak kewajiban, status aktif/nonaktif.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">asset</div>
+            <div class="tag">status</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- SECTION: KINERJA & AUDIT -->
+    <div>
+      <div class="section-title">6. Kinerja, Mutasi & Audit</div>
+      <div class="modules-grid">
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">⭐</span>
+              <span>Penilaian Kinerja</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Evaluasi berkala per NIK, dasar bonus, promosi, pelatihan. Terkait langsung dengan histori gaji & jabatan.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">scorecard</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🔁</span>
+              <span>Riwayat Mutasi & Promosi</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Log jabatan/divisi/cabang dan perubahan gaji, jadi histori resmi setiap karyawan.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">timeline</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🕵️</span>
+              <span>Audit Trail & Hak Akses</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Catat siapa mengubah apa, role HR/Finance/Manager/User, persiapan kalau nanti sistem multi-user.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">security</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer no-print">
+      Made with ♡ by Vicksi
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR NAV -->
+  <aside class="sidebar no-print">
+    <div class="side-card">
+      <div class="side-title">Menu Roadmap</div>
+      <div class="nav-item active" data-jump="1">
+        <span class="icon">1️⃣</span>
+        <div>
+          <div>Data Inti</div>
+          <small>Pengaturan & Karyawan</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="2">
+        <span class="icon">2️⃣</span>
+        <div>
+          <div>Absensi</div>
+          <small>Input & Rekap</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="3">
+        <span class="icon">3️⃣</span>
+        <div>
+          <div>Payroll</div>
+          <small>Gaji, Tunjangan, Potongan</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="4">
+        <span class="icon">4️⃣</span>
+        <div>
+          <div>Slip & Rekap</div>
+          <small>Dokumen Pembayaran</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="5">
+        <span class="icon">5️⃣</span>
+        <div>
+          <div>Dokumen & Exit</div>
+          <small>Kontrak & keluar</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="6">
+        <span class="icon">6️⃣</span>
+        <div>
+          <div>Kinerja & Audit</div>
+          <small>Mutasi & kontrol</small>
+        </div>
+      </div>
+      <div class="side-footer">
+        Roadmap ini membaca konfigurasi lokal untuk mendeteksi modul yang sudah aktif.
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function J(key,def){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw===null||raw===undefined||raw==="") return def;
+    return JSON.parse(raw);
+  }catch(e){return def;}
+}
+
+/* Brand sync dengan pengaturan / pengaturanKaryawan */
+(function(){
+  var p=J('pengaturan',{});
+  var hr=J('pengaturanKaryawan',{});
+  var nama=p.toko_nama||p.namaToko||p.namaPerusahaan||p.nama||'Hade Indonesia';
+  var alamat=p.alamat||p.alamat_toko||'';
+  var logo=p.logo||p.logo_toko||hr.logo||'';
+
+  $('#brandName').textContent=nama;
+  $('#brandAddr').textContent=alamat||'';
+  $('#phCompany').textContent=nama;
+  if(logo){
+    var img=$('#brandLogoImg');
+    img.src=logo;
+    img.style.display='block';
+    $('#brandLogoBox').style.display='none';
+  }
+})();
+
+/* Simple section jump based on order */
+var sections = [
+  document.querySelectorAll('.section-title')[0],
+  document.querySelectorAll('.section-title')[1],
+  document.querySelectorAll('.section-title')[2],
+  document.querySelectorAll('.section-title')[3],
+  document.querySelectorAll('.section-title')[4],
+  document.querySelectorAll('.section-title')[5]
+];
+$$('.nav-item').forEach(function(nav){
+  nav.onclick=function(){
+    $$('.nav-item').forEach(n=>n.classList.remove('active'));
+    nav.classList.add('active');
+    var idx=parseInt(nav.getAttribute('data-jump'),10)-1;
+    var sec=sections[idx];
+    if(sec){
+      window.scrollTo({
+        top:sec.getBoundingClientRect().top + window.scrollY - 70,
+        behavior:'smooth'
+      });
+    }
+  };
+});
+
+/* Auto summary: hitung modul selesai/progress/plan berdasar class st-* */
+function updateSummary(){
+  var ok=0,prog=0,plan=0,risk=0;
+  $$('.mod .st').forEach(function(s){
+    if(s.classList.contains('st-ok')) ok++;
+    else if(s.classList.contains('st-prog')) prog++;
+    else if(s.classList.contains('st-plan')) plan++;
+    else if(s.classList.contains('st-risk')) risk++;
+  });
+  var wrap=$('#summaryStrip');
+  wrap.innerHTML='';
+  function pill(color,text,icon){
+    var d=document.createElement('div');
+    d.className='summary-pill';
+    d.innerHTML='<span>'+icon+'</span><span>'+text+'</span>';
+    d.style.borderColor=color;
+    d.style.color='#111827';
+    d.style.background='#ffffff';
+    return d;
+  }
+  wrap.appendChild(pill('#22c55e','Modul selesai: '+ok,'✅'));
+  wrap.appendChild(pill('#f97316','On progress: '+prog,'🛠️'));
+  wrap.appendChild(pill('#6366f1','Rencana: '+plan,'📌'));
+  if(risk>0) wrap.appendChild(pill('#e11d48','Perlu perhatian: '+risk,'⚠️'));
+}
+
+/* Scan modul dari localStorage: tandai jika key penting belum ada */
+function scanModules(){
+  var haveKaryawan = !!J('karyawan',null);
+  var haveAbsensi  = !!localStorage.getItem('data_absensi');
+  var havePengaturan = !!J('pengaturan',null);
+  // kalau modul penting kosong, tandai sebagai resiko
+  if(!havePengaturan){
+    markRisk('pengaturan','Belum ada pengaturan identitas pusat');
+  }
+  if(!haveKaryawan){
+    markRisk('karyawan','Belum ada master karyawan');
+  }
+  if(!haveAbsensi){
+    markRisk('absensi','Belum ada data absensi');
+  }
+  updateSummary();
+}
+function markRisk(key,msg){
+  var m = document.querySelector('.mod[data-key="'+key+'"] .st');
+  if(!m) return;
+  m.className='st st-risk';
+  m.textContent='Perlu perhatian';
+  if(msg){
+    var d = m.closest('.mod').querySelector('.mod-desc');
+    if(d && d.textContent.indexOf(msg)===-1){
+      d.textContent += ' • '+msg;
+    }
+  }
+}
+
+/* Print */
+function fmtDatePrint(){
+  var d=new Date();
+  return d.toLocaleDateString('id-ID',{
+    weekday:'long',year:'numeric',month:'long',day:'numeric'
+  });
+}
+$('#btnPrint').onclick=function(){
+  $('#phDate').textContent=fmtDatePrint();
+  window.print();
+};
+
+/* Scan button */
+$('#btnScan').onclick=function(){
+  scanModules();
+  alert('Scan selesai. Status modul diperbarui berdasarkan data lokal.');
+};
+
+/* Init */
+updateSummary();
+// tidak auto-scan agresif, cukup ringan:
+scanModules();
+$('#phDate').textContent=fmtDatePrint();
+</script>
+</body>
+</html>

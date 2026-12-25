@@ -1,0 +1,872 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Laporan Hutang Supplier</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+
+<style>
+  :root{
+    --bg:#f5f7fb;
+    --tx:#0f172a;
+    --ln:#e5e7eb;
+    --mut:#6b7280;
+    --acc:#2563eb;
+    --acc-soft:#dbeafe;
+    --danger:#fee2e2;
+    --radius:16px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+    background:var(--bg);
+    color:var(--tx);
+  }
+  .wrap{
+    max-width:1200px;
+    margin:14px auto 24px;
+    padding:0 10px 18px;
+  }
+  .topbar{
+    display:flex;
+    justify-content:space-between;
+    align-items:flex-start;
+    gap:10px;
+    padding:8px 4px 4px;
+  }
+  .title-wrap h1{
+    margin:0;
+    font-size:20px;
+    font-weight:700;
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .title-wrap h1 i{
+    font-size:18px;
+    color:#2563eb;
+  }
+  .subtitle{
+    font-size:10px;
+    color:var(--mut);
+  }
+  .top-buttons{
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+    align-items:flex-end;
+  }
+  .chip{
+    display:inline-flex;
+    align-items:center;
+    gap:5px;
+    padding:4px 9px;
+    font-size:9px;
+    border-radius:999px;
+    background:var(--acc-soft);
+    color:#1d4ed8;
+  }
+  .btn{
+    cursor:pointer;
+    border-radius:999px;
+    padding:7px 11px;
+    font-size:10px;
+    border:1px solid transparent;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    white-space:nowrap;
+    background:#f9fafb;
+    color:#111827;
+  }
+  .btn i{font-size:10px;}
+  .btn.primary{background:var(--acc);color:#fff;}
+  .btn.soft{background:var(--acc-soft);color:#1d4ed8;border-color:#bfdbfe;}
+  .btn.danger{background:#fee2e2;color:#b91c1c;border-color:#fecaca;}
+  .btn.outline{
+    background:transparent;
+    color:#111827;
+    border-color:#d1d5db;
+  }
+  .small{font-size:9px;}
+  .muted{color:var(--mut);}
+
+  .card{
+    background:#fff;
+    border-radius:var(--radius);
+    padding:8px 9px 9px;
+    margin-bottom:10px;
+    border:1px solid var(--ln);
+    box-shadow:0 4px 10px rgba(15,23,42,0.04);
+  }
+  .card-head{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:8px;
+    margin-bottom:6px;
+  }
+  .card-head h2{
+    margin:0;
+    font-size:13px;
+    display:flex;
+    gap:6px;
+    align-items:center;
+  }
+  .card-head h2 i{
+    font-size:12px;
+    color:var(--acc);
+  }
+  .tag{
+    font-size:8.5px;
+    padding:2px 7px;
+    border-radius:999px;
+    border:1px solid var(--ln);
+    color:var(--mut);
+    white-space:nowrap;
+  }
+
+  .note{
+    margin:4px 0 8px;
+    padding:6px 9px;
+    border-radius:var(--radius);
+    border:1px solid #bfdbfe;
+    background:#eff6ff;
+    font-size:9px;
+    color:#1d4ed8;
+    display:flex;
+    gap:6px;
+    align-items:flex-start;
+  }
+  .note i{margin-top:1px;}
+
+  .grid{display:grid;gap:6px;}
+  .g4{grid-template-columns:repeat(4,1fr);}
+  @media(max-width:900px){.g4{grid-template-columns:repeat(2,1fr);}}
+  @media(max-width:600px){.g4{grid-template-columns:1fr;}}
+
+  label{
+    display:block;
+    font-size:9px;
+    color:#4b5563;
+    margin:0 0 3px;
+  }
+  input,select{
+    font-family:inherit;
+    font-size:9px;
+    border-radius:9px;
+    border:1px solid var(--ln);
+    padding:5px 6px;
+    width:100%;
+    background:#ffffff;
+    color:var(--tx);
+  }
+  input::placeholder{color:#9ca3af;}
+
+  table{
+    width:100%;
+    border-collapse:collapse;
+    table-layout:fixed;
+    background:#ffffff;
+    border-radius:14px;
+    overflow:hidden;
+  }
+  thead th{
+    position:sticky;
+    top:0;
+    z-index:2;
+    background:#eff6ff;
+    font-size:8.5px;
+    font-weight:600;
+    padding:5px;
+    color:#111827;
+  }
+  th,td{
+    border-top:1px solid var(--ln);
+    padding:4px 5px;
+    font-size:8px;
+    vertical-align:middle;
+    word-break:break-word;
+  }
+  td.num,th.num{text-align:right;}
+  td.center,th.center{text-align:center;}
+  tr.sup-row{
+    background:#f9fafb;
+    cursor:pointer;
+  }
+  tr.sup-row:hover{
+    background:#e5f1ff;
+  }
+  tr.sup-row td{
+    font-weight:600;
+    border-top:1px solid #d1d5db;
+  }
+
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:4px;
+    padding:2px 6px;
+    border-radius:999px;
+    font-size:7.5px;
+    border:1px solid #d1d5db;
+    color:#4b5563;
+    background:#ffffff;
+  }
+  .pill.red{
+    border-color:#fecaca;
+    color:#b91c1c;
+    background:#fee2e2;
+  }
+  .pill.green{
+    border-color:#bbf7d0;
+    color:#166534;
+    background:#dcfce7;
+  }
+  .pill.orange{
+    border-color:#fed7aa;
+    color:#92400e;
+    background:#ffedd5;
+  }
+
+  tfoot td,tfoot th{
+    background:#f9fafb;
+    position:sticky;
+    bottom:0;
+    z-index:1;
+  }
+
+  @media(max-width:600px){
+    .btn{padding:6px 9px;font-size:9px;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="title-wrap">
+      <h1><i class="fa-solid fa-file-invoice-dollar"></i>Laporan Hutang Supplier</h1>
+      <div class="subtitle">
+        Sumber: <b>localStorage.stock</b> dari Gudang & Finance. Menampilkan tagihan per supplier, status, dan overdue.
+      </div>
+    </div>
+    <div class="top-buttons">
+      <div class="chip">
+        <i class="fa-solid fa-building"></i>
+        Fokus Finance
+      </div>
+      <button id="btnExportSummary" class="btn soft" type="button">
+        <i class="fa-solid fa-file-excel"></i> Export Ringkasan
+      </button>
+      <button id="btnExportDetail" class="btn soft" type="button">
+        <i class="fa-solid fa-file-excel"></i> Export Detail Filter
+      </button>
+    </div>
+  </div>
+
+  <div class="note">
+    <i class="fa-solid fa-circle-info"></i>
+    <div>
+      Baris dihitung hutang jika:
+      <b>status ≠ LUNAS/CANCEL</b> dan nilai <b>Total+PPN &gt; 0</b>.
+      Baris dengan status belum lunas tapi total = 0 dianggap <b>belum terisi harga</b> (perlu dicek Finance).
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <section class="card">
+    <div class="card-head">
+      <h2><i class="fa-solid fa-filter"></i>Filter Data</h2>
+      <span class="tag">Mengatur tampilan ringkasan & detail</span>
+    </div>
+    <div class="grid g4">
+      <div>
+        <label>Cari Supplier</label>
+        <input id="f_sup" placeholder="ketik nama supplier...">
+      </div>
+      <div>
+        <label>Status Hutang</label>
+        <select id="f_mode">
+          <option value="">Semua</option>
+          <option value="unpaid_only">Belum Lunas saja</option>
+          <option value="overdue_only">Overdue saja</option>
+        </select>
+      </div>
+      <div>
+        <label>Periode Jatuh Tempo (min)</label>
+        <input id="f_due_min" type="date">
+      </div>
+      <div>
+        <label>Periode Jatuh Tempo (max)</label>
+        <input id="f_due_max" type="date">
+      </div>
+    </div>
+    <div class="grid g4" style="margin-top:4px">
+      <div>
+        <label>Periode Faktur (min)</label>
+        <input id="f_inv_min" type="date">
+      </div>
+      <div>
+        <label>Periode Faktur (max)</label>
+        <input id="f_inv_max" type="date">
+      </div>
+      <div>
+        <label>Hide supplier tanpa hutang</label>
+        <select id="f_hide_zero">
+          <option value="1">Ya, sembunyikan</option>
+          <option value="0">Tampilkan semua</option>
+        </select>
+      </div>
+      <div style="display:flex;align-items:flex-end;gap:6px;">
+        <button id="btnReset" class="btn outline" type="button">
+          <i class="fa-solid fa-eraser"></i> Reset Filter
+        </button>
+        <span class="small muted">
+          Supplier: <b id="meta_supcount">0</b> •
+          Hutang (belum lunas): <b id="meta_total_unpaid">0</b> •
+          Overdue: <b id="meta_total_overdue">0</b>
+        </span>
+      </div>
+    </div>
+  </section>
+
+  <!-- RINGKASAN SUPPLIER -->
+  <section class="card">
+    <div class="card-head">
+      <h2><i class="fa-solid fa-layer-group"></i>Ringkasan per Supplier</h2>
+      <span class="tag">Klik baris supplier untuk lihat detail di bawah</span>
+    </div>
+    <div style="overflow:auto;max-height:42vh">
+      <table id="tblSup">
+        <thead>
+          <tr>
+            <th>Supplier</th>
+            <th class="num">Total Invoice (isi)</th>
+            <th class="num">Sudah Lunas</th>
+            <th class="num">Belum Lunas</th>
+            <th class="num">Overdue</th>
+            <th class="num">Belum Input Harga</th>
+            <th class="num">% Lunas</th>
+            <th class="center">Flag</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <th>GRAND TOTAL</th>
+            <th class="num" id="ft_sup_total">0</th>
+            <th class="num" id="ft_sup_lunas">0</th>
+            <th class="num" id="ft_sup_unpaid">0</th>
+            <th class="num" id="ft_sup_overdue">0</th>
+            <th class="num" id="ft_sup_unpriced">0</th>
+            <th></th>
+            <th></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+
+  <!-- DETAIL TRANSAKSI -->
+  <section class="card">
+    <div class="card-head">
+      <h2><i class="fa-solid fa-list-ul"></i>Detail Transaksi</h2>
+      <span class="tag" id="detailTag">Pilih supplier dari tabel ringkasan</span>
+    </div>
+    <div class="row" style="margin-bottom:4px">
+      <span class="pill">
+        <i class="fa-solid fa-building"></i>
+        <span id="detailSup">-</span>
+      </span>
+      <span class="pill">
+        <i class="fa-solid fa-money-check-dollar"></i>
+        Hutang: <span id="detailUnpaid">0</span>
+      </span>
+      <span class="pill red">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        Overdue: <span id="detailOverdue">0</span>
+      </span>
+      <span class="pill orange">
+        <i class="fa-solid fa-pen"></i>
+        Belum input harga: <span id="detailUnpriced">0</span> baris
+      </span>
+    </div>
+    <div style="overflow:auto;max-height:42vh">
+      <table id="tblDet">
+        <thead>
+          <tr>
+            <th>Tgl Masuk</th>
+            <th>No SJ</th>
+            <th>No Nota</th>
+            <th>Tgl Faktur</th>
+            <th>Jatuh Tempo</th>
+            <th>SKU</th>
+            <th>Model</th>
+            <th>Ukuran</th>
+            <th class="num">Qty</th>
+            <th class="num">Harga</th>
+            <th class="num">Total+PPN</th>
+            <th>Status</th>
+            <th class="center">Overdue</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <th colspan="10" class="num">TOTAL FILTER</th>
+            <th class="num" id="ft_det_total">0</th>
+            <th colspan="2"></th>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+  </section>
+</div>
+
+<script>
+/* ===== UTIL ===== */
+const gi=id=>document.getElementById(id);
+const qs=(s,el=document)=>el.querySelector(s);
+const qsa=(s,el=document)=>[...el.querySelectorAll(s)];
+const fmtNum=n=>(Number(n)||0).toLocaleString('id-ID');
+const toNum=v=>{
+  if(v===null||v===undefined) return 0;
+  const s=String(v).replace(/\./g,'').replace(/,/g,'').trim();
+  const n=parseFloat(s);
+  return isNaN(n)?0:n;
+};
+const todayStr=()=>new Date().toISOString().slice(0,10);
+const parseDate=s=>s? s.slice(0,10) : '';
+const isOverdue=(due,status)=>{
+  if(!due) return false;
+  const d = parseDate(due);
+  if(!d) return false;
+  if(status==='LUNAS' || status==='CANCEL') return false;
+  return d < todayStr();
+};
+
+/* ===== STORAGE ===== */
+const LS_STOCK='stock';
+
+function getStock(){
+  try{return JSON.parse(localStorage.getItem(LS_STOCK)||'[]');}
+  catch{return[];}
+}
+
+/* Hitung nilai baris (recalc jika perlu) */
+function calcRow(r){
+  const qty = Number(r.jumlah || r.qty || 0);
+  const harga = Number(r.harga || 0);
+  const ppnField = Number(r.ppn || 0);
+  let subtotal = qty * harga;
+  let ppn_rp = 0;
+  if(ppnField <= 100 && ppnField > 0){
+    ppn_rp = subtotal * (ppnField/100);
+  }else if(ppnField > 100){
+    ppn_rp = ppnField;
+  }
+  const storedTotal = Number(r.total || 0);
+  const calcTotal = subtotal + ppn_rp;
+  const total = storedTotal > 0 ? storedTotal : calcTotal;
+  return {qty, harga, subtotal, ppn_rp, total};
+}
+
+/* Normalisasi VM */
+function loadVM(){
+  const raw = getStock();
+  return raw.map((r,i)=>{
+    const sup = (r.supplier || '').toUpperCase().trim();
+    const st = (r.status || 'MENUNGGU INVOICE').toUpperCase().trim();
+    const v = {
+      _i:i,
+      supplier: sup || '(TANPA SUPPLIER)',
+      gudang: (r.gudang||'').toUpperCase(),
+      no_sj: r.no_sj || '',
+      no_nota: r.no_nota || '',
+      tgl_masuk: parseDate(r.tgl_masuk||''),
+      tgl_faktur: parseDate(r.tgl_faktur||''),
+      tgl_jatuh: parseDate(r.tgl_jatuh||''),
+      sku: (r.sku||'').toUpperCase(),
+      model: (r.model||'').toUpperCase(),
+      ukuran: r.ukuran || '',
+      jumlah: r.jumlah || 0,
+      harga: r.harga || 0,
+      ppn: r.ppn || 0,
+      total: r.total || 0,
+      status: st,
+    };
+    const calc = calcRow(v);
+    v.qty = calc.qty;
+    v.harga = calc.harga;
+    v.total_final = calc.total; // Total+PPN yang dipakai hutang
+    v.overdue = isOverdue(v.tgl_jatuh, v.status) && v.total_final > 0;
+    v.hasPrice = v.total_final > 0;
+    v.isLunas = (v.status === 'LUNAS');
+    v.isCancel = (v.status === 'CANCEL');
+    v.isHutang = !v.isLunas && !v.isCancel && v.hasPrice;
+    v.isUnpricedUnpaid = !v.isLunas && !v.isCancel && !v.hasPrice;
+    return v;
+  });
+}
+
+let VM = [];
+let CURRENT_SUP = '';
+
+/* Summary builder */
+function buildSummary(){
+  const map = {};
+  VM.forEach(r=>{
+    const sup = r.supplier;
+    if(!map[sup]){
+      map[sup] = {
+        supplier: sup,
+        totalInvoice:0,
+        totalLunas:0,
+        totalUnpaid:0,
+        totalOverdue:0,
+        unpricedCount:0
+      };
+    }
+    const m = map[sup];
+
+    if(r.isCancel) return;
+
+    if(r.hasPrice){
+      m.totalInvoice += r.total_final;
+      if(r.isLunas){
+        m.totalLunas += r.total_final;
+      }else{
+        m.totalUnpaid += r.total_final;
+        if(r.overdue) m.totalOverdue += r.total_final;
+      }
+    }else if(r.isUnpricedUnpaid){
+      m.unpricedCount += 1;
+    }
+  });
+  return Object.values(map);
+}
+
+/* FILTER & RENDER SUMMARY */
+['f_sup','f_mode','f_due_min','f_due_max','f_inv_min','f_inv_max','f_hide_zero']
+  .forEach(id=>gi(id).addEventListener('input',renderSup));
+
+gi('btnReset').onclick=()=>{
+  ['f_sup','f_mode','f_due_min','f_due_max','f_inv_min','f_inv_max'].forEach(id=>gi(id).value='');
+  gi('f_hide_zero').value='1';
+  CURRENT_SUP='';
+  gi('detailSup').textContent='-';
+  gi('detailTag').textContent='Pilih supplier dari tabel ringkasan';
+  renderSup();
+  renderDet();
+};
+
+function renderSup(){
+  const supFilter = (gi('f_sup').value||'').toUpperCase().trim();
+  const mode = gi('f_mode').value;
+  const hideZero = gi('f_hide_zero').value === '1';
+  const dueMin = gi('f_due_min').value;
+  const dueMax = gi('f_due_max').value;
+  const invMin = gi('f_inv_min').value;
+  const invMax = gi('f_inv_max').value;
+
+  const tbody = gi('tblSup').querySelector('tbody');
+  tbody.innerHTML='';
+
+  let sumTotal=0, sumLunas=0, sumUnpaid=0, sumOverdue=0, sumUnpriced=0;
+  let countSup=0;
+  let totalUnpaidAll=0;
+  let totalOverdueAll=0;
+
+  const summary = buildSummary();
+
+  // Untuk filter by tanggal, kita cek di level detail VM
+  function supplierHasWithinRange(sup){
+    const rows = VM.filter(r=>r.supplier===sup && !r.isCancel);
+    if(!rows.length) return false;
+    return rows.some(r=>{
+      // filter jatuh tempo
+      if(dueMin && r.tgl_jatuh && r.tgl_jatuh < dueMin) return false;
+      if(dueMax && r.tgl_jatuh && r.tgl_jatuh > dueMax) return false;
+      // filter faktur
+      if(invMin && r.tgl_faktur && r.tgl_faktur < invMin) return false;
+      if(invMax && r.tgl_faktur && r.tgl_faktur > invMax) return false;
+      return true;
+    });
+  }
+
+  summary.forEach(s=>{
+    // filter supplier text
+    if(supFilter && !s.supplier.includes(supFilter)) return;
+
+    // filter range tanggal
+    if((dueMin || dueMax || invMin || invMax) && !supplierHasWithinRange(s.supplier)){
+      return;
+    }
+
+    // tentukan flag hutang
+    const hasUnpaid = s.totalUnpaid > 0;
+    const hasOverdue = s.totalOverdue > 0;
+    const hasUnpriced = s.unpricedCount > 0;
+
+    // mode
+    if(mode==='unpaid_only' && !hasUnpaid && !hasOverdue && !hasUnpriced) return;
+    if(mode==='overdue_only' && !hasOverdue) return;
+
+    // hide supplier tanpa hutang
+    if(hideZero && !hasUnpaid && !hasOverdue && !hasUnpriced) return;
+
+    const percentLunas = s.totalInvoice>0 ? (s.totalLunas/s.totalInvoice*100) : 0;
+
+    sumTotal += s.totalInvoice;
+    sumLunas += s.totalLunas;
+    sumUnpaid += s.totalUnpaid;
+    sumOverdue += s.totalOverdue;
+    sumUnpriced += s.unpricedCount;
+    countSup++;
+
+    totalUnpaidAll += s.totalUnpaid;
+    totalOverdueAll += s.totalOverdue;
+
+    const flags = [];
+    if(hasOverdue) flags.push('<span class="pill red">Overdue</span>');
+    if(hasUnpaid && !hasOverdue) flags.push('<span class="pill orange">Belum Lunas</span>');
+    if(hasUnpriced) flags.push('<span class="pill orange">Harga?</span>');
+    if(!flags.length && s.totalInvoice>0 && s.totalUnpaid===0) flags.push('<span class="pill green">Clear</span>');
+
+    const tr = document.createElement('tr');
+    tr.className='sup-row';
+    tr.dataset.sup = s.supplier;
+    tr.innerHTML = `
+      <td>${s.supplier}</td>
+      <td class="num">${fmtNum(s.totalInvoice)}</td>
+      <td class="num">${fmtNum(s.totalLunas)}</td>
+      <td class="num">${fmtNum(s.totalUnpaid)}</td>
+      <td class="num">${fmtNum(s.totalOverdue)}</td>
+      <td class="num">${fmtNum(s.unpricedCount)}</td>
+      <td class="num">${percentLunas?percentLunas.toFixed(1):'0.0'}%</td>
+      <td class="center">${flags.join(' ')}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  gi('ft_sup_total').textContent=fmtNum(sumTotal);
+  gi('ft_sup_lunas').textContent=fmtNum(sumLunas);
+  gi('ft_sup_unpaid').textContent=fmtNum(sumUnpaid);
+  gi('ft_sup_overdue').textContent=fmtNum(sumOverdue);
+  gi('ft_sup_unpriced').textContent=fmtNum(sumUnpriced);
+
+  gi('meta_supcount').textContent=countSup;
+  gi('meta_total_unpaid').textContent=fmtNum(sumUnpaid);
+  gi('meta_total_overdue').textContent=fmtNum(sumOverdue);
+}
+
+/* Klik supplier -> detail */
+gi('tblSup').addEventListener('click',e=>{
+  const tr=e.target.closest('.sup-row');
+  if(!tr) return;
+  const sup=tr.dataset.sup;
+  CURRENT_SUP=sup;
+  gi('detailSup').textContent=sup;
+  gi('detailTag').textContent='Detail transaksi untuk supplier terpilih';
+  renderDet();
+});
+
+/* RENDER DETAIL: pakai filter global + supplier yang dipilih */
+function renderDet(){
+  const tbody = gi('tblDet').querySelector('tbody');
+  tbody.innerHTML='';
+  const supSel = CURRENT_SUP || '';
+  let total=0;
+  let unpaid=0;
+  let overdue=0;
+  let unpriced=0;
+
+  const mode = gi('f_mode').value;
+  const dueMin = gi('f_due_min').value;
+  const dueMax = gi('f_due_max').value;
+  const invMin = gi('f_inv_min').value;
+  const invMax = gi('f_inv_max').value;
+
+  const rows = VM.filter(r=>{
+    if(!supSel) return false;
+    if(r.supplier!==supSel) return false;
+    if(r.isCancel) return false;
+
+    // filter tanggal jatuh tempo
+    if(dueMin && r.tgl_jatuh && r.tgl_jatuh < dueMin) return false;
+    if(dueMax && r.tgl_jatuh && r.tgl_jatuh > dueMax) return false;
+    // filter tanggal faktur
+    if(invMin && r.tgl_faktur && r.tgl_faktur < invMin) return false;
+    if(invMax && r.tgl_faktur && r.tgl_faktur > invMax) return false;
+
+    // mode
+    const isOver = r.overdue;
+    const isH = r.isHutang;
+    const isUnp = r.isUnpricedUnpaid;
+    if(mode==='unpaid_only' && !(isH || isUnp || isOver)) return false;
+    if(mode==='overdue_only' && !isOver) return false;
+
+    return true;
+  });
+
+  rows.sort((a,b)=>String(a.tgl_jatuh||a.tgl_faktur||a.tgl_masuk||'')
+                    .localeCompare(String(b.tgl_jatuh||b.tgl_faktur||b.tgl_masuk||'')));
+
+  rows.forEach(r=>{
+    const t = r.total_final;
+    const isOver = r.overdue;
+    if(!r.isCancel && r.hasPrice) total += t;
+    if(r.isHutang) unpaid += t;
+    if(isOver && r.isHutang) overdue += t;
+    if(r.isUnpricedUnpaid) unpriced += 1;
+
+    const tr=document.createElement('tr');
+    tr.innerHTML = `
+      <td>${r.tgl_masuk||''}</td>
+      <td>${r.no_sj||''}</td>
+      <td>${r.no_nota||''}</td>
+      <td>${r.tgl_faktur||''}</td>
+      <td>${r.tgl_jatuh||''}</td>
+      <td>${r.sku||''}</td>
+      <td>${r.model||''}</td>
+      <td>${r.ukuran||''}</td>
+      <td class="num">${fmtNum(r.qty)}</td>
+      <td class="num">${fmtNum(r.harga)}</td>
+      <td class="num">${fmtNum(t)}</td>
+      <td>${r.status}</td>
+      <td class="center">${isOver && r.isHutang ? '⚠️' : ''}</td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  gi('ft_det_total').textContent=fmtNum(total);
+  gi('detailUnpaid').textContent=fmtNum(unpaid);
+  gi('detailOverdue').textContent=fmtNum(overdue);
+  gi('detailUnpriced').textContent=unpriced;
+}
+
+/* EXPORT RINGKASAN */
+gi('btnExportSummary').onclick=()=>{
+  const rows=[...gi('tblSup').querySelectorAll('tbody tr.sup-row')];
+  const aoa = [[
+    'Supplier',
+    'Total Invoice (isi)',
+    'Sudah Lunas',
+    'Belum Lunas',
+    'Overdue',
+    'Belum Input Harga (baris)',
+    '% Lunas'
+  ]];
+  rows.forEach(tr=>{
+    const tds=[...tr.children];
+    aoa.push([
+      tds[0].innerText.trim(),
+      toNum(tds[1].innerText),
+      toNum(tds[2].innerText),
+      toNum(tds[3].innerText),
+      toNum(tds[4].innerText),
+      toNum(tds[5].innerText),
+      tds[6].innerText.replace('%','').trim()
+    ]);
+  });
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Hutang_Supplier');
+  XLSX.writeFile(wb,'hutang_supplier_ringkasan.xlsx');
+};
+
+/* EXPORT DETAIL (sesuai filter & supplier terpilih; jika tidak ada, export semua baris unpaid+overdue) */
+gi('btnExportDetail').onclick=()=>{
+  let rows;
+  if(CURRENT_SUP){
+    rows=[...gi('tblDet').querySelectorAll('tbody tr')];
+  }else{
+    // fallback: semua r isHutang
+    rows=[];
+    VM.forEach(r=>{
+      if(r.isHutang){
+        rows.push(r);
+      }
+    });
+  }
+
+  const aoa=[[
+    'Supplier','Gudang','Tgl Masuk','No SJ','No Nota',
+    'Tgl Faktur','Jatuh Tempo',
+    'SKU','Model','Ukuran',
+    'Qty','Harga','Total+PPN',
+    'Status','Overdue'
+  ]];
+
+  if(CURRENT_SUP){
+    rows.forEach(tr=>{
+      const tds=[...tr.children];
+      aoa.push([
+        gi('detailSup').textContent || '',
+        '', // gudang tidak ditampilkan di detail tabel, bisa diisi jika mau
+        tds[0].innerText.trim(),
+        tds[1].innerText.trim(),
+        tds[2].innerText.trim(),
+        tds[3].innerText.trim(),
+        tds[4].innerText.trim(),
+        tds[5].innerText.trim(),
+        tds[6].innerText.trim(),
+        tds[7].innerText.trim(),
+        toNum(tds[8].innerText),
+        toNum(tds[9].innerText),
+        toNum(tds[10].innerText),
+        tds[11].innerText.trim(),
+        tds[12].innerText.trim()? 'YES':''
+      ]);
+    });
+  }else{
+    VM.filter(r=>r.isHutang).forEach(r=>{
+      aoa.push([
+        r.supplier,
+        r.gudang,
+        r.tgl_masuk,
+        r.no_sj,
+        r.no_nota,
+        r.tgl_faktur,
+        r.tgl_jatuh,
+        r.sku,
+        r.model,
+        r.ukuran,
+        r.qty,
+        r.harga,
+        r.total_final,
+        r.status,
+        r.overdue?'YES':''
+      ]);
+    });
+  }
+
+  const ws=XLSX.utils.aoa_to_sheet(aoa);
+  const wb=XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(wb,ws,'Hutang_Detail');
+  XLSX.writeFile(wb,'hutang_supplier_detail.xlsx');
+};
+
+/* INIT */
+(function init(){
+  VM = loadVM();
+  renderSup();
+  renderDet();
+})();
+
+/* Auto-refresh jika stock berubah di tab lain */
+window.addEventListener('storage',e=>{
+  if(e.key===LS_STOCK){
+    VM = loadVM();
+    renderSup();
+    renderDet();
+  }
+});
+</script>
+</body>
+</html>

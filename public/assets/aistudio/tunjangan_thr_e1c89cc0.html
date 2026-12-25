@@ -1,0 +1,527 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Karyawan_THR — Hitung, Export XLSX, Print A4</title>
+
+<!-- SheetJS untuk import/export Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.19.3/dist/xlsx.full.min.js"></script>
+
+<style>
+  :root{
+    --bg:#ffffff; --fg:#0f172a; --muted:#64748b; --line:#e5e7eb; --card:#ffffff;
+    --accent:#2563eb; --ok:#22c55e; --warn:#f59e0b; --danger:#ef4444; --ring:rgba(37,99,235,.22)
+  }
+  html,body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,Inter}
+  .wrap{max-width:1150px;margin:26px auto;padding:0 16px}
+  h1{margin:0 0 8px;font-size:22px}
+  .sub{margin:0 0 16px;color:var(--muted)}
+  .toolbar{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:12px 0}
+  .toolbar .spacer{flex:1}
+  button,input,select,textarea{font:inherit}
+  .btn{padding:9px 12px;border:1px solid var(--accent);border-radius:10px;background:var(--accent);color:#fff;cursor:pointer}
+  .ghost{padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;color:#111;cursor:pointer}
+  .ok{background:var(--ok);border-color:var(--ok);color:#fff}
+  .warn{background:var(--warn);border-color:var(--warn);color:#111}
+  .danger{background:var(--danger);border-color:var(--danger);color:#fff}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;box-shadow:0 8px 22px rgba(0,0,0,.05)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:flex-start}
+  .col{flex:1;min-width:220px}
+  label{display:block;font-size:12px;color:var(--muted);margin:0 0 4px}
+  .inp{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px}
+  .hint{font-size:12px;color:var(--muted)}
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px;border-bottom:1px dashed var(--line);text-align:left;vertical-align:top}
+  th{background:#f8fafc}
+  .right{text-align:right}
+  .pill{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:999px;padding:6px 10px;background:#f8fafc}
+  .tag{display:inline-block;padding:2px 8px;border-radius:999px;border:1px solid var(--line);font-size:12px;background:#f1f5f9}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+  @media (max-width:900px){.grid2,.grid3{grid-template-columns:1fr}}
+  button:focus, .inp:focus, select:focus, textarea:focus{box-shadow:0 0 0 4px var(--ring);outline:none}
+
+  /* PRINT HEADER */
+  .print-header{display:none;text-align:center;margin-bottom:8px}
+  .print-brand{display:flex;align-items:center;justify-content:center;gap:12px}
+  .print-brand img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid #ddd}
+  .print-brand .name{font-weight:800;font-size:18px}
+  .print-sub{font-size:12px;color:#475569;line-height:1.4;margin-top:2px}
+  .print-title{font-weight:800;font-size:16px;margin:8px 0 6px}
+  .print-meta{display:flex;justify-content:space-between;font-size:11px;color:#475569;margin-top:6px}
+
+  /* PRINT RULES: hanya header + tabel */
+  @page { size: A4; margin: 14mm 12mm 14mm 12mm; }
+  @media print{
+    .no-print{display:none!important}
+    .wrap{max-width:none}
+    body{background:#fff}
+    .print-header{display:block}
+    table{font-size:12px}
+    th,td{padding:6px 6px;border-bottom:1px solid #e5e7eb}
+  }
+
+  /* Modal */
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;z-index:9999}
+  .box{background:#fff;color:#111;max-width:820px;width:92vw;border-radius:14px;border:1px solid #ddd;box-shadow:0 12px 40px rgba(0,0,0,.25);padding:12px}
+  .pick-list{max-height:480px;overflow:auto;border:1px solid #e5e7eb;border-radius:10px}
+  .pick-row{display:grid;grid-template-columns:24px 120px 1fr 1fr;gap:8px;align-items:center;padding:8px 10px;border-bottom:1px dashed #eee}
+  .pick-row:hover{background:#f7fafc}
+  .nik{font-weight:700} .jab{font-size:12px;color:#64748b}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 class="no-print">Perhitungan THR Karyawan</h1>
+  <p class="sub no-print">Menghitung THR per <b>tahun</b> sesuai ketentuan: <i>Masa kerja / 12 × (Gaji Pokok + Tunjangan Tetap)</i>, dibatasi maksimum 12 bulan. Untuk masa kerja &lt; 1 bulan atau jenis pekerja selain <b>PKWT/PKWTT</b>, gunakan nominal input manual.</p>
+
+  <!-- Toolbar -->
+  <div class="toolbar no-print">
+    <span class="pill">
+      <span class="hint">Periode (Tahun)</span>
+      <input id="inpTahun" class="inp" type="number" min="1990" max="2100" style="width:120px">
+    </span>
+
+    <span class="pill">
+      <span class="hint">Jenis Pekerja</span>
+      <select id="selJenisPekerja" class="inp">
+        <option value="">Semua</option>
+        <option>PKWT</option>
+        <option>PKWTT</option>
+        <option>BORONGAN</option>
+        <option>PKL</option>
+        <option>PHL</option>
+        <option>FRL</option>
+        <option>LAINNYA</option>
+      </select>
+    </span>
+
+    <span class="pill">
+      <span class="hint">Filter (NIK/Nama/Jabatan)</span>
+      <input id="inpCari" class="inp" placeholder="2027 / Amelia / HRD …">
+    </span>
+
+    <span class="pill">
+      <span class="hint">&lt; 1 Bulan (Nominal THR)</span>
+      <input id="inpUnder1" class="inp idr" placeholder="Rp.100.000" data-value="100000" value="Rp.100.000">
+    </span>
+
+    <span class="pill">
+      <span class="hint">Hari kerja/bln (Gaji Harian)</span>
+      <input id="inpHariBulan" class="inp" type="number" min="1" max="31" value="26" style="width:90px">
+    </span>
+
+    <span class="spacer"></span>
+
+    <button class="ghost" id="btnPilih">Pilih Karyawan…</button>
+    <button class="ok" id="btnHitung">Hitung THR</button>
+    <button class="ghost" id="btnExportXLSX">Export XLSX</button>
+    <button class="ghost" id="btnExportCSV">Export CSV</button>
+    <label class="pill" style="cursor:pointer">
+      <input type="file" id="btnImportXLSX" accept=".xlsx,.xls" hidden>Import XLSX
+    </label>
+    <button class="btn" id="btnPrint">Print A4</button>
+  </div>
+
+  <!-- Ringkasan -->
+  <div class="card no-print">
+    <div class="row">
+      <div class="col"><b>Total Baris</b><div id="sumRows">0</div></div>
+      <div class="col"><b>Total THR</b><div id="sumTHR">Rp.0</div></div>
+      <div class="col"><b>Per Jenis Pekerja</b><div id="sumJenis" class="hint">—</div></div>
+    </div>
+  </div>
+
+  <!-- PRINT HEADER -->
+  <div id="printHeader" class="print-header">
+    <div class="print-brand">
+      <img id="phLogo" alt="logo">
+      <div>
+        <div class="name" id="phName">Nama Perusahaan</div>
+        <div class="print-sub" id="phAddr">Alamat perusahaan</div>
+        <div class="print-sub" id="phTel">No. Tlp/WA: -</div>
+      </div>
+    </div>
+    <div class="print-title" id="phTitle">REKAP THR KARYAWAN</div>
+    <div class="print-meta">
+      <div id="phSort" class="left"></div>
+      <div id="phDate" class="right"></div>
+    </div>
+  </div>
+
+  <!-- Tabel hasil (yang dicetak bersama header) -->
+  <div class="card" id="printArea" style="margin-top:12px">
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th style="width:40px">No</th>
+          <th>Nama</th>
+          <th>Jabatan</th>
+          <th style="width:120px">NIK</th>
+          <th style="width:120px">Jenis Pekerja</th>
+          <th style="width:110px">Masa Kerja</th>
+          <th class="right" style="width:140px">Gaji Pokok (Bulan)</th>
+          <th class="right" style="width:150px">Tunjangan Tetap (Bulan)</th>
+          <th class="right" style="width:150px">Jumlah (THR)</th>
+          <th style="width:110px">Periode (THR)</th>
+          <th>Keterangan</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+    <div id="empty" class="hint" style="padding:8px;display:none">Belum ada hasil. Klik <b>Hitung THR</b> untuk memproses.</div>
+  </div>
+
+  <div class="row no-print" style="margin-top:10px">
+    <button class="ghost" id="btnClear">Bersihkan Tabel</button>
+    <button class="ok" id="btnSimpanTunjangan">Simpan ke Tunjangan</button>
+  </div>
+</div>
+
+<!-- Modal: Picker Karyawan -->
+<div id="modalPick" class="modal no-print">
+  <div class="box">
+    <div class="row" style="align-items:center;margin-bottom:8px">
+      <b>Pilih Karyawan</b>
+      <span class="spacer"></span>
+      <input id="pickSearch" class="inp" placeholder="Cari NIK / Nama / Jabatan" style="max-width:320px">
+    </div>
+    <div class="row" style="margin-bottom:8px">
+      <button class="ghost" id="pickAll">Pilih Semua (sesuai filter)</button>
+      <button class="ghost" id="pickNone">Kosongkan</button>
+      <span class="hint">Centang untuk memilih. Klik baris juga bisa.</span>
+    </div>
+    <div id="pickList" class="pick-list"></div>
+    <div class="row" style="justify-content:flex-end;margin-top:10px">
+      <button class="ok" id="pickOK">OK</button>
+      <button class="ghost" id="pickClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Helpers ===== */
+const $=s=>document.querySelector(s);
+const J=(k,d=null)=>{ try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d} };
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const toIDR=n=>'Rp.'+new Intl.NumberFormat('id-ID',{maximumFractionDigits:0}).format(Number(n||0));
+const fromIDR=s=>Number(String(s||'').replace(/[^\d-]/g,''))||0;
+const today=()=>new Date().toISOString().slice(0,10);
+const hariID=["Minggu","Senin","Selasa","Rabu","Kamis","Jumat","Sabtu"];
+const bulanID=["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+function tanggalID(d){ const dt=new Date(d); return `${hariID[dt.getDay()]}, ${String(dt.getDate()).padStart(2,'0')} ${bulanID[dt.getMonth()]} ${dt.getFullYear()}`; }
+
+/* ===== Input format Rupiah live ===== */
+function bindIDR(el){
+  const fmt=()=>{ const raw=fromIDR(el.value||el.dataset.value||''); el.dataset.value=String(raw); el.value=raw?toIDR(raw):''; };
+  el.addEventListener('input',fmt); el.addEventListener('blur',fmt); fmt();
+}
+bindIDR($('#inpUnder1'));
+
+/* ===== State ===== */
+const KEY_KAR='dataKaryawan';           // sumber utama data karyawan
+const KEY_KAR_ALT='dataKaryawan10';     // fallback jika kamu simpan di kunci lain
+let selectedNIK = new Set();            // NIK yang dipilih dari modal
+let hasil = [];                         // baris hasil perhitungan THR (untuk tabel & export)
+
+/* ===== Init ===== */
+const thisYear = new Date().getFullYear();
+$('#inpTahun').value = thisYear;
+
+/* ===== Ambil Data Karyawan ===== */
+function loadKaryawan(){
+  // dukung dua kunci storage umum
+  let arr = J(KEY_KAR, null);
+  if(!Array.isArray(arr)) arr = J(KEY_KAR_ALT, []);
+  return (arr||[]).map(k=>({
+    nik: String(k.nik || k.NIK || '').trim(),
+    nama: k.nama || k.Nama || '',
+    jabatan: k.jabatan || k.Jabatan || '',
+    jenis_pekerja: (k.jenis_pekerja || k.status_pekerjaan || k.status || '').toString().toUpperCase(),
+    jenis_gaji: (k.jenis_gaji || k.tipe_gaji || '').toString().toUpperCase(), // HARIAN / MINGGUAN / BULANAN / BORONGAN
+    gaji_pokok: Number(k.gaji_pokok || 0) || 0,   // untuk BULANAN
+    gaji_harian: Number(k.gaji_harian || k.gaji_perhari || 0) || 0,
+    gaji_mingguan: Number(k.gaji_mingguan || k.gaji_perminggu || 0) || 0,
+    tunj_tetap: Number(k.tunjangan_tetap || k.tunj_tetap || 0) || 0,
+    tanggal_masuk: k.tanggal_masuk || k.masuk || '',
+    // atribut tambahan opsional
+    hari_kerja_bulanan: Number(k.hari_kerja_bulanan || k.hari_bulan || 0) || 0
+  })).filter(k=>k.nik || k.nama);
+}
+
+/* ===== Masa Kerja (bulan) s/d 31 Desember tahun terpilih ===== */
+function masaKerjaBulan(tanggal_masuk, tahun){
+  if(!tanggal_masuk) return 0;
+  const start = new Date(tanggal_masuk);
+  const end = new Date(`${tahun}-12-31`);
+  if(isNaN(start.getTime()) || isNaN(end.getTime())) return 0;
+  let mk = (end.getFullYear()-start.getFullYear())*12 + (end.getMonth()-start.getMonth());
+  if(end.getDate() < start.getDate()) mk = Math.max(0, mk-1);
+  return Math.max(0, mk);
+}
+
+/* ===== Hitung Gaji Pokok Bulanan dari jenis gaji ===== */
+function gajiPokokBulanan(k, hariDefault){
+  const jenis = k.jenis_gaji || 'BULANAN';
+  if(jenis==='BULANAN') return Number(k.gaji_pokok||0)||0;
+  if(jenis==='HARIAN'){
+    const hari = k.hari_kerja_bulanan || hariDefault || 26; // default 26 hari/bulan
+    return Math.round((Number(k.gaji_harian||0)||0) * hari);
+  }
+  if(jenis==='MINGGUAN'){
+    // konversi rata-rata minggu per bulan = 4.33
+    return Math.round((Number(k.gaji_mingguan||0)||0) * 4.33);
+  }
+  // BORONGAN/LAINNYA → tidak punya gaji pokok tetap
+  return Number(k.gaji_pokok||0)||0;
+}
+
+/* ===== Filter & Pilih Karyawan ===== */
+function applyFilter(list){
+  const q = ($('#inpCari').value||'').toLowerCase().trim();
+  const jp = ($('#selJenisPekerja').value||'').toUpperCase();
+  return list.filter(k=>{
+    if(jp && (k.jenis_pekerja||'')!==jp) return false;
+    if(!q) return true;
+    const s = [k.nik,k.nama,k.jabatan].join(' ').toLowerCase();
+    return s.includes(q);
+  });
+}
+
+/* ===== Modal Picker ===== */
+$('#btnPilih').onclick = ()=> openPicker();
+
+function openPicker(){
+  const modal=$('#modalPick'); modal.style.display='flex';
+  const list = applyFilter(loadKaryawan());
+  const box = $('#pickList'); const search=$('#pickSearch');
+
+  function row(k){
+    const wrap=document.createElement('div');
+    wrap.className='pick-row';
+    wrap.innerHTML = `
+      <input type="checkbox" data-nik="${k.nik}">
+      <div class="nik">${k.nik||'-'}</div>
+      <div>${k.nama||'-'}<div class="jab">${k.jabatan||'-'}</div></div>
+      <div><span class="tag">${k.jenis_pekerja||'-'}</span> · <span class="tag">${k.jenis_gaji||'-'}</span></div>
+    `;
+    const cb = wrap.querySelector('input[type="checkbox"]');
+    cb.checked = selectedNIK.has(k.nik);
+    wrap.addEventListener('click', e=>{
+      if(e.target!==cb) cb.checked=!cb.checked;
+      if(cb.checked) selectedNIK.add(k.nik); else selectedNIK.delete(k.nik);
+    });
+    return wrap;
+  }
+  function draw(q=''){
+    box.innerHTML='';
+    const filtered = applyFilter(loadKaryawan()).filter(k=>{
+      if(!q) return true;
+      const s=(k.nik+' '+k.nama+' '+k.jabatan).toLowerCase();
+      return s.includes(q.toLowerCase());
+    });
+    filtered.forEach(k=> box.appendChild(row(k)));
+  }
+  draw();
+
+  $('#pickAll').onclick = ()=>{
+    applyFilter(loadKaryawan()).forEach(k=> selectedNIK.add(k.nik));
+    draw(search.value||'');
+  };
+  $('#pickNone').onclick = ()=>{
+    selectedNIK.clear(); draw(search.value||'');
+  };
+  search.oninput = e=> draw(e.target.value);
+  $('#pickOK').onclick = ()=>{ modal.style.display='none'; };
+  $('#pickClose').onclick = ()=>{ modal.style.display='none'; };
+  modal.addEventListener('click', e=>{ if(e.target===modal) modal.style.display='none'; });
+}
+
+/* ===== Hitung THR ===== */
+$('#btnHitung').onclick = ()=>{
+  const tahun = Number($('#inpTahun').value||new Date().getFullYear());
+  const listAll = loadKaryawan();
+  let list = applyFilter(listAll);
+  if(selectedNIK.size>0){
+    list = list.filter(k=> selectedNIK.has(k.nik));
+  }
+  const under1 = fromIDR($('#inpUnder1').dataset.value || $('#inpUnder1').value);
+  const hariBulan = Number($('#inpHariBulan').value||26);
+
+  hasil = [];
+  list.forEach((k,idx)=>{
+    const mk = masaKerjaBulan(k.tanggal_masuk, tahun); // bulan
+    const mkCapped = Math.min(12, mk);
+    const gajiBulan = gajiPokokBulanan(k, hariBulan);
+    const tunjTetap = Number(k.tunj_tetap||0)||0;
+
+    const nonReg = (k.jenis_pekerja!=='PKWT' && k.jenis_pekerja!=='PKWTT');
+    let thr = 0, ket='';
+
+    if(nonReg){
+      // Selain PKWT/PKWTT → pakai input manual untuk <1 bulan (di sini berlaku untuk semua nonReg)
+      thr = under1;
+      ket = 'Non PKWT/PKWTT → pakai nominal input';
+    }else{
+      if(mk < 1){
+        thr = under1;
+        ket = '< 1 bulan → pakai nominal input';
+      }else{
+        // Rumus: mkCapped/12 × (gaji pokok bulanan + tunjangan tetap bulanan)
+        thr = Math.round((mkCapped/12) * (gajiBulan + tunjTetap));
+        ket = `${mkCapped}/12 × (Gaji+Tunj Tetap)`;
+      }
+    }
+
+    hasil.push({
+      no: hasil.length+1,
+      nama: k.nama||'',
+      jabatan: k.jabatan||'',
+      nik: k.nik||'',
+      jenis_pekerja: k.jenis_pekerja||'',
+      masa_kerja_label: (mk||0)+' Bulan',
+      gaji_pokok_bulan: gajiBulan,
+      tunj_tetap_bulan: tunjTetap,
+      thr: thr,
+      periode: 'Tahun '+tahun,
+      keterangan: ket
+    });
+  });
+
+  renderTable();
+};
+
+/* ===== Render Tabel Hasil ===== */
+function renderTable(){
+  const tb=$('#tbl tbody'); tb.innerHTML='';
+  if(!hasil.length){ $('#empty').style.display='block'; } else { $('#empty').style.display='none'; }
+  let total=0, perJenis={};
+  hasil.forEach((r,i)=>{
+    total += Number(r.thr||0);
+    perJenis[r.jenis_pekerja] = (perJenis[r.jenis_pekerja]||0) + 1;
+
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td>${i+1}</td>
+      <td>${r.nama}</td>
+      <td>${r.jabatan||''}</td>
+      <td>${r.nik}</td>
+      <td><span class="tag">${r.jenis_pekerja||'-'}</span></td>
+      <td>${r.masa_kerja_label}</td>
+      <td class="right">${toIDR(r.gaji_pokok_bulan)}</td>
+      <td class="right">${toIDR(r.tunj_tetap_bulan)}</td>
+      <td class="right"><b>${toIDR(r.thr)}</b></td>
+      <td>${r.periode}</td>
+      <td>${r.keterangan||''}</td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  $('#sumRows').textContent = String(hasil.length);
+  $('#sumTHR').textContent = toIDR(total);
+  $('#sumJenis').textContent = Object.keys(perJenis).length ? Object.entries(perJenis).map(([k,v])=>`${k||'-'}: ${v}`).join(' | ') : '—';
+
+  // update header cetak
+  hydratePrintHeader();
+}
+
+/* ===== Export / Import ===== */
+$('#btnExportXLSX').onclick = ()=>{
+  if(!hasil.length){ alert('Tidak ada data untuk diexport.'); return; }
+  const header = ['No','Nama','Jabatan','NIK','Jenis Pekerja','Masa Kerja (bulan)','Gaji Pokok (Bulan)','Tunjangan Tetap (Bulan)','Jumlah (THR)','Periode (THR)','Keterangan'];
+  const rows = hasil.map(r=>[
+    r.no, r.nama, r.jabatan, r.nik, r.jenis_pekerja, r.masa_kerja_label.replace(' Bulan',''),
+    r.gaji_pokok_bulan, r.tunj_tetap_bulan, r.thr, r.periode, r.keterangan
+  ]);
+  const ws = XLSX.utils.aoa_to_sheet([header, ...rows]);
+  const wb = XLSX.utils.book_new(); XLSX.utils.book_append_sheet(wb, ws, 'THR');
+  XLSX.writeFile(wb, 'rekap_thr.xlsx');
+};
+
+$('#btnExportCSV').onclick = ()=>{
+  if(!hasil.length){ alert('Tidak ada data untuk diexport.'); return; }
+  const header = ['No','Nama','Jabatan','NIK','Jenis Pekerja','Masa Kerja (bulan)','Gaji Pokok (Bulan)','Tunjangan Tetap (Bulan)','Jumlah (THR)','Periode (THR)','Keterangan'];
+  const lines=[header.join(',')];
+  hasil.forEach(r=>{
+    const row=[r.no,r.nama,r.jabatan,r.nik,r.jenis_pekerja,r.masa_kerja_label.replace(' Bulan',''),r.gaji_pokok_bulan,r.tunj_tetap_bulan,r.thr,r.periode,('"'+String(r.keterangan||'').replace(/"/g,'""')+'"')];
+    lines.push(row.join(','));
+  });
+  const blob=new Blob([lines.join('\n')],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='rekap_thr.csv'; a.click();
+};
+
+$('#btnImportXLSX').onchange = async e=>{
+  const f=e.target.files?.[0]; if(!f) return;
+  try{
+    const buf = await f.arrayBuffer();
+    const wb = XLSX.read(buf, {type:'array'});
+    const ws = wb.Sheets[wb.SheetNames[0]];
+    const rows = XLSX.utils.sheet_to_json(ws, {defval:''});
+    if(!Array.isArray(rows) || rows.length===0) throw new Error('Sheet kosong');
+    // Normalisasi: terima header hasil export kita
+    hasil = rows.map((r,i)=>({
+      no: Number(r['No']||i+1),
+      nama: r['Nama']||'',
+      jabatan: r['Jabatan']||'',
+      nik: String(r['NIK']||''),
+      jenis_pekerja: r['Jenis Pekerja']||'',
+      masa_kerja_label: (String(r['Masa Kerja (bulan)']||'0')+' Bulan'),
+      gaji_pokok_bulan: Number(r['Gaji Pokok (Bulan)']||0)||0,
+      tunj_tetap_bulan: Number(r['Tunjangan Tetap (Bulan)']||0)||0,
+      thr: Number(r['Jumlah (THR)']||0)||0,
+      periode: r['Periode (THR)']||'',
+      keterangan: r['Keterangan']||''
+    }));
+    renderTable();
+    alert('Import XLSX selesai.');
+  }catch(err){
+    alert('Gagal import XLSX: '+err.message);
+  }finally{ e.target.value=''; }
+};
+
+$('#btnClear').onclick = ()=>{ hasil=[]; renderTable(); };
+
+/* ===== Simpan ke Tunjangan ===== */
+$('#btnSimpanTunjangan').onclick = ()=>{
+  if(!hasil.length){ alert('Tidak ada data.'); return; }
+  const tahun = Number($('#inpTahun').value||new Date().getFullYear());
+  const KEY='tunjangan', KEY_MIRROR='tunjanganKaryawan';
+  let arr = J(KEY,[])||[];
+  const tanggal = `${tahun}-04-01`; // tanggal placeholder untuk entri THR periode tsb (bisa kamu ubah sesuai kebijakan)
+  hasil.forEach(r=>{
+    arr.push({
+      id: Math.random().toString(36).slice(2)+Date.now().toString(36),
+      tanggal, kategori:'THR', nik:r.nik, nama:r.nama, jabatan:r.jabatan,
+      jenis:'THR', jumlah:Number(r.thr||0)||0, keterangan:`THR ${tahun}`
+    });
+  });
+  S(KEY,arr); S(KEY_MIRROR,arr);
+  localStorage.setItem('evt_tunjangan', JSON.stringify({at:Date.now(),count:arr.length,action:'import_thr'}));
+  alert('Tersimpan ke Tunjangan.');
+};
+
+/* ===== Print A4 ===== */
+$('#btnPrint').onclick = ()=>{ hydratePrintHeader(); window.print(); };
+
+function hydratePrintHeader(){
+  const peng = J('pengaturan',{})||{};
+  const pk = J('pengaturanKaryawan',{})||{};
+  const logo = peng.logo || (pk.idcard?.logo) || '';
+  const nama = peng.namaPerusahaan || peng.nama || peng.company || 'Nama Perusahaan';
+  const alamat = peng.alamat || peng.address || '';
+  const kontak = peng.kontak || peng.telepon || peng.telp || peng.wa || '';
+  const tahun = Number($('#inpTahun').value||new Date().getFullYear());
+  if(logo){ $('#phLogo').src = logo; $('#phLogo').style.display=''; } else { $('#phLogo').style.display='none'; }
+  $('#phName').textContent = nama;
+  $('#phAddr').textContent = alamat || '—';
+  $('#phTel').textContent  = 'No. Tlp/WA: ' + (kontak || '-');
+  $('#phTitle').textContent = `REKAP THR KARYAWAN — ${tahun}`;
+  const jp = $('#selJenisPekerja').value || 'Semua';
+  const under1 = $('#inpUnder1').value || 'Rp.0';
+  $('#phSort').textContent = `< Jenis Pekerja: ${jp} | <1 Bulan: ${under1}`;
+  $('#phDate').textContent = `> ${tanggalID(new Date())}`;
+}
+</script>
+</body>
+</html>

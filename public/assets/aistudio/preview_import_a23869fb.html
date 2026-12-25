@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Preview & Mapping Import — ERP Modern (Pro)</title>
+<script src="https://unpkg.com/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+<style>
+  :root{
+    --bg:#fbfdff;--panel:#ffffff;--muted:#f1f5f9;--text:#0f172a;--dim:#475569;--border:#e2e8f0;
+    --blue:#2563eb;--purple:#7c3aed;--green:#16a34a;--orange:#f59e0b;--red:#ef4444;--pink:#db2777;--teal:#0d9488;
+    --ring:0 0 0 2px rgba(37,99,235,.18);--radius:14px;--mono:ui-monospace,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:linear-gradient(180deg,#fcfeff,#f6fbff 40%,#f3f6ff);color:var(--text);font:500 14px/1.45 ui-sans-serif,system-ui,Segoe UI,Roboto,Arial}
+  header{position:sticky;top:0;z-index:5;background:linear-gradient(90deg,#e6f6ff,#f1f0ff);border-bottom:1px solid var(--border)}
+  .wrap{max-width:1280px;margin:0 auto;padding:14px}
+  h1{margin:0;font-size:20px}.sub{color:var(--dim);font-weight:400}
+  .panel{background:var(--panel);border:1px solid var(--border);border-radius:14px;box-shadow:0 10px 30px rgba(2,6,23,.06);margin-top:14px}
+  .panel-hd{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:10px;align-items:center}
+  .panel-hd strong{background:linear-gradient(90deg,#2563eb,#7c3aed);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .panel-bd{padding:12px 14px}
+  .toolbar{display:flex;gap:10px;flex-wrap:wrap}
+  button,label.button{appearance:none;border:1px solid var(--border);background:#fff;color:#0f172a;padding:10px 14px;border-radius:12px;cursor:pointer;transition:.15s transform,.2s box-shadow}
+  button:hover,label.button:hover{transform:translateY(-1px);box-shadow:0 6px 20px rgba(2,6,23,.07)}
+  button.primary{background:linear-gradient(180deg,#22c55e,#16a34a);color:#fff;border:none}
+  button.blue{background:linear-gradient(180deg,#60a5fa,#2563eb);color:#fff;border:none}
+  button.purple{background:linear-gradient(180deg,#a78bfa,#7c3aed);color:#fff;border:none}
+  button.warn{background:linear-gradient(180deg,#fbbf24,#f59e0b);color:#111;border:none}
+  button.danger{background:linear-gradient(180deg,#f87171,#ef4444);color:#fff;border:none}
+  input[type=file]{display:none}
+  .grid{display:grid;gap:12px}.cols-2{grid-template-columns:1fr 1fr}.cols-3{grid-template-columns:repeat(3,1fr)}.cols-4{grid-template-columns:repeat(4,1fr)}
+  .field{display:flex;flex-direction:column;gap:6px}
+  .field label{font-size:12px;color:var(--dim)}
+  .field input,.field select,.field textarea{padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#fff}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;box-shadow:var(--ring);border-color:#93c5fd}
+  .pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--border);border-radius:999px;padding:6px 10px;background:#fff}
+  .badge{display:inline-flex;align-items:center;gap:6px;border:1px dashed #cbd5e1;border-radius:999px;padding:6px 10px;background:#fff}
+  .badge .dot{width:8px;height:8px;border-radius:50%}
+  .dot.green{background:var(--green)} .dot.blue{background:var(--blue)} .dot.purple{background:var(--purple)} .dot.orange{background:var(--orange)} .dot.red{background:var(--red)}
+  .table-wrap{overflow:auto;max-height:48vh}
+  table{border-collapse:separate;border-spacing:0;width:100%;min-width:1100px}
+  thead th{position:sticky;top:0;background:#f8fafc;border-bottom:1px solid var(--border);padding:8px 10px;font-weight:700;white-space:nowrap}
+  tbody td{border-bottom:1px solid var(--border);padding:8px 10px;background:#fff;vertical-align:top}
+  .hint{font-size:12px;color:var(--dim)}
+  .mono{font-family:var(--mono)}
+  .ok{color:var(--green)} .bad{color:var(--red)}
+  .flag-dup{background:#fff8f8}
+  .gear{font-size:12px; padding:2px 6px; border:1px solid var(--border); border-radius:8px; cursor:pointer}
+  .cfg{display:flex; gap:6px; align-items:center; flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Preview & Mapping Import <span class="sub">— preset, transform, cek duplikat, auto-SKU</span></h1>
+    <div class="toolbar">
+      <label class="button" for="fileIn">Import CSV/JSON/XLSX<input id="fileIn" type="file" accept=".csv,.json,.xlsx"/></label>
+      <button id="exportMappedCsv">Export CSV (mapped)</button>
+      <button id="exportMappedJson">Export JSON (mapped)</button>
+      <button id="exportMappedXlsx">Export XLSX (mapped)</button>
+      <span style="flex:1"></span>
+      <div class="cfg">
+        <select id="presetSel"></select>
+        <input id="presetName" placeholder="nama preset" style="min-width:160px">
+        <button id="presetSave">Simpan Preset</button>
+        <button id="presetDelete" class="danger">Hapus Preset</button>
+      </div>
+      <span class="badge"><span class="dot blue"></span><span id="status">belum ada file</span></span>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- 1. PREVIEW INPUT -->
+  <section class="panel">
+    <div class="panel-hd">
+      <strong>Preview Data Vendor</strong>
+      <span class="hint">Tampilkan 100 baris pertama (untuk file besar).</span>
+    </div>
+    <div class="panel-bd">
+      <div class="table-wrap">
+        <table id="srcTable">
+          <thead><tr id="srcHead"></tr></thead>
+          <tbody id="srcBody"></tbody>
+        </table>
+      </div>
+      <div class="toolbar" style="margin-top:8px">
+        <span class="badge"><span class="dot green"></span><span id="srcCount">0 baris</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. MAPPING + TRANSFORM -->
+  <section class="panel">
+    <div class="panel-hd">
+      <strong>Mapping Kolom & Transform</strong>
+      <span class="hint">Cocokkan kolom vendor → skema sistem. Klik ⚙️ utk opsi transform (trim/upper/regex replace).</span>
+    </div>
+    <div class="panel-bd">
+      <div class="grid cols-4" id="mapGrid"></div>
+      <div class="toolbar" style="margin-top:8px">
+        <button id="autoMap" class="purple">Auto-map</button>
+        <button id="applyMap" class="blue">Terapkan Mapping → Preview</button>
+        <label class="pill"><input type="checkbox" id="upperAlias" checked> Uppercase utk *Alias* & SKU</label>
+        <label class="pill"><input type="checkbox" id="trimSpace" checked> Trim spasi</label>
+        <label class="pill"><input type="checkbox" id="keepUnknown"> Simpan kolom vendor lain sebagai Custom</label>
+        <label class="pill"><input type="checkbox" id="autoSku" checked> Generate SKU jika kosong</label>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. PREVIEW HASIL + DUP CHECK -->
+  <section class="panel">
+    <div class="panel-hd">
+      <strong>Preview (Mapped)</strong>
+      <span class="hint">Duplikat berdasarkan kunci akan di-highlight.</span>
+    </div>
+    <div class="panel-bd">
+      <div class="table-wrap">
+        <table id="mapTable">
+          <thead><tr id="mapHead"></tr></thead>
+          <tbody id="mapBody"></tbody>
+        </table>
+      </div>
+      <div class="toolbar" style="margin-top:8px">
+        <span class="badge"><span class="dot green"></span><span id="mapCount">0 baris</span></span>
+        <span class="badge"><span class="dot red"></span><span id="dupInfo">duplikat: 0</span></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. COMMIT -->
+  <section class="panel">
+    <div class="panel-hd">
+      <strong>Commit ke Master</strong>
+      <span class="hint">Replace / Merge / Append dengan kunci pencocokan.</span>
+    </div>
+    <div class="panel-bd">
+      <div class="grid cols-3">
+        <div class="field">
+          <label>Mode Commit</label>
+          <select id="commitMode">
+            <option value="replace">Ganti (baris dengan kunci sama)</option>
+            <option value="merge">Gabung (isi kosong ditimpa)</option>
+            <option value="append">Tambah (selalu tambah)</option>
+          </select>
+        </div>
+        <div class="field" style="grid-column: span 2">
+          <label>Kunci Pencocokan</label>
+          <div id="keyChooser" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+          <small class="hint">Default: Merek, Kategori, Nama, Model Alias, Ukuran Alias, Varian Alias, Gramasi (Gsm)</small>
+        </div>
+      </div>
+      <div class="toolbar" style="margin-top:8px">
+        <button id="commitToMaster" class="primary">Commit → Master</button>
+        <span id="commitSummary" class="hint"></span>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+(function(){
+  // ===== CONFIG =====
+  const BASE_COLUMNS = ["Merek","Kategori","Nama","Gramasi (Gsm)","Jenis","Model","Model Alias","Ukuran (cm)","Ukuran Alias","Varian","Varian Alias","Satuan (Pack)","Pack (pcs)","SKU"];
+  const STORE = { rows:'dm_rows_v7', custom:'dm_custom_cols_v3', optionsScoped:'dm_opts_scoped_v2', sku:'dm_sku_v7', presets:'dm_map_presets_v1' };
+  const DEFAULT_KEYS = ["Merek","Kategori","Nama","Model Alias","Ukuran Alias","Varian Alias","Gramasi (Gsm)"];
+  const MAX_PREVIEW = 100;
+
+  const SYN = {
+    "merek":["brand","merk","brnd"],
+    "kategori":["category","jenis barang","type"],
+    "nama":["name","product","product name","item","nama produk"],
+    "gramasi (gsm)":["gsm","gramasi","thickness","weight"],
+    "jenis":["jenis","type","tipe"],
+    "model":["model","tipe model","style"],
+    "model alias":["model alias","alias","model code","kode model","kode"],
+    "ukuran (cm)":["ukuran","size","dimension","dimensi","uk cm"],
+    "ukuran alias":["size alias","ukuran code","kode ukuran","size idx"],
+    "varian":["variant","warna","color","colour","shade"],
+    "varian alias":["variant alias","warna alias","color code","kode warna","var code"],
+    "satuan (pack)":["unit","unit pack","satuan","pack unit"],
+    "pack (pcs)":["pack","pcs/pack","qty per pack","isi pack","pack pcs"],
+    "sku":["sku","kode sku","product sku"]
+  };
+
+  // ===== STATE =====
+  let srcRows = [], srcHeaders = [];
+  let mappedRows = [], customCols = load(STORE.custom, []);
+  let unknownColsKept = [];
+  let presets = load(STORE.presets, {});
+  let skuCfg = load(STORE.sku, {tplProduk:"{QTY}-{MODEL_ALIAS}{UKURAN_ALIAS}{GRAMASI}-{VARIAN_ALIAS}", rxProduk:"^(?<qty>\\d+)-(?<model_alias>[A-Z]+)(?<ukuran_alias>\\d+)(?<merek_code>[A-Z])?(?<gramasi>\\d+)-(?<varian_alias>[A-Z0-9]+)$", tplJasa:"{QTY}-S{SISI}W{WARNA}-{MODEL_ALIAS}{UKURAN_ALIAS}{GRAMASI}{VARIAN_ALIAS}", rxJasa:"^(?<qty>\\d+)-S(?<sisi>\\d+)W(?<warna>\\d+)-(?<model_alias>[A-Z]+)(?<ukuran_alias>\\d+)(?<gramasi>\\d+)(?<varian_alias>[A-Z0-9]+)$"});
+
+  // ===== EL =====
+  const fileIn = q('#fileIn');
+  const srcHead = q('#srcHead'), srcBody = q('#srcBody'), srcCount = q('#srcCount'), status = q('#status');
+
+  const mapGrid = q('#mapGrid'), mapHead = q('#mapHead'), mapBody = q('#mapBody'), mapCount = q('#mapCount'), dupInfo=q('#dupInfo');
+  const exportMappedCsv=q('#exportMappedCsv'), exportMappedJson=q('#exportMappedJson'), exportMappedXlsx=q('#exportMappedXlsx');
+  const autoMap=q('#autoMap'), applyMap=q('#applyMap'), upperAlias=q('#upperAlias'), trimSpace=q('#trimSpace'), keepUnknown=q('#keepUnknown'), autoSku=q('#autoSku');
+
+  const presetSel=q('#presetSel'), presetName=q('#presetName'), presetSave=q('#presetSave'), presetDelete=q('#presetDelete');
+
+  const commitMode=q('#commitMode'), keyChooser=q('#keyChooser'), commitToMaster=q('#commitToMaster'), commitSummary=q('#commitSummary');
+
+  // ===== HELPERS =====
+  function q(s,el=document){ return el.querySelector(s); }
+  function save(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+  function load(k,fb){ try{ return JSON.parse(localStorage.getItem(k)) ?? fb; }catch{ return fb; } }
+  function download(name, content, mime="text/plain;charset=utf-8"){ const b=new Blob([content],{type:mime}); const a=document.createElement('a'); a.href=URL.createObjectURL(b); a.download=name; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),500); }
+  function toCSV(rows){
+    if(!rows.length) return '';
+    const headers = Object.keys(rows[0]);
+    const esc = v => { if(v==null) return ""; v=String(v).replace(/\r?\n/g,' '); return /[",]|^\s|\s$/.test(v)?`"${v.replace(/"/g,'""')}"`:v; };
+    return '\uFEFF'+headers.join(',')+'\n'+rows.map(r=> headers.map(h=> esc(r[h])).join(',')).join('\n');
+  }
+  function exportXLSX(rows, name){
+    const ws = XLSX.utils.json_to_sheet(rows);
+    const wb = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(wb, ws, 'Mapped');
+    XLSX.writeFile(wb, name);
+  }
+  function parseCSV(text){
+    const lines = text.replace(/\r/g,'').split('\n').filter(l=>l.length);
+    if(!lines.length) return {headers:[], rows:[]};
+    const parseLine=line=>{ const out=[]; let cur='',q=false; for(let i=0;i<line.length;i++){ const ch=line[i]; if(q){ if(ch=='"'){ if(line[i+1]=='"'){cur+='"';i++;} else q=false; } else cur+=ch; } else { if(ch=='"') q=true; else if(ch==','){ out.push(cur); cur=''; } else cur+=ch; } } out.push(cur); return out; };
+    const headers = parseLine(lines[0]).map(h=>h.trim());
+    const rows = [];
+    for(let i=1;i<lines.length;i++){
+      const vals = parseLine(lines[i]);
+      const obj = {};
+      headers.forEach((h,idx)=> obj[h] = (vals[idx]??'').replace(/^"|"$/g,'').trim());
+      rows.push(obj);
+    }
+    return {headers, rows};
+  }
+  function importXLSX(file, cb){
+    const reader=new FileReader();
+    reader.onload=e=>{
+      const data=new Uint8Array(e.target.result);
+      const wb=XLSX.read(data,{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];
+      const arr=XLSX.utils.sheet_to_json(ws,{defval:''});
+      const headers = Object.keys(arr[0]||{});
+      cb({headers, rows:arr});
+    };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function norm(s){ return String(s||'').trim(); }
+  function upper(s){ return String(s||'').toUpperCase(); }
+  function normalizeAliasIfNeeded(name, v){
+    const isAlias = /(alias)$/i.test(name) || name==="SKU";
+    let x = String(v||'');
+    if(trimSpace.checked) x = x.trim().replace(/\s+/g,'');
+    if(upperAlias.checked && isAlias) x = x.toUpperCase();
+    return x;
+  }
+  function onlyDigits(s){ return String(s||'').replace(/[^\d]/g,''); }
+
+  // SKU helpers
+  function brandCode(name){ const m=(String(name||'').toUpperCase().match(/[A-Z]/)||['X'])[0]; return m||'X'; }
+  function tplt(str,data){ return (str||'').replace(/\{([A-Z_]+)\}/g,(_,k)=>(data[k]??'')); }
+  function buildSkuFromRow(row){
+    const isJasa = (row['Kategori']||'').toLowerCase().includes('jasa');
+    const data={
+      QTY:(row.QTY||row['Qty']||row['qty']||'').toString(),
+      MODEL_ALIAS:(row['Model Alias']||'').toString().toUpperCase(),
+      UKURAN_ALIAS:(row['Ukuran Alias']||'').toString(),
+      MEREK_CODE:brandCode(row['Merek']),
+      GRAMASI:(row['Gramasi (Gsm)']||'').toString(),
+      VARIAN_ALIAS:(row['Varian Alias']||'').toString().toUpperCase(),
+      SISI:(row['SISI']||'').toString(),
+      WARNA:(row['WARNA']||'').toString()
+    };
+    const tpl = isJasa? skuCfg.tplJasa : skuCfg.tplProduk;
+    return tplt(tpl, data).replace(/\s+/g,'').replace(/[–—−]/g,'-').toUpperCase();
+  }
+
+  // ===== PREVIEW INPUT =====
+  fileIn.addEventListener('change', e=>{
+    const file = e.target.files?.[0]; if(!file) return;
+    const name = (file.name||'').toLowerCase();
+    if(name.endsWith('.xlsx')){
+      importXLSX(file, ({headers, rows})=>{ afterLoad(headers, rows); });
+    } else {
+      const r=new FileReader();
+      r.onload=()=>{
+        try{
+          let headers=[], rows=[];
+          if(name.endsWith('.json')){
+            const obj = JSON.parse(String(r.result||''));
+            rows = Array.isArray(obj.rows)? obj.rows : (Array.isArray(obj)? obj: []);
+            headers = Object.keys(rows[0]||{});
+          }else{
+            const out = parseCSV(String(r.result||''));
+            headers = out.headers; rows = out.rows;
+          }
+          afterLoad(headers, rows);
+        }catch(err){ alert('Gagal membaca file.'); }
+      };
+      r.readAsText(file, 'utf-8');
+    }
+    fileIn.value='';
+  });
+
+  function afterLoad(headers, rows){
+    srcHeaders = headers; srcRows = rows;
+    renderSrcTable();
+    renderMappingUI();
+    status.textContent = `file dimuat (${rows.length} baris, ${headers.length} kolom)`;
+  }
+
+  function renderSrcTable(){
+    srcHead.innerHTML=''; srcBody.innerHTML='';
+    srcHeaders.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; srcHead.appendChild(th); });
+    srcRows.slice(0,MAX_PREVIEW).forEach(r=>{
+      const tr=document.createElement('tr');
+      srcHeaders.forEach(h=>{ const td=document.createElement('td'); td.textContent = r[h]??''; tr.appendChild(td); });
+      srcBody.appendChild(tr);
+    });
+    srcCount.textContent = `${srcRows.length} baris`;
+  }
+
+  // ===== MAPPING UI + TRANSFORM =====
+  function renderMappingUI(){
+    mapGrid.innerHTML='';
+    const ALL_TARGET = BASE_COLUMNS.concat(customCols);
+    ALL_TARGET.forEach(col=>{
+      const f=document.createElement('div'); f.className='field';
+      f.innerHTML = `
+        <label>${col} <span class="gear" title="opsi transform" data-col="${col}">⚙️</span></label>
+        <select class="srcSel"></select>
+        <input class="constVal" placeholder="atau isi konstanta (opsional)">
+        <label class="hint"><input type="checkbox" class="isConst"> pakai konstanta</label>
+        <div class="hint trans" style="display:none">
+          <label class="pill"><input type="checkbox" class="tTrim"> trim</label>
+          <label class="pill"><input type="checkbox" class="tUpper"> upper</label>
+          <input class="tFind" placeholder="regex find" style="width:130px">
+          <input class="tRepl" placeholder="replace" style="width:130px">
+        </div>
+      `;
+      const sel = f.querySelector('.srcSel');
+      const opt0 = document.createElement('option'); opt0.value=''; opt0.textContent='— pilih kolom sumber —'; sel.appendChild(opt0);
+      srcHeaders.forEach(h=>{ const op=document.createElement('option'); op.value=h; op.textContent=h; sel.appendChild(op); });
+      f.dataset.target = col;
+      mapGrid.appendChild(f);
+    });
+    // toggle transform
+    mapGrid.querySelectorAll('.gear').forEach(el=>{
+      el.addEventListener('click', ()=>{
+        const p=el.closest('.field'); const t=p.querySelector('.trans');
+        t.style.display = t.style.display==='none' ? '' : 'none';
+      });
+    });
+    autoMapNow();
+    renderPresets();
+  }
+
+  function normKey(s){ return s.toLowerCase().replace(/[\s_()/\-\.]+/g,' ').trim(); }
+
+  function autoMapNow(){
+    mapGrid.querySelectorAll('.field').forEach(f=>{
+      const target=f.dataset.target; const sel=f.querySelector('.srcSel'); const isConst=f.querySelector('.isConst'); const constVal=f.querySelector('.constVal');
+      isConst.checked=false; constVal.value='';
+      const tk=normKey(target);
+      let best = srcHeaders.find(h=> normKey(h)===tk );
+      if(!best){
+        const syns = SYN[tk] || SYN[target.toLowerCase()] || [];
+        best = srcHeaders.find(h=> syns.some(s=> normKey(h)===normKey(s)));
+      }
+      sel.value = best||'';
+      // default transform hint: alias & sku upper
+      const isAliasOrSku = /(alias)$/i.test(target) || target==="SKU";
+      f.querySelector('.tUpper').checked = isAliasOrSku;
+      f.querySelector('.tTrim').checked = true;
+    });
+  }
+
+  autoMap.addEventListener('click', autoMapNow);
+
+  // ===== APPLY MAPPING =====
+  applyMap.addEventListener('click', ()=>{
+    if(!srcRows.length){ return alert('Belum ada data. Import dulu.'); }
+    const mapping = collectMapping();
+    const { rows, keptUnknown } = buildMappedRows(mapping);
+    mappedRows = rows;
+    unknownColsKept = keptUnknown;
+    renderMappedTable();
+    showDupInfo();
+  });
+
+  function collectMapping(){
+    const m = [];
+    mapGrid.querySelectorAll('.field').forEach(f=>{
+      const target = f.dataset.target;
+      const sel = f.querySelector('.srcSel'); const isConst = f.querySelector('.isConst'); const constVal=f.querySelector('.constVal');
+      const tTrim=f.querySelector('.tTrim').checked, tUpper=f.querySelector('.tUpper').checked;
+      const tFind=f.querySelector('.tFind').value, tRepl=f.querySelector('.tRepl').value;
+      m.push({ target, src: sel.value||'', useConst: isConst.checked, constVal: constVal.value||'', tTrim, tUpper, tFind, tRepl });
+    });
+    return m;
+  }
+
+  function applyTransform(target, v, tr){
+    let x = String(v??'');
+    if(tr.tTrim) x = x.trim();
+    if(tr.tFind){ try{ const re=new RegExp(tr.tFind,'g'); x = x.replace(re, tr.tRepl||''); }catch{} }
+    if(tr.tUpper) x = x.toUpperCase();
+    // sanitasi angka untuk kolom numeric kunci
+    if(target==="Gramasi (Gsm)" || target==="Ukuran Alias" || target==="Pack (pcs)"){ x = onlyDigits(x); }
+    // alias & sku normalisasi global
+    x = normalizeAliasIfNeeded(target, x);
+    return x;
+  }
+
+  function buildMappedRows(mapping){
+    const mappedCols = new Set(BASE_COLUMNS.concat(customCols));
+    let keptUnknown = [];
+    if(keepUnknown.checked){
+      keptUnknown = srcHeaders.filter(h=> !mapping.some(mp=> mp.src===h) );
+      keptUnknown.forEach(h=> mappedCols.add(h));
+    }
+    const rows = srcRows.map(r=>{
+      const o = {};
+      mapping.forEach(mp=>{
+        const name = mp.target;
+        const raw = mp.useConst ? mp.constVal : (r[mp.src] ?? '');
+        o[name] = applyTransform(name, raw, mp);
+      });
+      keptUnknown.forEach(h=>{ o[h] = r[h] ?? ''; });
+      BASE_COLUMNS.forEach(c=>{ if(!(c in o)) o[c]=''; });
+      // auto SKU kosong
+      if(autoSku.checked && !String(o['SKU']).trim()){
+        o['SKU'] = buildSkuFromRow(o);
+      }
+      return o;
+    });
+    return { rows, keptUnknown };
+  }
+
+  function renderMappedTable(){
+    mapHead.innerHTML=''; mapBody.innerHTML='';
+    const headers = Object.keys(mappedRows[0]||{});
+    headers.forEach(h=>{ const th=document.createElement('th'); th.textContent=h; mapHead.appendChild(th); });
+    mappedRows.slice(0,MAX_PREVIEW).forEach((r,ri)=>{
+      const tr=document.createElement('tr'); tr.dataset.idx=ri;
+      headers.forEach(h=>{ const td=document.createElement('td'); td.textContent=r[h]??''; tr.appendChild(td); });
+      mapBody.appendChild(tr);
+    });
+    mapCount.textContent = `${mappedRows.length} baris`;
+  }
+
+  // ===== DUP CHECK =====
+  function renderKeyChooser(){
+    keyChooser.innerHTML='';
+    BASE_COLUMNS.forEach(c=>{
+      const lab=document.createElement('label'); lab.className='pill';
+      const cb=document.createElement('input'); cb.type='checkbox'; cb.value=c; cb.checked=DEFAULT_KEYS.includes(c);
+      lab.appendChild(cb); lab.appendChild(document.createTextNode(' '+c)); keyChooser.appendChild(lab);
+    });
+  }
+  function selectedKeys(){ return Array.from(keyChooser.querySelectorAll('input:checked')).map(x=>x.value); }
+  function keyOf(row, keys){ return keys.map(k=> String(row[k]||'').toUpperCase().trim()).join('||'); }
+
+  function showDupInfo(){
+    const keys=selectedKeys(); if(!keys.length) return;
+    const seen=new Set(); let dups=0;
+    mapBody.querySelectorAll('tr').forEach(tr=> tr.classList.remove('flag-dup'));
+    mappedRows.forEach((r,i)=>{
+      const k=keyOf(r,keys);
+      if(seen.has(k)){ dups++; const el=mapBody.querySelector(`tr[data-idx="${i}"]`); if(el) el.classList.add('flag-dup'); }
+      seen.add(k);
+    });
+    dupInfo.textContent = `duplikat: ${dups}`;
+  }
+
+  keyChooser.addEventListener('change', showDupInfo);
+
+  // ===== EXPORT MAPPED =====
+  exportMappedCsv.addEventListener('click', ()=>{
+    if(!mappedRows.length) return alert('Belum ada hasil mapping.');
+    const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+    download(`mapped-${ts}.csv`, toCSV(mappedRows), 'text/csv;charset=utf-8');
+  });
+  exportMappedJson.addEventListener('click', ()=>{
+    if(!mappedRows.length) return alert('Belum ada hasil mapping.');
+    const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+    download(`mapped-${ts}.json`, JSON.stringify({rows:mappedRows},null,2), 'application/json');
+  });
+  exportMappedXlsx.addEventListener('click', ()=>{
+    if(!mappedRows.length) return alert('Belum ada hasil mapping.');
+    const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+    exportXLSX(mappedRows, `mapped-${ts}.xlsx`);
+  });
+
+  // ===== COMMIT TO MASTER =====
+  commitToMaster.addEventListener('click', ()=>{
+    if(!mappedRows.length) return alert('Belum ada hasil mapping.');
+    const mode = commitMode.value;
+    const keys = selectedKeys(); if(!keys.length) return alert('Pilih minimal 1 kunci.');
+
+    const master = load(STORE.rows, []);
+    const mapIdx = new Map();
+    master.forEach((r, i)=> mapIdx.set(keyOf(r, keys), i));
+
+    let replaced=0, merged=0, added=0, skipped=0;
+
+    mappedRows.forEach(r=>{
+      const k = keyOf(r, keys);
+      const hitIdx = mapIdx.get(k);
+      const hit = (hitIdx!=null) ? master[hitIdx] : null;
+
+      if(hit && mode==='replace'){
+        Object.keys(r).forEach(c=> hit[c] = r[c] ?? '');
+        replaced++;
+      }else if(hit && mode==='merge'){
+        Object.keys(r).forEach(c=>{ if((hit[c]??'').trim()==='' && (r[c]??'')!=='') hit[c]=r[c]; });
+        merged++;
+      }else if(hit && mode==='append'){
+        // kalau append tapi kembar → skip demi keamanan
+        skipped++;
+      }else{
+        master.push(r);
+        mapIdx.set(k, master.length-1);
+        added++;
+      }
+
+      // belajar scoped untuk datalist
+      learnScopedFromRow(r);
+    });
+
+    save(STORE.rows, master);
+    if(keepUnknown.checked && unknownColsKept.length){
+      const now = new Set(customCols);
+      unknownColsKept.forEach(c=> now.add(c));
+      customCols = Array.from(now);
+      save(STORE.custom, customCols);
+    }
+
+    commitSummary.textContent = `Selesai — Ganti: ${replaced}, Gabung: ${merged}, Tambah: ${added}, Skip dup: ${skipped}.`;
+    alert(`Commit selesai.
+Ganti: ${replaced}
+Gabung: ${merged}
+Tambah: ${added}
+Skip duplikat: ${skipped}
+
+Buka/refresh "Daftar_produk.html" untuk melihat hasilnya.`);
+    status.textContent = 'commit tersimpan ke master (localStorage)';
+  });
+
+  // ===== Scoped option learner (sinkron dgn Daftar_produk) =====
+  function ctxKey(obj){
+    const ORDER = ["Merek","Kategori","Nama","Gramasi (Gsm)","Jenis","Model","Ukuran (cm)","Ukuran Alias"];
+    return ORDER.map(k=> String(obj[k]||'').toUpperCase().trim()).join('||');
+  }
+  function learnScopedFromRow(row){
+    const optionsScoped = load(STORE.optionsScoped, initScoped());
+    const ctx = ctxKey(row);
+    BASE_COLUMNS.forEach(col=>{
+      if(col==="SKU") return;
+      if(!String(row[col]||'').trim()) return;
+      if(!optionsScoped[col]) optionsScoped[col]={};
+      if(!optionsScoped[col][ctx]) optionsScoped[col][ctx]=[];
+      if(!optionsScoped[col][ctx].includes(row[col])) optionsScoped[col][ctx].push(row[col]);
+    });
+    save(STORE.optionsScoped, optionsScoped);
+  }
+  function initScoped(){ const o={}; BASE_COLUMNS.forEach(c=> o[c]={}); return o; }
+
+  // ===== PRESETS =====
+  function renderPresets(){
+    presetSel.innerHTML='';
+    const optN=document.createElement('option'); optN.value=''; optN.textContent='— pilih preset —'; presetSel.appendChild(optN);
+    Object.keys(presets).sort().forEach(name=>{
+      const op=document.createElement('option'); op.value=name; op.textContent=name; presetSel.appendChild(op);
+    });
+  }
+  presetSave.addEventListener('click', ()=>{
+    const name=(presetName.value||'').trim(); if(!name) return alert('Isi nama preset.');
+    presets[name] = { mapping: collectMapping(), flags:{upperAlias:upperAlias.checked, trimSpace:trimSpace.checked, keepUnknown:keepUnknown.checked, autoSku:autoSku.checked} };
+    save(STORE.presets, presets); renderPresets(); presetSel.value=name; alert('Preset disimpan.');
+  });
+  presetDelete.addEventListener('click', ()=>{
+    const name=presetSel.value; if(!name) return alert('Pilih preset.'); if(!confirm('Hapus preset ini?')) return;
+    delete presets[name]; save(STORE.presets, presets); renderPresets(); presetSel.value=''; alert('Preset dihapus.');
+  });
+  presetSel.addEventListener('change', ()=>{
+    const name=presetSel.value; if(!name) return;
+    const p=presets[name]; if(!p) return;
+    // apply mapping UI
+    mapGrid.querySelectorAll('.field').forEach(f=>{
+      const target=f.dataset.target;
+      const mp=p.mapping.find(x=>x.target===target);
+      const sel=f.querySelector('.srcSel'); const isConst=f.querySelector('.isConst'); const constVal=f.querySelector('.constVal');
+      const tTrim=f.querySelector('.tTrim'); const tUpper=f.querySelector('.tUpper'); const tFind=f.querySelector('.tFind'); const tRepl=f.querySelector('.tRepl');
+      if(mp){ sel.value=mp.src||''; isConst.checked=!!mp.useConst; constVal.value=mp.constVal||''; tTrim.checked=!!mp.tTrim; tUpper.checked=!!mp.tUpper; tFind.value=mp.tFind||''; tRepl.value=mp.tRepl||''; }
+    });
+    upperAlias.checked = !!p.flags.upperAlias;
+    trimSpace.checked  = !!p.flags.trimSpace;
+    keepUnknown.checked= !!p.flags.keepUnknown;
+    autoSku.checked    = !!p.flags.autoSku;
+    alert('Preset diterapkan ke form.');
+  });
+
+  // ===== INIT =====
+  function init(){
+    renderKeyChooser();
+    renderPresets();
+  }
+  init();
+
+})();
+</script>
+</body>
+</html>

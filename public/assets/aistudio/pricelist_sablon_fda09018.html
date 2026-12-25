@@ -1,0 +1,564 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Pricelist Jasa Sablon – Tas Spunbond</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+:root{--ink:#0f172a;--mut:#6b7280;--line:#e5e7eb;--brand:#0ea5e9;--soft:#f8fafc}
+*{box-sizing:border-box}
+html,body{margin:0;background:#fff;color:var(--ink);font:14px/1.55 system-ui,Segoe UI,Roboto,Arial}
+.wrap{max-width:980px;margin:0 auto;padding:16px}
+
+/* Header kiri-kanan */
+.hdr{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;margin-bottom:12px}
+.h-left{display:flex;gap:12px;align-items:center}
+.logo{width:60px;height:60px;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;cursor:pointer}
+.logo img{width:100%;height:100%;object-fit:contain}
+.toko{font-weight:900;font-size:20px;line-height:1.1}
+.addr,.wa{color:var(--mut)}
+.wa i{color:#25D366}
+.editable{outline:2px dashed transparent;border-radius:6px}
+.editable:focus{outline-color:#cbd5e1;background:#f8fafc}
+.h-right{text-align:right}
+.h-right .ttl{font-weight:900;font-size:18px}
+.h-right .sub{font-weight:700}
+.h-right .upd{color:var(--mut);font-size:12px}
+
+/* Toolbar */
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0;align-items:center}
+.btn{border:1px solid var(--line);border-radius:10px;background:#fff;padding:7px 12px;cursor:pointer}
+.btn.pri{background:var(--brand);border-color:var(--brand);color:#fff}
+
+/* Kartu & tabel utama */
+.card{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px}
+.bigtable{width:100%;border-collapse:collapse;table-layout:fixed}
+.bigtable th,.bigtable td{border:1px solid var(--line);padding:8px}
+.bigtable th{background:var(--soft);font-weight:800}
+.bigtable .section{background:#f1f5f9;font-weight:900;text-align:center}
+
+/* Palet */
+.palette{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sw{position:relative;width:34px;height:34px;border-radius:8px;border:1px solid #000;overflow:hidden;display:flex;align-items:center;justify-content:center;background:#fff;cursor:pointer}
+.sw img{width:100%;height:100%;object-fit:cover}
+.sw .del{position:absolute;right:-6px;top:-6px;background:#fff;border:1px solid var(--line);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;font-size:12px;cursor:pointer}
+
+/* Sample 5 */
+.sample-wrap{display:grid;gap:10px;grid-template-columns:repeat(5, minmax(120px,1fr))}
+.thumb{width:100%;height:150px;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:auto;background:#fafafa;cursor:pointer}
+.thumb img{width:100%;height:100%;object-fit:cover}
+.thumb-label{text-align:center;margin-top:4px}
+
+/* QR & TTD */
+.qrbox{text-align:center}
+.qrwrap{width:140px;height:140px;border:1px solid var(--line);border-radius:10px;overflow:hidden;margin:0 auto}
+.ttd{
+  text-align:center;
+  min-height:170px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:flex-start;
+}
+.ttd img{
+  max-width:160px;
+  max-height:90px;
+  object-fit:contain;
+  margin:8px 0 6px;
+  transform: rotate(var(--rot, 0deg));
+}
+.ttd .name{border-top:1px solid var(--line);display:inline-block;margin-top:6px;padding-top:6px;font-weight:800;text-transform:uppercase}
+
+/* Sosmed */
+.soc{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.chip{display:flex;align-items:center;gap:8px;border-radius:999px;padding:8px 14px;border:none;color:#fff}
+.chip i{font-size:16px}
+.chip:hover{filter:brightness(1.15);cursor:pointer}
+/* brand colors */
+.chip[data-k="shopee"] { background:#EE4D2D; }
+.chip[data-k="lazada"] { background:#1A60FF; }
+.chip[data-k="tiktok"] { background:#000000; }
+.chip[data-k="tokopedia"] { background:#03AC0E; }
+.chip[data-k="blibli"] { background:#0AA1DD; }
+
+/* Lock */
+.locked [contenteditable]{pointer-events:none;opacity:.85}
+
+/* PRINT */
+@page{size:A4;margin:10mm}
+#printArea{display:none}
+@media print{
+  .toolbar, dialog, input[type=file], .no-print, #main {display:none!important}
+  body{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+  #printArea{display:grid;gap:10px}
+  #printArea[data-layout="1"]{grid-template-columns:1fr}
+  #printArea[data-layout="2"]{grid-template-columns:1fr 1fr}
+  #printArea[data-layout="4"]{grid-template-columns:1fr 1fr}
+  .sheet{border:1px solid var(--line);border-radius:12px;padding:6mm;background:#fff;page-break-inside:avoid}
+  .bigtable{font-size:12px}
+}
+</style>
+</head>
+<body>
+
+<div id="main" class="wrap locked">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="h-left">
+      <div class="logo" id="logoBox" title="Klik untuk ganti logo">
+        <!-- SVG default (logo warna) -->
+        <svg viewBox="0 0 100 100" width="60" height="60" aria-label="Logo">
+          <rect width="100" height="100" rx="18" fill="#111827"/>
+          <text x="28" y="37" text-anchor="middle" font-size="26" font-weight="900" fill="#ef4444">H</text>
+          <text x="72" y="37" text-anchor="middle" font-size="26" font-weight="900" fill="#f59e0b">a</text>
+          <text x="28" y="82" text-anchor="middle" font-size="26" font-weight="900" fill="#22c55e">D</text>
+          <text x="72" y="82" text-anchor="middle" font-size="26" font-weight="900" fill="#3b82f6">e</text>
+        </svg>
+      </div>
+      <input type="file" id="fileLogo" accept=".svg,image/*" hidden>
+      <div>
+        <div class="toko editable" id="tokoNama" contenteditable="false" spellcheck="false">PT. Kita Hade Indonesia</div>
+        <div class="addr editable" id="tokoAlamat" contenteditable="false" spellcheck="false">Jl.HM.Syarifudin (SBJ) Kp.Pilar 2 RT.02/03 Kel. Bubulak Kec. Bogor Barat</div>
+        <div class="wa editable" id="tokoWaWrap" contenteditable="false" spellcheck="false">
+          <i class="fa-brands fa-whatsapp"></i> <span id="tokoWa">0812-9686-8287</span>
+        </div>
+      </div>
+    </div>
+    <div class="h-right">
+      <div class="ttl editable" id="judulKanan" contenteditable="false">Pricelist Jasa sablon</div>
+      <div class="sub editable" id="subKanan" contenteditable="false">Tas kain spunbond</div>
+      <div class="upd editable" id="updLbl" contenteditable="false">Update : —</div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar">
+    <button class="btn" id="btnEdit" type="button">Ubah</button>
+    <button class="btn pri" id="btnSave" type="button">Simpan</button>
+    <button class="btn" id="btnAktifkan" type="button">Aktifkan ke Kasir</button>
+    <div style="flex:1"></div>
+    <label style="display:flex;gap:6px;align-items:center">
+      <span style="color:var(--mut)">Layout cetak:</span>
+      <select id="printLayout" class="btn" style="padding:6px 10px">
+        <option value="1">1 per halaman</option>
+        <option value="2">2 per halaman</option>
+        <option value="4">4 per halaman</option>
+      </select>
+    </label>
+    <button class="btn" id="btnPrint" type="button">Print</button>
+    <button class="btn" id="btnExport" type="button">Export CSV</button>
+    <button class="btn" id="btnImport" type="button">Import CSV</button>
+    <input id="fileCSV" type="file" accept=".csv" hidden>
+  </div>
+
+  <!-- SHEET SOURCE -->
+  <div id="sheetSource">
+    <div class="card">
+      <table class="bigtable" id="mainTable" aria-label="Pricelist">
+        <!-- Harga -->
+        <tr><th class="section" colspan="5">Harga jasa sablon 1 sisi 1 warna<br>Minimal order (pcs)</br></th></tr>
+        <tr>
+          <th>50 pcs</th><th>&gt;100 pcs</th><th>&gt;1.000 pcs</th><th>&gt;10.000 pcs</th><th>&gt;100.000 pcs</th>
+        </tr>
+        <tr id="rowHarga">
+          <td class="price-cell" contenteditable="false" data-i="1">Rp. 800</td>
+          <td class="price-cell" contenteditable="false" data-i="2">Rp. 700</td>
+          <td class="price-cell" contenteditable="false" data-i="3">Rp. 600</td>
+          <td class="price-cell" contenteditable="false" data-i="4">Rp. 500</td>
+          <td class="price-cell" contenteditable="false" data-i="5">Rp. 400</td>
+        </tr>
+
+        <!-- Palet -->
+        <tr><th class="section" colspan="5">Pilihan warna tinta</th></tr>
+        <tr>
+          <td colspan="5">
+            <div class="palette" id="palette"></div>
+            <div style="text-align:center;margin-top:8px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+              <button class="btn" id="addColor" type="button"><i class="fa fa-plus"></i> Tambah Warna</button>
+              <button class="btn" id="addImage" type="button"><i class="fa fa-image"></i> Tambah Gambar</button>
+              <button class="btn" id="clrReset" type="button"><i class="fa fa-rotate-left"></i> Default</button>
+              <button class="btn pri" id="savePal" type="button"><i class="fa fa-floppy-disk"></i> Simpan</button>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Sample -->
+        <tr><th class="section" colspan="5">Sample Design</th></tr>
+        <tr>
+          <td colspan="5">
+            <div class="sample-wrap" id="samples" aria-label="Sample Gambar"></div>
+          </td>
+        </tr>
+
+        <!-- Catatan / QR / TTD -->
+        <tr><th class="section" colspan="5">Keterangan</th></tr>
+        <tr>
+          <td colspan="2">
+            <div id="note" contenteditable="false" style="white-space:pre-wrap">
+- Minimal order adalah 50 pcs
+- Harga hanya untuk jasa sablon, Tidak termasuk tas spunbondnya.
+- Harga di atas adalah untuk Jasa sablon 1 sisi 1 warna tinta.
+- Jika lebih sisi/warna: (Jumlah sisi × Jumlah warna) × harga tier
+- Harga dapat berubah sewaktu waktu tanpa pemberitahuan.
+            </div>
+          </td>
+          <td>
+            <div class="qrbox">
+              <div class="qrwrap" id="qrBox" aria-label="QR code"></div>
+              <div style="margin-top:6px">
+                <input id="qrLink" placeholder="Link toko / etalase" style="width:100%;padding:6px;border:1px solid var(--line);border-radius:8px">
+                <div style="display:flex;gap:8px;justify-content:center;margin-top:6px">
+                  <button class="btn pri" id="btnQR" type="button">Generate</button>
+                  <button class="btn" id="btnQRUp" type="button">Upload</button>
+                </div>
+              </div>
+            </div>
+          </td>
+          <td colspan="2">
+            <div class="ttd">
+              <div>Marketing,</div>
+              <img id="ttdImg" alt="Tanda tangan">
+              <div class="name" id="ttdName">PT. Kita Hade Indonesia</div>
+              <div id="ttdRole" style="font-size:12px;color:var(--mut)"></div>
+              <div style="display:flex;gap:8px;justify-content:center;margin-top:8px">
+                <button class="btn" id="btnTTDUp" type="button">Pilih File</button>
+                <button class="btn" id="btnTTDDel" type="button">Hapus TTD</button>
+                <button class="btn" id="ttdLeft" type="button" title="Putar kiri 90°">⟲</button>
+                <button class="btn" id="ttdRight" type="button" title="Putar kanan 90°">⟳</button>
+                <button class="btn" id="ttdReset" type="button" title="Reset rotasi">Reset</button>
+              </div>
+              <input type="file" id="fileTTD" accept="image/*" hidden>
+            </div>
+          </td>
+        </tr>
+
+        <!-- Sosmed -->
+        <tr><th class="section" colspan="5">Kunjungi toko kami di:</th></tr>
+        <tr>
+          <td colspan="5">
+            <div class="soc" id="soc">
+              <span class="chip" data-k="shopee"><i class="fa-solid fa-bag-shopping"></i> <b id="u-shopee">Shopee</b></span>
+              <span class="chip" data-k="lazada"><i class="fa-solid fa-store"></i> <b id="u-lazada">Lazada</b></span>
+              <span class="chip" data-k="tiktok"><i class="fa-brands fa-tiktok"></i> <b id="u-tiktok">Tiktok</b></span>
+              <span class="chip" data-k="tokopedia"><i class="fa-solid fa-store"></i> <b id="u-tokopedia">Tokopedia</b></span>
+              <span class="chip" data-k="blibli"><i class="fa-solid fa-basket-shopping"></i> <b id="u-blibli">Blibli</b></span>
+            </div>
+            <div style="text-align:center;color:var(--mut);font-size:12px;margin-top:6px">
+              Klik chip untuk membuka profil di tab baru. Tekan lama untuk edit username.
+            </div>
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- AREA CETAK -->
+<div id="printArea" class="wrap" data-layout="1"></div>
+
+<!-- Dialog username sosmed -->
+<dialog id="dlgSoc" style="border:none;border-radius:12px;padding:0;max-width:420px;width:95vw">
+  <div style="padding:12px;border-bottom:1px solid var(--line);font-weight:800">Atur Username</div>
+  <div style="padding:12px">
+    <input id="socVal" placeholder="@username" style="width:100%;padding:9px;border:1px solid var(--line);border-radius:10px">
+  </div>
+  <div style="padding:10px 12px;border-top:1px solid var(--line);text-align:right">
+    <button class="btn" onclick="dlgSoc.close()" type="button">Batal</button>
+    <button class="btn pri" id="socSave" type="button">Simpan</button>
+  </div>
+</dialog>
+
+<script>
+/* Helpers */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s)
+const L=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch{return d}}
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v))
+
+/* Keys override header */
+const OV={nama:'pls_nama_toko_override',alamat:'pls_alamat_override',wa:'pls_wa_override',judul:'pls_judulKanan',sub:'pls_subKanan',upd:'pls_updLbl'}
+
+/* ---------- fungsi set Updated hanya saat harga berubah ---------- */
+function setUpdatedNow() {
+  const now = new Date();
+  const txt = 'Update : ' + now.toLocaleString('id-ID', {
+    weekday: 'long',
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+  $('#updLbl').textContent = txt;
+  S(OV.upd, txt);
+}
+
+/* ---------- HEADER: sync pengaturan + overrides + logo upload ---------- */
+(function initHeader(){
+  const p=L('pengaturan',null)||L('pengaturan_global',null)
+  if(p){
+    if(p.logo_base64) setLogo(p.logo_base64,true)
+    setText('#tokoNama', p.nama_toko, false)
+    setText('#tokoAlamat', p.alamat, false)
+    setText('#tokoWa', p.whatsapp, false)
+    if(p.admin_nama) $('#ttdName').textContent=p.admin_nama
+    if(p.admin_jabatan) $('#ttdRole').textContent=p.admin_jabatan
+  }
+  // overrides
+  setText('#tokoNama', L(OV.nama,null), true)
+  setText('#tokoAlamat', L(OV.alamat,null), true)
+  setText('#tokoWa', L(OV.wa,null), true)
+  setText('#judulKanan', L(OV.judul,null), true)
+  setText('#subKanan', L(OV.sub,null), true)
+  if(!L(OV.upd,null)){
+    const now=new Date()
+    $('#updLbl').textContent='Update : '+now.toLocaleString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})
+  } else setText('#updLbl', L(OV.upd,null), true)
+
+  // logo upload (satu input saja)
+  $('#logoBox').onclick=()=>$('#fileLogo').click();
+  $('#fileLogo').onchange=e=>{
+    const f=e.target.files[0]; if(!f) return
+    const r=new FileReader()
+    r.onload=()=>{ S('pls_logo',r.result); setLogo(r.result,true) }
+    r.readAsDataURL(f)
+  }
+  const savedLogo=L('pls_logo',null); if(savedLogo) setLogo(savedLogo,true)
+})();
+
+function setLogo(src,isImg){
+  if(!src) return
+  if(/^<svg[\s\S]*<\/svg>$/.test(src)) $('#logoBox').innerHTML=src
+  else if(isImg) $('#logoBox').innerHTML=`<img src="${src}" alt="logo">`
+}
+function setText(sel,val,onlyIfVal){ if(val==null && onlyIfVal) return; if(val!=null) $(sel).textContent=val }
+function setEditable(on){
+  ['#tokoNama','#tokoAlamat','#tokoWaWrap','#judulKanan','#subKanan','#updLbl']
+    .forEach(id=>$(id).setAttribute('contenteditable', on?'true':'false'));
+  $$('.price-cell').forEach(td=>td.setAttribute('contenteditable', on?'true':'false'));
+}
+function saveHeader(){
+  S(OV.nama, $('#tokoNama').textContent.trim())
+  S(OV.alamat, $('#tokoAlamat').textContent.trim())
+  S(OV.wa, $('#tokoWa').textContent.trim())
+  S(OV.judul, $('#judulKanan').textContent.trim())
+  S(OV.sub, $('#subKanan').textContent.trim())
+  S(OV.upd, $('#updLbl').textContent.trim())
+}
+$('#btnEdit').onclick=()=>{ $('#main').classList.remove('locked'); setEditable(true) }
+$('#btnSave').onclick=()=>{ $('#main').classList.add('locked'); setEditable(false); saveHeader(); S('pls_note',$('#note').textContent||''); alert('Tersimpan.') }
+
+/* ---------- HARGA (tier 1..5) ---------- */
+let harga=L('pls_harga',{1:800,2:700,3:600,4:500,5:400})
+function bindHargaCell(td,i){
+  td.textContent='Rp. '+Number(harga[i]||0).toLocaleString('id-ID')
+  td.oninput=()=>{
+    const raw=(td.textContent||'').replace(/[^\d]/g,'');
+    harga[i]=Number(raw||0);
+    setUpdatedNow();                 // update hanya saat harga berubah
+    td.textContent='Rp. '+Number(harga[i]).toLocaleString('id-ID')
+    const r=document.createRange(); r.selectNodeContents(td); r.collapse(false)
+    const s=window.getSelection(); s.removeAllRanges(); s.addRange(r)
+    S('pls_harga',harga)
+  }
+}
+$$('#rowHarga [data-i]').forEach(td=>bindHargaCell(td, td.dataset.i))
+
+/* ---------- PALET default 16 ---------- */
+const DEFAULT_PALET=[
+  "#FF0000","#8B0000","#FF6EC7","#AA00FF","#6D28D9","#000000","#9CA3AF","#FFFFFF",
+  "#F5DEB3","#6B3A00","#166534","#86EFAC","#14B8A6","#FACC15","#F97316","#60A5FA"
+].map(c=>({type:'color',value:c}))
+let palet=L('pls_palet', DEFAULT_PALET.slice())
+function drawPalet(){
+  const box=$('#palette'); box.innerHTML=''
+  palet.forEach((p,idx)=>{
+    const d=document.createElement('div'); d.className='sw'
+    if(p.type==='image') d.innerHTML=`<img src="${p.value}" alt="warna">`; else d.style.background=p.value
+    d.onclick=()=>editPal(idx)
+    const x=document.createElement('div'); x.className='del'; x.title='Hapus'; x.textContent='×'
+    x.onclick=(e)=>{e.stopPropagation(); palet.splice(idx,1); S('pls_palet',palet); drawPalet()}
+    d.appendChild(x); box.appendChild(d)
+  })
+}
+drawPalet()
+function editPal(i){
+  if(confirm('OK = pilih warna • Cancel = upload gambar')){
+    const inp=document.createElement('input'); inp.type='color'
+    inp.onchange=()=>{ palet[i]={type:'color',value:inp.value}; S('pls_palet',palet); drawPalet() }
+    inp.click()
+  }else{
+    const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'
+    fi.onchange=e=>{
+      const f=e.target.files[0]; if(!f) return
+      const r=new FileReader(); r.onload=()=>{ palet[i]={type:'image',value:r.result}; S('pls_palet',palet); drawPalet() }
+      r.readAsDataURL(f)
+    }; fi.click()
+  }
+}
+$('#addColor').onclick=()=>{
+  const inp=document.createElement('input'); inp.type='color'
+  inp.onchange=()=>{ palet.push({type:'color',value:inp.value}); S('pls_palet',palet); drawPalet() }
+  inp.click()
+}
+$('#addImage').onclick=()=>{
+  const fi=document.createElement('input'); fi.type='file'; fi.accept='image/*'
+  fi.onchange=e=>{
+    const f=e.target.files[0]; if(!f) return
+    const r=new FileReader(); r.onload=()=>{ palet.push({type:'image',value:r.result}); S('pls_palet',palet); drawPalet() }
+    r.readAsDataURL(f)
+  }; fi.click()
+}
+$('#clrReset').onclick=()=>{ palet=DEFAULT_PALET.slice(); S('pls_palet',palet); drawPalet() }
+$('#savePal').onclick=()=>{ S('pls_palet',palet); alert('Palet tersimpan.') }
+
+/* ---------- SAMPLE 5 (upload -> tampil langsung) ---------- */
+let samples=L('pls_samples',[{img:''},{img:''},{img:''},{img:''},{img:''}])
+function drawSamples(){
+  const box=$('#samples'); box.innerHTML=''
+  while(samples.length<5) samples.push({img:''}); if(samples.length>5) samples=samples.slice(0,5)
+  samples.forEach((s,i)=>{
+    const cell=document.createElement('div')
+    cell.innerHTML=`
+      <div class="thumb" data-i="${i}" title="Klik untuk upload">${s.img?`<img src="${s.img}" alt="Sample ${i+1}">`:''}</div>
+      <div class="thumb-label">Gambar ${i+1}</div>`
+    box.appendChild(cell)
+  })
+  $$('#samples .thumb').forEach(el=>{
+    el.onclick=()=>{
+      const idx=+el.dataset.i
+      const f=document.createElement('input'); f.type='file'; f.accept='image/*'
+      f.onchange=e=>{
+        const file=e.target.files[0]; if(!file) return
+        const r=new FileReader(); r.onload=()=>{
+          samples[idx].img=r.result; S('pls_samples',samples)
+          const img=el.querySelector('img') || (()=>{const n=document.createElement('img'); n.alt='Sample '+(idx+1); el.innerHTML=''; el.appendChild(n); return n})()
+          img.src=r.result
+        }
+        r.readAsDataURL(file)
+      }; f.click()
+    }
+  })
+}
+drawSamples()
+
+/* ---------- QR Default + Generate + Upload ---------- */
+const DEFAULT_QR='https://share.google/xuoV3PI7xGgiv99T8'
+function renderQR(url){ $('#qrBox').innerHTML=`<img src="https://api.qrserver.com/v1/create-qr-code/?size=140x140&data=${encodeURIComponent(url)}" width="140" height="140" alt="QR">` }
+function initQR(){ const saved=localStorage.getItem('pls_qr')||DEFAULT_QR; $('#qrLink').value=saved; renderQR(saved) }
+document.addEventListener('DOMContentLoaded', initQR); initQR();
+$('#btnQR').onclick=()=>{ const v=($('#qrLink').value||'').trim(); if(!v) return alert('Isi link dulu'); localStorage.setItem('pls_qr',v); renderQR(v) }
+$('#btnQRUp').onclick=()=>{ const f=document.createElement('input'); f.type='file'; f.accept='image/*'; f.onchange=e=>{const file=e.target.files[0]; if(!file)return; const r=new FileReader(); r.onload=()=>{$('#qrBox').innerHTML=`<img src="${r.result}" width="140" height="140" alt="QR">`}; r.readAsDataURL(file)}; f.click() }
+
+/* ---------- TTD (upload + hapus + rotasi simpan) ---------- */
+let ttd=L('pls_ttd',''); function drawTTD(){ if(ttd) $('#ttdImg').src=ttd; else $('#ttdImg').removeAttribute('src') } drawTTD()
+$('#btnTTDUp').onclick=()=>{ const f=document.getElementById('fileTTD'); f.click() }
+$('#fileTTD').onchange=e=>{ const file=e.target.files[0]; if(!file)return; const r=new FileReader(); r.onload=()=>{ ttd=r.result; S('pls_ttd',ttd); drawTTD() }; r.readAsDataURL(file) }
+$('#btnTTDDel').onclick=()=>{ ttd=''; S('pls_ttd',''); drawTTD() }
+let ttdRot = Number(localStorage.getItem('pls_ttd_rot')||0);
+const applyTTDRot=()=>document.documentElement.style.setProperty('--rot', ttdRot+'deg'); applyTTDRot();
+$('#ttdLeft').onclick = ()=>{ ttdRot=(ttdRot-90)%360; localStorage.setItem('pls_ttd_rot',ttdRot); applyTTDRot(); };
+$('#ttdRight').onclick= ()=>{ ttdRot=(ttdRot+90)%360; localStorage.setItem('pls_ttd_rot',ttdRot); applyTTDRot(); };
+$('#ttdReset').onclick= ()=>{ ttdRot=0; localStorage.setItem('pls_ttd_rot',0); applyTTDRot(); };
+
+/* ---------- SOSMED (chip warna + link + long-press edit, termasuk touch) ---------- */
+let soc=L('pls_soc',{shopee:'@username',lazada:'@username',tiktok:'@username',tokopedia:'@username',blibli:'@username'})
+let socUrl = {
+  shopee: "https://shopee.co.id/hadeku",
+  lazada: "https://www.lazada.co.id/shop/hade",
+  tiktok: "https://www.tiktok.com/@hadeindonesia",
+  tokopedia: "https://www.tokopedia.com/hadeku",
+  blibli: "https://www.blibli.com/merchant/hade"
+}
+function openSocEdit(key){ const dlg=document.getElementById('dlgSoc'); const inp=document.getElementById('socVal'); dlg.dataset.key=key; inp.value=soc[key]||''; dlg.showModal() }
+function renderSoc(){
+  for(const k in soc){ const el=document.getElementById('u-'+k); if(el) el.textContent=soc[k]||'@username' }
+  $$('#soc .chip').forEach(ch=>{
+    ch.onclick=()=>{ const key=ch.dataset.k; const user=(soc[key]||'').replace('@',''); const link=socUrl[key]+user; window.open(link,'_blank') }
+    let t; const start=()=>{ t=setTimeout(()=>openSocEdit(ch.dataset.k),750) }; const stop=()=>clearTimeout(t)
+    ch.onmousedown=start; ch.onmouseup=stop; ch.onmouseleave=stop;
+    ch.ontouchstart=start; ch.ontouchend=stop; ch.ontouchcancel=stop;
+  })
+}
+renderSoc()
+document.getElementById('socSave').onclick=()=>{ const dlg=document.getElementById('dlgSoc'); const k=dlg.dataset.key; const inp=document.getElementById('socVal'); soc[k]=inp.value||''; S('pls_soc',soc); renderSoc(); dlg.close() }
+
+/* ---------- PRICELIST SABLON: SIMPAN & AKTIFKAN ---------- */
+function loadPls(){
+  // pls_harga: {1..5} sesuai data-i (1=≥50, 2=≥100, 3=≥1000, 4=≥10000, 5=≥100000)
+  return L('pls_harga',{1:800,2:700,3:600,4:500,5:400});
+}
+function savePls(obj){ S('pls_harga', obj); S('pls_harga_updated_at', new Date().toLocaleString('id-ID',{hour12:false})); }
+function fillHargaFromPls(){
+  const h = loadPls();
+  $$('#rowHarga [data-i]').forEach(td=>{
+    const i = Number(td.dataset.i);
+    td.textContent = 'Rp. ' + Number(h[i]||0).toLocaleString('id-ID');
+  });
+  const upd = localStorage.getItem('pls_harga_updated_at');
+  if(upd) $('#updLbl').textContent = 'Update : ' + upd;
+}
+fillHargaFromPls();
+
+$('#btnAktifkan').onclick = ()=>{
+  // Mirror opsional untuk kasir: pricelist_sablon_map.__GLOBAL__
+  const h = loadPls();
+  const map = { "__GLOBAL__": {
+    t50: h[1]||0, t100: h[2]||0, t1000: h[3]||0, t10000: h[4]||0, t100000: h[5]||0
+  }};
+  S('pricelist_sablon_map', map);
+  alert('Aktifkan ke kasir: OK.\nTier sablon siap dipakai kasir.');
+};
+
+/* ---------- EXPORT / IMPORT CSV ---------- */
+$('#btnExport').onclick=()=>{
+  const h = loadPls();
+  const head='t50,t100,t1000,t10000,t100000\n';
+  const row=[h[1]||0,h[2]||0,h[3]||0,h[4]||0,h[5]||0].join(',')+'\n';
+  const blob=new Blob([head+row],{type:'text/csv'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='pricelist_sablon.csv'; a.click();
+}
+$('#btnImport').onclick=()=>$('#fileCSV').click();
+$('#fileCSV').onchange=async e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const txt=await f.text();
+  const lines = txt.trim().split(/\r?\n/);
+  let i=0; if(/^\s*t50\s*,/i.test(lines[0]||'')) i=1; // lewati header jika ada
+  const vals = (lines[i]||'').split(',');
+  const h = loadPls();
+  h[1] = Number((vals[0]||'').replace(/[^\d]/g,''))||0;
+  h[2] = Number((vals[1]||'').replace(/[^\d]/g,''))||0;
+  h[3] = Number((vals[2]||'').replace(/[^\d]/g,''))||0;
+  h[4] = Number((vals[3]||'').replace(/[^\d]/g,''))||0;
+  h[5] = Number((vals[4]||'').replace(/[^\d]/g,''))||0;
+  savePls(h);
+  setUpdatedNow();
+  fillHargaFromPls();
+  alert('Import selesai. Klik "Aktifkan ke Kasir" bila perlu.');
+};
+
+/* ---------- PRINT: 1 / 2 / 4 per halaman ---------- */
+$('#btnPrint').onclick=()=>{
+  S('pls_note',$('#note').textContent||''); saveHeader();
+  const layout=$('#printLayout').value
+  const area=$('#printArea'); area.innerHTML=''; area.dataset.layout=layout
+  const copies=(layout==='1')?1:(layout==='2'?2:4)
+  const header=document.querySelector('.hdr').cloneNode(true)
+  const sheet=document.querySelector('#sheetSource').cloneNode(true)
+  for(let i=0;i<copies;i++){
+    const container=document.createElement('div'); container.className='sheet'
+    container.appendChild(header.cloneNode(true))
+    container.appendChild(sheet.cloneNode(true))
+    area.appendChild(container)
+  }
+  window.print()
+}
+
+/* ---------- (KOMPAT) buildSablonTierMap: tidak dipakai di halaman ini ---------- */
+function buildSablonTierMap(){
+  // Halaman ini tidak punya #tbl_sablon. Biarkan fungsi ada untuk kompatibilitas,
+  // tetapi jangan dipanggil otomatis (hindari map kosong).
+  return {};
+}
+</script>
+</body>
+</html>

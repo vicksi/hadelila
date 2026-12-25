@@ -1,0 +1,1836 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <title>Kartu Pesanan Sablon</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <!-- JsBarcode untuk barcode PO/Invoice -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.5/dist/JsBarcode.all.min.js"></script>
+
+  <style>
+    :root{
+      --bg:#f5f7fb;
+      --bg-soft:#eef2ff;
+      --fg:#0f172a;
+      --fg-soft:#6b7280;
+      --accent:#2563eb;
+      --accent-soft:rgba(37,99,235,0.12);
+      --accent-2:#22c55e;
+      --danger:#ef4444;
+      --border:#e5e7eb;
+      --radius-xl:18px;
+      --radius-lg:14px;
+      --radius-md:10px;
+      --shadow-soft:0 10px 35px rgba(15,23,42,0.07);
+      --shadow-soft-sm:0 6px 20px rgba(15,23,42,0.06);
+      --font-ui:system-ui,-apple-system,Segoe UI,Roboto,Inter,sans-serif;
+      --mono:ui-monospace,Menlo,Consolas,monospace;
+      --fs-base:14px;
+      --fs-card:1rem;
+      --transition:0.18s ease;
+    }
+    :root[data-theme="dark"]{
+      --bg:#020817;
+      --bg-soft:#030712;
+      --fg:#e5e7eb;
+      --fg-soft:#9ca3af;
+      --accent:#38bdf8;
+      --accent-soft:rgba(56,189,248,0.12);
+      --accent-2:#22c55e;
+      --border:#111827;
+      --shadow-soft:0 14px 40px rgba(0,0,0,0.55);
+      --shadow-soft-sm:0 10px 26px rgba(0,0,0,0.5);
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    body{
+      font-family:var(--font-ui);
+      font-size:var(--fs-base);
+      background:radial-gradient(circle at top left,rgba(129,140,248,0.14),transparent) fixed,
+                 radial-gradient(circle at top right,rgba(45,212,191,0.14),transparent) fixed,
+                 var(--bg);
+      color:var(--fg);
+      min-height:100vh;
+      padding:14px;
+      -webkit-font-smoothing:antialiased;
+    }
+    button,input,select{
+      font-family:inherit;
+      font-size:inherit;
+    }
+
+    .app{
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      max-width:1400px;
+      margin:0 auto;
+    }
+
+    .topbar{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      padding:10px 14px;
+      border-radius:var(--radius-xl);
+      background:rgba(15,23,42,0.02);
+      backdrop-filter:blur(16px);
+      box-shadow:var(--shadow-soft-sm);
+      border:1px solid rgba(148,163,253,0.18);
+    }
+    .brand{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .brand-logo{
+      width:34px;height:34px;
+      border-radius:13px;
+      background:linear-gradient(135deg,#6366f1,#22c55e);
+      display:flex;align-items:center;justify-content:center;
+      color:#fff;
+      font-weight:800;
+      box-shadow:0 6px 16px rgba(79,70,229,0.5);
+    }
+    .brand-text-title{font-weight:800;font-size:15px;letter-spacing:0.04em}
+    .brand-text-sub{font-size:11px;color:var(--fg-soft)}
+
+    .top-actions{
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .chip{
+      padding:5px 9px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,253,0.32);
+      font-size:10px;
+      color:var(--fg-soft);
+      display:flex;
+      align-items:center;
+      gap:6px;
+    }
+    .icon-btn{
+      width:30px;height:30px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,253,0.26);
+      background:rgba(248,250,252,0.92);
+      display:flex;align-items:center;justify-content:center;
+      cursor:pointer;
+      transition:all var(--transition);
+      box-shadow:0 4px 10px rgba(15,23,42,0.08);
+      color:var(--fg-soft);
+    }
+    :root[data-theme="dark"] .icon-btn{
+      background:rgba(9,9,11,0.98);
+      box-shadow:0 6px 18px rgba(0,0,0,0.7);
+    }
+    .icon-btn svg{
+      width:15px;height:15px;
+    }
+    .icon-btn:hover{
+      transform:translateY(-1px);
+      box-shadow:var(--shadow-soft-sm);
+      color:var(--accent);
+      border-color:var(--accent);
+      background:rgba(248,250,252,1);
+    }
+    :root[data-theme="dark"] .icon-btn:hover{
+      background:#020817;
+    }
+
+    .layout{
+      display:grid;
+      grid-template-columns:260px minmax(0,1fr);
+      gap:10px;
+      align-items:flex-start;
+    }
+    @media (max-width:900px){
+      .layout{
+        grid-template-columns:1fr;
+      }
+    }
+
+    .sidebar{
+      padding:10px;
+      border-radius:var(--radius-xl);
+      background:rgba(248,250,252,0.98);
+      border:1px solid rgba(148,163,253,0.2);
+      box-shadow:var(--shadow-soft);
+      backdrop-filter:blur(14px);
+    }
+    :root[data-theme="dark"] .sidebar{
+      background:rgba(2,6,23,0.98);
+      border-color:#111827;
+    }
+
+    .side-section-title{
+      font-size:11px;
+      font-weight:700;
+      color:var(--fg-soft);
+      margin-bottom:4px;
+      text-transform:uppercase;
+      letter-spacing:0.12em;
+    }
+
+    .toggle-group{
+      display:flex;
+      gap:4px;
+      margin-bottom:6px;
+    }
+    .toggle-pill{
+      flex:1;
+      padding:5px 7px;
+      border-radius:18px;
+      border:1px solid transparent;
+      background:transparent;
+      cursor:pointer;
+      font-size:10px;
+      color:var(--fg-soft);
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      transition:all var(--transition);
+    }
+    .toggle-pill.active{
+      background:var(--accent-soft);
+      color:var(--accent);
+      border-color:rgba(129,140,248,0.6);
+      font-weight:700;
+    }
+
+    .input-wrap{
+      margin-bottom:6px;
+    }
+    .input-wrap input,
+    .input-wrap select{
+      width:100%;
+      padding:6px 9px;
+      border-radius:var(--radius-md);
+      border:1px solid rgba(148,163,253,0.4);
+      outline:none;
+      background:rgba(249,250,251,0.98);
+      color:var(--fg);
+      font-size:11px;
+      transition:border-color var(--transition), box-shadow var(--transition), background var(--transition);
+    }
+    :root[data-theme="dark"] .input-wrap input,
+    :root[data-theme="dark"] .input-wrap select{
+      background:#020817;
+      border-color:#111827;
+      color:var(--fg);
+    }
+    .input-wrap input:focus,
+    .input-wrap select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(129,140,248,0.4);
+    }
+
+    .mini-row{
+      display:flex;
+      gap:4px;
+      margin-bottom:4px;
+    }
+    .mini-row select{
+      flex:1;
+    }
+
+    .btn-wide{
+      width:100%;
+      padding:6px 9px;
+      border-radius:var(--radius-md);
+      border:none;
+      background:var(--accent);
+      color:#fff;
+      font-weight:700;
+      cursor:pointer;
+      font-size:11px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:6px;
+      margin-bottom:4px;
+      transition:all var(--transition);
+      box-shadow:0 6px 18px rgba(37,99,235,0.35);
+    }
+    .btn-wide:disabled{
+      opacity:.4;
+      cursor:not-allowed;
+      box-shadow:none;
+    }
+    .btn-wide:hover:not(:disabled){
+      transform:translateY(-1px);
+      box-shadow:0 10px 26px rgba(37,99,235,0.46);
+    }
+
+    .sub-actions{
+      display:flex;
+      gap:4px;
+      margin-bottom:6px;
+    }
+    .sub-actions button{
+      flex:1;
+      padding:4px 6px;
+      border-radius:var(--radius-md);
+      border:1px solid rgba(148,163,253,0.35);
+      background:rgba(248,250,252,0.98);
+      color:var(--fg-soft);
+      font-size:9px;
+      cursor:pointer;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      gap:4px;
+      transition:all var(--transition);
+    }
+    :root[data-theme="dark"] .sub-actions button{
+      background:#020817;
+      border-color:#111827;
+    }
+    .sub-actions button:hover{
+      color:var(--accent);
+      border-color:var(--accent);
+      box-shadow:0 4px 9px rgba(15,23,42,0.16);
+      transform:translateY(-1px);
+    }
+
+    .side-note{
+      font-size:9px;
+      color:var(--fg-soft);
+      margin-bottom:4px;
+    }
+
+    .nomor-list{
+      max-height:280px;
+      overflow:auto;
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(148,163,253,0.22);
+      background:rgba(248,250,252,0.98);
+      padding:3px;
+      font-size:10px;
+      box-shadow:inset 0 0 0 1px rgba(255,255,255,0.4);
+    }
+    :root[data-theme="dark"] .nomor-list{
+      background:#020817;
+      border-color:#111827;
+      box-shadow:none;
+    }
+    .nomor-row{
+      display:grid;
+      grid-template-columns:auto minmax(0,1.6fr) auto;
+      gap:4px;
+      align-items:center;
+      padding:4px 5px;
+      border-radius:var(--radius-md);
+      cursor:pointer;
+      transition:all var(--transition);
+      border:1px solid transparent;
+      margin-bottom:3px;
+    }
+    .nomor-row:hover{
+      background:var(--accent-soft);
+      border-color:rgba(129,140,248,0.4);
+    }
+    .nomor-row .num-label{
+      font-weight:700;
+      color:var(--accent);
+      font-size:10px;
+      overflow:hidden;
+      text-overflow:ellipsis;
+      white-space:nowrap;
+    }
+    .nomor-row .num-meta{
+      font-size:9px;
+      color:var(--fg-soft);
+    }
+    .nomor-row .num-actions{
+      display:flex;
+      gap:3px;
+      justify-content:flex-end;
+    }
+    .pill-mini{
+      padding:1px 4px;
+      border-radius:999px;
+      font-size:8px;
+      border:1px solid rgba(148,163,253,0.45);
+      color:var(--fg-soft);
+      background:rgba(248,250,252,0.98);
+      display:flex;
+      align-items:center;
+      gap:2px;
+      cursor:pointer;
+      transition:all var(--transition);
+    }
+    :root[data-theme="dark"] .pill-mini{
+      background:#020817;
+      border-color:#111827;
+    }
+    .pill-mini:hover{
+      border-color:var(--accent);
+      color:var(--accent);
+      box-shadow:0 4px 8px rgba(15,23,42,0.18);
+      transform:translateY(-1px);
+    }
+    .nomor-row input[type="checkbox"]{
+      width:12px;height:12px;
+      accent-color:var(--accent);
+      cursor:pointer;
+    }
+
+    .main{
+      padding:10px;
+      border-radius:var(--radius-xl);
+      background:rgba(248,250,252,0.99);
+      border:1px solid rgba(148,163,253,0.22);
+      box-shadow:var(--shadow-soft);
+      min-height:260px;
+      position:relative;
+    }
+    :root[data-theme="dark"] .main{
+      background:#020817;
+      border-color:#111827;
+    }
+
+    .main-top-actions{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:6px;
+      margin-bottom:8px;
+    }
+    .main-top-left{
+      display:flex;
+      gap:4px;
+      flex-wrap:wrap;
+      align-items:center;
+    }
+    .badge-soft{
+      padding:3px 7px;
+      border-radius:999px;
+      font-size:9px;
+      background:var(--accent-soft);
+      color:var(--accent);
+      display:flex;
+      align-items:center;
+      gap:4px;
+    }
+    .card-mode-btn{
+      padding:4px 7px;
+      border-radius:999px;
+      font-size:9px;
+      border:1px solid transparent;
+      background:transparent;
+      color:var(--fg-soft);
+      display:flex;
+      align-items:center;
+      gap:4px;
+      cursor:pointer;
+      transition:all var(--transition);
+    }
+    .card-mode-btn.active{
+      background:var(--accent-soft);
+      color:var(--accent);
+      border-color:rgba(129,140,248,0.6);
+      font-weight:700;
+    }
+    .main-top-right{
+      display:flex;
+      gap:4px;
+      align-items:center;
+    }
+    .label-mini{
+      font-size:9px;
+      color:var(--fg-soft);
+    }
+    .mini-input{
+      width:40px;
+      padding:2px 4px;
+      border-radius:8px;
+      border:1px solid rgba(148,163,253,0.5);
+      background:rgba(248,250,252,0.98);
+      color:var(--fg);
+      font-size:9px;
+      outline:none;
+      text-align:center;
+    }
+    :root[data-theme="dark"] .mini-input{
+      background:#020817;
+      border-color:#111827;
+      color:var(--fg);
+    }
+
+    .btn-main{
+      padding:5px 9px;
+      border-radius:var(--radius-md);
+      border:none;
+      background:var(--accent-2);
+      color:#fff;
+      font-size:9px;
+      display:flex;
+      align-items:center;
+      gap:5px;
+      cursor:pointer;
+      box-shadow:0 6px 16px rgba(22,163,74,0.4);
+      transition:all var(--transition);
+      white-space:nowrap;
+    }
+    .btn-main:hover{
+      transform:translateY(-1px);
+      box-shadow:0 9px 24px rgba(22,163,74,0.6);
+    }
+    .btn-ghost{
+      padding:5px 8px;
+      border-radius:var(--radius-md);
+      border:1px solid rgba(148,163,253,0.4);
+      background:transparent;
+      color:var(--fg-soft);
+      font-size:9px;
+      display:flex;
+      align-items:center;
+      gap:4px;
+      cursor:pointer;
+      transition:all var(--transition);
+      white-space:nowrap;
+    }
+    .btn-ghost:hover{
+      color:var(--accent);
+      border-color:var(--accent);
+      box-shadow:0 4px 9px rgba(15,23,42,0.18);
+      transform:translateY(-1px);
+    }
+
+    .cards-wrap{
+      position:relative;
+      margin-top:4px;
+    }
+    .cards-empty{
+      padding:28px 10px 24px;
+      font-size:11px;
+      color:var(--fg-soft);
+      text-align:center;
+    }
+
+    /* Kartu: layout umum */
+    .cards-grid{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .card-doc{
+      width:100%;
+      border-radius:var(--radius-xl);
+      border:1px solid rgba(148,163,253,0.45);
+      padding:10px 10px 9px;
+      box-shadow:var(--shadow-soft);
+      background:linear-gradient(145deg,rgba(129,140,248,0.06),rgba(248,250,252,0.99));
+      display:flex;
+      flex-direction:column;
+      gap:6px;
+      page-break-inside:avoid;
+    }
+    :root[data-theme="dark"] .card-doc{
+      background:radial-gradient(circle at top,#111827,#020817);
+      border-color:#111827;
+    }
+
+    .cd-head{
+      display:flex;
+      justify-content:space-between;
+      gap:6px;
+      align-items:flex-start;
+      border-bottom:1px dashed rgba(148,163,253,0.5);
+      padding-bottom:4px;
+    }
+    .cd-brand{
+      font-size:10px;
+    }
+    .cd-title{
+      font-weight:800;
+      font-size:11px;
+      letter-spacing:0.12em;
+      text-transform:uppercase;
+      color:var(--accent);
+    }
+    .cd-sub{
+      font-size:9px;
+      color:var(--fg-soft);
+    }
+    .cd-label{
+      font-size:8px;
+      color:var(--fg-soft);
+    }
+    .cd-strong{
+      font-size:9px;
+      font-weight:700;
+    }
+    .cd-pairs{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:2px 12px;
+      margin-top:2px;
+      font-size:8px;
+      color:var(--fg-soft);
+    }
+    .cd-pairs span b{
+      color:var(--fg);
+      font-weight:600;
+    }
+    .cd-barcode svg{
+      width:100px;
+      height:28px;
+    }
+
+    .cd-items{
+      display:flex;
+      flex-direction:column;
+      gap:4px;
+      margin-top:2px;
+      font-size:8.5px;
+    }
+    .cd-item{
+      display:grid;
+      grid-template-columns:40px minmax(0,1.9fr) auto;
+      gap:5px;
+      align-items:center;
+      padding:3px 4px;
+      border-radius:var(--radius-md);
+      background:rgba(248,250,252,0.98);
+      border:1px solid rgba(148,163,253,0.22);
+    }
+    :root[data-theme="dark"] .cd-item{
+      background:#020817;
+      border-color:#111827;
+    }
+    .cd-img{
+      width:40px;height:40px;
+      border-radius:9px;
+      border:1px solid rgba(148,163,253,0.3);
+      background:radial-gradient(circle at 30% 0,rgba(129,140,248,0.36),rgba(15,23,42,1));
+      display:flex;align-items:center;justify-content:center;
+      font-size:7px;color:#e5e7eb;
+      overflow:hidden;
+    }
+    .cd-img img{
+      width:100%;height:100%;object-fit:cover;
+    }
+    .cd-info-line{
+      font-size:8px;
+      color:var(--fg);
+    }
+    .cd-info-sub{
+      font-size:7px;
+      color:var(--fg-soft);
+    }
+    .cd-qty{
+      font-size:8px;
+      font-weight:700;
+      color:var(--accent);
+      text-align:right;
+    }
+
+    .cd-footer{
+      display:flex;
+      justify-content:space-between;
+      gap:6px;
+      margin-top:3px;
+      font-size:7px;
+      color:var(--fg-soft);
+    }
+    .cd-sign-wrap{
+      display:grid;
+      grid-template-columns:repeat(4, minmax(0,1fr));
+      gap:4px;
+      flex:1;
+    }
+    .cd-sign{
+      border-top:1px dashed rgba(148,163,253,0.6);
+      padding-top:2px;
+      text-align:center;
+      font-size:7px;
+    }
+
+    /* Kartu kecil grid (sku / inv / doc10) */
+    .card-mini{
+      width:calc(50% - 4px);
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(148,163,253,0.4);
+      padding:5px 5px 4px;
+      box-shadow:var(--shadow-soft-sm);
+      background:linear-gradient(145deg,rgba(129,140,248,0.06),rgba(248,250,252,1));
+      display:flex;
+      flex-direction:column;
+      gap:3px;
+      page-break-inside:avoid;
+      font-size:7.5px;
+    }
+    :root[data-theme="dark"] .card-mini{
+      background:radial-gradient(circle at top,#020817,#020817);
+      border-color:#111827;
+    }
+    .cm-head{
+      display:flex;
+      justify-content:space-between;
+      gap:4px;
+      align-items:flex-start;
+    }
+    .cm-title{
+      font-size:7px;
+      font-weight:700;
+      color:var(--accent);
+      text-transform:uppercase;
+      letter-spacing:0.08em;
+    }
+    .cm-sub{
+      font-size:6.5px;
+      color:var(--fg-soft);
+    }
+    .cm-bc svg{
+      width:70px;
+      height:22px;
+    }
+    .cm-meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:5px;
+      font-size:6.2px;
+      color:var(--fg-soft);
+    }
+    .cm-body{
+      margin-top:1px;
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+    }
+    .cm-row{
+      display:grid;
+      grid-template-columns:26px minmax(0,1.7fr) auto;
+      gap:3px;
+      align-items:center;
+    }
+    .cm-img{
+      width:24px;height:24px;
+      border-radius:6px;
+      border:1px solid rgba(148,163,253,0.4);
+      background:radial-gradient(circle at 0 0,rgba(129,140,248,0.45),rgba(15,23,42,1));
+      display:flex;align-items:center;justify-content:center;
+      color:#e5e7eb;
+      font-size:6px;
+      overflow:hidden;
+    }
+    .cm-img img{
+      width:100%;height:100%;object-fit:cover;
+    }
+    .cm-txt-main{
+      font-size:6.5px;
+      color:var(--fg);
+    }
+    .cm-txt-sub{
+      font-size:6px;
+      color:var(--fg-soft);
+    }
+    .cm-qty{
+      font-size:6.5px;
+      font-weight:700;
+      color:var(--accent);
+      text-align:right;
+    }
+    .cm-foot{
+      display:flex;
+      justify-content:space-between;
+      gap:4px;
+      margin-top:2px;
+      font-size:6px;
+      color:var(--fg-soft);
+    }
+    .cm-signs{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:2px;
+      flex:1;
+    }
+    .cm-sign{
+      border-top:1px dashed rgba(148,163,253,0.6);
+      text-align:center;
+      padding-top:1px;
+      font-size:5.8px;
+    }
+
+    /* Print handling: 2 kolom untuk mini, break stabil */
+    @media print{
+      body{
+        padding:0;
+        background:#ffffff;
+      }
+      .topbar,
+      .sidebar,
+      .main-top-actions{
+        display:none !important;
+      }
+      .main{
+        border:none;
+        box-shadow:none;
+        padding:4px;
+      }
+      .cards-grid{
+        gap:4px;
+      }
+      .card-doc{
+        box-shadow:none;
+      }
+      .card-mini{
+        box-shadow:none;
+      }
+      .card-mini:nth-child(8n+1){
+        page-break-before:always;
+      }
+    }
+  </style>
+</head>
+<body>
+<div class="app">
+  <div class="topbar">
+    <div class="brand">
+      <div class="brand-logo">S</div>
+      <div>
+        <div class="brand-text-title">KARTU PESANAN SABLON</div>
+        <div class="brand-text-sub">☆Vicksi☆</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="chip">
+        <span id="chipStore">Toko: -</span>
+        <span id="chipTotal">0 kartu</span>
+      </div>
+      <button class="icon-btn" id="btnTheme" title="Light / Dark">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M12 3a1 1 0 0 1 1 1v1.1a1 1 0 1 1-2 0V4a1 1 0 0 1 1-1Zm0 14.9a1 1 0 0 1 1 1V20a1 1 0 1 1-2 0v-1.1a1 1 0 0 1 1-1Zm9-5.9a1 1 0 0 1-1 1h-1.1a1 1 0 1 1 0-2H20a1 1 0 0 1 1 1ZM6.2 6.2a1 1 0 0 1 1.4 0l.8.8a1 1 0 1 1-1.4 1.4l-.8-.8a1 1 0 0 1 0-1.4Zm0 11.6a1 1 0 0 1 1.4 0l.8-.8a1 1 0 0 1-1.4-1.4l-.8.8a1 1 0 0 1 0 1.4ZM17 7.8a1 1 0 0 1 1.4-1.4l.8.8a1 1 0 1 1-1.4 1.4l-.8-.8Zm.8 8.4a1 1 0 0 1 1.4 1.4l-.8.8a1 1 0 0 1-1.4-1.4l.8-.8ZM4 11h1.1a1 1 0 1 1 0 2H4a1 1 0 0 1 0-2Zm8-4a5 5 0 1 1 0 10 5 5 0 0 1 0-10Z"
+                fill="currentColor"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnReload" title="Reload data dari LocalStorage">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M4 4v6h6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M20 20v-6h-6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M5 15a7 7 0 0 0 11.9 3.9L20 17M19 9A7 7 0 0 0 7.1 5.1L4 7" stroke="currentColor" stroke-width="1.6"
+                stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <button class="icon-btn" id="btnPrintGlobal" title="Print kartu yang terlihat">
+        <svg viewBox="0 0 24 24" fill="none">
+          <path d="M7 9V4h10v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+          <rect x="5" y="9" width="14" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M7 13h10v7H7v-7Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <div class="side-section-title">Sumber Data</div>
+      <div class="side-note">Mengambil dari <code style="font-family:var(--mono);font-size:9px">localStorage["pesanan_sablon_list"]</code>.</div>
+
+      <div class="side-section-title">Kelompok Nomor</div>
+      <div class="toggle-group">
+        <button class="toggle-pill active" data-group="invoice">Invoice</button>
+        <button class="toggle-pill" data-group="po">No. Pre Order</button>
+      </div>
+
+      <div class="side-section-title">Filter</div>
+      <div class="input-wrap">
+        <input type="search" id="qNum" placeholder="Cari nomor...">
+      </div>
+      <div class="mini-row">
+        <div class="input-wrap">
+          <input type="date" id="fromDate">
+        </div>
+        <div class="input-wrap">
+          <input type="date" id="toDate">
+        </div>
+      </div>
+
+      <div class="mini-row">
+        <select id="sortBy">
+          <option value="dmin-asc">Tgl Min ↑</option>
+          <option value="dmin-desc">Tgl Min ↓</option>
+          <option value="dmax-asc">Tgl Max ↑</option>
+          <option value="dmax-desc">Tgl Max ↓</option>
+          <option value="num-asc">Nomor ↑</option>
+          <option value="num-desc">Nomor ↓</option>
+        </select>
+      </div>
+
+      <button class="btn-wide" id="btnRenderSelected">
+        <svg viewBox="0 0 24 24" fill="none" width="11" height="11">
+          <path d="M4 5h16M4 12h10M4 19h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        Render kartu dari nomor tercentang
+      </button>
+
+      <div class="sub-actions">
+        <button id="btnSelectAll">Pilih Semua</button>
+        <button id="btnClearSel">Bersihkan</button>
+      </div>
+
+      <div class="side-section-title">Mode Cepat</div>
+      <div class="side-note">Klik ikon di kanan nomor untuk render 1 nomor langsung.</div>
+
+      <div class="nomor-list" id="nomorList">
+        <!-- rows injected -->
+      </div>
+    </aside>
+
+    <main class="main">
+      <div class="main-top-actions">
+        <div class="main-top-left">
+          <div class="badge-soft">
+            <span id="labelGroup">Mode: Invoice</span>
+          </div>
+          <button class="card-mode-btn active" data-mode="doc">Dokumen Besar</button>
+          <button class="card-mode-btn" data-mode="sku">Per SKU (8/hal)</button>
+          <button class="card-mode-btn" data-mode="inv">Per Nomor Split (8/hal)</button>
+          <button class="card-mode-btn" data-mode="doc10">Dokumen Kecil (10/hal)</button>
+        </div>
+        <div class="main-top-right">
+          <span class="label-mini">Split</span>
+          <input class="mini-input" id="splitInput" type="number" min="1" max="20" value="4">
+          <span class="label-mini">Copy</span>
+          <input class="mini-input" id="copyInput" type="number" min="1" max="10" value="1">
+          <span class="label-mini">Font</span>
+          <select class="mini-input" id="fontScale">
+            <option value="100">100%</option>
+            <option value="90">90%</option>
+            <option value="80">80%</option>
+          </select>
+          <button class="btn-main" id="btnPrintNow">
+            <svg viewBox="0 0 24 24" fill="none" width="10" height="10">
+              <path d="M7 9V4h10v5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              <rect x="5" y="9" width="14" height="8" rx="2" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            Print
+          </button>
+          <button class="btn-ghost" id="btnClearCards">
+            <svg viewBox="0 0 24 24" fill="none" width="9" height="9">
+              <path d="M5 5l14 14M19 5L5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            Bersihkan
+          </button>
+        </div>
+      </div>
+
+      <div class="cards-wrap">
+        <div id="cardsEmpty" class="cards-empty">
+          Pilih nomor di panel kiri, lalu klik <b>Render kartu</b> atau gunakan ikon cepat pada setiap nomor.
+        </div>
+        <div id="cardsGrid" class="cards-grid" style="display:none"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<script>
+(function(){
+  const LS_KEY = 'pesanan_sablon_list';
+  const PREF_KEY = 'kartu_sablon_prefs_v2';
+  const THEME_KEY = 'kartu_sablon_theme_v2';
+
+  let DATA = [];
+  let INDEX = { invoice:{}, po:{} };
+
+  const state = {
+    modeGroup:'invoice',   // 'invoice' | 'po'
+    cardMode:'doc',        // 'doc' | 'sku' | 'inv' | 'doc10'
+    split:4,
+    copy:1,
+    fontScale:100,
+    theme:'light'
+  };
+
+  /* ==== Utils ==== */
+  function readJSON(key, fallback){
+    try{
+      const raw = localStorage.getItem(key);
+      if(!raw) return fallback;
+      const v = JSON.parse(raw);
+      return (v === null || v === undefined) ? fallback : v;
+    }catch(e){
+      return fallback;
+    }
+  }
+
+  function getNamaToko(){
+    const p2 = readJSON('pengaturan2', {});
+    const p1 = readJSON('pengaturan', {});
+    return p2.toko_nama || p1.toko_nama || 'Nama Toko';
+  }
+  function getStoreSub(){
+    const p2 = readJSON('pengaturan2', {});
+    const p1 = readJSON('pengaturan', {});
+    return p2.toko_alamat || p1.toko_alamat || '';
+  }
+
+  function fmtDate(d){
+    if(!d) return '-';
+    const dt = new Date(d);
+    if(isNaN(dt)) return d;
+    return dt.toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'2-digit'});
+  }
+  function between(dateStr, from, to){
+    if(!from && !to) return true;
+    const x = new Date(dateStr || '1970-01-01');
+    if(from){
+      const a = new Date(from);
+      if(x < a) return false;
+    }
+    if(to){
+      const b = new Date(to);
+      if(x > b) return false;
+    }
+    return true;
+  }
+  function sumQty(arr){
+    return arr.reduce((a,r)=>a + (Number(r.jumlah || r.qty || r.qty_pcs || 0) || 0),0);
+  }
+  function groupBy(arr, keyFn){
+    const out = {};
+    arr.forEach(r=>{
+      const k = keyFn(r);
+      if(!k) return;
+      if(!out[k]) out[k] = [];
+      out[k].push(r);
+    });
+    return out;
+  }
+  function normalizeRow(r){
+    const out = Object.assign({}, r);
+    out.jumlah = Number(out.jumlah || out.qty || out.qty_pcs || 0) || 0;
+
+    if(!Array.isArray(out.tinta_list)){
+      if(out.warna_tinta){
+        out.tinta_list = String(out.warna_tinta).split(/\s*,\s*/).filter(Boolean);
+      }else{
+        out.tinta_list = [];
+      }
+    }
+
+    if(!out.tanggal && out.tgl) out.tanggal = out.tgl;
+    if(!out.invoice && out.inv) out.invoice = out.inv;
+    if(!out.no_preorder && out.no_po) out.no_preorder = out.no_po;
+
+    return out;
+  }
+  function parseModeCetakFromSKU(sku){
+    const m = String(sku||'').toUpperCase().match(/^S(\d+)W(\d+)-/);
+    if(!m) return {sisi:1, warna:0};
+    return {sisi: parseInt(m[1]||'1',10)||1, warna: parseInt(m[2]||'0',10)||0};
+  }
+  function chunk(arr, size){
+    const out = [];
+    for(let i=0;i<arr.length;i+=size){
+      out.push(arr.slice(i,i+size));
+    }
+    return out;
+  }
+  function ensureArray(v){
+    return Array.isArray(v) ? v : (v ? [v] : []);
+  }
+
+  /* ==== Theme ==== */
+  function applyTheme(){
+    const root = document.documentElement;
+    root.dataset.theme = state.theme === 'dark' ? 'dark' : 'light';
+  }
+  function loadTheme(){
+    const t = localStorage.getItem(THEME_KEY);
+    if(t === 'dark' || t === 'light'){
+      state.theme = t;
+    }else{
+      // default: follow prefers-color-scheme
+      if(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches){
+        state.theme = 'dark';
+      }
+    }
+    applyTheme();
+  }
+  function toggleTheme(){
+    state.theme = state.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem(THEME_KEY, state.theme);
+    applyTheme();
+  }
+
+  /* ==== Prefs ==== */
+  function loadPrefs(){
+    const p = readJSON(PREF_KEY, {});
+    if(p.split) state.split = p.split;
+    if(p.copy) state.copy = p.copy;
+    if(p.fontScale) state.fontScale = p.fontScale;
+    const splitInput = document.getElementById('splitInput');
+    const copyInput = document.getElementById('copyInput');
+    const fontScale = document.getElementById('fontScale');
+    if(splitInput) splitInput.value = state.split;
+    if(copyInput) copyInput.value = state.copy;
+    if(fontScale){
+      const v = String(state.fontScale);
+      if([ '80','90','100' ].includes(v)) fontScale.value = v;
+    }
+    applyFontScale();
+  }
+  function savePrefs(){
+    localStorage.setItem(PREF_KEY, JSON.stringify({
+      split:state.split,
+      copy:state.copy,
+      fontScale:state.fontScale
+    }));
+  }
+  function applyFontScale(){
+    const root = document.documentElement;
+    const scale = state.fontScale || 100;
+    root.style.setProperty('--fs-base', (14 * scale / 100) + 'px');
+    root.style.setProperty('--fs-card', (11 * scale / 100) + 'px');
+  }
+
+  /* ==== Data & Index ==== */
+  function loadData(){
+    const raw = readJSON(LS_KEY, []);
+    DATA = (Array.isArray(raw) ? raw : []).map(normalizeRow);
+
+    INDEX.invoice = groupBy(DATA, r => (r.invoice || '').trim());
+    INDEX.po      = groupBy(DATA, r => (r.no_preorder || '').trim());
+
+    const nama = getNamaToko();
+    const sub  = getStoreSub();
+    document.getElementById('chipStore').textContent = 'Toko: ' + nama;
+    if(sub) document.querySelector('.brand-text-sub').textContent = sub;
+  }
+
+  function buildNomorStats(mode){
+    const idx = INDEX[mode];
+    const list = [];
+    Object.keys(idx).forEach(key=>{
+      if(!key) return;
+      const group = idx[key];
+      let dmin = null;
+      let dmax = null;
+      group.forEach(r=>{
+        if(!r.tanggal) return;
+        const d = new Date(r.tanggal);
+        if(isNaN(d)) return;
+        if(!dmin || d < dmin) dmin = d;
+        if(!dmax || d > dmax) dmax = d;
+      });
+      list.push({
+        key,
+        count: group.length,
+        qty: sumQty(group),
+        dmin: dmin ? dmin.toISOString().slice(0,10) : '',
+        dmax: dmax ? dmax.toISOString().slice(0,10) : ''
+      });
+    });
+    return list;
+  }
+
+  /* ==== Sidebar: render nomor ==== */
+  function renderNomorList(){
+    const box = document.getElementById('nomorList');
+    if(!box) return;
+    const q = (document.getElementById('qNum').value||'').trim().toLowerCase();
+    const from = document.getElementById('fromDate').value || '';
+    const to   = document.getElementById('toDate').value || '';
+    const sortBy = document.getElementById('sortBy').value || 'dmin-asc';
+
+    let rows = buildNomorStats(state.modeGroup);
+
+    rows = rows.filter(r=>{
+      if(q && r.key.toLowerCase().indexOf(q) === -1) return false;
+      const ref = r.dmin || r.dmax || '';
+      if(!between(ref, from, to)) return false;
+      return true;
+    });
+
+    rows.sort((a,b)=>{
+      switch(sortBy){
+        case 'dmin-asc':  return (a.dmin||'') > (b.dmin||'') ? 1 : -1;
+        case 'dmin-desc': return (a.dmin||'') < (b.dmin||'') ? 1 : -1;
+        case 'dmax-asc':  return (a.dmax||'') > (b.dmax||'') ? 1 : -1;
+        case 'dmax-desc': return (a.dmax||'') < (b.dmax||'') ? 1 : -1;
+        case 'num-desc':  return a.key < b.key ? 1 : -1;
+        case 'num-asc':
+        default:          return a.key > b.key ? 1 : -1;
+      }
+    });
+
+    box.innerHTML = '';
+    rows.forEach(r=>{
+      const div = document.createElement('div');
+      div.className = 'nomor-row';
+      div.dataset.key = r.key;
+
+      const ck = document.createElement('input');
+      ck.type = 'checkbox';
+      ck.className = 'chk-key';
+      ck.dataset.key = r.key;
+
+      const mid = document.createElement('div');
+      const lbl = document.createElement('div');
+      lbl.className = 'num-label';
+      lbl.textContent = r.key;
+      const meta = document.createElement('div');
+      meta.className = 'num-meta';
+      meta.textContent = r.count + ' baris • ' + r.qty + ' pcs • ' +
+        (r.dmin?fmtDate(r.dmin):'-') + (r.dmax && r.dmax!==r.dmin ? ' s/d ' + fmtDate(r.dmax) : '');
+      mid.appendChild(lbl);
+      mid.appendChild(meta);
+
+      const act = document.createElement('div');
+      act.className = 'num-actions';
+
+      const bDoc = document.createElement('div');
+      bDoc.className = 'pill-mini';
+      bDoc.dataset.action = 'doc';
+      bDoc.dataset.key = r.key;
+      bDoc.innerHTML = 'DOC';
+
+      const bSku = document.createElement('div');
+      bSku.className = 'pill-mini';
+      bSku.dataset.action = 'sku';
+      bSku.dataset.key = r.key;
+      bSku.innerHTML = 'SKU';
+
+      const bInv = document.createElement('div');
+      bInv.className = 'pill-mini';
+      bInv.dataset.action = 'inv';
+      bInv.dataset.key = r.key;
+      bInv.innerHTML = 'SPLIT';
+
+      act.appendChild(bDoc);
+      act.appendChild(bSku);
+      act.appendChild(bInv);
+
+      div.appendChild(ck);
+      div.appendChild(mid);
+      div.appendChild(act);
+
+      box.appendChild(div);
+    });
+  }
+
+  function getPickedKeys(){
+    const list = [];
+    document.querySelectorAll('.nomor-list .chk-key:checked').forEach(c=>{
+      const k = c.dataset.key;
+      if(k && list.indexOf(k) === -1) list.push(k);
+    });
+    return list;
+  }
+
+  function selectAllKeys(){
+    document.querySelectorAll('.nomor-list .chk-key').forEach(c=> c.checked = true);
+  }
+  function clearKeySelection(){
+    document.querySelectorAll('.nomor-list .chk-key').forEach(c=> c.checked = false);
+  }
+
+  /* ==== Cards: helpers ==== */
+  function setCardsCountLabel(){
+    const grid = document.getElementById('cardsGrid');
+    const n = grid ? grid.children.length : 0;
+    const chip = document.getElementById('chipTotal');
+    if(chip) chip.textContent = n + ' kartu';
+  }
+
+  function clearCards(){
+    const grid = document.getElementById('cardsGrid');
+    const empty = document.getElementById('cardsEmpty');
+    if(grid) grid.innerHTML = '';
+    if(grid) grid.style.display = 'none';
+    if(empty) empty.style.display = 'block';
+    setCardsCountLabel();
+  }
+
+  function showCards(){
+    const grid = document.getElementById('cardsGrid');
+    const empty = document.getElementById('cardsEmpty');
+    if(grid && grid.children.length){
+      grid.style.display = 'flex';
+      if(empty) empty.style.display = 'none';
+    }
+    setCardsCountLabel();
+    applyBarcodes();
+  }
+
+  function appendCopies(card, wrap, copy){
+    const c = Math.max(1, Math.min(10, copy||1));
+    for(let i=0;i<c;i++){
+      wrap.appendChild(card.cloneNode(true));
+    }
+  }
+
+  function getIdx(mode){
+    return INDEX[mode] || {};
+  }
+
+  function buildBarcodeSvg(code, small){
+    const svg = document.createElementNS('http://www.w3.org/2000/svg','svg');
+    svg.classList.add('barcode');
+    svg.dataset.code = code || '-';
+    if(small) svg.dataset.small = '1';
+    return svg;
+  }
+
+  function applyBarcodes(){
+    if(typeof JsBarcode === 'undefined') return;
+    document.querySelectorAll('svg.barcode').forEach(svg=>{
+      const code = svg.dataset.code || '-';
+      if(!code || code === '-' || code === 'null') return;
+      try{
+        JsBarcode(svg, code, {
+          format:'CODE128',
+          displayValue:false,
+          lineColor:'#111827',
+          width: svg.dataset.small ? 1 : 1.2,
+          height: svg.dataset.small ? 22 : 30,
+          margin:0
+        });
+      }catch(e){}
+    });
+  }
+
+  function sumberFull(group){
+    if(!group || !group.length) return '';
+    const r = group[0];
+    let s = r.sumber || 'Offline';
+    if(s && s !== 'Offline' && r.sumber_nama){
+      s += ' ' + r.sumber_nama;
+    }
+    return s;
+  }
+
+  /* ==== Cards: builders ==== */
+
+  // Dokumen besar: satu kartu per nomor
+  function buildCardDoc(nomor, group){
+    const totalQty = sumQty(group);
+    const nama = getNamaToko();
+    const sumber = sumberFull(group);
+    const kode = group[0].no_preorder || group[0].invoice || nomor || '-';
+    const tgl = group[0].tanggal || '';
+
+    const card = document.createElement('div');
+    card.className = 'card-doc';
+
+    const head = document.createElement('div');
+    head.className = 'cd-head';
+
+    const left = document.createElement('div');
+    left.className = 'cd-brand';
+    const t1 = document.createElement('div');
+    t1.className = 'cd-title';
+    t1.textContent = 'PESANAN SABLON';
+    const t2 = document.createElement('div');
+    t2.className = 'cd-sub';
+    t2.textContent = nama + (sumber ? ' • ' + sumber : '');
+    left.appendChild(t1);
+    left.appendChild(t2);
+
+    const mid = document.createElement('div');
+    mid.className = 'cd-pairs';
+    mid.innerHTML =
+      '<span><span class="cd-label">Nomor</span> <b>'+ (nomor||'-') +'</b></span>' +
+      '<span><span class="cd-label">Tanggal</span> <b>'+ fmtDate(tgl) +'</b></span>' +
+      '<span><span class="cd-label">Total Qty</span> <b>'+ totalQty +' pcs</b></span>' +
+      '<span><span class="cd-label">Jenis</span> <b>Dokumen Produksi</b></span>';
+
+    const right = document.createElement('div');
+    right.className = 'cd-barcode';
+    right.appendChild(buildBarcodeSvg(kode,false));
+
+    head.appendChild(left);
+    head.appendChild(mid);
+    head.appendChild(right);
+
+    const itemsWrap = document.createElement('div');
+    itemsWrap.className = 'cd-items';
+
+    group.forEach(r=>{
+      const { sisi, warna } = parseModeCetakFromSKU(r.sku || '');
+      const tinta = ensureArray(r.tinta_list).join(', ');
+      const row = document.createElement('div');
+      row.className = 'cd-item';
+
+      const imgBox = document.createElement('div');
+      imgBox.className = 'cd-img';
+      if(r.gambar_url){
+        const img = document.createElement('img');
+        img.src = r.gambar_url;
+        imgBox.appendChild(img);
+      }else{
+        imgBox.textContent = 'NO IMG';
+      }
+
+      const info = document.createElement('div');
+      const l1 = document.createElement('div');
+      l1.className = 'cd-info-line';
+      l1.textContent = (r.model||'') + (r.gramasi ? ' • '+r.gramasi+'gsm' : '') +
+                       (r.ukuran ? ' • '+r.ukuran : '') +
+                       (r.warna_tas ? ' • '+r.warna_tas : '');
+      const l2 = document.createElement('div');
+      l2.className = 'cd-info-sub';
+      let modeStr = sisi+' sisi';
+      if(warna>0) modeStr += ' • '+warna+' warna';
+      l2.textContent =
+        'Mode cetak: '+modeStr +
+        (tinta ? ' • Tinta: '+tinta : '') +
+        (r.sku? ' • SKU: '+r.sku : '');
+      info.appendChild(l1);
+      info.appendChild(l2);
+
+      const qty = document.createElement('div');
+      qty.className = 'cd-qty';
+      qty.textContent = (r.jumlah||0)+' pcs';
+
+      row.appendChild(imgBox);
+      row.appendChild(info);
+      row.appendChild(qty);
+
+      itemsWrap.appendChild(row);
+    });
+
+    const foot = document.createElement('div');
+    foot.className = 'cd-footer';
+
+    const ftLeft = document.createElement('div');
+    ftLeft.textContent = 'Catatan: Mohon cocokkan qty, model, warna, dan posisi sebelum cetak.';
+    const ftSignWrap = document.createElement('div');
+    ftSignWrap.className = 'cd-sign-wrap';
+    ['Design','Screen','Cetak','QC'].forEach(lbl=>{
+      const s = document.createElement('div');
+      s.className = 'cd-sign';
+      s.textContent = lbl;
+      ftSignWrap.appendChild(s);
+    });
+
+    foot.appendChild(ftLeft);
+    foot.appendChild(ftSignWrap);
+
+    card.appendChild(head);
+    card.appendChild(itemsWrap);
+    card.appendChild(foot);
+    return card;
+  }
+
+  // Mini kartu 1 baris (SKU)
+  function buildCardMiniSKU(nomor, r){
+    const nama = getNamaToko();
+    const sumber = sumberFull([r]);
+    const kode = r.no_preorder || r.invoice || nomor || '-';
+    const { sisi, warna } = parseModeCetakFromSKU(r.sku || '');
+    const tinta = ensureArray(r.tinta_list).join(', ');
+
+    const c = document.createElement('div');
+    c.className = 'card-mini';
+
+    const h = document.createElement('div');
+    h.className = 'cm-head';
+
+    const lh = document.createElement('div');
+    const ttl = document.createElement('div');
+    ttl.className = 'cm-title';
+    ttl.textContent = 'KARTU SABLON';
+    const sub = document.createElement('div');
+    sub.className = 'cm-sub';
+    sub.textContent = nama + (sumber ? ' • '+sumber : '');
+    lh.appendChild(ttl); lh.appendChild(sub);
+
+    const rh = document.createElement('div');
+    rh.className = 'cm-bc';
+    rh.appendChild(buildBarcodeSvg(kode,true));
+    h.appendChild(lh); h.appendChild(rh);
+
+    const meta = document.createElement('div');
+    meta.className = 'cm-meta';
+    meta.innerHTML =
+      '<span>Nomor: <b>'+ (nomor||'-') +'</b></span>' +
+      '<span>Tgl: <b>'+ fmtDate(r.tanggal||'') +'</b></span>' +
+      '<span>Qty total: <b>'+ (r.jumlah||0) +' pcs</b></span>';
+
+    const body = document.createElement('div');
+    body.className = 'cm-body';
+
+    const row = document.createElement('div');
+    row.className = 'cm-row';
+
+    const img = document.createElement('div');
+    img.className = 'cm-img';
+    if(r.gambar_url){
+      const im = document.createElement('img');
+      im.src = r.gambar_url;
+      img.appendChild(im);
+    }else{
+      img.textContent = 'IMG';
+    }
+
+    const txtBox = document.createElement('div');
+    const tMain = document.createElement('div');
+    tMain.className = 'cm-txt-main';
+    tMain.textContent =
+      (r.model||'') +
+      (r.gramasi ? ' • '+r.gramasi+'gsm' : '') +
+      (r.ukuran ? ' • '+r.ukuran : '') +
+      (r.warna_tas ? ' • '+r.warna_tas : '');
+    const tSub = document.createElement('div');
+    tSub.className = 'cm-txt-sub';
+    let m = sisi+'S';
+    if(warna>0) m += ' '+warna+'W';
+    tSub.textContent =
+      'Mode: '+m +
+      (tinta ? ' • '+tinta : '') +
+      (r.sku ? ' • '+r.sku : '');
+    txtBox.appendChild(tMain); txtBox.appendChild(tSub);
+
+    const q = document.createElement('div');
+    q.className = 'cm-qty';
+    q.textContent = (r.jumlah||0)+' pcs';
+
+    row.appendChild(img);
+    row.appendChild(txtBox);
+    row.appendChild(q);
+    body.appendChild(row);
+
+    const foot = document.createElement('div');
+    foot.className = 'cm-foot';
+    const fl = document.createElement('div');
+    fl.textContent = 'Checklist: warna & posisi sudah sesuai.';
+    const sg = document.createElement('div');
+    sg.className = 'cm-signs';
+    ['Design','QC','Screen','Cetak'].forEach(lbl=>{
+      const s = document.createElement('div');
+      s.className = 'cm-sign';
+      s.textContent = lbl;
+      sg.appendChild(s);
+    });
+    foot.appendChild(fl);
+    foot.appendChild(sg);
+
+    c.appendChild(h);
+    c.appendChild(meta);
+    c.appendChild(body);
+    c.appendChild(foot);
+    return c;
+  }
+
+  // Mini kartu paket (INV / DOC10) -> beberapa baris dalam 1 kartu
+  function buildCardMiniGroup(nomor, group, totalQty, modeLabel){
+    const nama = getNamaToko();
+    const sumber = sumberFull(group);
+    const kode = group[0].no_preorder || group[0].invoice || nomor || '-';
+    const tgl = group[0].tanggal || '';
+
+    const c = document.createElement('div');
+    c.className = 'card-mini';
+
+    const h = document.createElement('div');
+    h.className = 'cm-head';
+    const lh = document.createElement('div');
+    const ttl = document.createElement('div');
+    ttl.className = 'cm-title';
+    ttl.textContent = 'KARTU '+modeLabel;
+    const sub = document.createElement('div');
+    sub.className = 'cm-sub';
+    sub.textContent = nama + (sumber ? ' • ' + sumber : '');
+    lh.appendChild(ttl); lh.appendChild(sub);
+
+    const rh = document.createElement('div');
+    rh.className = 'cm-bc';
+    rh.appendChild(buildBarcodeSvg(kode,true));
+
+    h.appendChild(lh); h.appendChild(rh);
+
+    const meta = document.createElement('div');
+    meta.className = 'cm-meta';
+    meta.innerHTML =
+      '<span>No: <b>'+ (nomor||'-') +'</b></span>' +
+      '<span>Tgl: <b>'+ fmtDate(tgl) +'</b></span>' +
+      '<span>Total: <b>'+ totalQty +' pcs</b></span>';
+
+    const body = document.createElement('div');
+    body.className = 'cm-body';
+
+    group.forEach(r=>{
+      const { sisi, warna } = parseModeCetakFromSKU(r.sku || '');
+      const tinta = ensureArray(r.tinta_list).join(', ');
+      const row = document.createElement('div');
+      row.className = 'cm-row';
+
+      const img = document.createElement('div');
+      img.className = 'cm-img';
+      if(r.gambar_url){
+        const im = document.createElement('img');
+        im.src = r.gambar_url;
+        img.appendChild(im);
+      }else{
+        img.textContent = 'IMG';
+      }
+
+      const txtBox = document.createElement('div');
+      const tMain = document.createElement('div');
+      tMain.className = 'cm-txt-main';
+      tMain.textContent =
+        (r.model||'') +
+        (r.gramasi ? ' • '+r.gramasi+'gsm' : '') +
+        (r.ukuran ? ' • '+r.ukuran : '') +
+        (r.warna_tas ? ' • '+r.warna_tas : '');
+      const tSub = document.createElement('div');
+      tSub.className = 'cm-txt-sub';
+      let m = sisi+'S';
+      if(warna>0) m += ' '+warna+'W';
+      tSub.textContent =
+        'Mode: '+m +
+        (tinta ? ' • '+tinta : '') +
+        (r.sku ? ' • '+r.sku : '') +
+        ' • '+(r.jumlah||0)+' pcs';
+      txtBox.appendChild(tMain); txtBox.appendChild(tSub);
+
+      const q = document.createElement('div');
+      q.className = 'cm-qty';
+      q.textContent = (r.jumlah||0)+' pcs';
+
+      row.appendChild(img);
+      row.appendChild(txtBox);
+      row.appendChild(q);
+      body.appendChild(row);
+    });
+
+    const foot = document.createElement('div');
+    foot.className = 'cm-foot';
+    const fl = document.createElement('div');
+    fl.textContent = 'Gunakan untuk bundling beberapa item dalam 1 nomor.';
+    const sg = document.createElement('div');
+    sg.className = 'cm-signs';
+    ['Design','QC','Screen','Cetak'].forEach(lbl=>{
+      const s = document.createElement('div');
+      s.className = 'cm-sign';
+      s.textContent = lbl;
+      sg.appendChild(s);
+    });
+    foot.appendChild(fl);
+    foot.appendChild(sg);
+
+    c.appendChild(h);
+    c.appendChild(meta);
+    c.appendChild(body);
+    c.appendChild(foot);
+
+    return c;
+  }
+
+  /* ==== Cards: render modes ==== */
+
+  function renderFromKeys(keys){
+    if(!keys || !keys.length){
+      alert('Belum ada nomor yang dipilih.');
+      return;
+    }
+    const grid = document.getElementById('cardsGrid');
+    const empty = document.getElementById('cardsEmpty');
+    grid.innerHTML = '';
+    grid.style.display = 'flex';
+    if(empty) empty.style.display = 'none';
+
+    const idx = getIdx(state.modeGroup);
+    const splitN = Math.max(1, Math.min(30, state.split||4));
+    const copyN  = Math.max(1, Math.min(10, state.copy||1));
+
+    if(state.cardMode === 'doc'){
+      keys.forEach(k=>{
+        const g = idx[k] || [];
+        if(!g.length) return;
+        const card = buildCardDoc(k, g);
+        appendCopies(card, grid, copyN);
+      });
+    }
+    else if(state.cardMode === 'sku'){
+      keys.forEach(k=>{
+        const g = idx[k] || [];
+        if(!g.length) return;
+        g.forEach(r=>{
+          const card = buildCardMiniSKU(k, r);
+          appendCopies(card, grid, copyN);
+        });
+      });
+    }
+    else if(state.cardMode === 'inv'){
+      keys.forEach(k=>{
+        const gAll = idx[k] || [];
+        if(!gAll.length) return;
+        const total = sumQty(gAll);
+        const packs = chunk(gAll, splitN);
+        packs.forEach(p=>{
+          const card = buildCardMiniGroup(k, p, total, 'INVOICE');
+          appendCopies(card, grid, copyN);
+        });
+      });
+    }
+    else if(state.cardMode === 'doc10'){
+      keys.forEach(k=>{
+        const gAll = idx[k] || [];
+        if(!gAll.length) return;
+        const total = sumQty(gAll);
+        const packs = chunk(gAll, splitN);
+        packs.forEach(p=>{
+          const card = buildCardMiniGroup(k, p, total, 'DOC');
+          appendCopies(card, grid, copyN);
+        });
+      });
+    }
+
+    setCardsCountLabel();
+    applyBarcodes();
+  }
+
+  function renderSingleKey(key, mode){
+    const prevMode = state.cardMode;
+    state.cardMode = mode;
+    updateModeButtons();
+    renderFromKeys([key]);
+    state.cardMode = prevMode;
+    updateModeButtons();
+  }
+
+  /* ==== UI bindings ==== */
+
+  function updateGroupLabel(){
+    const label = document.getElementById('labelGroup');
+    if(label){
+      label.textContent = 'Mode: ' + (state.modeGroup === 'invoice' ? 'Invoice' : 'No. Pre Order');
+    }
+  }
+
+  function updateModeButtons(){
+    document.querySelectorAll('.card-mode-btn').forEach(btn=>{
+      if(btn.dataset.mode === state.cardMode) btn.classList.add('active');
+      else btn.classList.remove('active');
+    });
+  }
+
+  function bindEvents(){
+    // theme
+    document.getElementById('btnTheme').addEventListener('click', toggleTheme);
+
+    // reload
+    document.getElementById('btnReload').addEventListener('click', ()=>{
+      loadData();
+      renderNomorList();
+      clearCards();
+    });
+
+    // print
+    document.getElementById('btnPrintGlobal').addEventListener('click', ()=> window.print());
+    document.getElementById('btnPrintNow').addEventListener('click', ()=> window.print());
+
+    // group toggle
+    document.querySelectorAll('.toggle-pill').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const g = btn.dataset.group;
+        if(!g || g === state.modeGroup) return;
+        state.modeGroup = g;
+        document.querySelectorAll('.toggle-pill').forEach(b=>{
+          if(b.dataset.group === g) b.classList.add('active');
+          else b.classList.remove('active');
+        });
+        updateGroupLabel();
+        renderNomorList();
+        clearCards();
+      });
+    });
+
+    // filter inputs
+    ['qNum','fromDate','toDate','sortBy'].forEach(id=>{
+      const el = document.getElementById(id);
+      if(el) el.addEventListener('input', renderNomorList);
+    });
+
+    // select all / clear
+    document.getElementById('btnSelectAll').addEventListener('click', ()=>{
+      selectAllKeys();
+    });
+    document.getElementById('btnClearSel').addEventListener('click', ()=>{
+      clearKeySelection();
+    });
+
+    // render selected
+    document.getElementById('btnRenderSelected').addEventListener('click', ()=>{
+      const keys = getPickedKeys();
+      renderFromKeys(keys);
+    });
+
+    // nomor list actions (event delegation)
+    document.getElementById('nomorList').addEventListener('click', (ev)=>{
+      const pill = ev.target.closest('.pill-mini');
+      if(pill){
+        const key = pill.dataset.key;
+        const act = pill.dataset.action;
+        if(!key || !act) return;
+        if(act === 'doc')      renderSingleKey(key,'doc');
+        else if(act === 'sku') renderSingleKey(key,'sku');
+        else if(act === 'inv') renderSingleKey(key,'inv');
+        return;
+      }
+      // klik row: toggle checkbox
+      const row = ev.target.closest('.nomor-row');
+      if(row && !ev.target.classList.contains('chk-key') && !ev.target.closest('.pill-mini')){
+        const ck = row.querySelector('.chk-key');
+        if(ck){ ck.checked = !ck.checked; }
+      }
+    });
+
+    // card mode buttons
+    document.querySelectorAll('.card-mode-btn').forEach(btn=>{
+      btn.addEventListener('click', ()=>{
+        const m = btn.dataset.mode;
+        if(!m || m === state.cardMode) return;
+        state.cardMode = m;
+        updateModeButtons();
+      });
+    });
+
+    // split/copy/font
+    document.getElementById('splitInput').addEventListener('input', e=>{
+      const v = parseInt(e.target.value || '4',10);
+      state.split = isNaN(v)?4:v;
+      savePrefs();
+    });
+    document.getElementById('copyInput').addEventListener('input', e=>{
+      const v = parseInt(e.target.value || '1',10);
+      state.copy = isNaN(v)?1:v;
+      savePrefs();
+    });
+    document.getElementById('fontScale').addEventListener('change', e=>{
+      const v = parseInt(e.target.value || '100',10);
+      state.fontScale = v;
+      applyFontScale();
+      savePrefs();
+    });
+
+    // clear cards
+    document.getElementById('btnClearCards').addEventListener('click', clearCards);
+  }
+
+  /* ==== Init ==== */
+  function init(){
+    loadTheme();
+    loadPrefs();
+    loadData();
+    updateGroupLabel();
+    updateModeButtons();
+    renderNomorList();
+    bindEvents();
+  }
+
+  document.addEventListener('DOMContentLoaded', init);
+})();
+</script>
+</body>
+</html>

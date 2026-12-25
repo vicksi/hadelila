@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Surat Jalan</title>
+
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+
+  <style>
+    :root{
+      --ink:#0f172a;
+      --muted:#64748b;
+      --soft:#e2e8f0;
+      --band1:#0ea5e9;
+      --band2:#22c55e;
+      --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+    }
+    @page{
+      size:A4;
+      margin:14mm;
+    }
+    *{
+      box-sizing:border-box;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+    html,body{
+      margin:0;
+      background:#ffffff;
+      color:var(--ink);
+      font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,sans-serif;
+    }
+    .doc{
+      max-width:900px;
+      margin:0 auto;
+      padding:12px 16px 20px;
+    }
+    .mono{font-family:var(--mono);}
+    .right{text-align:right;}
+
+    /* HEADER */
+    .hdr{
+      display:grid;
+      grid-template-columns:1fr auto;
+      gap:16px;
+      align-items:flex-start;
+    }
+    .leftHead{
+      display:grid;
+      grid-template-columns:auto 1fr;
+      gap:12px;
+      align-items:center;
+    }
+    #logoBox{
+      width:64px;
+      height:64px;
+      border-radius:14px;
+      overflow:hidden;
+      background:#000;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      flex-shrink:0;
+    }
+    #logoBox svg,
+    #logoBox img{
+      width:100%;
+      height:100%;
+      object-fit:contain;
+      display:block;
+    }
+    .seller h1{
+      margin:0;
+      font-size:22px;
+      line-height:1.1;
+      font-weight:900;
+    }
+    .meta{
+      margin-top:6px;
+      font-size:12px;
+      color:#374151;
+      display:grid;
+      gap:4px;
+    }
+    .meta .row{
+      display:flex;
+      gap:8px;
+      align-items:center;
+      flex-wrap:wrap;
+    }
+    .rightHead{
+      text-align:right;
+      font-size:11px;
+    }
+    .rightHead .ttl{
+      font-weight:900;
+      letter-spacing:1px;
+    }
+    #barcode{
+      max-width:220px;
+      height:50px;
+    }
+    #sj_no_head{
+      margin-top:2px;
+      font-weight:700;
+    }
+    .band{
+      height:4px;
+      background:linear-gradient(90deg,var(--band1),var(--band2));
+      border-radius:3px;
+      margin:12px 0;
+    }
+
+    /* INFO GRID */
+    .grid{
+      display:grid;
+      grid-template-columns:1.3fr 1.2fr 1fr;
+      gap:14px;
+      font-size:12px;
+    }
+    .card{
+      border:1px solid var(--soft);
+      border-radius:10px;
+      padding:10px 12px;
+      min-height:60px;
+    }
+    .card h3{
+      margin:0 0 6px;
+      font-size:12px;
+      font-weight:700;
+      letter-spacing:.3px;
+      text-transform:uppercase;
+      color:#475569;
+    }
+    .kv{
+      display:flex;
+      justify-content:space-between;
+      gap:8px;
+      padding:1px 0;
+    }
+    .kv .k{color:#6b7280;}
+    .kv .v{text-align:right;}
+
+    /* TABLE barang tanpa harga */
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:12px;
+      margin-top:12px;
+    }
+    thead th{
+      text-align:left;
+      color:#0f172a;
+      font-weight:700;
+      padding:8px 10px;
+      background:#f8fafc;
+      border:1px solid var(--soft);
+    }
+    tbody td{
+      padding:7px 10px;
+      border-left:1px solid var(--soft);
+      border-right:1px solid var(--soft);
+      border-bottom:1px solid var(--soft);
+      vertical-align:top;
+    }
+
+    /* FOOT: catatan + perhatian */
+    .btm{
+      display:grid;
+      grid-template-columns:1.4fr 1.6fr;
+      gap:14px;
+      margin-top:14px;
+      font-size:11px;
+    }
+    .notes,
+    .attention{
+      border:1px solid var(--soft);
+      border-radius:10px;
+      padding:10px 12px;
+      min-height:70px;
+    }
+    .notes h4,
+    .attention h4{
+      margin:0 0 4px;
+      font-size:12px;
+      font-weight:600;
+      color:#475569;
+    }
+    .attention ol{
+      margin:4px 0 0 17px;
+      padding:0;
+    }
+    .attention li{
+      margin:3px 0;
+    }
+
+    /* TTD */
+    .signs{
+      border:1px solid var(--soft);
+      border-radius:10px;
+      padding:10px 12px 8px;
+      margin-top:14px;
+      font-size:11px;
+    }
+    .signwrap{
+      display:grid;
+      grid-template-columns:repeat(4,1fr);
+      gap:16px;
+      margin-top:6px;
+    }
+    .sigcol{
+      text-align:center;
+      position:relative;
+      padding-top:34px;
+    }
+    .sigline{
+      border-top:1px solid #94a3b8;
+      width:90%;
+      margin:32px auto 4px;
+    }
+    .nm{
+      font-weight:700;
+      min-height:14px;
+    }
+    .role{
+      color:#475569;
+      font-size:10px;
+    }
+
+    .printbar{
+      margin-top:16px;
+      text-align:center;
+    }
+    .printbar button{
+      padding:6px 18px;
+      font-size:11px;
+      border-radius:999px;
+      border:1px solid #cbd5f5;
+      background:#f8fafc;
+      cursor:pointer;
+    }
+    .printbar button:hover{
+      background:#111827;
+      color:#f9fafb;
+      border-color:#111827;
+    }
+    @media print{
+      .printbar{display:none;}
+    }
+  </style>
+</head>
+<body>
+<div class="doc" id="doc">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="leftHead">
+      <div id="logoBox"></div>
+      <div class="seller">
+        <h1 id="toko_nama">Hade Indonesia</h1>
+        <div class="meta">
+          <div id="toko_alamat"></div>
+          <div class="row">
+            <i class="fa-brands fa-whatsapp"></i><span id="toko_wa"></span>
+          </div>
+          <div class="row" id="row_email_web" style="display:none;">
+            <span id="toko_email"></span>
+            <span id="toko_web" style="margin-left:8px;"></span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="rightHead">
+      <div class="ttl">SURAT JALAN</div>
+      <svg id="barcode"></svg>
+      <div id="sj_no_head" class="mono">-</div>
+      <div id="inv_ref" class="mono" style="color:#6b7280;"></div>
+    </div>
+  </div>
+
+  <div class="band"></div>
+
+  <!-- INFO GRID -->
+  <div class="grid">
+    <div class="card">
+      <h3>Kepada (Penerima)</h3>
+      <div id="cust_nama" style="font-weight:700">Penerima</div>
+      <div id="cust_alamat"></div>
+      <div class="kv">
+        <div class="k">Telepon/WA</div>
+        <div class="v" id="cust_telp">-</div>
+      </div>
+      <div class="kv" id="dropship_row" style="display:none;">
+        <div class="k">Dropship oleh</div>
+        <div class="v" id="dropship_from"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Rincian</h3>
+      <div class="kv">
+        <div class="k">Tanggal</div>
+        <div class="v mono" id="tgl">-</div>
+      </div>
+      <div class="kv">
+        <div class="k">No. Surat Jalan</div>
+        <div class="v mono" id="sj_no">-</div>
+      </div>
+      <div class="kv">
+        <div class="k">No. Invoice</div>
+        <div class="v mono" id="inv_no">-</div>
+      </div>
+      <div class="kv" id="po_row" style="display:none;">
+        <div class="k">No. PO</div>
+        <div class="v mono" id="po_no">-</div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Pengiriman</h3>
+      <div class="kv">
+        <div class="k">Kurir</div>
+        <div class="v" id="ship_kurir">-</div>
+      </div>
+      <div class="kv">
+        <div class="k">Mode</div>
+        <div class="v" id="ship_mode">-</div>
+      </div>
+      <div class="kv">
+        <div class="k">Ongkir</div>
+        <div class="v mono" id="ship_fee">Rp 0</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ITEMS (no harga) -->
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th>Nama barang / jasa</th>
+        <th class="right">SKU</th>
+        <th class="right">Qty</th>
+        <th class="right">Satuan</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- CATATAN + PERHATIAN -->
+  <div class="btm">
+    <div class="notes">
+      <h4>Catatan</h4>
+      <div id="notes_text"></div>
+    </div>
+    <div class="attention">
+      <h4>PERHATIAN</h4>
+      <ol>
+        <li>Surat Jalan ini merupakan bukti resmi penerimaan barang.</li>
+        <li>Surat Jalan ini bukan bukti penjualan.</li>
+        <li>Surat Jalan ini akan dilengkapi Invoice sebagai bukti penjualan.</li>
+      </ol>
+    </div>
+  </div>
+
+  <!-- TANDA TANGAN -->
+  <div class="signs">
+    <div class="signwrap">
+      <div class="sigcol">
+        <div>Gudang</div>
+        <div class="sigline"></div>
+        <div class="nm" id="nm_gudang"></div>
+        <div class="role">Gudang</div>
+      </div>
+      <div class="sigcol">
+        <div>Quality Control</div>
+        <div class="sigline"></div>
+        <div class="nm" id="nm_qc"></div>
+        <div class="role">Quality Control</div>
+      </div>
+      <div class="sigcol">
+        <div>Kurir</div>
+        <div class="sigline"></div>
+        <div class="nm" id="nm_kurir"></div>
+        <div class="role">Kurir</div>
+      </div>
+      <div class="sigcol">
+        <div>Penerima</div>
+        <div class="sigline"></div>
+        <div class="nm" id="nm_penerima"></div>
+        <div class="role">Penerima</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="printbar">
+    <button onclick="window.print()">Cetak</button>
+  </div>
+</div>
+
+<script>
+  const Rp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+  const safe = v => (v === undefined || v === null) ? '' : v;
+
+  function getPengaturan(){
+    try{ return JSON.parse(localStorage.getItem('pengaturan') || '{}') || {}; }
+    catch{ return {}; }
+  }
+  function getPayload(){
+    try{ return JSON.parse(localStorage.getItem('kasir_print_payload') || 'null'); }
+    catch{ return null; }
+  }
+
+  function formatTanggal(input){
+    try{
+      const dt = input ? new Date(input) : new Date();
+      const ds = new Intl.DateTimeFormat('id-ID',{
+        timeZone:'Asia/Jakarta',
+        weekday:'long',day:'2-digit',month:'long',year:'numeric'
+      }).format(dt);
+      const ts = new Intl.DateTimeFormat('id-ID',{
+        timeZone:'Asia/Jakarta',
+        hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false
+      }).format(dt).replace(/\./g,':');
+      return ds + '; ' + ts + ' WIB';
+    }catch{
+      return input || '-';
+    }
+  }
+
+  // Gunakan prefix dari pengaturan untuk fallback nomor SJ
+  function genSJNo(p){
+    const t = new Date();
+    const y = t.getFullYear();
+    const m = String(t.getMonth() + 1).padStart(2, '0');
+    const d = String(t.getDate()).padStart(2, '0');
+
+    const prefix =
+      p.prefix_surat_jalan ||
+      p.surat_jalan_prefix ||
+      p.prefix_sj ||
+      p.sj_prefix ||
+      'SJ';
+
+    return `${prefix}${y}${m}${d}-${String(t.getTime()).slice(-4)}`;
+  }
+
+  function setDefaultLogo(){
+    const box = document.getElementById('logoBox');
+    box.innerHTML = `
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="512" height="512" rx="80" fill="#000000"/>
+        <text x="60" y="190" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#ff1d1d">H</text>
+        <text x="270" y="190" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#ffcc00">a</text>
+        <text x="60" y="395" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#13b10a">D</text>
+        <text x="270" y="395" font-family="Inter, system-ui, sans-serif" font-weight="800" font-size="190" fill="#1e90ff">e</text>
+      </svg>`;
+  }
+
+  (function(){
+    const p = getPengaturan();
+    const d = getPayload();
+
+    if(!d){
+      document.getElementById('doc').innerHTML =
+        '<div style="padding:24px;text-align:center">Data surat jalan tidak ditemukan. Pastikan kasir_print_payload di-set.</div>';
+      return;
+    }
+
+    // HEADER TOKO
+    if(p.logo){
+      document.getElementById('logoBox').innerHTML =
+        `<img src="${p.logo}" alt="Logo">`;
+    }else{
+      setDefaultLogo();
+    }
+
+    const tokoNama =
+      p.nama_toko || p.nama || p.toko_nama || 'Hade Indonesia';
+    const alamat =
+      p.alamat || p.toko_alamat || '';
+    const wa =
+      p.wa || p.whatsapp || p.toko_telp || '';
+    const email = p.email || '';
+    const web = p.web || '';
+
+    document.getElementById('toko_nama').textContent = tokoNama;
+    document.getElementById('toko_alamat').textContent = alamat;
+    document.getElementById('toko_wa').textContent = wa;
+    if(email || web){
+      document.getElementById('row_email_web').style.display = 'flex';
+      document.getElementById('toko_email').textContent = email;
+      document.getElementById('toko_web').textContent = web;
+    }
+    
+    // NOMOR SJ + BARCODE + REF INVOICE (sinkron dengan prefix pengaturan)
+    const ship = d.shipping || {};
+    const sjNo =
+      d.no_surat_jalan ||
+      d.surat_jalan_no ||
+      d.surat_jalan ||
+      ship.no_surat_jalan ||
+      ship.surat_jalan_no ||
+      ship.surat_jalan ||
+      genSJNo(p);
+
+    const invNo = d.invoice || d.no_invoice || '';
+
+    document.getElementById('sj_no_head').textContent = sjNo;
+    document.getElementById('sj_no').textContent = sjNo;
+    document.getElementById('inv_no').textContent = invNo || '-';
+    document.getElementById('inv_ref').textContent = invNo ? ('Ref: ' + invNo) : '';
+
+    if(d.po_no || d.no_po){
+      document.getElementById('po_row').style.display = 'flex';
+      document.getElementById('po_no').textContent = d.po_no || d.no_po;
+    }
+
+    try{
+      JsBarcode('#barcode', sjNo, {
+        format:'CODE128',
+        displayValue:false,
+        height:50,
+        margin:0
+      });
+    }catch{}
+
+    // TANGGAL
+    const tglSrc = d.printed_at || d.tanggal || d.tgl || null;
+    document.getElementById('tgl').textContent = formatTanggal(tglSrc);
+
+    // TUJUAN / PENERIMA
+    const pel = d.pelanggan || {};
+    const dropship = d.dropship || null;
+    const penerimaShip = ship.penerima || {};
+
+    let nmPenerima =
+      (dropship && (dropship.nama || dropship.penerima)) ||
+      penerimaShip.nama ||
+      pel.nama ||
+      'Penerima';
+
+    let telpPenerima =
+      (dropship && (dropship.wa || dropship.telp)) ||
+      penerimaShip.wa || penerimaShip.telp ||
+      pel.wa || pel.telp || '';
+
+    let alamatPenerima =
+      (dropship && dropship.alamat) ||
+      penerimaShip.alamat ||
+      pel.alamat || '';
+
+    document.getElementById('cust_nama').textContent = nmPenerima;
+    document.getElementById('cust_telp').textContent = telpPenerima || '-';
+    document.getElementById('cust_alamat').textContent = alamatPenerima || '-';
+
+    if(dropship && (dropship.nama || dropship.wa || dropship.alamat)){
+      const from = [pel.nama, pel.wa || pel.telp].filter(Boolean).join(' • ');
+      if(from){
+        document.getElementById('dropship_row').style.display = 'flex';
+        document.getElementById('dropship_from').textContent = from;
+      }
+    }
+
+    // PENGIRIMAN
+    const kurir = ship.kurir || ship.ekspedisi || ship.jasa || '-';
+    document.getElementById('ship_kurir').textContent = kurir;
+
+    let mode = '-';
+    if(ship.mode === 'gratis') mode = 'Gratis';
+    else if(ship.mode === 'bayar') mode = 'Bayar';
+    document.getElementById('ship_mode').textContent = mode;
+
+    const ongkir = (ship.mode === 'bayar') ? Number(ship.ongkir || 0) : 0;
+    document.getElementById('ship_fee').textContent = Rp(ongkir);
+
+    // ITEMS (tanpa harga)
+    const items = Array.isArray(d.items) ? d.items : [];
+    const tbody = document.querySelector('#tbl tbody');
+    if(!items.length){
+      tbody.innerHTML =
+        '<tr><td colspan="4" style="text-align:center;color:#9ca3af;padding:8px 4px">Tidak ada item.</td></tr>';
+    }else{
+      tbody.innerHTML = items.map(it=>{
+        const nama = safe(it.nama || it.nama_barang || '-');
+        const sku  = safe(it.sku || '');
+        const qty  = it.qty != null ? it.qty : (it.jumlah != null ? it.jumlah : 0);
+        const sat  = it.satuan || it.unit || 'pcs';
+        return `<tr>
+          <td>${nama}</td>
+          <td class="right mono">${sku}</td>
+          <td class="right">${qty}</td>
+          <td class="right">${sat}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    // CATATAN
+    const note =
+      (d.catatan_sj || d.catatan_kirim || '').toString().trim() ||
+      (d.catatan || d.note || '').toString().trim();
+    document.getElementById('notes_text').textContent = note || '';
+
+    // TTD nama penerima
+    document.getElementById('nm_penerima').textContent = nmPenerima;
+
+    // Auto-print SJ jika diminta
+    const autoSj =
+      localStorage.getItem('kasir_auto_print_sj') === '1' ||
+      d.print_surat_jalan === true;
+    if(autoSj){
+      setTimeout(()=>{ try{window.print();}catch{} },300);
+      localStorage.removeItem('kasir_auto_print_sj');
+      window.onafterprint = () => { try{window.close();}catch{} };
+    }
+  })();
+</script>
+</body>
+</html>

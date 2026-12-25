@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>Struk 58mm</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+  :root{ --w:58mm; --ink:#111827; --muted:#6b7280; --line:#e5e7eb; --thick:#111827; --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; --accent:#16a34a; }
+  @page{ size: var(--w) auto; margin:0 }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  html,body{ margin:0; background:#fff; color:var(--ink) }
+  .sheet{ width:var(--w); margin:0 auto; padding:2px 2px; position:relative }
+  .center{text-align:center} .right{text-align:right} .mono{font-family:var(--mono)} .muted{color:var(--muted)}
+  .hr{border-top:2px double var(--thick); margin:0px 0}
+.hr2{border-top:4px double var(--thick); margin:0px 0}
+  /* HEADER */
+  .hdr{ display:flex; flex-direction:column; align-items:center; gap:0px}
+  .row1{ display:flex; align-items:center; gap:0px; justify-content:center }
+  .logo{ width:24px;height:24px;border-radius:5px;background:#fff;overflow:hidden;display:flex;align-items:center;justify-content:center;flex:0 0 25px }
+  .logo img{ width:20px;height:20px;object-fit:contain;border-radius:8px }
+
+
+  .logo .grid{ width:100%;height:100%;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:1fr 1fr }
+  .lg-r,.lg-g,.lg-b,.lg-y{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900;font-size:9px}
+  .lg-r{background:#ef4444}.lg-g{background:#22c55e}.lg-b{background:#3b82f6}.lg-y{background:#f59e0b}
+  .brand h2{ margin:0; font-size:10px; font-weight:900;line-height:1}
+  .addr{ font-size:8px; line-height:1; color:#374151 }
+  .npwp{ display:block; font-size:8px; color:#475569 }
+  .wa{ font-size:8px; color:#111; white-space:nowrap; display:flex; align-items:center; gap:6px; justify-content:center }
+  .wa i{ color:#22c55e }
+  .bar{ display:flex; align-items:center; justify-content:center; flex-direction:column; gap:0px }
+  #barcode{ max-width:42mm; height:34px }
+  .inv-under{ font-size:5px; font-weight:700 }
+  /* BODY */
+  .grid2{ display:grid; grid-template-columns:1fr 1fr; gap:1px; font-size:8px }
+  .kv{ display:flex; justify-content:space-between; gap:4px}
+  .midwrap{ position:relative}
+  .stamp{
+    position:absolute; left:50%; top:50%; transform:translate(-50%, -50%) rotate(-10deg);
+    z-index:0; pointer-events:none; color:var(--accent); border:3px solid var(--accent); font-weight:900;
+    text-transform:uppercase; letter-spacing:2px; border-radius:8px; opacity:.16; mix-blend-mode:multiply;
+    padding:12px 16px; font-size:28px; width:80%; text-align:center; line-height:1.1;
+  }
+  table, .sumFoot{ position:relative; z-index:1; background:transparent}
+  table{ width:100%; border-collapse:collapse; font-size:8px }
+  th,td{ padding:2px 2; vertical-align:top;}
+  tfoot td{display:auto;padding-top:0px;}
+.td {font-size:8px}
+  .qrBox{ text-align:center; margin-top:2px }
+  .qrBox .title{ font-size:8px; font-weight:700 }
+  .qrBox canvas{ width:140px; height:140px; max-width:140px; display:block; margin:5px auto; border:1px solid var(--line) }
+  .foot{ margin-top:2px; font-size:8px; text-align:center; color:#374151 }
+  .cut{ margin-top:8px; border-top:1px dashed var(--line); padding-top:6px; text-align:center; font-size:8px; color:#94a3b8 }
+  @media print{ .sheet{ padding:6px 4px } .no-print{ display:none!important } }
+</style>
+</head>
+<body>
+<div class="sheet" id="sheet">
+
+  <!-- HEADER (CENTER) -->
+  <div class="hdr" >
+    <div class="row1"   style="max-width:75%" >
+      
+
+ <div class="logo" id="logoBox">
+        <div class="grid" id="logoDefault">
+          <div class="lg-r">H</div><div class="lg-g">a</div><div class="lg-b">D</div><div class="lg-y">e</div>
+
+        </div>
+      </div>
+
+<h2 id="toko_nama" style="text-align:left;font-size:10px" >PT. Kita Hade Indonesia</h2>
+</div>
+ <div class="brand center">
+
+    </div>
+    <div class="addr center" id="toko_alamat" style="max-width:82%">Alamat toko</div>
+
+ <div class="wa center"><i class="fa-brands fa-whatsapp"></i><span id="toko_wa">08xx-xxxx</span></div>
+
+    <span class="npwp mono center" id="toko_npwp">NPWP: -</span>
+   
+
+  </div>
+
+  <div class="hr"></div>
+
+<div class="bar" style="background-color: #f0f0f0;background-size: 20px 100%;box-sizing: border-box">
+      <svg id="barcode" aria-label="Barcode Invoice"></svg>
+      <div class="inv-under mono center" id="inv_no_head">INV-000</div>
+    </div>
+
+  <div class="hr"></div>
+
+  <!-- META -->
+  <div class="grid2">
+    <div class="kv"><span>Tanggal</span><span class="mono" id="tgl">-</span></div>
+    <div class="kv"><span>Kasir</span><span class="mono" id="kasir">-</span></div>
+    <div class="kv"><span>Pelanggan</span><span id="cust">Umum</span></div>
+    <div class="kv"><span>Metode</span><span id="metode">-</span></div>
+  </div>
+
+  <div class="hr"></div>
+
+  <!-- ITEMS + WATERMARK -->
+  <div class="midwrap">
+    <div id="stamp" class="stamp" style="display:none">LUNAS</div>
+    <table id="tbl">
+      <thead>
+        <tr>
+          <th>Nama barang / jasa</th>
+          <th class="right">Qty</th>
+          <th class="right">Harga</th>
+          <th class="right">Subt</th>
+        </tr>
+      </thead>
+      <tbody></tbody>
+      <tfoot>
+        <tr><td colspan="4"><div class="hr"></div></td></tr>
+
+
+        <tr><td colspan="3" class="right">Subtotal</td><td class="right" id="ft_subtotal">Rp 0</td></tr>
+        <tr id="ft_diskon_row" style="display:none"><td colspan="3" class="right">Diskon</td><td class="right" id="ft_diskon">-</td></tr>
+        <tr><td colspan="3" class="right">DPP</td><td class="right" id="ft_dpp" >Rp 0</td></tr>
+        <tr><td colspan="3" class="right"><span id="ppn_label">PPN</span></td><td class="right" id="ft_ppn">Rp 0</td></tr>
+        <tr id="ft_ongkir_row" style="display:none"><td colspan="3" class="right">Ongkir</td><td class="right" id="ft_ongkir">Rp 0</td></tr>
+        <tr><td colspan="4"><div class="hr2"></div></td></tr>
+
+ </tfoot>
+    </table>
+  </div>
+
+<div class"total" style="background-color: #f0f0f0;background-size: 20px 100%;box-sizing: border-box">
+
+<div class="center" style="display:block;text-align:center;font-size:15px;">
+<td colspan="3" class="right" >
+<b>Total :</b>
+</td>
+
+<td class="right" id="ft_total">
+<b>Rp 0</b>
+</td>
+</div>
+
+</center>
+<div class"right" style="font-size:8px">
+<center>
+        <div id="ft_bayar_row" style="display:none" style="font-size:8px"><td colspan="3">Uang muka (DP) :</td><td class="right" id="ft_bayar">Rp 0</td></div>
+
+        <div id="ft_sisa_row" style="display:none"><td colspan="3" class="ttl">Terhutang :</td><td class="right" id="ft_sisa">Rp 0</td></div>
+</center>
+</div>
+</div>
+     
+
+  <!-- QR KONDISIONAL -->
+  <div id="qr_area" class="qrBox" style="display:none">
+    <div class="title" id="qr_title">Scan</div>
+    <canvas id="qr" width="140" height="140"></canvas>
+    <div class="mono" id="qr_caption" style="font-size:10px;color:#374151"></div>
+  </div>
+
+  <div class="hr"></div>
+  <div class="foot" id="note">Terima kasih 🙏🏼</div>
+  <div class="cut">— simpan struk ini sebagai bukti transaksi —</div>
+  <div class="no-print center" style="margin-top:6px"><button onclick="window.print()" style="background:green;color:yellow">Cetak struk</button></div>
+</div>
+
+<script>
+/* ===== Utils ===== */
+const Rp = n => 'Rp.' + Number(n||0).toLocaleString('id-ID');
+const safe = v => (v===undefined||v===null)? '' : v;
+const P = () => { try{ return JSON.parse(localStorage.getItem('pengaturan')||'{}') }catch{ return {} } };
+const D = () => { try{ return JSON.parse(localStorage.getItem('kasir_print_payload')||'null') }catch{ return null } };
+function maskNPWP(raw){ if(!raw) return '-'; const d=String(raw).replace(/\D+/g,''); if(d.length===15) return `${d.slice(0,2)}.${d.slice(2,5)}.${d.slice(5,8)}.${d.slice(8,9)}-${d.slice(9,12)}.${d.slice(12,15)}`; if(d.length===16) return `${d.slice(0,4)} ${d.slice(4,8)} ${d.slice(8,12)} ${d.slice(12,16)}`; return String(raw).trim(); }
+function formatWIB(input){ const dt=input?new Date(input):new Date(); const d=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(dt); const t=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(dt).replaceAll('.',':'); return `${d}; ${t} WIB`; }
+function normWA(n){ if(!n) return ''; const d=String(n).replace(/\D+/g,''); if(d.startsWith('62')) return d; if(d.startsWith('0')) return '62'+d.slice(1); return d; }
+function isTempo(d){ return !!(d?.jatuh_tempo || d?.tempo || Number(d?.termin||0)>0); }
+function getPPNRate(p){ const r=Number(p?.ppn_rate ?? p?.ppn_percent ?? p?.ppn ?? 12); return Number.isFinite(r)? r : 12; }
+
+/* ===== PPN INKLUSIF per-item (dengan DPP) ===== */
+function computeAll(d,p){
+  const ratePct=getPPNRate(p); const r=ratePct/100;
+  const items=Array.isArray(d.items)?d.items:[];
+  const isPKP=(d?.pelanggan?.pajak||'').toLowerCase()==='pkp';
+
+  const lines=items.map(it=>{ const qty=Number(it.qty||0), price=Number(it.harga||0); return {qty,price,gross:Math.round(qty*price)}; });
+  const sumGross=lines.reduce((a,b)=>a+b.gross,0);
+
+  const diskonIncl=Math.max(Number(d.diskon||0),0);
+  const subtotalIncl=Math.max(Number(d.subtotal||sumGross),0);
+  const baseIncl=Math.max(subtotalIncl - diskonIncl,0);
+
+  let dppSum=0, ppnSum=0, baseCheck=0;
+  if(sumGross>0 && isPKP){
+    let akum=0;
+    lines.forEach((ln,idx)=>{
+      let share=Math.round(diskonIncl*(ln.gross/sumGross)); akum+=share;
+      if(idx===lines.length-1){ share+=(diskonIncl - akum); }
+      const base_i=Math.max(ln.gross - share,0);
+      const dpp_i=Math.round(base_i/(1+r));
+      const ppn_i=base_i - dpp_i;
+      dppSum+=dpp_i; ppnSum+=ppn_i; baseCheck+=base_i;
+    });
+  }else{ dppSum=baseIncl; ppnSum=0; baseCheck=baseIncl; }
+
+  const ong=(d.shipping?.mode==='bayar')?Number(d.shipping?.ongkir||0):0;
+  const total=baseCheck + ong;
+  const bayar=Number(d.total_bayar ?? d.bayar ?? 0);
+  const sisa=Math.max(total - bayar,0);
+  return {rate:ratePct, subtotal:subtotalIncl, diskon:diskonIncl, dpp:dppSum, ppn:ppnSum, ong, total, bayar, sisa, isPKP};
+}
+
+function isLunas(d,p){
+  if(!isTempo(d)) return true;
+  const inv=d.invoice||'';
+  const marked=localStorage.getItem('lunas_'+inv)==='1'||d.lunas===true||d.status==='lunas';
+  const {total}=computeAll(d,p); const bayar=Number(d.total_bayar ?? d.bayar ?? 0);
+  return marked || (bayar>=total && total>0);
+}
+
+/* ===== RENDER ===== */
+function initHeader(p, d){
+  const inv = d.invoice || 'INV-000';
+  document.getElementById('inv_no_head').textContent = inv;
+  try{ JsBarcode("#barcode", inv, {format:"CODE128", displayValue:false, height:34, margin:0}); }catch{}
+  document.getElementById('toko_nama').textContent   = p.toko_nama || 'PT. Kita Hade Indonesia';
+  document.getElementById('toko_alamat').textContent = p.toko_alamat || '';
+  document.getElementById('toko_wa').textContent     = p.toko_telp || p.whatsapp || p.wa || '-';
+  document.getElementById('toko_npwp').textContent   = 'NPWP: ' + maskNPWP(p.toko_npwp || '-');
+  const logoSrc = p.logo||p._logo_base64||p.logo_base64;
+  if(logoSrc){ document.getElementById('logoBox').innerHTML = `<img src="${logoSrc}" alt="logo">`; }
+}
+
+function renderItems(d){
+  document.querySelector('#tbl tbody').innerHTML=(d.items||[]).map(it=>{
+    const s=Math.round(Number(it.qty||0)*Number(it.harga||0)); // inklusif
+    return `<tr>
+      <td><b>${safe(it.nama||'-')}</b><br><span class="mono muted">${safe(it.sku||'')}</span></td>
+      <td class="right">${it.qty||0}</td>
+      <td class="right">${Rp(it.harga||0)}</td>
+      <td class="right">${Rp(s)}</td>
+    </tr>`;
+  }).join('');
+}
+
+function renderSummary(d,p){
+  const c=computeAll(d,p);
+  ft_subtotal.textContent=Rp(c.subtotal);
+  if(c.diskon>0){ ft_diskon_row.style.display='table-row'; ft_diskon.textContent='-'+Rp(c.diskon); }
+  document.getElementById('ppn_label').textContent=`PPN (${c.rate}%)`;
+  ft_dpp.textContent=Rp(c.dpp);
+  ft_ppn.textContent=Rp(c.ppn);
+  if(c.ong>0){ ft_ongkir_row.style.display='table-row'; ft_ongkir.textContent=Rp(c.ong); }
+  ft_total.textContent=Rp(c.total);
+  if(c.bayar>0){ ft_bayar_row.style.display='table-row'; ft_bayar.textContent=Rp(c.bayar); }
+  if(c.sisa>0){ ft_sisa_row.style.display='table-row'; ft_sisa.textContent=Rp(c.sisa); }
+  
+  const stampEl = document.getElementById('stamp');
+  if (stampEl) {
+    if (d && d.draft) {
+      stampEl.textContent      = 'DRAFT';
+      stampEl.style.display    = 'block';
+      stampEl.style.color      = '#f97316';
+      stampEl.style.borderColor= '#f97316';
+    } else {
+      stampEl.textContent      = 'LUNAS';
+      stampEl.style.color      = '';
+      stampEl.style.borderColor= '';
+      stampEl.style.display    = isLunas(d,p) ? 'block' : 'none';
+    }
+  }
+}
+
+function renderQR(d,p){
+  const method=(d.metode||'-').toUpperCase(); const tempo=isTempo(d), lunas=isLunas(d,p);
+  const isCash=method==='CASH'||method==='TUNAI'; const isTrf=method==='TRANSFER';
+  const bank=p.bank_nama||'', norek=p.bank_rek||'', atas=p.bank_an||'';
+  const toko=p.toko_nama||'Toko', nama=d?.pelanggan?.nama||'Pelanggan', inv=d.invoice||'-';
+  const {total}=computeAll(d,p);
+  const area=document.getElementById('qr_area');
+  area.style.display='none';
+
+  if((isCash||isTrf)&&lunas){
+    const admin=p.admin||{}; const waAdmin=normWA(admin.wa||admin.telp||p.toko_telp||p.whatsapp||p.wa||'');
+    let url=(p.custom_qr_link||'').trim();
+    if(url){ const sep=url.includes('?')?'&':'?'; url=`${url}${sep}invoice=${encodeURIComponent(inv)}&total=${encodeURIComponent(total)}&nama=${encodeURIComponent(nama)}&toko=${encodeURIComponent(toko)}`; }
+    else{ const msg=`Halo ${toko},\nSaya ${nama} konfirmasi pembayaran.\nInvoice: ${inv}\nTotal: ${Rp(total)}\nTerima kasih.`; url= waAdmin?`https://wa.me/${waAdmin}?text=${encodeURIComponent(msg)}`:`https://wa.me/?text=${encodeURIComponent(msg)}`; }
+    const size=140; qr.width=size; qr.height=size; QRCode.toCanvas(qr,url,{width:size,margin:1,color:{dark:'#111827',light:'#ffffff'}},()=>{});
+    document.getElementById('qr_title').textContent = url.startsWith('https://wa.me/') ? 'Scan WhatsApp' : 'Scan Link';
+    document.getElementById('qr_caption').textContent=toko; area.style.display='block'; return;
+  }
+  if(tempo && !lunas && isTrf){
+    const text =
+`${toko}
+Nama: ${nama}
+Invoice: ${inv}
+Total: ${Rp(total)}
+
+Transfer ke:
+Bank: ${bank}
+Rek : ${norek}
+a.n: ${atas}`;
+    const size=140; qr.width=size; qr.height=size; QRCode.toCanvas(qr,text,{width:size,margin:1,color:{dark:'#111827',light:'#ffffff'}},()=>{});
+    document.getElementById('qr_title').textContent='Scan untuk Transfer';
+    document.getElementById('qr_caption').textContent= bank ? `${bank} a.n ${atas}` : toko; area.style.display='block';
+  }
+}
+
+function maybeAutoPrint(d){
+  const flagLS = localStorage.getItem('kasir_auto_print_struk') === '1';
+  const flagD  = d?.print_struk === true;
+  if(flagLS || flagD){
+    setTimeout(()=>{ try{ window.print(); }catch{} }, 250);
+    localStorage.removeItem('kasir_auto_print_struk');
+    window.onafterprint = () => { try{ window.close(); }catch{} };
+  }
+}
+
+/* ===== RUN ===== */
+(function(){
+  const p=P(); const d=D();
+  if(!d){ document.getElementById('sheet').innerHTML='<div style="padding:10mm;text-align:center">Data transaksi tidak ditemukan.</div>'; return; }
+  initHeader(p,d);
+  document.getElementById('tgl').textContent = d.printed_at ? d.printed_at : formatWIB();
+  document.getElementById('kasir').textContent = p.kasir_nama || p.admin_nama || (p.admin?.nama) || 'Kasir';
+  document.getElementById('cust').textContent  = d?.pelanggan?.nama || (d?.pelanggan?.tipe==='member'?'Member':'Umum');
+  document.getElementById('metode').textContent= (d.metode||'-').toUpperCase();
+  renderItems(d); renderSummary(d,p); renderQR(d,p);
+  document.getElementById('note').textContent = d.catatan || 'Terima kasih telah berbelanja.';
+  maybeAutoPrint(d);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,1203 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Struktur Karyawan · Hade Indonesia</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+:root{
+  --font-main: system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+  --radius-xl:18px;
+  --radius-lg:14px;
+  --radius-md:9px;
+  --shadow-soft:0 18px 46px rgba(15,23,42,.16);
+  --shadow-card:0 20px 54px rgba(15,23,42,.18);
+  --transition-fast:0.16s ease-out;
+  --transition-med:0.26s cubic-bezier(.22,.8,.25,1);
+}
+
+/* BASE (Hade colorful) */
+html,body{
+  margin:0;
+  padding:0;
+  font:11px/1.6 var(--font-main);
+  -webkit-font-smoothing:antialiased;
+  background:
+    radial-gradient(circle at top left,rgba(255,0,0,.06),transparent 60%),
+    radial-gradient(circle at top right,rgba(250,204,0,.10),transparent 60%),
+    radial-gradient(circle at center,rgba(37,99,235,.06),transparent 65%),
+    #f5f6ff;
+  color:#020817;
+  --card-bg:#ffffff;
+  --card-alt:#f9fafb;
+  --accent:#2563eb;
+  --accent-soft:rgba(37,99,235,.10);
+  --accent-soft2:rgba(94,234,212,.10);
+  --accent-r:#ef4444;
+  --accent-g:#22c55e;
+  --accent-b:#3b82f6;
+  --muted:#6b7280;
+  --line-soft:#e5e7eb;
+  --pill-bg:rgba(255,255,255,.96);
+  --ring:rgba(37,99,235,.26);
+}
+
+/* LIGHT */
+body.light{
+  background:#f3f4f6;
+  color:#111827;
+  --card-bg:#ffffff;
+  --card-alt:#f9fafb;
+  --accent:#0f766e;
+  --accent-soft:rgba(15,118,110,.10);
+  --accent-soft2:rgba(79,70,229,.06);
+  --muted:#6b7280;
+  --line-soft:#e5e7eb;
+  --pill-bg:#ffffff;
+  --ring:rgba(15,118,110,.22);
+}
+
+/* DARK */
+body.dark{
+  background:#020817;
+  color:#e5e7eb;
+  --card-bg:#020817;
+  --card-alt:#020817;
+  --accent:#38bdf8;
+  --accent-soft:rgba(56,189,248,.14);
+  --accent-soft2:rgba(168,85,247,.10);
+  --muted:#9ca3af;
+  --line-soft:#111827;
+  --pill-bg:rgba(9,9,11,.98);
+  --ring:rgba(56,189,248,.30);
+  --shadow-soft:0 22px 70px rgba(15,23,42,.9);
+  --shadow-card:0 26px 90px rgba(15,23,42,.92);
+}
+
+/* LAYOUT */
+.wrap{
+  max-width:1280px;
+  margin:14px auto 18px;
+  padding:0 10px 14px;
+}
+.header{
+  padding:10px 12px 8px;
+  border-radius:var(--radius-xl);
+  background:
+    linear-gradient(135deg,
+      rgba(239,68,68,.16),
+      rgba(250,204,21,.10),
+      rgba(34,197,94,.08),
+      rgba(59,130,246,.16)
+    ),
+    var(--card-bg);
+  border:1px solid rgba(148,163,253,.32);
+  box-shadow:var(--shadow-soft);
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+}
+.logo-box{
+  width:40px;
+  height:40px;
+  border-radius:14px;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  box-shadow:0 12px 30px rgba(15,23,42,.7);
+  flex-shrink:0;
+}
+.logo-box img{
+  width:30px;
+  height:30px;
+  object-fit:contain;
+}
+.h-title{
+  margin:0;
+  font-size:16px;
+  font-weight:700;
+}
+.h-sub{
+  margin:0;
+  font-size:9px;
+  color:var(--muted);
+}
+.h-chips{
+  margin-left:auto;
+  display:flex;
+  flex-direction:column;
+  gap:4px;
+}
+.chip{
+  padding:3px 7px;
+  border-radius:999px;
+  background:var(--pill-bg);
+  border:1px solid rgba(148,163,253,.26);
+  font-size:8px;
+  color:var(--muted);
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+}
+.chip .dot{
+  width:6px;height:6px;border-radius:999px;background:var(--accent-b);
+}
+
+/* TOOLS */
+.tools{
+  margin-top:6px;
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  align-items:center;
+}
+.btn{
+  border:none;
+  border-radius:999px;
+  padding:4px 8px;
+  font-size:8px;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  cursor:pointer;
+  background:var(--pill-bg);
+  color:var(--muted);
+  border:1px solid rgba(148,163,253,.32);
+  transition:all var(--transition-fast);
+}
+.btn.primary{
+  background:linear-gradient(135deg,var(--accent-b),var(--accent));
+  color:#f9fafb;
+  border-color:transparent;
+  box-shadow:0 8px 22px rgba(15,23,42,.24);
+}
+.btn.danger{
+  background:linear-gradient(135deg,var(--accent-r),#b91c1c);
+  color:#f9fafb;
+  border-color:transparent;
+}
+.btn:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 18px rgba(15,23,42,.2);
+}
+.tools-label{
+  font-size:8px;
+  color:var(--muted);
+}
+
+/* GRID */
+.grid{
+  display:grid;
+  grid-template-columns:1.35fr 1.65fr;
+  gap:10px;
+  margin-top:10px;
+}
+.col{
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+
+/* CARD */
+.card{
+  background:var(--card-bg);
+  border-radius:var(--radius-xl);
+  border:1px solid rgba(148,163,253,.22);
+  box-shadow:var(--shadow-card);
+  padding:7px 8px 7px;
+}
+.card-title{
+  font-size:9px;
+  font-weight:600;
+  margin:0 0 4px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.card-title span.icon{
+  width:16px;
+  height:16px;
+  border-radius:6px;
+  background:var(--card-alt);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:10px;
+}
+.card-sub{
+  font-size:7px;
+  color:var(--muted);
+  margin:0 0 4px;
+}
+
+/* FORM */
+label{
+  display:block;
+  font-size:7px;
+  color:var(--muted);
+  margin-bottom:1px;
+}
+input[type="text"],
+input[type="number"],
+select,
+textarea{
+  width:100%;
+  box-sizing:border-box;
+  padding:4px 6px;
+  border-radius:var(--radius-md);
+  border:1px solid var(--line-soft,#e5e7eb);
+  background:var(--card-alt);
+  font:8px/1.5 var(--font-main);
+  color:inherit;
+  outline:none;
+  transition:all var(--transition-fast);
+}
+textarea{
+  resize:vertical;
+  min-height:36px;
+}
+input:focus,
+select:focus,
+textarea:focus{
+  border-color:var(--accent);
+  box-shadow:0 0 0 1.4px var(--ring);
+  background:#ffffff;
+}
+.row{
+  display:flex;
+  gap:4px;
+  margin-bottom:4px;
+}
+.row>div{flex:1;}
+.badge-mini{
+  display:inline-flex;
+  padding:2px 6px;
+  border-radius:999px;
+  font-size:7px;
+  background:var(--accent-soft2);
+  color:var(--accent);
+}
+
+/* TABLES + DRAG */
+.table-wrap{
+  max-height:180px;
+  overflow:auto;
+  margin-top:3px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:8px;
+}
+th,td{
+  padding:3px 4px;
+  border-bottom:1px solid rgba(148,163,253,.18);
+}
+th{
+  text-align:left;
+  font-size:7px;
+  color:var(--muted);
+}
+tr[data-draggable="1"]{cursor:grab;}
+tr[data-draggable="1"]:hover{background:rgba(37,99,235,.04);}
+tr.drag-over{outline:1px dashed var(--accent);}
+.action-mini{
+  font-size:7px;
+  padding:1px 4px;
+  border-radius:6px;
+  border:1px solid rgba(148,163,253,.4);
+  background:transparent;
+  cursor:pointer;
+}
+
+/* DIAGRAM */
+.diagram-wrap{
+  position:relative;
+  margin-top:4px;
+  padding:6px;
+  border-radius:var(--radius-lg);
+  background:var(--card-alt);
+  border:1px dashed rgba(148,163,253,.6);
+  overflow:auto;
+  max-height:360px;
+}
+.diagram-label{
+  font-size:7px;
+  color:var(--muted);
+  margin-bottom:3px;
+}
+#orgSvg{
+  background:transparent;
+  font-family:var(--font-main);
+}
+
+/* FOOTER */
+.footer-note{
+  margin-top:4px;
+  font-size:7px;
+  color:var(--muted);
+  text-align:right;
+}
+
+/* PRINT: fokus ke diagram (mirip contoh kertas struktur) */
+@media print{
+  body{
+    background:#ffffff;
+    color:#000;
+  }
+  .header,
+  .tools,
+  .grid>.col:first-child,
+  .footer-note{
+    display:none !important;
+  }
+  .grid{
+    grid-template-columns:1fr;
+    margin-top:0;
+  }
+  .card{
+    box-shadow:none;
+    border:none;
+    padding:0;
+    border-radius:0;
+  }
+  .diagram-wrap{
+    border:none;
+    padding:0;
+    max-height:none;
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="logo-box">
+      <img id="logoImg" alt="Logo">
+    </div>
+    <div>
+      <h1 class="h-title">Struktur Karyawan</h1>
+      <p class="h-sub">
+        Master Divisi, Jabatan &amp; Cabang. Dipakai oleh Karyawan, Absensi, Gaji, Tunjangan, Potongan, Rekap &amp; Dokumen.
+      </p>
+    </div>
+    <div class="h-chips">
+      <div class="chip"><span class="dot"></span><span id="chipToko">Hade Indonesia</span></div>
+      <div class="chip">🕒 WIB · GMT+7</div>
+      <div class="chip">🆔 NIK: KHI[JJ][CB][YY][MM][DD][SEQ]</div>
+    </div>
+  </div>
+
+  <!-- TOOLS -->
+  <div class="tools">
+    <span class="tools-label">
+      Semua pilihan dropdown di modul lain diambil dari <b>strukturKaryawan</b> + nilai yang pernah dipakai pada data karyawan.
+    </span>
+    <button class="btn primary" id="btnSaveAll">💾 Simpan</button>
+    <button class="btn" id="btnExportJson">📤 Export JSON</button>
+    <button class="btn" id="btnExportCSV">📑 Export CSV</button>
+    <label class="btn">
+      📥 Import JSON / CSV
+      <input type="file" id="fileImport" accept=".json,.csv,text/csv" hidden>
+    </label>
+    <button class="btn" id="btnResetDefault">♻️ Reset Default</button>
+    <button class="btn" id="btnRebuildPreview">🔄 Refresh Diagram</button>
+    <button class="btn" id="btnDownloadSvg">⬇️ Diagram SVG</button>
+    <button class="btn" id="btnDownloadPng">🖼️ Diagram PNG</button>
+    <button class="btn" onclick="window.print()">🖨️ Print</button>
+    <button class="btn danger" id="btnClearAll">🗑️ Hapus Struktur</button>
+  </div>
+
+  <!-- GRID -->
+  <div class="grid">
+
+    <!-- LEFT: settings -->
+    <div class="col">
+
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">⚙️</span><span>Pengaturan NIK &amp; Umum</span>
+        </div>
+        <p class="card-sub">
+          Format: <span class="badge-mini">KHI[JJ][CB][YY][MM][DD][SEQ]</span>.
+          JJ = kode jabatan, CB = kode cabang, SEQ = urut 3 digit / tahun.
+        </p>
+        <div class="row">
+          <div><label>Prefix NIK</label><input id="nikPrefix" maxlength="6" placeholder="KHI"></div>
+          <div><label>Urut Awal</label><input id="startUrut" type="number" min="1" max="999" value="1"></div>
+        </div>
+        <div class="row">
+          <div><label>Usia Pensiun (tahun)</label><input id="usiaPensiun" type="number" min="30" max="80" value="55"></div>
+          <div><label>Catatan</label><input id="generalNote" placeholder="opsional"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">🏢</span><span>Divisi</span>
+        </div>
+        <p class="card-sub">
+          Semua divisi yang pernah dipakai akan otomatis terdaftar, kecuali dihapus.
+          Baris bisa di-drag untuk mengatur urutan.
+        </p>
+        <div class="row">
+          <div><label>Kode Divisi</label><input id="divKode"></div>
+          <div><label>Nama Divisi</label><input id="divNama"></div>
+          <div><label>&nbsp;</label><button class="btn" id="btnDivSave">💾</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Kode</th><th>Nama</th><th></th></tr></thead>
+            <tbody id="divTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">📍</span><span>Cabang</span>
+        </div>
+        <p class="card-sub">
+          Kode cabang ikut ke NIK. Cabang yang pernah muncul di data karyawan akan ikut terdaftar.
+        </p>
+        <div class="row">
+          <div><label>Kode Cabang</label><input id="cabKode"></div>
+          <div><label>Nama Cabang</label><input id="cabNama"></div>
+        </div>
+        <div class="row">
+          <div><label>Kota/Area</label><input id="cabKota" placeholder="opsional"></div>
+          <div><label>Aktif</label>
+            <select id="cabAktif"><option value="1">Aktif</option><option value="0">Nonaktif</option></select>
+          </div>
+          <div><label>&nbsp;</label><button class="btn" id="btnCabSave">💾</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>CB</th><th>Nama</th><th>Area</th><th>Status</th><th></th></tr></thead>
+            <tbody id="cabTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- RIGHT: jabatan + diagram -->
+    <div class="col">
+
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">👤</span><span>Jabatan</span>
+        </div>
+        <p class="card-sub">
+          Hierarki. Semua jabatan yang pernah dipakai di data karyawan otomatis jadi opsi.
+          Baris dapat di-drag untuk menyusun tampilan diagram.
+        </p>
+        <div class="row">
+          <div><label>Kode Jabatan (JJ)</label><input id="jabKode" placeholder="01"></div>
+          <div><label>Nama Jabatan</label><input id="jabNama" placeholder="Direktur Utama"></div>
+        </div>
+        <div class="row">
+          <div><label>Divisi</label><select id="jabDivisi"></select></div>
+          <div><label>Atasan Langsung</label>
+            <select id="jabParent"><option value="">(Top Level)</option></select>
+          </div>
+          <div><label>Level</label><input id="jabLevel" type="number" min="1" max="99" value="1"></div>
+          <div><label>&nbsp;</label><button class="btn" id="btnJabSave">💾</button></div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+            <tr><th>#</th><th>JJ</th><th>Nama</th><th>Divisi</th><th>Atasan</th><th>Level</th><th></th></tr>
+            </thead>
+            <tbody id="jabTable"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span class="icon">🗺️</span><span>Diagram Struktur &amp; Posisi Karyawan</span>
+        </div>
+        <p class="card-sub">
+          Layout mengikuti struktur klasik seperti contoh kertas: judul di atas,
+          node bertingkat, garis rapi. Tiap jabatan menampilkan karyawan aktif yang sesuai.
+        </p>
+        <div class="diagram-wrap">
+          <div class="diagram-label">
+            STRUKTUR otomatis dari data jabatan. Nama karyawan dibaca dari <b>localStorage.karyawan</b>.
+          </div>
+          <svg id="orgSvg" xmlns="http://www.w3.org/2000/svg"></svg>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <div class="footer-note">
+    Made with ♡ by Vicksi · Ubah di sini, semua modul HR ikut rapi.
+  </div>
+
+</div>
+
+<script>
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const J = (k,d) => { try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;} };
+const S = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+const KEY = 'strukturKaryawan';
+
+const defaultData = {
+  nikPrefix:'KHI',
+  startUrut:1,
+  usiaPensiun:55,
+  note:'',
+  divisi:[
+    {kode:'MAN',nama:'Manajemen'},
+    {kode:'ONL',nama:'Online'},
+    {kode:'OFF',nama:'Offline'},
+    {kode:'HRD',nama:'Human Resource'},
+    {kode:'FIN',nama:'Keuangan'},
+    {kode:'PRD',nama:'Produksi'}
+  ],
+  cabang:[{kode:'01',nama:'Pusat',kota:'-',aktif:1}],
+  jabatan:[
+    {kode:'01',nama:'Owner / CEO',divisi:'MAN',parent:'',level:1},
+    {kode:'02',nama:'Asisten CEO',divisi:'MAN',parent:'01',level:2},
+    {kode:'03',nama:'Online',divisi:'ONL',parent:'01',level:2},
+    {kode:'04',nama:'Offline',divisi:'OFF',parent:'01',level:2}
+  ]
+};
+
+let state = loadState();
+let currentDivEdit=-1,currentCabEdit=-1,currentJabEdit='';
+
+/* brand & theme */
+(function(){
+  const peng = J('pengaturan',{});
+  const pk = J('pengaturanKaryawan',{});
+  const toko = peng.toko_nama || pk.perusahaan?.nama || 'HADE INDONESIA';
+  $('#chipToko').textContent = toko;
+  const logo = pk.perusahaan?.logoDataUrl || pk.idcard?.logoDataUrl || '';
+  if(logo){ $('#logoImg').src=logo; }
+  else{
+    const svg='data:image/svg+xml;utf8,'+encodeURIComponent(
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+
+      '<rect width="100" height="100" rx="22" fill="#000"/>'+
+      '<text x="18" y="40" font-size="34" font-weight="700" fill="#ef4444">H</text>'+
+      '<text x="50" y="40" font-size="34" font-weight="700" fill="#facc15">a</text>'+
+      '<text x="17" y="78" font-size="34" font-weight="700" fill="#22c55e">D</text>'+
+      '<text x="52" y="78" font-size="34" font-weight="700" fill="#3b82f6">e</text>'+
+      '</svg>'
+    );
+    $('#logoImg').src=svg;
+  }
+  const mode=(pk.theme&&pk.theme.tema)||(peng.theme&&peng.theme.mode)||'';
+  if(/dark/i.test(mode)) document.body.classList.add('dark');
+  else if(/light/i.test(mode) && !/hade/i.test(mode)) document.body.classList.add('light');
+})();
+
+/* load state + auto-enrich dari karyawan */
+function loadState(){
+  const saved = J(KEY,null);
+  let st;
+  if(saved && typeof saved==='object'){
+    st = {
+      nikPrefix: saved.nikPrefix || defaultData.nikPrefix,
+      startUrut: saved.startUrut || defaultData.startUrut,
+      usiaPensiun: saved.usiaPensiun || defaultData.usiaPensiun,
+      note: saved.note || '',
+      divisi: Array.isArray(saved.divisi)?saved.divisi:defaultData.divisi.slice(),
+      cabang: Array.isArray(saved.cabang)?saved.cabang:defaultData.cabang.slice(),
+      jabatan: Array.isArray(saved.jabatan)?saved.jabatan:defaultData.jabatan.slice()
+    };
+  }else{
+    st = structuredClone(defaultData);
+  }
+
+  const karyawan = Array.isArray(J('karyawan',[])) ? J('karyawan',[]) : [];
+
+  // auto divisi dari data karyawan
+  const divSet = new Set(st.divisi.map(d=>d.kode));
+  karyawan.forEach(k=>{
+    const dv = (k.divisiKode || k.divisi || '').trim();
+    if(dv && !divSet.has(dv)){
+      st.divisi.push({kode:dv,nama:dv});
+      divSet.add(dv);
+    }
+  });
+
+  // auto cabang
+  const cabSet = new Set(st.cabang.map(c=>c.kode));
+  karyawan.forEach(k=>{
+    const cb = (k.cabangKode || k.cabang || '').toString().trim();
+    if(cb && !cabSet.has(cb)){
+      st.cabang.push({kode:cb,nama:'Cabang '+cb,kota:'',aktif:1});
+      cabSet.add(cb);
+    }
+  });
+
+  // auto jabatan
+  const jabNames = new Set(st.jabatan.map(j=>j.nama));
+  const jabKode = new Set(st.jabatan.map(j=>j.kode));
+  karyawan.forEach(k=>{
+    const jn=(k.jabatan||'').trim();
+    if(jn && !jabNames.has(jn)){
+      let kode=(k.jabatanKode||'').toString().padStart(2,'0').slice(0,2);
+      if(!kode || jabKode.has(kode)){
+        let n=st.jabatan.length+1;
+        do{kode=String(n++).padStart(2,'0');}while(jabKode.has(kode));
+      }
+      st.jabatan.push({kode,nama:jn,divisi:st.divisi[0]?.kode||'',parent:'',level:5});
+      jabNames.add(jn); jabKode.add(kode);
+    }
+  });
+
+  S(KEY,st);
+  return st;
+}
+const karyawanData = Array.isArray(J('karyawan',[]))?J('karyawan',[]):[];
+const persist =()=>S(KEY,state);
+
+/* render settings */
+function renderSettings(){
+  $('#nikPrefix').value=state.nikPrefix;
+  $('#startUrut').value=state.startUrut;
+  $('#usiaPensiun').value=state.usiaPensiun;
+  $('#generalNote').value=state.note||'';
+}
+
+/* drag helper */
+function enableDrag(tbody,onDrop){
+  let dragIndex=null;
+  tbody.querySelectorAll('tr[data-draggable="1"]').forEach(tr=>{
+    tr.addEventListener('dragstart',e=>{
+      dragIndex=parseInt(tr.dataset.index,10);
+      e.dataTransfer.effectAllowed='move';
+    });
+    tr.addEventListener('dragover',e=>{
+      e.preventDefault();
+      tr.classList.add('drag-over');
+    });
+    tr.addEventListener('dragleave',()=>tr.classList.remove('drag-over'));
+    tr.addEventListener('drop',e=>{
+      e.preventDefault();
+      tr.classList.remove('drag-over');
+      const to=parseInt(tr.dataset.index,10);
+      if(dragIndex!==null && to!==dragIndex) onDrop(dragIndex,to);
+      dragIndex=null;
+    });
+  });
+}
+
+/* divisi */
+function renderDivisi(){
+  const tb=$('#divTable'); tb.innerHTML='';
+  state.divisi.forEach((d,i)=>{
+    const tr=document.createElement('tr');
+    tr.dataset.index=i; tr.dataset.draggable='1'; tr.draggable=true;
+    tr.innerHTML=`<td>${i+1}</td><td>${d.kode}</td><td>${d.nama}</td>
+      <td><button class="action-mini" data-del-div="${i}">✕</button></td>`;
+    tr.addEventListener('click',e=>{
+      if(e.target.dataset.delDiv!==undefined) return;
+      $('#divKode').value=d.kode;
+      $('#divNama').value=d.nama;
+      currentDivEdit=i;
+    });
+    tb.appendChild(tr);
+  });
+  enableDrag(tb,(from,to)=>{
+    const [row]=state.divisi.splice(from,1);
+    state.divisi.splice(to,0,row);
+    persist(); renderDivisi(); renderJabatan(); buildOrgSvg();
+  });
+  // fill jabDivisi
+  const sel=$('#jabDivisi');
+  sel.innerHTML=state.divisi.map(d=>`<option value="${d.kode}">${d.kode} — ${d.nama}</option>`).join('');
+}
+
+/* cabang */
+function renderCabang(){
+  const tb=$('#cabTable'); tb.innerHTML='';
+  state.cabang.forEach((c,i)=>{
+    const tr=document.createElement('tr');
+    tr.dataset.index=i; tr.dataset.draggable='1'; tr.draggable=true;
+    tr.innerHTML=`<td>${i+1}</td><td>${c.kode}</td><td>${c.nama}</td>
+      <td>${c.kota||''}</td><td>${c.aktif?'Aktif':'Nonaktif'}</td>
+      <td><button class="action-mini" data-del-cab="${i}">✕</button></td>`;
+    tr.addEventListener('click',e=>{
+      if(e.target.dataset.delCab!==undefined) return;
+      $('#cabKode').value=c.kode;
+      $('#cabNama').value=c.nama;
+      $('#cabKota').value=c.kota||'';
+      $('#cabAktif').value=c.aktif?'1':'0';
+      currentCabEdit=i;
+    });
+    tb.appendChild(tr);
+  });
+  enableDrag(tb,(from,to)=>{
+    const [row]=state.cabang.splice(from,1);
+    state.cabang.splice(to,0,row);
+    persist(); renderCabang();
+  });
+}
+
+/* jabatan */
+function renderJabatan(){
+  const tb=$('#jabTable'); tb.innerHTML='';
+  const byKode={}; state.jabatan.forEach(j=>byKode[j.kode]=j);
+  const parentSel=$('#jabParent');
+  parentSel.innerHTML='<option value="">(Top Level)</option>'+
+    state.jabatan.map(j=>`<option value="${j.kode}">${j.kode} — ${j.nama}</option>`).join('');
+  state.jabatan.forEach((j,i)=>{
+    const div=state.divisi.find(d=>d.kode===j.divisi)?.nama || j.divisi || '';
+    const parent=j.parent?(byKode[j.parent]?.nama||j.parent):'';
+    const tr=document.createElement('tr');
+    tr.dataset.index=i; tr.dataset.draggable='1'; tr.draggable=true;
+    tr.innerHTML=`<td>${i+1}</td><td>${j.kode}</td><td>${j.nama}</td>
+      <td>${div}</td><td>${parent}</td><td>${j.level||''}</td>
+      <td><button class="action-mini" data-del-jab="${j.kode}">✕</button></td>`;
+    tr.addEventListener('click',e=>{
+      if(e.target.dataset.delJab!==undefined) return;
+      $('#jabKode').value=j.kode;
+      $('#jabNama').value=j.nama;
+      $('#jabDivisi').value=j.divisi||'';
+      $('#jabParent').value=j.parent||'';
+      $('#jabLevel').value=j.level||1;
+      currentJabEdit=j.kode;
+    });
+    tb.appendChild(tr);
+  });
+  enableDrag(tb,(from,to)=>{
+    const [row]=state.jabatan.splice(from,1);
+    state.jabatan.splice(to,0,row);
+    persist(); renderJabatan(); buildOrgSvg();
+  });
+}
+
+/* diagram */
+function buildOrgSvg(){
+  const svg=$('#orgSvg');
+  svg.innerHTML='';
+  const jab=state.jabatan.slice();
+  if(!jab.length){
+    svg.setAttribute('width',320);
+    svg.setAttribute('height',40);
+    const t=document.createElementNS('http://www.w3.org/2000/svg','text');
+    t.setAttribute('x',10);t.setAttribute('y',22);
+    t.setAttribute('fill','#9ca3af');t.setAttribute('font-size','9');
+    t.textContent='Belum ada data jabatan.';
+    svg.appendChild(t);return;
+  }
+  const map={};
+  jab.forEach(j=>map[j.kode]={...j,children:[],karyawan:[]});
+  Object.values(map).forEach(n=>{
+    if(n.parent && map[n.parent]) map[n.parent].children.push(n);
+  });
+  const roots=Object.values(map).filter(n=>!n.parent || !map[n.parent]);
+
+  // hubungkan karyawan
+  karyawanData.forEach(k=>{
+    if(k.status && k.status!=='Aktif') return;
+    const kode=(k.jabatanKode||'').toString();
+    const nama=k.nama||'';
+    const label=(k.jabatan||'').trim();
+    let node=null;
+    if(kode && map[kode]) node=map[kode];
+    else node=Object.values(map).find(j=>j.nama===label);
+    if(node && nama) node.karyawan.push(nama);
+  });
+
+  function sortNode(n){
+    n.children.sort((a,b)=>{
+      if((a.level||99)!==(b.level||99)) return (a.level||99)-(b.level||99);
+      return (a.kode||'').localeCompare(b.kode||'');
+    });
+    n.children.forEach(sortNode);
+  }
+  roots.forEach(sortNode);
+
+  const nodeW=150,nodeH=40,levelGap=75,hGap=24;
+  let xCursor=0;
+  function layout(node,depth){
+    if(!node.children.length){
+      node.x=xCursor;
+      xCursor+=nodeW+hGap;
+    }else{
+      node.children.forEach(c=>layout(c,depth+1));
+      const minX=node.children[0].x;
+      const maxX=node.children[node.children.length-1].x;
+      node.x=(minX+maxX)/2;
+    }
+    node.y=depth*levelGap;
+  }
+  roots.forEach(r=>layout(r,0));
+
+  const all=Object.values(map);
+  const minX=Math.min(...all.map(n=>n.x));
+  const maxX=Math.max(...all.map(n=>n.x));
+  const maxY=Math.max(...all.map(n=>n.y));
+  const padX=40;
+  const padY=90; /* lebih tinggi untuk judul seperti contoh foto */
+  const width=(maxX-minX)+nodeW+padX*2;
+  const height=maxY+nodeH+padY*2;
+  svg.setAttribute('width',Math.max(width,320));
+  svg.setAttribute('height',Math.max(height,180));
+
+  const toko=($('#chipToko').textContent||'HADE INDONESIA').toUpperCase();
+
+  /* judul tengah (mirip kertas struktur) */
+  const title1=document.createElementNS('http://www.w3.org/2000/svg','text');
+  title1.setAttribute('x',width/2);
+  title1.setAttribute('y',26);
+  title1.setAttribute('text-anchor','middle');
+  title1.setAttribute('font-size','14');
+  title1.setAttribute('font-weight','700');
+  title1.setAttribute('fill','#111827');
+  title1.textContent='STRUKTUR';
+  svg.appendChild(title1);
+
+  const title2=document.createElementNS('http://www.w3.org/2000/svg','text');
+  title2.setAttribute('x',width/2);
+  title2.setAttribute('y',44);
+  title2.setAttribute('text-anchor','middle');
+  title2.setAttribute('font-size','14');
+  title2.setAttribute('font-weight','700');
+  title2.setAttribute('fill','#111827');
+  title2.textContent=toko;
+  svg.appendChild(title2);
+
+  /* defs gradient+shadow */
+  const defs=document.createElementNS('http://www.w3.org/2000/svg','defs');
+  const grad=document.createElementNS('http://www.w3.org/2000/svg','linearGradient');
+  grad.setAttribute('id','gradNode');
+  grad.setAttribute('x1','0%');grad.setAttribute('y1','0%');
+  grad.setAttribute('x2','100%');grad.setAttribute('y2','100%');
+  const g1=document.createElementNS('http://www.w3.org/2000/svg','stop');
+  g1.setAttribute('offset','0%');g1.setAttribute('stop-color','#eef2ff');
+  const g2=document.createElementNS('http://www.w3.org/2000/svg','stop');
+  g2.setAttribute('offset','50%');g2.setAttribute('stop-color','#e0f2fe');
+  const g3=document.createElementNS('http://www.w3.org/2000/svg','stop');
+  g3.setAttribute('offset','100%');g3.setAttribute('stop-color','#fef9c3');
+  grad.append(g1,g2,g3);
+  const fil=document.createElementNS('http://www.w3.org/2000/svg','filter');
+  fil.setAttribute('id','shadowNode');
+  fil.innerHTML='<feDropShadow dx="0" dy="1.4" stdDeviation="1.6" flood-color="#111827" flood-opacity="0.25"/>';
+  defs.append(grad,fil);
+  svg.appendChild(defs);
+
+  /* edges */
+  all.forEach(n=>{
+    if(n.parent && map[n.parent]){
+      const p=map[n.parent];
+      const x1=(p.x-minX)+nodeW/2+padX;
+      const y1=p.y+padY+nodeH;
+      const x2=(n.x-minX)+nodeW/2+padX;
+      const y2=n.y+padY;
+      const path=document.createElementNS('http://www.w3.org/2000/svg','path');
+      path.setAttribute('d',`M${x1},${y1} V${(y1+y2)/2} H${x2} V${y2}`);
+      path.setAttribute('stroke','#9ca3af');
+      path.setAttribute('stroke-width','0.9');
+      path.setAttribute('fill','none');
+      svg.appendChild(path);
+    }
+  });
+
+  const colors=['#ef4444','#22c55e','#3b82f6','#f97316','#8b5cf6','#14b8a6'];
+
+  /* nodes */
+  all.forEach((n,idx)=>{
+    const x=(n.x-minX)+padX;
+    const y=n.y+padY;
+    const color=colors[idx%colors.length];
+
+    const g=document.createElementNS('http://www.w3.org/2000/svg','g');
+
+    const rect=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    rect.setAttribute('x',x);
+    rect.setAttribute('y',y);
+    rect.setAttribute('width',nodeW);
+    rect.setAttribute('height',nodeH);
+    rect.setAttribute('rx','7');
+    rect.setAttribute('ry','7');
+    rect.setAttribute('fill','url(#gradNode)');
+    rect.setAttribute('stroke',color);
+    rect.setAttribute('stroke-width','0.9');
+    rect.setAttribute('filter','url(#shadowNode)');
+    g.appendChild(rect);
+
+    const tag=document.createElementNS('http://www.w3.org/2000/svg','rect');
+    tag.setAttribute('x',x+4);
+    tag.setAttribute('y',y+4);
+    tag.setAttribute('width',22);
+    tag.setAttribute('height',8);
+    tag.setAttribute('rx',4);
+    tag.setAttribute('fill',color);
+    g.appendChild(tag);
+
+    const code=document.createElementNS('http://www.w3.org/2000/svg','text');
+    code.setAttribute('x',x+15);
+    code.setAttribute('y',y+10);
+    code.setAttribute('text-anchor','middle');
+    code.setAttribute('fill','#ffffff');
+    code.setAttribute('font-size','6');
+    code.setAttribute('font-weight','700');
+    code.textContent=n.kode;
+    g.appendChild(code);
+
+    const title=document.createElementNS('http://www.w3.org/2000/svg','text');
+    title.setAttribute('x',x+30);
+    title.setAttribute('y',y+11);
+    title.setAttribute('fill','#111827');
+    title.setAttribute('font-size','7');
+    title.setAttribute('font-weight','600');
+    title.textContent=n.nama;
+    g.appendChild(title);
+
+    const divName=state.divisi.find(d=>d.kode===n.divisi)?.nama || n.divisi || '';
+    const divText=document.createElementNS('http://www.w3.org/2000/svg','text');
+    divText.setAttribute('x',x+6);
+    divText.setAttribute('y',y+21);
+    divText.setAttribute('fill','#6b7280');
+    divText.setAttribute('font-size','6');
+    divText.textContent=divName;
+    g.appendChild(divText);
+
+    const list=n.karyawan||[];
+    const info=document.createElementNS('http://www.w3.org/2000/svg','text');
+    info.setAttribute('x',x+6);
+    info.setAttribute('y',y+31);
+    info.setAttribute('font-size','5.5');
+    if(list.length){
+      const shown=list.slice(0,2);
+      const more=list.length-shown.length;
+      info.setAttribute('fill','#111827');
+      info.textContent=shown.join(', ')+(more>0?` +${more} lagi`:'');
+    }else{
+      info.setAttribute('fill','#9ca3af');
+      info.textContent='(belum terisi)';
+    }
+    g.appendChild(info);
+
+    svg.appendChild(g);
+  });
+}
+
+/* init */
+renderSettings();
+renderDivisi();
+renderCabang();
+renderJabatan();
+buildOrgSvg();
+
+/* events: settings */
+$('#btnSaveAll').onclick=()=>{
+  state.nikPrefix=($('#nikPrefix').value||'KHI').toUpperCase();
+  state.startUrut=parseInt($('#startUrut').value||'1',10)||1;
+  state.usiaPensiun=parseInt($('#usiaPensiun').value||'55',10)||55;
+  state.note=$('#generalNote').value||'';
+  persist();
+  alert('Struktur & pengaturan tersimpan.');
+};
+$('#btnResetDefault').onclick=()=>{
+  if(!confirm('Reset ke struktur default?'))return;
+  state=structuredClone(defaultData);
+  persist();
+  renderSettings();renderDivisi();renderCabang();renderJabatan();buildOrgSvg();
+};
+$('#btnClearAll').onclick=()=>{
+  if(!confirm('Hapus struktur_karyawan dari browser ini?'))return;
+  localStorage.removeItem(KEY);
+  state=structuredClone(defaultData);
+  persist();
+  renderSettings();renderDivisi();renderCabang();renderJabatan();buildOrgSvg();
+};
+
+/* events: divisi */
+$('#btnDivSave').onclick=()=>{
+  const kode=($('#divKode').value||'').trim();
+  const nama=($('#divNama').value||'').trim();
+  if(!kode||!nama) return;
+  const idx=currentDivEdit>=0?currentDivEdit:state.divisi.findIndex(d=>d.kode===kode);
+  const rec={kode,nama};
+  if(idx>=0) state.divisi[idx]=rec; else state.divisi.push(rec);
+  currentDivEdit=-1; $('#divKode').value='';$('#divNama').value='';
+  persist();renderDivisi();renderJabatan();buildOrgSvg();
+};
+$('#divTable').addEventListener('click',e=>{
+  const d=e.target.dataset.delDiv;
+  if(d!==undefined){
+    const i=parseInt(d,10);
+    if(state.divisi[i] && confirm('Hapus divisi '+state.divisi[i].nama+' ?')){
+      state.divisi.splice(i,1);
+      persist();renderDivisi();renderJabatan();buildOrgSvg();
+    }
+  }
+});
+
+/* events: cabang */
+$('#btnCabSave').onclick=()=>{
+  const kode=($('#cabKode').value||'').trim();
+  const nama=($('#cabNama').value||'').trim();
+  if(!kode||!nama) return;
+  const kota=($('#cabKota').value||'').trim();
+  const aktif=$('#cabAktif').value==='1'?1:0;
+  const idx=currentCabEdit>=0?currentCabEdit:state.cabang.findIndex(c=>c.kode===kode);
+  const rec={kode,nama,kota,aktif};
+  if(idx>=0) state.cabang[idx]=rec; else state.cabang.push(rec);
+  currentCabEdit=-1;
+  $('#cabKode').value='';$('#cabNama').value='';$('#cabKota').value='';$('#cabAktif').value='1';
+  persist();renderCabang();
+};
+$('#cabTable').addEventListener('click',e=>{
+  const d=e.target.dataset.delCab;
+  if(d!==undefined){
+    const i=parseInt(d,10);
+    if(state.cabang[i] && confirm('Hapus cabang '+state.cabang[i].nama+' ?')){
+      state.cabang.splice(i,1);
+      persist();renderCabang();
+    }
+  }
+});
+
+/* events: jabatan */
+$('#btnJabSave').onclick=()=>{
+  const kode=($('#jabKode').value||'').trim();
+  const nama=($('#jabNama').value||'').trim();
+  if(!kode||!nama) return;
+  const divisi=$('#jabDivisi').value||'';
+  const parent=$('#jabParent').value||'';
+  const level=parseInt($('#jabLevel').value||'1',10)||1;
+  const idx=currentJabEdit
+    ? state.jabatan.findIndex(j=>j.kode===currentJabEdit)
+    : state.jabatan.findIndex(j=>j.kode===kode);
+  const rec={kode,nama,divisi,parent,level};
+  if(idx>=0) state.jabatan[idx]=rec; else state.jabatan.push(rec);
+  currentJabEdit='';
+  $('#jabKode').value='';$('#jabNama').value='';$('#jabLevel').value='1';$('#jabParent').value='';
+  persist();renderJabatan();buildOrgSvg();
+};
+$('#jabTable').addEventListener('click',e=>{
+  const kd=e.target.dataset.delJab;
+  if(kd){
+    const idx=state.jabatan.findIndex(j=>j.kode===kd);
+    if(idx>=0 && confirm('Hapus jabatan '+state.jabatan[idx].nama+' ?')){
+      state.jabatan.splice(idx,1);
+      state.jabatan.forEach(j=>{if(j.parent===kd) j.parent='';});
+      persist();renderJabatan();buildOrgSvg();
+    }
+  }
+});
+
+/* export/import */
+$('#btnExportJson').onclick=()=>{
+  const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='struktur_karyawan.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),500);
+};
+$('#btnExportCSV').onclick=()=>{
+  const lines=[];
+  lines.push('# DIVISI');lines.push('kode,nama');
+  state.divisi.forEach(d=>lines.push(`${d.kode},${d.nama}`));
+  lines.push('');lines.push('# CABANG');lines.push('kode,nama,kota,aktif');
+  state.cabang.forEach(c=>lines.push(`${c.kode},${c.nama},${c.kota||''},${c.aktif}`));
+  lines.push('');lines.push('# JABATAN');lines.push('kode,nama,divisi,parent,level');
+  state.jabatan.forEach(j=>lines.push(`${j.kode},${j.nama},${j.divisi||''},${j.parent||''},${j.level||''}`));
+  const blob=new Blob([lines.join('\n')],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='struktur_karyawan.csv';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),500);
+};
+$('#fileImport').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    const t=r.result;
+    try{
+      if(f.name.toLowerCase().endsWith('.json') || t.trim().startsWith('{')){
+        const j=JSON.parse(t);
+        state={
+          nikPrefix:j.nikPrefix||defaultData.nikPrefix,
+          startUrut:j.startUrut||defaultData.startUrut,
+          usiaPensiun:j.usiaPensiun||defaultData.usiaPensiun,
+          note:j.note||'',
+          divisi:Array.isArray(j.divisi)?j.divisi:defaultData.divisi,
+          cabang:Array.isArray(j.cabang)?j.cabang:defaultData.cabang,
+          jabatan:Array.isArray(j.jabatan)?j.jabatan:defaultData.jabatan
+        };
+      }else{ parseCSVImport(t); }
+      persist();renderSettings();renderDivisi();renderCabang();renderJabatan();buildOrgSvg();
+      alert('Struktur berhasil di-import.');
+    }catch(err){alert('Gagal import: '+err.message);}
+  };
+  r.readAsText(f,'utf-8');
+};
+function parseCSVImport(text){
+  const lines=text.split(/\r?\n/);
+  let mode='';
+  const divisi=[],cabang=[],jabatan=[];
+  for(const raw of lines){
+    const line=raw.trim(); if(!line) continue;
+    if(line.startsWith('#')){
+      if(/divisi/i.test(line)) mode='div';
+      else if(/cabang/i.test(line)) mode='cab';
+      else if(/jabatan/i.test(line)) mode='jab';
+      continue;
+    }
+    const parts=line.split(',').map(s=>s.trim());
+    if(mode==='div' && parts.length>=2 && parts[0]!=='kode'){
+      divisi.push({kode:parts[0],nama:parts[1]});
+    }else if(mode==='cab' && parts.length>=4 && parts[0]!=='kode'){
+      cabang.push({kode:parts[0],nama:parts[1],kota:parts[2],aktif:parseInt(parts[3]||'1',10)?1:0});
+    }else if(mode==='jab' && parts.length>=5 && parts[0]!=='kode'){
+      jabatan.push({kode:parts[0],nama:parts[1],divisi:parts[2],parent:parts[3],level:parseInt(parts[4]||'1',10)||1});
+    }
+  }
+  if(divisi.length) state.divisi=divisi;
+  if(cabang.length) state.cabang=cabang;
+  if(jabatan.length) state.jabatan=jabatan;
+}
+
+/* download svg/png */
+$('#btnRebuildPreview').onclick=buildOrgSvg;
+$('#btnDownloadSvg').onclick=()=>{
+  const clone=$('#orgSvg').cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const blob=new Blob([new XMLSerializer().serializeToString(clone)],{type:'image/svg+xml;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='struktur_organisasi.svg';a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),500);
+};
+$('#btnDownloadPng').onclick=()=>{
+  const clone=$('#orgSvg').cloneNode(true);
+  clone.setAttribute('xmlns','http://www.w3.org/2000/svg');
+  const svgData=new XMLSerializer().serializeToString(clone);
+  const svgBlob=new Blob([svgData],{type:'image/svg+xml;charset=utf-8'});
+  const url=URL.createObjectURL(svgBlob);
+  const img=new Image();
+  img.onload=function(){
+    const c=document.createElement('canvas');
+    c.width=img.width;c.height=img.height;
+    const ctx=c.getContext('2d');
+    ctx.fillStyle='#ffffff';ctx.fillRect(0,0,c.width,c.height);
+    ctx.drawImage(img,0,0);
+    URL.revokeObjectURL(url);
+    c.toBlob(b=>{
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(b);
+      a.download='struktur_organisasi.png';
+      a.click();
+      setTimeout(()=>URL.revokeObjectURL(a.href),500);
+    },'image/png');
+  };
+  img.src=url;
+};
+</script>
+</body>
+</html>

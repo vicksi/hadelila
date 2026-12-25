@@ -1,0 +1,181 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-hade-50: #f0fdf0;
+  --color-hade-100: #dcfce7;
+  --color-hade-200: #bbf7d0;
+  --color-hade-300: #86efac;
+  --color-hade-400: #4ade80;
+  --color-hade-500: #22c55e;
+  --color-hade-600: #16a34a;
+  --color-hade-700: #15803d;
+  --color-hade-800: #0e6b14;
+  --color-hade-900: #0a4f0f;
+  --color-hade-950: #052e08;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    color: #111827;
+    background-color: #f4fbf1;
+  }
+
+  body {
+    overflow-x: hidden;
+  }
+}
+
+/* Soft green eco-canvas background matching HADE INDONESIA mockups */
+.hade-eco-bg {
+  background:
+    radial-gradient(ellipse 80% 50% at 10% 0%, rgba(187, 247, 208, 0.55) 0%, transparent 60%),
+    radial-gradient(ellipse 70% 45% at 95% 5%, rgba(134, 239, 172, 0.45) 0%, transparent 55%),
+    linear-gradient(180deg, #effcf0 0%, #f7fdf6 45%, #e8f8e5 100%);
+}
+
+.hade-hero-gradient {
+  background:
+    radial-gradient(circle at 80% 50%, rgba(187, 247, 208, 0.9) 0%, rgba(220, 252, 231, 0.5) 45%, transparent 75%),
+    linear-gradient(125deg, #e7f9e2 0%, #ccf4c3 55%, #b1eda4 100%);
+}
+
+.hade-header-gradient {
+  background: linear-gradient(105deg, #1b7f1e 0%, #15802b 45%, #0e6b14 100%);
+}
+
+.hade-sidebar-gradient {
+  background: linear-gradient(180deg, #0d6d13 0%, #158025 45%, #1c912b 100%);
+}
+
+.hade-card {
+  background: #ffffff;
+  border: 1px solid rgba(22, 163, 74, 0.14);
+  box-shadow: 0 6px 20px rgba(14, 107, 20, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03);
+}
+
+.hade-card-hover {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}
+.hade-card-hover:hover {
+  transform: translateY(-2px);
+  border-color: rgba(22, 163, 74, 0.35);
+  box-shadow: 0 10px 26px rgba(14, 107, 20, 0.11), 0 2px 6px rgba(0, 0, 0, 0.04);
+}
+
+.hade-spunbond-texture {
+  background-color: #16a34a;
+  background-image:
+    radial-gradient(circle at 2px 2px, rgba(5, 46, 8, 0.32) 1px, transparent 0),
+    radial-gradient(circle at 6px 6px, rgba(134, 239, 172, 0.38) 1px, transparent 0),
+    linear-gradient(45deg, rgba(255, 255, 255, 0.08) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.08) 75%),
+    linear-gradient(-45deg, rgba(255, 255, 255, 0.06) 25%, transparent 25%, transparent 75%, rgba(0, 0, 0, 0.08) 75%);
+  background-size: 8px 8px, 8px 8px, 12px 12px, 12px 12px;
+}
+
+.hade-btn-primary {
+  background: linear-gradient(180deg, #1b8c1f 0%, #0e6b14 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(14, 107, 20, 0.25);
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+.hade-btn-primary:hover {
+  filter: brightness(1.06);
+}
+.hade-btn-primary:active {
+  transform: scale(0.98);
+}
+
+/* HaDe Panel ERP Dual-Theme (matches dashboard_d7ad4db4.html) */
+.hade-panel-bg {
+  background: radial-gradient(circle at top left, rgba(148, 163, 253, 0.22), rgba(56, 189, 248, 0.06)), #e8f5ff;
+  color: #0f172a;
+}
+.dark .hade-panel-bg {
+  background: radial-gradient(circle at top left, rgba(59, 130, 246, 0.12), rgba(139, 92, 246, 0.05)), #020817;
+  color: #e5e7eb;
+}
+
+.hade-panel-nav-active {
+  background: linear-gradient(90deg, #2563eb, #8b5cf6);
+  color: #ffffff;
+  box-shadow: 0 8px 18px rgba(79, 70, 229, 0.4);
+}
+
+.hade-panel-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 10px 24px rgba(15, 23, 42, 0.06);
+}
+.dark .hade-panel-card {
+  background: #0b1220;
+  border: 1px solid #1e293b;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Scrollbar polish */
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+/* Bottom eco wave overlay helper */
+.hade-wave-footer {
+  background: linear-gradient(180deg, transparent 0%, rgba(134, 239, 172, 0.35) 55%, rgba(34, 197, 94, 0.45) 100%);
+}
+
+/* Print Styles */
+@media print {
+  * {
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+  .no-print {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .print-thermal {
+    width: 58mm !important;
+    margin: 0 auto !important;
+    padding: 3mm !important;
+    font-size: 10px !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .print-a4 {
+    width: 100% !important;
+    max-width: 210mm !important;
+    margin: 0 auto !important;
+    padding: 8mm !important;
+    box-shadow: none !important;
+    border: none !important;
+    background: #ffffff !important;
+  }
+  .print-card-grid {
+    display: grid !important;
+    grid-template-columns: repeat(2, 1fr) !important;
+    gap: 8mm !important;
+  }
+}
+
+.print-only {
+  display: none;
+}

@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Daftar Produk — ERP Modern</title>
+  <style>
+    :root{
+      --bg:#f8fafc;--panel:#fff;--muted:#f1f5f9;--text:#0f172a;--text-dim:#475569;
+      --accent:#16a34a;--accent-2:#0891b2;--warn:#d97706;--danger:#dc2626;--border:#e2e8f0;
+      --radius:14px;--ring:0 0 0 2px rgba(22,163,74,.2);
+      --mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,"Liberation Mono","Courier New",monospace;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;background:var(--bg);color:var(--text);font:500 14px/1.5 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial}
+    header{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.9);backdrop-filter:saturate(1.2) blur(6px);border-bottom:1px solid var(--border)}
+    .wrap{max-width:1280px;margin:0 auto;padding:16px}
+    h1{margin:0;font-size:20px;letter-spacing:.2px}.sub{color:var(--text-dim);font-weight:400}
+    .row{display:flex;gap:12px;flex-wrap:wrap}.grow{flex:1}
+    .toolbar{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
+    button,label.button{appearance:none;border:1px solid var(--border);color:var(--text);background:linear-gradient(180deg,#fff,#f8fafc);padding:10px 14px;border-radius:12px;cursor:pointer;transition:.15s transform ease,.2s border-color ease,.2s box-shadow ease}
+    button:hover,label.button:hover{transform:translateY(-1px);border-color:#cbd5e1}
+    button:active,label.button:active{transform:translateY(0)}
+    button.primary{background:linear-gradient(180deg,#16a34a,#22c55e);color:#fff;border-color:#16a34a}
+    button.outline{background:#fff}button.warn{background:linear-gradient(180deg,#f59e0b,#fbbf24);color:#111;border-color:#f59e0b}
+    button.danger{background:linear-gradient(180deg,#ef4444,#f87171);color:#fff;border-color:#ef4444}
+    input[type=file]{display:none}
+    .panel{background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);box-shadow:0 6px 20px rgba(2,6,23,.06)}
+    .panel + .panel{margin-top:16px}.panel-hd{padding:12px 14px;border-bottom:1px solid var(--border);display:flex;gap:12px;align-items:center}
+    .panel-bd{padding:12px 14px}
+    .grid{display:grid;gap:10px}.grid.cols-4{grid-template-columns:repeat(4,minmax(0,1fr))}.grid.cols-3{grid-template-columns:repeat(3,minmax(0,1fr))}.grid.cols-2{grid-template-columns:repeat(2,minmax(0,1fr))}
+    .field{display:flex;flex-direction:column;gap:6px}
+    .field label{font-size:12px;color:var(--text-dim)}
+    .field input,.field select,.field textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--border);background:#fff;color:var(--text);font:500 14px/1.4 ui-sans-serif,system-ui;transition:box-shadow .15s ease,border-color .15s ease}
+    .field input:focus,.field select:focus,.field textarea:focus{outline:none;box-shadow:var(--ring);border-color:#86efac}
+    .field small{color:var(--text-dim)} .mono{font-family:var(--mono)}
+    .table-wrap{overflow:auto;max-height:52vh}
+    table{border-collapse:separate;border-spacing:0;width:100%;min-width:1280px}
+    thead th{position:sticky;top:0;z-index:2;background:#f8fafc;color:#0f172a;text-align:left;font-weight:700;border-bottom:1px solid var(--border);padding:10px 10px;white-space:nowrap;cursor:default}
+    thead th.sortable{cursor:pointer}
+    thead th.sortable::after{content:" ⬍";font-weight:400;color:#64748b}
+    thead th.sortable.asc::after{content:" ↑"}
+    thead th.sortable.desc::after{content:" ↓"}
+    tbody td{border-bottom:1px solid var(--border);padding:9px 10px;vertical-align:top;background:#fff}
+    tbody tr:hover td{background:#f9fafb}
+    td.checkbox,th.checkbox{width:40px;text-align:center}td.checkbox input{transform:scale(1.1)}
+    td[contenteditable="true"]{outline:none;border-radius:8px}td[contenteditable="true"]:focus{box-shadow:var(--ring);border:1px dashed #86efac}
+    .thumb{width:46px;height:46px;border-radius:8px;object-fit:cover;border:1px solid var(--border);background:#f8fafc}
+    .foot{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:12px;border-top:1px solid var(--border);color:var(--text-dim)}
+    .pill{border:1px dashed #cbd5e1;padding:6px 10px;border-radius:999px;font-size:12px}
+    .hint{color:var(--text-dim);font-size:12px;margin-left:6px}.code{font-family:var(--mono);font-size:12px;background:#f1f5f9;padding:2px 6px;border-radius:6px;border:1px solid var(--border)}
+    details summary{cursor:pointer;color:var(--accent-2)}
+    .sku-ok{color:#16a34a}.sku-bad{color:#dc2626}
+    .badge{display:inline-block;padding:2px 8px;border:1px solid var(--border);border-radius:999px;background:#fff}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <h1>Daftar Produk <span class="sub">— basis master & generator SKU</span></h1>
+      <div class="toolbar" role="group" aria-label="Aksi">
+        <button class="primary" id="addRowBtn">+ Tambahkan ke daftar produk</button>
+        <button class="outline" id="genAddBtn">Generate SKU → Tambah</button>
+        <button class="outline" id="duplicateRowBtn">Duplikasi Baris</button>
+        <button class="danger" id="deleteRowBtn">Hapus Baris Terpilih</button>
+        <span class="pill" id="rowCount">0 item</span>
+
+        <span class="grow"></span>
+
+        <label class="button" for="csvImport">Import CSV<input id="csvImport" type="file" accept=".csv,text/csv" /></label>
+        <button id="exportCsvBtn">Export CSV (filtered)</button>
+        <button id="exportJsonBtn">Export JSON (filtered)</button>
+        <button class="warn" id="clearAllBtn">Bersihkan Tabel</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap" style="margin-top:12px">
+
+    <!-- FORM INPUT -->
+    <section class="panel" aria-labelledby="formTitle">
+      <div class="panel-hd">
+        <strong id="formTitle">Input Master</strong>
+        <span class="hint">Datalist mengingat semua yang pernah kamu isi. Kategori <b>Jasa</b> menampilkan Sisi/Warna & dipakai di SKU.</span>
+      </div>
+      <div class="panel-bd">
+        <div class="grid cols-4">
+          <div class="field"><label>Merek</label>
+            <input list="dlMerek" id="fMerek" placeholder="mis. Camelo" autocomplete="off">
+            <datalist id="dlMerek"></datalist>
+          </div>
+          <div class="field"><label>Kategori</label>
+            <input list="dlKategori" id="fKategori" placeholder="Produk / Jasa" autocomplete="off">
+            <datalist id="dlKategori"></datalist>
+          </div>
+          <div class="field"><label>Nama</label>
+            <input list="dlNama" id="fNama" placeholder="mis. Tas spunbond" autocomplete="off">
+            <datalist id="dlNama"></datalist>
+          </div>
+          <div class="field"><label>Gramasi (Gsm)</label>
+            <input list="dlGramasi" id="fGramasi" placeholder="mis. 65" inputmode="numeric" autocomplete="off">
+            <datalist id="dlGramasi"></datalist>
+          </div>
+
+          <div class="field"><label>Jenis</label>
+            <input list="dlJenis" id="fJenis" placeholder="Polos / Ulang tahun / Hari Raya / ..." autocomplete="off">
+            <datalist id="dlJenis"></datalist>
+          </div>
+          <div class="field"><label>Model</label>
+            <input list="dlModel" id="fModel" placeholder="Handle Lipat Samping" autocomplete="off">
+            <datalist id="dlModel"></datalist>
+            <small>Otomatis dari <span class="code">Model Alias</span> jika pernah dipetakan.</small>
+          </div>
+          <div class="field"><label>Model Alias</label>
+            <input list="dlModelAlias" id="fModelAlias" placeholder="mis. HLS" autocomplete="off">
+            <datalist id="dlModelAlias"></datalist>
+          </div>
+          <div class="field"><label>Ukuran (cm)</label>
+            <input list="dlUkuran" id="fUkuran" placeholder="mis. 20x26x8 cm" autocomplete="off">
+            <datalist id="dlUkuran"></datalist>
+            <small>Otomatis dari <span class="code">Ukuran Alias</span> jika pernah dipetakan.</small>
+          </div>
+
+          <div class="field"><label>Ukuran Alias</label>
+            <input list="dlUkuranAlias" id="fUkuranAlias" placeholder="mis. 20" autocomplete="off">
+            <datalist id="dlUkuranAlias"></datalist>
+          </div>
+          <div class="field"><label>Varian</label>
+            <input list="dlVarian" id="fVarian" placeholder="mis. Hijau Tua" autocomplete="off">
+            <datalist id="dlVarian"></datalist>
+          </div>
+          <div class="field"><label>Varian Alias</label>
+            <input list="dlVarianAlias" id="fVarianAlias" placeholder="mis. HIJTU" autocomplete="off">
+            <datalist id="dlVarianAlias"></datalist>
+          </div>
+          <div class="field"><label>Satuan (Pack)</label>
+            <input list="dlSatuan" id="fSatuan" placeholder="Lusin / Kodi / ..." autocomplete="off">
+            <datalist id="dlSatuan"></datalist>
+          </div>
+
+          <div class="field"><label>Pack (pcs)</label>
+            <input list="dlPack" id="fPack" placeholder="mis. 12 untuk Lusin" inputmode="numeric" autocomplete="off">
+            <datalist id="dlPack"></datalist>
+          </div>
+          <div class="field"><label>Qty (pcs)</label>
+            <input id="fQty" placeholder="mis. 20" inputmode="numeric" autocomplete="off">
+          </div>
+          <div class="field"><label>SKU (auto / bisa di-parse)</label>
+            <input id="fSku" placeholder="Otomatis dari template" class="mono">
+            <small id="skuHint">—</small>
+          </div>
+          <div class="field"><label>Gambar produk</label>
+            <input type="file" id="fImg" accept="image/*">
+            <small>Opsional. Disimpan sebagai Data URL di JSON export.</small>
+          </div>
+
+          <!-- Jasa only -->
+          <div class="field jasa-only" style="display:none"><label>Sisi</label>
+            <input list="dlSisi" id="fSisi" placeholder="1 / 2" inputmode="numeric" autocomplete="off">
+            <datalist id="dlSisi"><option value="1"><option value="2"></datalist>
+          </div>
+          <div class="field jasa-only" style="display:none"><label>Warna</label>
+            <input list="dlWarna" id="fWarna" placeholder="1,2,3..." inputmode="numeric" autocomplete="off">
+            <datalist id="dlWarna"><option value="1"><option value="2"><option value="3"><option value="4"></datalist>
+          </div>
+          <div class="field jasa-only" style="display:none"><label>Harga (pcs)</label>
+            <input id="fHarga" placeholder="mis. 1000" inputmode="numeric" autocomplete="off">
+            <small>Subtotal preview: <span id="subtotalPreview" class="mono">Rp 0</span></small>
+          </div>
+        </div>
+
+        <details style="margin-top:10px">
+          <summary>Pengaturan SKU (Regex & Template) — klik untuk buka</summary>
+          <div class="grid cols-2" style="margin-top:10px">
+            <div class="field">
+              <label>Template SKU Produk</label>
+              <input id="tplProduk" value="{QTY}-{MODEL_ALIAS}{UKURAN_ALIAS}{MEREK_CODE}{GRAMASI}-{VARIAN_ALIAS}">
+              <small>Placeholder: {QTY},{MODEL_ALIAS},{UKURAN_ALIAS},{MEREK_CODE},{GRAMASI},{VARIAN_ALIAS}</small>
+            </div>
+            <div class="field">
+              <label>Regex Parse Produk</label>
+              <input id="rxProduk" value="^(?<qty>\\d+)-(?<model_alias>[A-Z]+)(?<ukuran_alias>\\d+)(?<merek_code>[A-Z])(?<gramasi>\\d+)-(?<varian_alias>[A-Z0-9]+)$">
+              <small>Named groups: <span class="code">qty, model_alias, ukuran_alias, merek_code, gramasi, varian_alias</span></small>
+            </div>
+            <div class="field">
+              <label>Template SKU Jasa</label>
+              <input id="tplJasa" value="{QTY}-S{SISI}W{WARNA}-{MODEL_ALIAS}{UKURAN_ALIAS}{GRAMASI}{VARIAN_ALIAS}">
+              <small>Placeholder tambahan: {SISI},{WARNA}</small>
+            </div>
+            <div class="field">
+              <label>Regex Parse Jasa</label>
+              <input id="rxJasa" value="^(?<qty>\\d+)-S(?<sisi>\\d+)W(?<warna>\\d+)-(?<model_alias>[A-Z]+)(?<ukuran_alias>\\d+)(?<gramasi>\\d+)(?<varian_alias>[A-Z0-9]+)$">
+              <small>Named groups: <span class="code">qty, sisi, warna, model_alias, ukuran_alias, gramasi, varian_alias</span></small>
+            </div>
+          </div>
+          <div class="row" style="margin-top:8px">
+            <button id="saveSkuCfg" class="outline">Simpan Pengaturan SKU</button>
+            <button id="fillFromSku" class="outline">Isi form dari SKU</button>
+            <button id="testParseProduk">Uji Parse Produk</button>
+            <button id="testParseJasa">Uji Parse Jasa</button>
+            <input id="testSku" class="grow mono" placeholder="Tempel SKU untuk uji/isi form">
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- FILTER & SORT -->
+    <section class="panel" aria-labelledby="fltTitle">
+      <div class="panel-hd">
+        <strong id="fltTitle">Filter & Sort</strong>
+        <span class="hint">Filter cepat untuk Merek, Kategori, Model, Gramasi. Klik header kolom (Merek/Kategori/Model/Gramasi) untuk sort.</span>
+      </div>
+      <div class="panel-bd">
+        <div class="grid cols-4">
+          <div class="field"><label>Filter Merek</label><input list="dlMerek" id="filMerek" placeholder="Ketik / pilih merek"></div>
+          <div class="field"><label>Filter Kategori</label><input list="dlKategori" id="filKategori" placeholder="Produk / Jasa"></div>
+          <div class="field"><label>Filter Model</label><input list="dlModel" id="filModel" placeholder="contoh: Handle Lipat Samping"></div>
+          <div class="field"><label>Filter Gramasi</label><input list="dlGramasi" id="filGramasi" placeholder="65 / 75 / ..."></div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="applyFilter" class="outline">Terapkan Filter</button>
+          <button id="clearFilter">Bersihkan Filter</button>
+          <span class="badge" id="filterInfo">tanpa filter</span>
+          <span class="grow"></span>
+          <button id="exportCsvFiltered">Export CSV (filtered)</button>
+          <button id="exportJsonFiltered">Export JSON (filtered)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- IMPORT SKU MASSAL (tetap ada) -->
+    <section class="panel" aria-labelledby="bulkTitle">
+      <div class="panel-hd">
+        <strong id="bulkTitle">Import SKU Massal</strong>
+        <span class="hint">Tempel banyak SKU — 1 SKU per baris. Akan di-parse memakai regex, lalu langsung ditambahkan.</span>
+      </div>
+      <div class="panel-bd">
+        <div class="grid cols-2">
+          <div class="field">
+            <label>Tempel daftar SKU</label>
+            <textarea id="bulkSku" rows="6" placeholder="Contoh:
+12-HLS20C65-HIJTU
+1-S1W2-HLS2065HITAM" class="mono"></textarea>
+          </div>
+          <div class="field">
+            <label>Catatan</label>
+            <textarea readonly rows="6">• Sistem akan mencoba parse Jasa dulu, gagal → Produk.
+• Kolom yang tidak bisa ditentukan dari SKU (mis. Merek/Nama/Jenis) dikosongkan dulu — bisa diedit di tabel.
+• Asosiasi alias→nama (HLS→Handle Lipat Samping, 20→20x26x8 cm, HIJTU→Hijau Tua) dipakai jika sudah pernah muncul.</textarea>
+          </div>
+        </div>
+        <div class="row" style="margin-top:8px">
+          <button id="bulkParseBtn" class="outline">Parse & Tambahkan</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- STAGING AREA: import → review → commit -->
+    <section class="panel" aria-labelledby="stageTitle">
+      <div class="panel-hd">
+        <strong id="stageTitle">Staging Area (cek dulu sebelum masuk tabel)</strong>
+        <span class="hint">Import ke staging, edit di sini, export kalau perlu, lalu Commit ke tabel dengan mode Ganti/Gabung/Tambah + kunci pencocokan.</span>
+      </div>
+      <div class="panel-bd">
+        <div class="row">
+          <label class="button" for="stageFile">Import CSV/JSON ke Staging<input id="stageFile" type="file" accept=".csv,.json,text/csv,application/json" /></label>
+          <button id="stageExportCsv">Export CSV (staging)</button>
+          <button id="stageExportJson">Export JSON (staging)</button>
+          <button class="danger" id="stageClear">Bersihkan Staging</button>
+          <span class="grow"></span>
+          <span class="badge" id="stageCount">0 record</span>
+        </div>
+        <div class="row" style="margin:10px 0">
+          <div class="field" style="min-width:260px">
+            <label>Mode Commit</label>
+            <select id="commitMode">
+              <option value="replace">Ganti (replace baris dengan kunci sama)</option>
+              <option value="merge">Gabung (isi kolom kosong dari staging)</option>
+              <option value="append">Tambah (selalu tambah baris baru)</option>
+            </select>
+          </div>
+          <div class="field grow">
+            <label>Kunci Pencocokan (pilih kolom identitas baris)</label>
+            <div class="row" id="keyChooser" style="gap:8px;flex-wrap:wrap"></div>
+            <small>Pilih minimal 1 kolom. Default: Merek, Kategori, Nama, Model Alias, Ukuran Alias, Varian Alias, Gramasi (Gsm)</small>
+          </div>
+          <div class="row" style="align-items:end">
+            <button id="commitToTable" class="primary">Commit → Tabel</button>
+          </div>
+        </div>
+
+        <div class="table-wrap" style="max-height:38vh">
+          <table id="stageTable">
+            <thead>
+              <tr id="stageHead"></tr>
+            </thead>
+            <tbody id="stageBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TABEL UTAMA -->
+    <section class="panel" aria-labelledby="tblTitle">
+      <div class="panel-hd">
+        <strong id="tblTitle">Tabel Master Produk</strong>
+        <span class="hint">Kolom editable. Filter/sort mempengaruhi export.</span>
+      </div>
+      <div class="panel-bd">
+        <div class="table-wrap">
+          <table id="productTable" aria-describedby="tblDesc">
+            <thead>
+              <tr>
+                <th class="checkbox"><input id="checkAll" type="checkbox" aria-label="Pilih semua"/></th>
+                <th class="sortable" data-sort="Merek">Merek</th>
+                <th class="sortable" data-sort="Kategori">Kategori</th>
+                <th>Nama</th>
+                <th class="sortable" data-sort="Gramasi (Gsm)">Gramasi (Gsm)</th>
+                <th>Jenis</th>
+                <th class="sortable" data-sort="Model">Model</th>
+                <th>Model Alias</th>
+                <th>Ukuran (cm)</th>
+                <th>Ukuran Alias</th>
+                <th>Varian</th>
+                <th>Varian Alias</th>
+                <th>Satuan (Pack)</th>
+                <th>Pack (pcs)</th>
+                <th>SKU</th>
+                <th>Gambar</th>
+              </tr>
+            </thead>
+            <tbody id="tbody"></tbody>
+          </table>
+        </div>
+        <div class="foot" id="tblDesc">
+          <div><strong>Catatan:</strong> Opsi drop-down dari histori. Asosiasi <span class="code">Alias → Nama/Ukuran</span> dipelajari dari tabel. Validasi SKU live di form.</div>
+          <div class="pill" id="rowCount2">0 item</div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- TEMPLATE ROW -->
+  <template id="rowTemplate">
+    <tr>
+      <td class="checkbox"><input type="checkbox" class="row-check" aria-label="Pilih baris"/></td>
+      <td contenteditable="true" data-field="Merek"></td>
+      <td contenteditable="true" data-field="Kategori"></td>
+      <td contenteditable="true" data-field="Nama"></td>
+      <td contenteditable="true" data-field="Gramasi (Gsm)"></td>
+      <td contenteditable="true" data-field="Jenis"></td>
+      <td contenteditable="true" data-field="Model"></td>
+      <td contenteditable="true" data-field="Model Alias"></td>
+      <td contenteditable="true" data-field="Ukuran (cm)"></td>
+      <td contenteditable="true" data-field="Ukuran Alias"></td>
+      <td contenteditable="true" data-field="Varian"></td>
+      <td contenteditable="true" data-field="Varian Alias"></td>
+      <td contenteditable="true" data-field="Satuan (Pack)"></td>
+      <td contenteditable="true" data-field="Pack (pcs)"></td>
+      <td contenteditable="true" data-field="SKU"></td>
+      <td data-field="Gambar"><img class="thumb" alt="-" /></td>
+    </tr>
+  </template>
+
+  <script>
+  (function(){
+    // ==== CONSTANTS ====
+    const COLUMNS = ["Merek","Kategori","Nama","Gramasi (Gsm)","Jenis","Model","Model Alias","Ukuran (cm)","Ukuran Alias","Varian","Varian Alias","Satuan (Pack)","Pack (pcs)","SKU","Gambar"];
+    const STORE_KEYS = { rows:'dm_rows_v4', options:'dm_options_v4', assoc:'dm_assoc_v4', skuCfg:'dm_sku_cfg_v4' };
+
+    // ==== ELEMENTS ====
+    const tbody = document.getElementById('tbody');
+    const tmpl = document.getElementById('rowTemplate');
+    const addRowBtn = document.getElementById('addRowBtn');
+    const genAddBtn = document.getElementById('genAddBtn');
+    const deleteRowBtn = document.getElementById('deleteRowBtn');
+    const duplicateRowBtn = document.getElementById('duplicateRowBtn');
+    const exportCsvBtn = document.getElementById('exportCsvBtn');
+    const exportJsonBtn = document.getElementById('exportJsonBtn');
+    const csvImport = document.getElementById('csvImport');
+    const checkAll = document.getElementById('checkAll');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const rowCount = document.getElementById('rowCount');
+    const rowCount2 = document.getElementById('rowCount2');
+
+    // Filters
+    const filMerek = qs('#filMerek'), filKategori = qs('#filKategori'), filModel = qs('#filModel'), filGramasi = qs('#filGramasi');
+    const applyFilterBtn = qs('#applyFilter'), clearFilterBtn = qs('#clearFilter');
+    const filterInfo = qs('#filterInfo');
+
+    // Sorting
+    const sortableHeaders = Array.from(document.querySelectorAll('th.sortable'));
+    let sortState = { key:null, dir:null }; // dir: 'asc' | 'desc' | null
+
+    // Form fields
+    const f = {
+      merek: qs('#fMerek'), kategori: qs('#fKategori'), nama: qs('#fNama'), gramasi: qs('#fGramasi'),
+      jenis: qs('#fJenis'), model: qs('#fModel'), modelAlias: qs('#fModelAlias'),
+      ukuran: qs('#fUkuran'), ukuranAlias: qs('#fUkuranAlias'),
+      varian: qs('#fVarian'), varianAlias: qs('#fVarianAlias'),
+      satuan: qs('#fSatuan'), pack: qs('#fPack'),
+      qty: qs('#fQty'), sku: qs('#fSku'), img: qs('#fImg'),
+      sisi: qs('#fSisi'), warna: qs('#fWarna'), harga: qs('#fHarga')
+    };
+    const skuHint = qs('#skuHint');
+    const subtotalPreview = qs('#subtotalPreview');
+
+    // Datalists
+    const dls = {
+      Merek: qs('#dlMerek'), Kategori: qs('#dlKategori'), Nama: qs('#dlNama'),
+      "Gramasi (Gsm)": qs('#dlGramasi'), Jenis: qs('#dlJenis'), Model: qs('#dlModel'),
+      "Model Alias": qs('#dlModelAlias'), "Ukuran (cm)": qs('#dlUkuran'), "Ukuran Alias": qs('#dlUkuranAlias'),
+      Varian: qs('#dlVarian'), "Varian Alias": qs('#dlVarianAlias'), "Satuan (Pack)": qs('#dlSatuan'),
+      "Pack (pcs)": qs('#dlPack'),
+    };
+
+    // SKU config
+    const tplProduk = qs('#tplProduk'), rxProduk = qs('#rxProduk'),
+          tplJasa = qs('#tplJasa'),   rxJasa = qs('#rxJasa');
+    const saveSkuCfg = qs('#saveSkuCfg');
+    const testParseProduk = qs('#testParseProduk');
+    const testParseJasa = qs('#testParseJasa');
+    const testSku = qs('#testSku');
+    const fillFromSku = qs('#fillFromSku');
+
+    // Bulk SKU
+    const bulkSku = qs('#bulkSku');
+    const bulkParseBtn = qs('#bulkParseBtn');
+
+    // Staging
+    const stageFile = qs('#stageFile');
+    const stageExportCsv = qs('#stageExportCsv');
+    const stageExportJson = qs('#stageExportJson');
+    const stageClear = qs('#stageClear');
+    const stageCount = qs('#stageCount');
+    const stageTable = qs('#stageTable');
+    const stageHead = qs('#stageHead');
+    const stageBody = qs('#stageBody');
+    const commitMode = qs('#commitMode');
+    const keyChooser = qs('#keyChooser');
+    const commitToTable = qs('#commitToTable');
+
+    // ==== STATE (persisted) ====
+    let options = load(STORE_KEYS.options, initOptions());
+    let assoc = load(STORE_KEYS.assoc, initAssoc());
+    let skuCfg = load(STORE_KEYS.skuCfg, {
+      tplProduk: tplProduk.value, rxProduk: rxProduk.value,
+      tplJasa: tplJasa.value, rxJasa: rxJasa.value,
+    });
+    tplProduk.value = skuCfg.tplProduk; rxProduk.value = skuCfg.rxProduk;
+    tplJasa.value = skuCfg.tplJasa; rxJasa.value = skuCfg.rxJasa;
+
+    // Staging state
+    let stageRows = [];
+
+    // ==== HELPERS ====
+    function qs(sel, el=document){ return el.querySelector(sel); }
+    function save(key,val){ localStorage.setItem(key, JSON.stringify(val)); }
+    function load(key,fb){ try{ return JSON.parse(localStorage.getItem(key)) ?? fb; }catch(e){ return fb; } }
+    function initOptions(){ const o={}; COLUMNS.forEach(c=>o[c]=[]); return o; }
+    function initAssoc(){ return { modelFromAlias:{}, ukuranFromAlias:{}, varianFromAlias:{} }; }
+    function uniqPush(list,val){ if(!val||!String(val).trim()) return; if(!list.includes(val)) list.push(val); }
+    function brandCode(name){ if(!name) return 'X'; const m=String(name).trim().toUpperCase(); const letter=(m.match(/[A-Z]/)||['X'])[0]; return letter||'X'; }
+    function tpl(str,data){ return str.replace(/\{([A-Z_]+)\}/g,(_,k)=>(data[k]??'').toString()); }
+    function safeRegex(p){ try{ return new RegExp(p); }catch(e){ alert('Regex tidak valid'); return null; } }
+    function isJasaCategory(){ return (f.kategori.value||'').toLowerCase().includes('jasa'); }
+    function parseIntSafe(v){ const n=parseInt(String(v||'').replace(/[^\d]/g,''),10); return isNaN(n)?0:n; }
+    function formatRupiah(n){ n=Math.max(0,Math.round(n||0)); return 'Rp ' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g,'.'); }
+
+    // ===== DATALIST =====
+    function updateDatalists(){ for(const col of Object.keys(dls)){ const dl=dls[col]; if(!dl) continue; dl.innerHTML=''; (options[col]||[]).forEach(v=>{ const o=document.createElement('option'); o.value=v; dl.appendChild(o); }); } }
+
+    // ===== FORM SKU =====
+    function toggleJasaFields(){ const show=isJasaCategory(); document.querySelectorAll('.jasa-only').forEach(el=> el.style.display = show ? '' : 'none'); updateSubtotalPreview(); }
+    function buildSku(){
+      const data = {
+        QTY:(f.qty.value||'').trim(), MODEL_ALIAS:(f.modelAlias.value||'').trim().toUpperCase(),
+        UKURAN_ALIAS:(f.ukuranAlias.value||'').trim(), MEREK_CODE:brandCode(f.merek.value),
+        GRAMASI:(f.gramasi.value||'').trim(), VARIAN_ALIAS:(f.varianAlias.value||'').trim().toUpperCase(),
+        SISI:(f.sisi?.value||'').trim(), WARNA:(f.warna?.value||'').trim(),
+      };
+      const pattern = isJasaCategory() ? tplJasa.value : tplProduk.value;
+      return tpl(pattern, data).replace(/\s+/g,'');
+    }
+    function maybeAutoFill(el){
+      if(el===f.modelAlias && !f.model.value){ const k=f.modelAlias.value.trim().toUpperCase(); if(assoc.modelFromAlias[k]) f.model.value=assoc.modelFromAlias[k]; }
+      if(el===f.ukuranAlias && !f.ukuran.value){ const k=f.ukuranAlias.value.trim(); if(assoc.ukuranFromAlias[k]) f.ukuran.value=assoc.ukuranFromAlias[k]; }
+      if(el===f.varianAlias && !f.varian.value){ const k=f.varianAlias.value.trim().toUpperCase(); if(assoc.varianFromAlias[k]) f.varian.value=assoc.varianFromAlias[k]; }
+    }
+    function validateSkuLive(){
+      const sku=(f.sku.value||'').trim(); if(!sku){ skuHint.textContent='—'; skuHint.className=''; f.sku.style.borderColor=''; return; }
+      const rxP=safeRegex(rxProduk.value), rxJ=safeRegex(rxJasa.value);
+      const ok=(rxP && rxP.test(sku)) || (rxJ && rxJ.test(sku));
+      skuHint.textContent= ok ? 'SKU valid' : 'SKU tidak cocok regex';
+      skuHint.className= ok ? 'sku-ok' : 'sku-bad';
+      f.sku.style.borderColor= ok ? '#86efac' : '#dc2626';
+    }
+    function parseSkuSmart(sku){
+      const rxP=safeRegex(rxProduk.value), rxJ=safeRegex(rxJasa.value);
+      let m=rxJ?.exec(sku), type='jasa'; if(!m){ m=rxP?.exec(sku); type='produk'; }
+      if(!m) return null; return {type, groups:(m.groups||{})};
+    }
+    function parseSkuToFields(inputSku){
+      const sku=(inputSku||f.sku.value||testSku.value||'').trim(); if(!sku){ alert('Masukkan SKU dulu.'); return; }
+      const res=parseSkuSmart(sku); if(!res){ alert('SKU tidak match regex Produk/Jasa.'); return; }
+      const g=res.groups; f.qty.value=g.qty||f.qty.value;
+      f.modelAlias.value=(g.model_alias||'').toUpperCase(); maybeAutoFill(f.modelAlias);
+      f.ukuranAlias.value=g.ukuran_alias||f.ukuranAlias.value; maybeAutoFill(f.ukuranAlias);
+      f.varianAlias.value=(g.varian_alias||'').toUpperCase(); maybeAutoFill(f.varianAlias);
+      f.gramasi.value=g.gramasi||f.gramasi.value;
+      if(res.type==='jasa'){ f.kategori.value='Jasa'; toggleJasaFields(); f.sisi.value=g.sisi||f.sisi.value; f.warna.value=g.warna||f.warna.value; }
+      else { if(!f.kategori.value) f.kategori.value='Produk'; toggleJasaFields(); }
+      f.sku.value=sku; validateSkuLive();
+    }
+    function updateSubtotalPreview(){
+      if(!isJasaCategory()){ subtotalPreview.textContent='Rp 0'; return; }
+      const sisi=parseIntSafe(f.sisi?.value), warna=parseIntSafe(f.warna?.value), qty=parseIntSafe(f.qty?.value), harga=parseIntSafe(f.harga?.value);
+      subtotalPreview.textContent = formatRupiah(sisi*warna*qty*harga);
+    }
+
+    // ===== TABLE CORE =====
+    function addAssociationFromRow(row){
+      const ma=row["Model Alias"]?.trim(), m=row["Model"]?.trim(); if(ma&&m) assoc.modelFromAlias[ma.toUpperCase()]=m;
+      const ua=row["Ukuran Alias"]?.trim(), u=row["Ukuran (cm)"]?.trim(); if(ua&&u) assoc.ukuranFromAlias[String(ua)]=u;
+      const va=row["Varian Alias"]?.trim(), v=row["Varian"]?.trim(); if(va&&v) assoc.varianFromAlias[va.toUpperCase()]=v;
+    }
+    function setData(rows){ tbody.innerHTML=''; rows.forEach(r=>addRow(r)); updateRowCount(); applyFilter(); applySort(); }
+    function updateRowCount(){ const n=tbody.querySelectorAll('tr').length; rowCount.textContent=`${n} item`; rowCount2.textContent=`${n} item`; save(STORE_KEYS.rows, getData()); }
+    function getData(){
+      const rows=[]; tbody.querySelectorAll('tr').forEach(tr=>{
+        const row={}; COLUMNS.forEach(c=>{
+          if(c==="Gambar"){ row[c]=qs('img',tr)?.src||''; }
+          else{ const td=tr.querySelector(`[data-field="${c}"]`); row[c]=td?td.textContent.trim():''; }
+        }); rows.push(row);
+      }); return rows;
+    }
+    function getDataFiltered(){
+      const rows=[]; tbody.querySelectorAll('tr').forEach(tr=>{
+        if(tr.style.display==='none') return;
+        const row={}; COLUMNS.forEach(c=>{
+          if(c==="Gambar"){ row[c]=qs('img',tr)?.src||''; }
+          else{ const td=tr.querySelector(`[data-field="${c}"]`); row[c]=td?td.textContent.trim():''; }
+        }); rows.push(row);
+      }); return rows;
+    }
+    function addRow(values={}){
+      const tr = tmpl.content.firstElementChild.cloneNode(true);
+      for(const c of COLUMNS){
+        const td = tr.querySelector(`[data-field="${c}"]`);
+        if(!td && c!=="Gambar") continue;
+        if(c==="Gambar"){
+          const img=tr.querySelector('img.thumb'); const src=values[c]||''; if(src){ img.src=src; img.alt='Gambar'; } else { img.src=''; img.alt='-'; }
+        } else {
+          td.textContent = values[c] ?? '';
+          td.addEventListener('blur', ()=>{
+            uniqPush(options[c], td.textContent.trim()); save(STORE_KEYS.options, options); updateDatalists();
+            const rowObj={}; COLUMNS.forEach(cc=>{ const cell=tr.querySelector(`[data-field="${cc}"]`); rowObj[cc]=cc==="Gambar"?(tr.querySelector('img')?.src||''):(cell?cell.textContent.trim():''); });
+            addAssociationFromRow(rowObj); save(STORE_KEYS.assoc, assoc);
+            save(STORE_KEYS.rows, getData());
+            applyFilter(); // keep visibility after edit
+          });
+        }
+      }
+      tr.addEventListener('click', e=>{ const cb=tr.querySelector('.row-check'); if(e.target!==cb){ cb.checked=!cb.checked; } tr.classList.toggle('selected', cb.checked); });
+      tbody.appendChild(tr);
+      addAssociationFromRow(values); save(STORE_KEYS.assoc, assoc);
+      updateRowCount();
+    }
+
+    // ===== FILTER & SORT =====
+    function applyFilter(){
+      const fm=(filMerek.value||'').toLowerCase();
+      const fk=(filKategori.value||'').toLowerCase();
+      const fmo=(filModel.value||'').toLowerCase();
+      const fg=(filGramasi.value||'').toLowerCase();
+      let shown=0, total=0;
+      tbody.querySelectorAll('tr').forEach(tr=>{
+        total++;
+        const get=(col)=> (tr.querySelector(`[data-field="${col}"]`)?.textContent||'').toLowerCase();
+        const keep = (!fm || get("Merek").includes(fm))
+                  && (!fk || get("Kategori").includes(fk))
+                  && (!fmo|| get("Model").includes(fmo))
+                  && (!fg || get("Gramasi (Gsm)").includes(fg));
+        tr.style.display = keep ? '' : 'none';
+        if(keep) shown++;
+      });
+      filterInfo.textContent = (fm||fk||fmo||fg) ? `filter aktif: ${shown} / ${total}` : 'tanpa filter';
+    }
+    function clearFilterUI(){ filMerek.value=''; filKategori.value=''; filModel.value=''; filGramasi.value=''; }
+    function sortRowsDom(key, dir){
+      const rows = Array.from(tbody.querySelectorAll('tr'));
+      const idx = COLUMNS.indexOf(key);
+      rows.sort((a,b)=>{
+        const av = (a.querySelectorAll('[data-field]')[idx]?.textContent||'').trim().toLowerCase();
+        const bv = (b.querySelectorAll('[data-field]')[idx]?.textContent||'').trim().toLowerCase();
+        if(av < bv) return dir==='asc' ? -1 : 1;
+        if(av > bv) return dir==='asc' ? 1 : -1;
+        return 0;
+      }).forEach(tr=> tbody.appendChild(tr));
+    }
+    function applySort(){
+      if(!sortState.key || !sortState.dir) return;
+      sortRowsDom(sortState.key, sortState.dir);
+      sortableHeaders.forEach(h=> h.classList.remove('asc','desc'));
+      const active = sortableHeaders.find(h=> h.dataset.sort===sortState.key);
+      if(active) active.classList.add(sortState.dir);
+    }
+
+    // ===== EXPORT / IMPORT =====
+    function download(filename,content,mime="text/plain;charset=utf-8"){
+      const blob=new Blob([content],{type:mime}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=filename; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),800);
+    }
+    function toCSV(rows){
+      const esc=v=>{ if(v==null) return ""; v=String(v).replace(/\r?\n/g,' '); return /[",]|^\s|\s$/.test(v)?`"${v.replace(/"/g,'""')}"`:v; };
+      const header=COLUMNS.join(','), body=rows.map(r=>COLUMNS.map(c=>esc(r[c])).join(',')).join('\n');
+      return '\uFEFF'+header+'\n'+body;
+    }
+    function fromCSV(text){
+      const rows=[]; const lines=text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').filter(l=>l.trim().length>0); if(lines.length===0) return rows;
+      const parseLine=line=>{ const out=[]; let cur='',inQ=false; for(let i=0;i<line.length;i++){ const ch=line[i]; if(inQ){ if(ch=='"'){ if(line[i+1]=='"'){cur+='"';i++;} else inQ=false; } else cur+=ch; } else { if(ch=='"') inQ=true; else if(ch==','){ out.push(cur); cur=''; } else cur+=ch; } } out.push(cur); return out; };
+      const header=parseLine(lines[0]).map(h=>h.trim()); const idxMap=COLUMNS.map(c=>header.findIndex(h=>h.toLowerCase()===c.toLowerCase()));
+      for(let li=1; li<lines.length; li++){ const cols=parseLine(lines[li]); const obj={}; COLUMNS.forEach((c,ci)=>{ const i=idxMap[ci]; obj[c]=i>=0?(cols[i]??'').trim():''; }); rows.push(obj); }
+      return rows;
+    }
+
+    // ===== STAGING AREA =====
+    const defaultKeys = ["Merek","Kategori","Nama","Model Alias","Ukuran Alias","Varian Alias","Gramasi (Gsm)"];
+    function renderKeyChooser(){
+      keyChooser.innerHTML='';
+      COLUMNS.forEach(c=>{
+        if(c==="Gambar"||c==="SKU") return; // biasanya bukan identitas utama
+        const id='key_'+c.replace(/\W+/g,'_');
+        const wrap=document.createElement('label'); wrap.style.display='inline-flex'; wrap.style.alignItems='center'; wrap.style.gap='6px';
+        const cb=document.createElement('input'); cb.type='checkbox'; cb.id=id; cb.value=c; cb.checked = defaultKeys.includes(c);
+        wrap.appendChild(cb); wrap.appendChild(document.createTextNode(c));
+        keyChooser.appendChild(wrap);
+      });
+    }
+    function selectedKeys(){
+      return Array.from(keyChooser.querySelectorAll('input[type="checkbox"]:checked')).map(x=>x.value);
+    }
+    function keyOf(row, keys){ return keys.map(k=> (row[k]||'').toUpperCase().trim()).join('||'); }
+    function renderStageTable(){
+      // head
+      stageHead.innerHTML=''; COLUMNS.forEach(c=>{ const th=document.createElement('th'); th.textContent=c; stageHead.appendChild(th); });
+      // body
+      stageBody.innerHTML='';
+      stageRows.forEach((r,ri)=>{
+        const tr=document.createElement('tr');
+        COLUMNS.forEach(c=>{
+          const td=document.createElement('td');
+          if(c==="Gambar"){
+            const img=document.createElement('img'); img.className='thumb'; img.alt='-'; if(r[c]) img.src=r[c];
+            td.appendChild(img);
+          }else{
+            td.contentEditable='true'; td.dataset.field=c; td.textContent=r[c]??'';
+            td.addEventListener('blur', ()=>{ stageRows[ri][c]=td.textContent.trim(); updateStageCount(); });
+          }
+          tr.appendChild(td);
+        });
+        stageBody.appendChild(tr);
+      });
+      updateStageCount();
+    }
+    function updateStageCount(){ stageCount.textContent = `${stageRows.length} record`; }
+
+    // ====== EVENTS: FORM ======
+    [f.modelAlias,f.ukuranAlias,f.varianAlias].forEach(el=> el.addEventListener('blur', ()=> maybeAutoFill(el)));
+    [f.qty,f.modelAlias,f.ukuranAlias,f.merek,f.gramasi,f.varianAlias,f.sisi,f.warna,f.kategori].forEach(el=>{
+      el.addEventListener('input', ()=>{ toggleJasaFields(); f.sku.value = buildSku(); validateSkuLive(); updateSubtotalPreview(); });
+    });
+    [f.harga].forEach(el=> el?.addEventListener('input', updateSubtotalPreview));
+    f.sku.addEventListener('input', validateSkuLive);
+    f.sku.addEventListener('blur', validateSkuLive);
+
+    let pendingImgDataUrl=''; f.img.addEventListener('change', ()=>{
+      const file=f.img.files?.[0]; if(!file){ pendingImgDataUrl=''; return; }
+      const reader=new FileReader(); reader.onload=()=>{ pendingImgDataUrl=String(reader.result||''); }; reader.readAsDataURL(file); f.img.value='';
+    });
+
+    function collectRowFromForm(){
+      return {
+        "Merek": f.merek.value.trim(),"Kategori": f.kategori.value.trim(),"Nama": f.nama.value.trim(),
+        "Gramasi (Gsm)": f.gramasi.value.trim(),"Jenis": f.jenis.value.trim(),"Model": f.model.value.trim(),
+        "Model Alias": f.modelAlias.value.trim().toUpperCase(),"Ukuran (cm)": f.ukuran.value.trim(),
+        "Ukuran Alias": f.ukuranAlias.value.trim(),"Varian": f.varian.value.trim(),
+        "Varian Alias": f.varianAlias.value.trim().toUpperCase(),"Satuan (Pack)": f.satuan.value.trim(),
+        "Pack (pcs)": f.pack.value.trim(),"SKU": f.sku.value.trim(),"Gambar": pendingImgDataUrl||''
+      };
+    }
+    function pushOptionsFromRow(row){
+      for(const [k,v] of Object.entries(row)){ if(k==="SKU"||k==="Gambar") continue; if(!options[k]) options[k]=[]; uniqPush(options[k], v); }
+      save(STORE_KEYS.options, options); updateDatalists();
+    }
+    function clearFormKeepContext(){
+      const keep = new Set(["Merek","Kategori","Nama","Model Alias","Ukuran Alias","Varian Alias"]);
+      for(const [key,el] of Object.entries(f)){
+        if(['img','sku'].includes(key)) continue;
+        const label = labelOf(key);
+        if(keep.has(label)) continue;
+        if(el && 'value' in el) el.value='';
+      }
+      pendingImgDataUrl=''; f.sku.value = buildSku(); validateSkuLive(); updateSubtotalPreview();
+    }
+    function labelOf(k){ return ({merek:"Merek",kategori:"Kategori",nama:"Nama",gramasi:"Gramasi (Gsm)",jenis:"Jenis",model:"Model",modelAlias:"Model Alias",ukuran:"Ukuran (cm)",ukuranAlias:"Ukuran Alias",varian:"Varian",varianAlias:"Varian Alias",satuan:"Satuan (Pack)",pack:"Pack (pcs)",qty:"Qty",sisi:"Sisi",warna:"Warna",harga:"Harga (pcs)"})[k]||k; }
+
+    addRowBtn.addEventListener('click', ()=>{
+      const row = collectRowFromForm();
+      pushOptionsFromRow(row); addAssociationFromRow(row); save(STORE_KEYS.assoc, assoc);
+      addRow(row); clearFormKeepContext();
+    });
+    genAddBtn.addEventListener('click', ()=>{
+      f.sku.value = buildSku(); validateSkuLive();
+      const row = collectRowFromForm();
+      pushOptionsFromRow(row); addAssociationFromRow(row); save(STORE_KEYS.assoc, assoc);
+      addRow(row); clearFormKeepContext();
+    });
+
+    duplicateRowBtn.addEventListener('click', ()=>{
+      const selected = Array.from(tbody.querySelectorAll('tr')).filter(tr => qs('.row-check', tr)?.checked);
+      if(selected.length===0){ alert('Pilih minimal satu baris untuk diduplikasi.'); return; }
+      selected.forEach(tr=>{
+        const data={}; COLUMNS.forEach(c=>{ data[c]= c==="Gambar" ? (qs('img',tr)?.src||'') : (qs(`[data-field="${c}"]`,tr)?.textContent ?? ''); });
+        addRow(data);
+      });
+    });
+
+    deleteRowBtn.addEventListener('click', ()=>{
+      const selected = Array.from(tbody.querySelectorAll('tr')).filter(tr => qs('.row-check', tr)?.checked);
+      if(selected.length===0){ alert('Tidak ada baris terpilih.'); return; }
+      if(!confirm(`Hapus ${selected.length} baris terpilih?`)) return;
+      selected.forEach(tr => tr.remove());
+      save(STORE_KEYS.rows, getData()); updateRowCount();
+    });
+
+    checkAll.addEventListener('change', (e)=>{
+      const on=e.target.checked; tbody.querySelectorAll('.row-check').forEach(cb=>{ cb.checked=on; cb.closest('tr').classList.toggle('selected', on); });
+    });
+
+    exportCsvBtn.addEventListener('click', ()=>{
+      const rows=getDataFiltered(); const csv=toCSV(rows);
+      const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-'); download(`daftar-produk-filtered-${ts}.csv`, csv, 'text/csv;charset=utf-8');
+    });
+    exportJsonBtn.addEventListener('click', ()=>{
+      const rows=getDataFiltered(); const json=JSON.stringify({rows,options,assoc,skuCfg}, null, 2);
+      const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-'); download(`daftar-produk-filtered-${ts}.json`, json, 'application/json;charset=utf-8');
+    });
+
+    csvImport.addEventListener('change', (e)=>{
+      const file=e.target.files?.[0]; if(!file) return; const reader=new FileReader();
+      reader.onload=()=>{ try{
+          const text=String(reader.result||''); const rows=fromCSV(text); if(rows.length===0){ alert('CSV kosong atau header tidak dikenali.'); return; }
+          setData(rows);
+          rows.forEach(r=>{ for(const col of COLUMNS){ if(col==="SKU"||col==="Gambar") continue; uniqPush(options[col], r[col]); } addAssociationFromRow(r); });
+          save(STORE_KEYS.options,options); save(STORE_KEYS.assoc,assoc); updateDatalists();
+        }catch(err){ console.error(err); alert('Gagal memproses CSV.'); } };
+      reader.readAsText(file,'utf-8'); csvImport.value='';
+    });
+    clearAllBtn.addEventListener('click', ()=>{ if(!confirm('Bersihkan semua baris?')) return; tbody.innerHTML=''; save(STORE_KEYS.rows,[]); updateRowCount(); applyFilter(); });
+
+    // FILTER UI
+    applyFilterBtn.addEventListener('click', applyFilter);
+    clearFilterBtn.addEventListener('click', ()=>{ clearFilterUI(); applyFilter(); });
+    // SORT
+    sortableHeaders.forEach(h=>{
+      h.addEventListener('click', ()=>{
+        const key=h.dataset.sort; if(sortState.key!==key){ sortState={key,dir:'asc'}; }
+        else{ sortState.dir = sortState.dir==='asc' ? 'desc' : (sortState.dir==='desc' ? null : 'asc'); }
+        sortableHeaders.forEach(x=> x.classList.remove('asc','desc'));
+        if(sortState.dir){ h.classList.add(sortState.dir); sortRowsDom(sortState.key, sortState.dir); }
+      });
+    });
+
+    // BULK SKU
+    bulkParseBtn.addEventListener('click', ()=>{
+      const lines=(bulkSku.value||'').split('\n').map(s=>s.trim()).filter(Boolean);
+      if(!lines.length){ alert('Tempel minimal satu SKU.'); return; }
+      let ok=0, fail=0;
+      for(const line of lines){
+        const res=parseSkuSmart(line); if(!res){ fail++; continue; }
+        const g=res.groups, isJasa=(res.type==='jasa');
+        const row={
+          "Merek":"", "Kategori": isJasa?"Jasa":"Produk", "Nama":"",
+          "Gramasi (Gsm)": g.gramasi||"", "Jenis":"", "Model":"", "Model Alias":(g.model_alias||'').toUpperCase(),
+          "Ukuran (cm)":"", "Ukuran Alias":g.ukuran_alias||"", "Varian":"", "Varian Alias":(g.varian_alias||'').toUpperCase(),
+          "Satuan (Pack)":"", "Pack (pcs)":"", "SKU": line, "Gambar":""
+        };
+        if(row["Model Alias"] && assoc.modelFromAlias[row["Model Alias"]]) row["Model"]=assoc.modelFromAlias[row["Model Alias"]];
+        if(row["Ukuran Alias"] && assoc.ukuranFromAlias[row["Ukuran Alias"]]) row["Ukuran (cm)"]=assoc.ukuranFromAlias[row["Ukuran Alias"]];
+        if(row["Varian Alias"] && assoc.varianFromAlias[row["Varian Alias"]]) row["Varian"]=assoc.varianFromAlias[row["Varian Alias"]];
+        addRow(row); ok++;
+      }
+      if(fail) alert(`Selesai. Berhasil: ${ok}, Gagal parse: ${fail}.`); else alert(`Selesai. Berhasil menambahkan ${ok} baris.`);
+    });
+
+    // STAGING IMPORT/EXPORT
+    stageFile.addEventListener('change', (e)=>{
+      const file=e.target.files?.[0]; if(!file) return;
+      const reader=new FileReader();
+      reader.onload=()=> {
+        try{
+          const text=String(reader.result||'');
+          if(file.name.toLowerCase().endsWith('.json')){
+            const obj=JSON.parse(text); stageRows = Array.isArray(obj.rows)?obj.rows: (Array.isArray(obj)?obj:[]);
+          }else{
+            stageRows = fromCSV(text);
+          }
+          renderStageTable();
+        }catch(err){ console.error(err); alert('Gagal import ke staging.'); }
+      };
+      reader.readAsText(file,'utf-8'); stageFile.value='';
+    });
+    stageExportCsv.addEventListener('click', ()=>{
+      const csv=toCSV(stageRows); const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      download(`staging-${ts}.csv`, csv, 'text/csv;charset=utf-8');
+    });
+    stageExportJson.addEventListener('click', ()=>{
+      const json=JSON.stringify({rows:stageRows}, null, 2); const ts=new Date().toISOString().slice(0,19).replace(/[:T]/g,'-');
+      download(`staging-${ts}.json`, json, 'application/json;charset=utf-8');
+    });
+    stageClear.addEventListener('click', ()=>{ if(!confirm('Bersihkan staging?')) return; stageRows=[]; renderStageTable(); });
+
+    // STAGING → TABLE COMMIT
+    function commitReplace(keys){
+      const map=new Map(); // key -> index DOM
+      Array.from(tbody.querySelectorAll('tr')).forEach((tr)=>{
+        const row={}; COLUMNS.forEach(c=>{ row[c]= c==="Gambar" ? (qs('img',tr)?.src||'') : (qs(`[data-field="${c}"]`,tr)?.textContent||''); });
+        map.set(keyOf(row,keys), tr);
+      });
+      let replaced=0, added=0;
+      for(const r of stageRows){
+        const k=keyOf(r,keys); const hit=map.get(k);
+        if(hit){ // replace all editable cells
+          COLUMNS.forEach(c=>{
+            if(c==="Gambar"){ const img=qs('img',hit); if(img) img.src=r[c]||''; }
+            else{ const td=hit.querySelector(`[data-field="${c}"]`); if(td) td.textContent=r[c]||''; }
+          });
+          replaced++;
+        }else{ addRow(r); added++; }
+      }
+      updateRowCount(); return {replaced,added};
+    }
+    function commitMerge(keys){
+      const map=new Map(); Array.from(tbody.querySelectorAll('tr')).forEach((tr)=>{
+        const row={}; COLUMNS.forEach(c=>{ row[c]= c==="Gambar" ? (qs('img',tr)?.src||'') : (qs(`[data-field="${c}"]`,tr)?.textContent||''); });
+        map.set(keyOf(row,keys), tr);
+      });
+      let merged=0, added=0;
+      for(const r of stageRows){
+        const k=keyOf(r,keys); const hit=map.get(k);
+        if(hit){
+          COLUMNS.forEach(c=>{
+            if(c==="Gambar"){
+              const img=qs('img',hit); if(img && !img.src && r[c]) img.src=r[c];
+            }else{
+              const td=hit.querySelector(`[data-field="${c}"]`);
+              if(td && !td.textContent.trim() && r[c]) td.textContent=r[c];
+            }
+          });
+          merged++;
+        }else{ addRow(r); added++; }
+      }
+      updateRowCount(); return {merged,added};
+    }
+    function commitAppend(){ let added=0; for(const r of stageRows){ addRow(r); added++; } updateRowCount(); return {added}; }
+
+    commitToTable.addEventListener('click', ()=>{
+      const keys=selectedKeys(); if(!keys.length){ alert('Pilih minimal satu kolom kunci.'); return; }
+      const mode=commitMode.value;
+      let res={}; if(mode==='replace') res=commitReplace(keys);
+      else if(mode==='merge') res=commitMerge(keys);
+      else res=commitAppend();
+      alert(`Commit selesai.\nMode: ${mode}\nRangkuman: ${JSON.stringify(res)}`);
+      save(STORE_KEYS.rows, getData()); // persist
+    });
+
+    function renderKeyBadges(){ /* not necessary, but could show UI */ }
+
+    // ===== INIT =====
+    function seedInitial(){
+      const seed = [
+        {"Merek":"Camelo","Kategori":"Produk","Nama":"Tas spunbond","Gramasi (Gsm)":"65","Jenis":"Polos","Model":"Handle Lipat Samping","Model Alias":"HLS","Ukuran (cm)":"30x40x8 cm","Ukuran Alias":"20","Varian":"Hijau Tua","Varian Alias":"HIJTU","Satuan (Pack)":"Lusin","Pack (pcs)":"", "SKU":"", "Gambar":""},
+        {"Merek":"Camelo","Kategori":"Produk","Nama":"Tas spunbond","Gramasi (Gsm)":"75","Jenis":"Polos","Model":"Handle Lipat Samping","Model Alias":"HLS","Ukuran (cm)":"20x26x8 cm","Ukuran Alias":"20","Varian":"Biru Muda","Varian Alias":"BIRMUD","Satuan (Pack)":"Kodi","Pack (pcs)":"", "SKU":"20-HLS20C65-HIJTU","Gambar":""}
+      ];
+      setData(seed);
+      seed.forEach(r=>{ for(const col of COLUMNS){ if(col==="SKU"||col==="Gambar") continue; uniqPush(options[col], r[col]); } addAssociationFromRow(r); });
+      save(STORE_KEYS.options,options); save(STORE_KEYS.assoc,assoc); updateDatalists();
+    }
+
+    renderKeyChooser();
+    updateDatalists();
+
+    const savedRows = load(STORE_KEYS.rows, null);
+    if(savedRows && Array.isArray(savedRows) && savedRows.length){ setData(savedRows); }
+    else { seedInitial(); }
+
+    toggleJasaFields();
+    f.sku.value = buildSku(); validateSkuLive(); updateSubtotalPreview();
+
+    // quick actions
+    saveSkuCfg.addEventListener('click', ()=>{ skuCfg={ tplProduk:tplProduk.value, rxProduk:rxProduk.value, tplJasa:tplJasa.value, rxJasa:rxJasa.value }; save(STORE_KEYS.skuCfg, skuCfg); alert('Pengaturan SKU disimpan.'); });
+    testParseProduk.addEventListener('click', ()=>{ const rx=safeRegex(rxProduk.value); if(!rx) return; const m=String(testSku.value||'').match(rx); alert(m?JSON.stringify(m.groups||{},null,2):'Tidak cocok.'); });
+    testParseJasa.addEventListener('click', ()=>{ const rx=safeRegex(rxJasa.value); if(!rx) return; const m=String(testSku.value||'').match(rx); alert(m?JSON.stringify(m.groups||{},null,2):'Tidak cocok.'); });
+    fillFromSku.addEventListener('click', ()=> parseSkuToFields());
+
+  })();
+  </script>
+</body>
+</html>

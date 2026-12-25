@@ -1,0 +1,857 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tunjangan Karyawan — HADE (Transport & Uang Makan Massal + Preset Jabatan)</title>
+<style>
+  :root{ --bg:#fff; --fg:#111; --muted:#666; --line:#e6e6e6; --pri:#0f172a; --chip:#f1f5f9 }
+  html,body{ background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif; margin:0 }
+  .wrap{ max-width:1100px; margin:24px auto; padding:0 16px }
+  h1{ margin:0 0 12px; font-size:22px }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; box-shadow:0 4px 12px rgba(0,0,0,.04) }
+  .row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+  label{ font-size:12px; color:var(--muted) }
+  input,select,button{ padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--fg) }
+  input[type="file"]{ padding:6px }
+  button{ background:var(--pri); color:#fff; border-color:#pri; cursor:pointer }
+  button.ghost{ background:#fff; color:var(--fg); border:1px dashed var(--line) }
+  button.warn{ background:#9a3412; border-color:#9a3412 }
+  button.danger{ background:#991b1b; border-color:#991b1b }
+  .right{ margin-left:auto }
+  .chip{ background:var(--chip); border-radius:999px; padding:4px 10px; font-size:12px }
+  .mono{ font-family:ui-monospace,Consolas,monospace }
+  .muted{ color:var(--muted) }
+  .nowrap{ white-space:nowrap }
+  table{ width:100%; border-collapse:collapse; font-size:13px }
+  th,td{ border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top }
+  th{ background:#f8fafc; position:sticky; top:0; z-index:1 }
+
+  /* Modal */
+  .modal{ position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:1000 }
+  .box{ width:min(92vw,980px); background:#fff; color:#111; border-radius:14px; padding:14px; box-shadow:0 20px 60px rgba(0,0,0,.35) }
+  .box h3{ margin:0 0 10px }
+  .grid{ display:grid; gap:10px; grid-template-columns:1fr 1fr }
+  .grid3{ display:grid; gap:10px; grid-template-columns:1fr 1fr 1fr }
+  .span2{ grid-column:span 2 }
+  .list{ border:1px solid var(--line); border-radius:10px; max-height:38vh; overflow:auto; padding:8px }
+  .row-between{ display:flex; align-items:center; justify-content:space-between; gap:10px }
+  .tbl{ width:100%; border-collapse:collapse; font-size:13px }
+  .tbl th, .tbl td{ border-bottom:1px dashed var(--line); padding:6px 8px; text-align:left }
+
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0b0c; --fg:#f6f7fb; --muted:#b8b9c0; --line:#24262b; --pri:#334155; --chip:#10141a }
+    .card{ background:#111215; box-shadow:0 4px 14px rgba(0,0,0,.35) }
+    input,select{ background:#0f1115; border-color:#24262b; color:var(--fg) }
+    table th{ background:#0f1115 }
+    .box{ background:#0f1115; color:#f6f7fb }
+    button.ghost{ background:transparent; color:var(--fg) }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Tunjangan Karyawan</h1>
+
+  <!-- Toolbar -->
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>Cari</label><br>
+        <input id="q" placeholder="Ketik NIK / Nama…" style="min-width:240px">
+      </div>
+      <div>
+        <label>Bulan</label><br>
+        <input id="bulan" type="month">
+      </div>
+      <div>
+        <label>Kategori</label><br>
+        <select id="fKat">
+          <option value="">Semua</option>
+          <option value="THR">THR</option>
+          <option value="Tetap">Tunjangan Tetap</option>
+          <option value="TidakTetap">Tunjangan Tidak Tetap</option>
+          <option value="Pesangon">Pesangon</option>
+        </select>
+      </div>
+      <div class="right">
+        <label>&nbsp;</label><br>
+        <button id="btnNew">Tunjangan Baru</button>
+        <button class="ghost" id="btnBatchTetap">Transport & Uang Makan (Massal)</button>
+        <button class="ghost" id="btnAutoTHR">Auto THR (Pro-Rata)</button>
+        <button class="ghost" id="btnPesangon">Kalkulator Pesangon</button>
+        <span id="sum" class="chip mono">Total: Rp.0</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Import/Export -->
+  <div class="card" style="margin-top:10px">
+    <div class="row">
+      <input id="impTunjangan" type="file" accept=".json">
+      <button class="ghost" id="btnImpTun">Import (JSON)</button>
+      <button id="btnExpTun">Export (JSON)</button>
+      <button class="ghost" id="btnCSV">Export CSV</button>
+      <div class="right"></div>
+      <input id="impAll" type="file" accept=".json">
+      <button class="ghost" id="btnImpAll">Restore ALL</button>
+      <button id="btnBackupAll">Backup ALL</button>
+    </div>
+  </div>
+
+  <!-- Tabel -->
+  <div class="card" style="margin-top:10px">
+    <div class="row" style="margin-bottom:6px"><div class="muted">Daftar Tunjangan</div></div>
+    <div style="max-height:62vh; overflow:auto">
+      <table>
+        <thead>
+          <tr>
+            <th class="nowrap">Tanggal</th>
+            <th>NIK</th>
+            <th>Nama</th>
+            <th>Kategori</th>
+            <th>Rincian</th>
+            <th class="nowrap">Jumlah</th>
+            <th class="nowrap">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL INPUT TUNJANGAN (single) -->
+<div class="modal" id="modal">
+  <div class="box">
+    <div class="row" style="align-items:flex-start">
+      <h3 id="modalTitle">Tunjangan Baru</h3>
+      <button class="ghost right" id="btnClose">Tutup</button>
+    </div>
+    <div class="grid">
+      <div>
+        <label>NIK</label><br>
+        <select id="mNik"></select>
+      </div>
+      <div>
+        <label>Nama</label><br>
+        <input id="mNama" readonly>
+      </div>
+      <div>
+        <label>Tanggal</label><br>
+        <input id="mTanggal" type="date">
+      </div>
+      <div>
+        <label>Kategori</label><br>
+        <select id="mKat">
+          <option value="Tetap">Tunjangan Tetap</option>
+          <option value="TidakTetap">Tunjangan Tidak Tetap</option>
+          <option value="THR">THR</option>
+          <option value="Pesangon">Pesangon</option>
+        </select>
+      </div>
+      <div>
+        <label>Jenis/Rincian</label><br>
+        <input id="mJenis" placeholder="Transport / Uang Makan / Keluarga / Jabatan / —">
+      </div>
+      <div>
+        <label>Jumlah (Rp)</label><br>
+        <input id="mJumlah" class="rupiah" placeholder="Rp.0" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="span2">
+        <label>Keterangan</label><br>
+        <input id="mKet" placeholder="Opsional…">
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnSave">Simpan</button>
+      <button class="warn" id="btnReset">Reset</button>
+      <span class="muted right" id="hintEdit"></span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL BATCH TETAP (Transport/Uang Makan) -->
+<div class="modal" id="modalBATCH">
+  <div class="box">
+    <div class="row-between">
+      <h3>Tunjangan Tetap Massal (Preset Per Jabatan)</h3>
+      <button class="ghost" id="btnCloseBATCH">Tutup</button>
+    </div>
+
+    <div class="grid3">
+      <div>
+        <label>Tanggal Berlaku</label><br>
+        <input id="bTanggal" type="date">
+      </div>
+      <div>
+        <label>Jenis</label><br>
+        <select id="bJenis">
+          <option value="Transport">Transport</option>
+          <option value="Uang Makan">Uang Makan</option>
+          <option value="Keluarga">Tunjangan Keluarga</option>
+          <option value="Jabatan">Tunjangan Jabatan</option>
+          <option value="Lainnya">Lainnya (ketik manual)</option>
+        </select>
+      </div>
+      <div>
+        <label>Nominal Dasar (Rp)</label><br>
+        <input id="bJumlah" class="rupiah" placeholder="Rp.0" inputmode="numeric" autocomplete="off">
+      </div>
+
+      <div class="span2">
+        <label>Jika "Lainnya", ketik rincian</label><br>
+        <input id="bJenisLain" placeholder="Misal: Tunjangan Pulsa" disabled>
+      </div>
+      <div>
+        <label>Mode Nominal</label><br>
+        <select id="bMode">
+          <option value="flat">Nominal Tetap (per bulan)</option>
+          <option value="harian">Per Hari × Jumlah Hari</option>
+        </select>
+      </div>
+      <div id="bHarianWrap" style="display:none">
+        <label>Jumlah Hari</label><br>
+        <input id="bHari" type="number" min="1" step="1" value="26">
+      </div>
+      <div class="span2">
+        <label>Keterangan (opsional)</label><br>
+        <input id="bKet" placeholder="Contoh: kebijakan periode ini">
+      </div>
+    </div>
+
+    <!-- PRESET PER JABATAN -->
+    <div class="card" style="margin:12px 0">
+      <div class="row-between">
+        <h3 style="margin:0">Preset Nominal per Jabatan</h3>
+        <div class="muted">Nominal spesifik jabatan (override Nominal Dasar); kosong = pakai Nominal Dasar</div>
+      </div>
+      <div style="max-height:28vh; overflow:auto; border:1px solid var(--line); border-radius:10px; margin-top:8px">
+        <table class="tbl" id="tblPreset">
+          <thead>
+            <tr>
+              <th style="width:40%">Jabatan</th>
+              <th style="width:30%">Nominal (Rp)</th>
+              <th>Keterangan</th>
+            </tr>
+          </thead>
+          <tbody id="presetBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PILIH KARYAWAN -->
+    <div class="grid" style="margin-top:8px">
+      <div class="span2">
+        <div class="row-between">
+          <div>
+            <label>Pilih Target Karyawan</label>
+            <div class="muted" style="margin-top:2px">Centang beberapa, atau aktifkan "Semua Karyawan".</div>
+          </div>
+          <div>
+            <label><input type="checkbox" id="bAll"> Semua Karyawan</label>
+          </div>
+        </div>
+        <div class="row" style="margin:8px 0">
+          <input id="bCari" placeholder="Cari NIK / Nama…" style="min-width:260px">
+          <select id="bFilterJabatan">
+            <option value="">Semua Jabatan</option>
+          </select>
+        </div>
+        <div class="list" id="bList"></div>
+      </div>
+    </div>
+
+    <div class="row" style="margin-top:10px">
+      <button id="btnProsesBatch">Tambahkan</button>
+      <span class="muted right" id="bHint"></span>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL AUTO THR -->
+<div class="modal" id="modalTHR">
+  <div class="box">
+    <div class="row" style="align-items:flex-start">
+      <h3>Auto THR (Pro-Rata)</h3>
+      <button class="ghost right" id="btnCloseTHR">Tutup</button>
+    </div>
+    <div class="grid">
+      <div>
+        <label>Tanggal THR</label><br>
+        <input id="thrTanggal" type="date">
+      </div>
+      <div>
+        <label>Asas Perhitungan</label><br>
+        <select id="thrBasis">
+          <option value="pokok">Gaji Pokok</option>
+          <option value="pokokPlusTetap">Gaji Pokok + Tunjangan Tetap (bulan berjalan)</option>
+        </select>
+      </div>
+      <div class="span2 muted">THR ≈ Basis × (bulan bekerja / 12). Bulan bekerja dibulatkan ke bawah; minimal 1 bulan = 1/12.</div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnProsesTHR">Proses Semua Karyawan</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PESANGON -->
+<div class="modal" id="modalPSG">
+  <div class="box">
+    <div class="row" style="align-items:flex-start">
+      <h3>Kalkulator Pesangon</h3>
+      <button class="ghost right" id="btnClosePSG">Tutup</button>
+    </div>
+    <div class="grid">
+      <div>
+        <label>NIK</label><br>
+        <select id="psgNik"></select>
+      </div>
+      <div>
+        <label>Nama</label><br>
+        <input id="psgNama" readonly>
+      </div>
+      <div>
+        <label>Masa Kerja (tahun)</label><br>
+        <input id="psgMasa" type="number" min="0" step="0.1" value="1">
+      </div>
+      <div>
+        <label>Faktor Pengali</label><br>
+        <input id="psgFaktor" type="number" min="0" step="0.1" value="1">
+      </div>
+      <div>
+        <label>Gaji Pokok (Rp)</label><br>
+        <input id="psgPokok" class="rupiah" placeholder="Rp.0">
+      </div>
+      <div>
+        <label>Tunjangan Tetap (Rp)</label><br>
+        <input id="psgTetap" class="rupiah" placeholder="Rp.0">
+      </div>
+      <div class="span2">
+        <label>Tanggal</label><br>
+        <input id="psgTanggal" type="date">
+      </div>
+      <div class="span2 muted">
+        Rumus sederhana (bisa diubah): <b>(Gaji Pokok + Tunj. Tetap) × Masa Kerja × Faktor</b>.
+      </div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button id="btnHitungPSG">Hitung & Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Utils ===== */
+const $=s=>document.querySelector(s);
+const J=(k,d=null)=>{ try{const v=localStorage.getItem(k); return v?JSON.parse(v):d}catch{return d} };
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const nf = new Intl.NumberFormat('id-ID');
+const toIDR = n => 'Rp.' + nf.format(Math.round(Number(n||0)));
+const fromIDR = s => Number(String(s||'').replace(/[^\d-]/g,''))||0;
+function bindRupiahInput(el){
+  const sync = ()=>{
+    const raw = fromIDR(el.value||el.dataset.value||'');
+    el.dataset.value = String(raw);
+    el.value = raw? toIDR(raw) : '';
+  };
+  el.addEventListener('input', sync);
+  el.addEventListener('blur', sync);
+}
+function monthsBetween(d1, d2){
+  let m=(d2.getFullYear()-d1.getFullYear())*12 + (d2.getMonth()-d1.getMonth());
+  if(d2.getDate()<d1.getDate()) m-=1;
+  return Math.max(0,m);
+}
+
+/* ===== Data ===== */
+const K1 = J('karyawan', []);      // utama (karyawan3/4/5/7)
+const K2 = J('dataKaryawan', []);  // fallback borongan
+const KARYAWAN = (Array.isArray(K1)&&K1.length?K1:K2);
+const KEY = 'tunjangan';
+const TUN = J(KEY, []);            // [{tanggal, nik, nama, kategori, jenis, jumlah, keterangan}]
+
+/* ===== Modal state ===== */
+let editIndex = null;
+
+/* ===== Dropdown helpers ===== */
+function populateNikSelect(selId, namaId){
+  const sel = document.getElementById(selId);
+  sel.innerHTML = (KARYAWAN||[]).map(k=>`<option value="${k.nik}">${k.nik} — ${k.nama} (${k.jabatan||'-'})</option>`).join('');
+  if(KARYAWAN && KARYAWAN.length){
+    sel.value = KARYAWAN[0].nik;
+    if(namaId) document.getElementById(namaId).value = KARYAWAN[0].nama || '';
+  }else{
+    sel.innerHTML = '<option value="">(Belum ada data karyawan)</option>';
+  }
+}
+function onNikChange(selId, namaId){
+  const sel = document.getElementById(selId);
+  const k = (KARYAWAN||[]).find(x=>String(x.nik)===String(sel.value));
+  if(namaId) document.getElementById(namaId).value = k? (k.nama||'') : '';
+}
+
+/* ===== Filter & Render ===== */
+function inMonthISO(tgl, ym){ if(!ym) return true; if(!tgl) return false; return String(tgl).startsWith(ym); }
+function render(){
+  const tb = $('#tbody'); tb.innerHTML='';
+  const q  = ($('#q').value||'').toLowerCase().trim();
+  const ym = $('#bulan').value;  // YYYY-MM
+  const kat= $('#fKat').value;   // "", "THR", "Tetap", "TidakTetap", "Pesangon"
+  let total = 0;
+
+  (TUN||[]).forEach((r,i)=>{
+    const look = `${r.nik} ${r.nama||''}`.toLowerCase();
+    if(q && !look.includes(q)) return;
+    if(!inMonthISO(r.tanggal, ym)) return;
+    if(kat && r.kategori!==kat) return;
+
+    total += Number(r.jumlah||0);
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td class="nowrap mono">${r.tanggal||'-'}</td>
+      <td class="mono">${r.nik||'-'}</td>
+      <td>${r.nama||'-'}</td>
+      <td>${r.kategori}</td>
+      <td>${r.jenis||'-'}${r.keterangan? ' — '+r.keterangan: ''}</td>
+      <td class="nowrap mono"><b>${toIDR(r.jumlah||0)}</b></td>
+      <td class="nowrap">
+        <button class="ghost" onclick="edit(${i})">Edit</button>
+        <button class="danger" onclick="hapus(${i})">Hapus</button>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  $('#sum').textContent = 'Total: ' + toIDR(total);
+}
+
+/* ===== Modal input tunjangan (single) ===== */
+function openModal(create=true, index=null){
+  editIndex = create? null : index;
+  $('#modalTitle').textContent = create? 'Tunjangan Baru' : 'Edit Tunjangan';
+  $('#hintEdit').textContent   = create? '' : `Edit index #${index}`;
+  if(create){
+    const today = new Date().toISOString().slice(0,10);
+    $('#mTanggal').value = today;
+    $('#mKat').value = 'Tetap';
+    $('#mJenis').value = '';
+    $('#mJumlah').value = ''; $('#mJumlah').dataset.value='0';
+    $('#mKet').value = '';
+    if(KARYAWAN && KARYAWAN.length){
+      $('#mNik').value = KARYAWAN[0].nik;
+      $('#mNama').value = KARYAWAN[0].nama || '';
+    }
+  }else{
+    const r = TUN[index];
+    if(r){
+      $('#mNik').value = r.nik || '';
+      onNikChange('mNik','mNama');
+      $('#mTanggal').value = r.tanggal || '';
+      $('#mKat').value = r.kategori || 'Tetap';
+      $('#mJenis').value = r.jenis || '';
+      $('#mJumlah').dataset.value = String(r.jumlah||0);
+      $('#mJumlah').value = r.jumlah? toIDR(r.jumlah): '';
+      $('#mKet').value = r.keterangan||'';
+    }
+  }
+  $('#modal').style.display='flex';
+}
+function closeModal(){ $('#modal').style.display='none' }
+
+/* ===== Simpan/Hapus ===== */
+function simpan(){
+  const nik = $('#mNik').value;
+  const k   = (KARYAWAN||[]).find(x=>String(x.nik)===String(nik));
+  const nama= k? (k.nama||'') : ($('#mNama').value||'');
+  const tanggal = $('#mTanggal').value;
+  const kategori= $('#mKat').value;
+  const jenis   = $('#mJenis').value.trim();
+  const jumlah  = fromIDR($('#mJumlah').dataset.value || $('#mJumlah').value);
+  const ket     = $('#mKet').value.trim();
+
+  if(!nik){ alert('Pilih NIK.'); return; }
+  if(!tanggal){ alert('Isi tanggal.'); return; }
+  if(!jumlah || jumlah<=0){ alert('Jumlah harus > 0.'); return; }
+
+  const row = { tanggal, nik, nama, kategori, jenis, jumlah, keterangan: ket };
+  if(editIndex===null) TUN.push(row); else TUN[editIndex]=row;
+  S(KEY, TUN); closeModal(); render();
+}
+function hapus(i){
+  const r = TUN[i]; if(!r) return;
+  if(!confirm(`Hapus tunjangan untuk NIK ${r.nik} pada ${r.tanggal}?`)) return;
+  TUN.splice(i,1); S(KEY, TUN); render();
+}
+function edit(i){ openModal(false, i); }
+
+/* ===== Batch Tetap (Transport/Uang Makan) ===== */
+function uniqueJabatan(){
+  return Array.from(new Set((KARYAWAN||[]).map(k=>k.jabatan||''))).filter(Boolean).sort();
+}
+function optionJabatanList(){
+  const set = uniqueJabatan();
+  const opts = ['<option value="">Semua Jabatan</option>'];
+  set.forEach(j=>opts.push(`<option>${j}</option>`));
+  $('#bFilterJabatan').innerHTML = opts.join('');
+}
+function drawListKaryawan(){
+  const q=($('#bCari').value||'').toLowerCase().trim();
+  const jab=$('#bFilterJabatan').value;
+  const wrap=$('#bList'); wrap.innerHTML='';
+  const data=(KARYAWAN||[]).filter(k=>{
+    const s=(k.nik+' '+(k.nama||'')+' '+(k.jabatan||'')).toLowerCase();
+    if(q && !s.includes(q)) return false;
+    if(jab && (k.jabatan||'')!==jab) return false;
+    return true;
+  });
+  data.forEach(k=>{
+    const id='chk_'+k.nik;
+    const div=document.createElement('div');
+    div.className='row-between';
+    div.style.padding='6px 4px';
+    div.innerHTML=`
+      <label><input type="checkbox" class="bItem" id="${id}" value="${k.nik}"> <b>${k.nik}</b> — ${k.nama||'-'} <span class="muted">(${k.jabatan||'-'})</span></label>
+    `;
+    wrap.appendChild(div);
+  });
+  $('#bHint').textContent = data.length? `${data.length} karyawan tampil.` : 'Tidak ada data.';
+}
+function buildPresetTable(){
+  const body = $('#presetBody'); body.innerHTML='';
+  const jabs = uniqueJabatan();
+  if(!jabs.length){
+    body.innerHTML = `<tr><td colspan="3" class="muted">Belum ada jabatan di data karyawan.</td></tr>`;
+    return;
+  }
+  jabs.forEach(j=>{
+    const tr=document.createElement('tr');
+    const idNom = 'pre_'+j.replace(/\W+/g,'_');
+    tr.innerHTML = `
+      <td>${j}</td>
+      <td><input class="rupiah preNom" id="${idNom}" placeholder="Rp.0"></td>
+      <td><input class="preKet" placeholder="Opsional…"></td>
+    `;
+    body.appendChild(tr);
+  });
+  // rupiah binder
+  document.querySelectorAll('.preNom').forEach(bindRupiahInput);
+}
+function openBatch(){
+  const today=new Date().toISOString().slice(0,10);
+  $('#bTanggal').value=today;
+  $('#bJenis').value='Transport';
+  $('#bJumlah').value=''; $('#bJumlah').dataset.value='0';
+  $('#bJenisLain').value=''; $('#bJenisLain').disabled=true;
+  $('#bMode').value='flat'; $('#bHarianWrap').style.display='none'; $('#bHari').value=26;
+  $('#bAll').checked=false; $('#bCari').value='';
+
+  optionJabatanList();
+  buildPresetTable();
+  drawListKaryawan();
+  $('#modalBATCH').style.display='flex';
+}
+function closeBatch(){ $('#modalBATCH').style.display='none' }
+function onJenisChange(){
+  const isLain = $('#bJenis').value==='Lainnya';
+  $('#bJenisLain').disabled=!isLain;
+  if(!isLain) $('#bJenisLain').value='';
+}
+function onModeChange(){
+  const harian = $('#bMode').value==='harian';
+  $('#bHarianWrap').style.display = harian? 'block':'none';
+}
+function getPresetMap(){
+  const map = {}; // { jabatan: {nominal, ket} }
+  const rows = document.querySelectorAll('#presetBody tr');
+  rows.forEach(r=>{
+    const jab = r.children[0].textContent.trim();
+    const nom = r.querySelector('.preNom');
+    const ket = r.querySelector('.preKet');
+    const val = fromIDR(nom?.dataset?.value || nom?.value || '');
+    if(val>0) map[jab] = { nominal: val, ket: (ket?.value||'').trim() };
+  });
+  return map;
+}
+function prosesBatch(){
+  const tanggal = $('#bTanggal').value;
+  const jenisSel = $('#bJenis').value;
+  const jenis = (jenisSel==='Lainnya'? ($('#bJenisLain').value||'Lainnya') : jenisSel).trim();
+  const base = fromIDR($('#bJumlah').dataset.value || $('#bJumlah').value);
+  const mode = $('#bMode').value;
+  const hari = Number($('#bHari').value||0);
+  const ket  = ($('#bKet').value||'').trim();
+  const preset = getPresetMap();
+
+  if(!tanggal){ alert('Isi tanggal.'); return; }
+  if(!jenis){ alert('Isi jenis/rincian.'); return; }
+  if(!base || base<=0){ alert('Nominal Dasar harus > 0.'); return; }
+  if(mode==='harian' && (!hari || hari<=0)){ alert('Jumlah hari harus valid.'); return; }
+
+  let targets=[];
+  if($('#bAll').checked){
+    targets = (KARYAWAN||[]);
+  }else{
+    document.querySelectorAll('.bItem:checked').forEach(ch=>{
+      const k=(KARYAWAN||[]).find(x=>String(x.nik)===String(ch.value));
+      if(k) targets.push(k);
+    });
+  }
+  if(!targets.length){ alert('Pilih minimal satu karyawan atau centang "Semua Karyawan".'); return; }
+
+  const added=[];
+  targets.forEach(k=>{
+    const j = k.jabatan || '';
+    const pre = preset[j];
+    const nominal = (mode==='harian')
+      ? ((pre?.nominal ?? base) * hari)
+      : (pre?.nominal ?? base);
+    const keterangan = pre?.ket
+      ? pre.ket
+      : (ket || (mode==='harian'? `Rp.${(pre?.nominal ?? base).toLocaleString('id-ID')} × ${hari} hari` : ''));
+
+    TUN.push({
+      tanggal,
+      nik: k.nik,
+      nama: k.nama||'',
+      kategori: 'Tetap',
+      jenis,
+      jumlah: nominal,
+      keterangan
+    });
+    added.push(k.nik);
+  });
+  S(KEY, TUN);
+  $('#bHint').textContent = `Ditambahkan ke ${added.length} karyawan.`;
+  render();
+}
+
+/* ===== Export/Import JSON ===== */
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a'); a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+}
+$('#btnExpTun').addEventListener('click', ()=>{
+  downloadJSON(J(KEY, []), `tunjangan_${new Date().toISOString().slice(0,10)}.json`);
+});
+$('#btnImpTun').addEventListener('click', ()=>{
+  const f=$('#impTunjangan').files[0];
+  if(!f){ alert('Pilih file JSON tunjangan.'); return; }
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(!Array.isArray(data)) throw new Error('Format tidak sesuai (harus array).');
+      S(KEY, data); TUN.length=0; data.forEach(x=>TUN.push(x));
+      render(); alert('Import tunjangan selesai.');
+    }catch(e){ alert('Gagal import: '+e.message); }
+  };
+  rd.readAsText(f);
+});
+
+/* ===== Backup/Restore ALL ===== */
+$('#btnBackupAll').addEventListener('click', ()=>{
+  const payload = {
+    ts: new Date().toISOString(),
+    karyawan: J('karyawan', []),
+    dataKaryawan: J('dataKaryawan', []),
+    tunjangan: J('tunjangan', [])
+  };
+  downloadJSON(payload, `backup_tunjangan_${new Date().toISOString().slice(0,10)}.json`);
+});
+$('#btnImpAll').addEventListener('click', ()=>{
+  const f=$('#impAll').files[0];
+  if(!f){ alert('Pilih file JSON backup.'); return; }
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(!data) throw new Error('Format backup tidak sesuai.');
+      if(data.karyawan) S('karyawan', data.karyawan);
+      if(data.dataKaryawan) S('dataKaryawan', data.dataKaryawan);
+      if(data.tunjangan) S('tunjangan', data.tunjangan);
+      const K1n = J('karyawan', []), K2n = J('dataKaryawan', []);
+      KARYAWAN.length=0; (K1n.length?K1n:K2n).forEach(x=>KARYAWAN.push(x));
+      TUN.length=0; (J('tunjangan', [])).forEach(x=>TUN.push(x));
+      populateNikSelect('mNik','mNama'); populateNikSelect('psgNik','psgNama');
+      render(); alert('Restore selesai.');
+    }catch(e){ alert('Gagal restore: '+e.message); }
+  };
+  rd.readAsText(f);
+});
+
+/* ===== Export CSV ===== */
+function toCSV(rows){
+  if(!rows.length) return 'tanggal,nik,nama,kategori,jenis,jumlah,keterangan';
+  const esc = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  const head = ['tanggal','nik','nama','kategori','jenis','jumlah','keterangan'];
+  const body = rows.map(r=>[
+    r.tanggal, r.nik, r.nama, r.kategori, r.jenis||'', r.jumlah, r.keterangan||''
+  ].map(esc).join(','));
+  return head.join(',')+'\n'+body.join('\n');
+}
+function exportCSV(){
+  const q  = ($('#q').value||'').toLowerCase().trim();
+  const ym = $('#bulan').value;
+  const kat= $('#fKat').value;
+  const rows = TUN.filter(r=>{
+    const look = `${r.nik} ${r.nama||''}`.toLowerCase();
+    if(q && !look.includes(q)) return false;
+    if(!inMonthISO(r.tanggal, ym)) return false;
+    if(kat && r.kategori!==kat) return false;
+    return true;
+  });
+  const csv = toCSV(rows);
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `tunjangan_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+document.getElementById('btnCSV').addEventListener('click', exportCSV);
+
+/* ===== Auto THR (Pro-Rata) ===== */
+function getJoinDate(k){
+  const cand = ['tanggalMasuk','tglMasuk','mulaiKerja','tanggal_masuk','startDate','joinDate'];
+  for(const key of cand){ if(k && k[key]) return new Date(k[key]); }
+  return null;
+}
+function sumTunjanganTetapBulanIni(nik, isoMonth){
+  const rows = (J('tunjangan',[])||[]).filter(r=>r.nik===nik && r.kategori==='Tetap' && r.tanggal?.startsWith(isoMonth));
+  return rows.reduce((a,b)=>a+Number(b.jumlah||0),0);
+}
+function openTHR(){
+  const now = new Date(); $('#thrTanggal').value = now.toISOString().slice(0,10);
+  $('#thrBasis').value = 'pokok';
+  $('#modalTHR').style.display='flex';
+}
+function closeTHR(){ $('#modalTHR').style.display='none' }
+function prosesTHR(){
+  const tIso = $('#thrTanggal').value || new Date().toISOString().slice(0,10);
+  const t = new Date(tIso);
+  const ym = tIso.slice(0,7);
+  const basis = $('#thrBasis').value;
+
+  if(!KARYAWAN || !KARYAWAN.length){ alert('Data karyawan kosong.'); return; }
+
+  let count=0;
+  KARYAWAN.forEach(k=>{
+    const join = getJoinDate(k);
+    if(!join){ return; }
+    const m = monthsBetween(join, t);
+    if(m <= 0) return;
+    const bulanBekerja = Math.min(12, m);
+    const pokok = Number(k.gaji_pokok || k.gaji || k.salary || 0);
+    let basisVal = pokok;
+    if(basis==='pokokPlusTetap'){ basisVal += sumTunjanganTetapBulanIni(k.nik, ym); }
+    const thr = Math.floor(basisVal * (bulanBekerja/12));
+    if(thr>0){
+      TUN.push({
+        tanggal: tIso,
+        nik: k.nik,
+        nama: k.nama || '',
+        kategori: 'THR',
+        jenis: 'THR Pro-Rata',
+        jumlah: thr,
+        keterangan: `Masa kerja ${bulanBekerja} bln / basis ${basis}`
+      });
+      count++;
+    }
+  });
+  if(count>0){ S(KEY, TUN); render(); }
+  alert(`THR otomatis ditambahkan untuk ${count} karyawan.`);
+}
+
+/* ===== Kalkulator Pesangon ===== */
+function openPSG(){
+  if(KARYAWAN && KARYAWAN.length){
+    $('#psgNik').value = KARYAWAN[0].nik;
+    $('#psgNama').value = KARYAWAN[0].nama || '';
+    const gp = Number(KARYAWAN[0].gaji_pokok || KARYAWAN[0].gaji || KARYAWAN[0].salary || 0);
+    $('#psgPokok').dataset.value=String(gp); $('#psgPokok').value=gp?toIDR(gp):'';
+    $('#psgTetap').dataset.value='0'; $('#psgTetap').value='';
+  }
+  const today = new Date().toISOString().slice(0,10);
+  $('#psgTanggal').value = today;
+  $('#modalPSG').style.display='flex';
+}
+function closePSG(){ $('#modalPSG').style.display='none' }
+function hitungPSG(){
+  const nik = $('#psgNik').value;
+  const k = (KARYAWAN||[]).find(x=>String(x.nik)===String(nik));
+  const nama = k? (k.nama||''): ($('#psgNama').value||'');
+  const masa = Number($('#psgMasa').value||0);
+  const faktor = Number($('#psgFaktor').value||0);
+  const gaji = fromIDR($('#psgPokok').dataset.value || $('#psgPokok').value);
+  const tetap = fromIDR($('#psgTetap').dataset.value || $('#psgTetap').value);
+  const tanggal = $('#psgTanggal').value;
+
+  if(!nik){ alert('Pilih NIK.'); return; }
+  if(!tanggal){ alert('Isi tanggal.'); return; }
+  const base = gaji + tetap;
+  const nilai = Math.max(0, Math.floor(base * masa * faktor));
+  if(nilai<=0){ alert('Nilai pesangon 0. Cek inputnya.'); return; }
+
+  TUN.push({
+    tanggal, nik, nama, kategori:'Pesangon',
+    jenis:`Pesangon (${masa} th × faktor ${faktor})`,
+    jumlah: nilai,
+    keterangan: `Base ${toIDR(base)}`
+  });
+  S(KEY, TUN); render(); alert('Pesangon disimpan.');
+}
+
+/* ===== Init ===== */
+function init(){
+  // Modal Tunjangan (single)
+  $('#btnNew').addEventListener('click', ()=>openModal(true));
+  $('#btnClose').addEventListener('click', ()=>$('#modal').style.display='none');
+  $('#btnSave').addEventListener('click', simpan);
+  $('#btnReset').addEventListener('click', ()=>openModal(editIndex===null, editIndex));
+
+  // Batch Tetap + Preset Jabatan
+  $('#btnBatchTetap').addEventListener('click', openBatch);
+  $('#btnCloseBATCH').addEventListener('click', closeBatch);
+  $('#bJenis').addEventListener('change', onJenisChange);
+  $('#bMode').addEventListener('change', onModeChange);
+  $('#bCari').addEventListener('input', drawListKaryawan);
+  $('#bFilterJabatan').addEventListener('input', drawListKaryawan);
+  $('#bAll').addEventListener('change', ()=>{
+    document.querySelectorAll('.bItem').forEach(x=>x.checked=false);
+  });
+  $('#btnProsesBatch').addEventListener('click', prosesBatch);
+
+  // THR
+  $('#btnAutoTHR').addEventListener('click', openTHR);
+  $('#btnCloseTHR').addEventListener('click', closeTHR);
+  $('#btnProsesTHR').addEventListener('click', prosesTHR);
+
+  // Pesangon
+  $('#btnPesangon').addEventListener('click', openPSG);
+  $('#btnClosePSG').addEventListener('click', closePSG);
+  $('#btnHitungPSG').addEventListener('click', hitungPSG);
+
+  // Inputs
+  document.querySelectorAll('input.rupiah').forEach(bindRupiahInput);
+  $('#q').addEventListener('input', render);
+  $('#bulan').addEventListener('input', render);
+  $('#fKat').addEventListener('input', render);
+
+  // Dropdowns
+  populateNikSelect('mNik','mNama');
+  $('#mNik').addEventListener('change', ()=>onNikChange('mNik','mNama'));
+  populateNikSelect('psgNik','psgNama');
+  $('#psgNik').addEventListener('change', ()=>onNikChange('psgNik','psgNama'));
+
+  // Default bulan = bulan ini
+  const now = new Date(); $('#bulan').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+
+  render();
+}
+init();
+</script>
+</body>
+</html>

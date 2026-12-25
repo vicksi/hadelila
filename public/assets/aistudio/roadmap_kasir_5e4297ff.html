@@ -1,0 +1,956 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Roadmap Kasir & Penjualan - Hade Indonesia</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{
+  --bg: #f4f5fb;
+  --bg-soft: #fdfbff;
+  --fg: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --card: #ffffff;
+  --brand1: #2563eb;
+  --brand2: #8b5cf6;
+  --accent-ok:#22c55e;
+  --accent-prog:#f97316;
+  --accent-plan:#6366f1;
+  --accent-risk:#e11d48;
+  --radius: 18px;
+  --shadow: 0 16px 45px rgba(15,23,42,.12);
+  --mono: ui-monospace,Menlo,Consolas,monospace;
+  --transition: all .22s ease;
+}
+*{box-sizing:border-box}
+html,body{
+  margin:0;
+  padding:0;
+  background:radial-gradient(circle at top left,#eef2ff,#fdf2ff 36%,#f4f4fb 100%);
+  color:var(--fg);
+  font:14px/1.5 system-ui,-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,Ubuntu,sans-serif;
+}
+.wrap{
+  max-width:1240px;
+  margin:22px auto 26px;
+  padding:0 14px 18px;
+  display:flex;
+  gap:12px;
+}
+
+/* HEADER */
+.header-card{
+  background:var(--card);
+  border-radius:var(--radius);
+  padding:14px;
+  box-shadow:var(--shadow);
+  border:1px solid rgba(148,163,253,.20);
+  backdrop-filter:blur(14px);
+  margin-bottom:10px;
+}
+.logo-wrap{
+  width:64px;
+  height:64px;
+  border-radius:22px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  background:radial-gradient(circle at 20% 0,#22c55e,#111827);
+  box-shadow:0 14px 30px rgba(15,23,42,.40);
+}
+.logo-default{
+  width:50px;
+  height:50px;
+  border-radius:18px;
+  background:#000;
+  position:relative;
+  font-weight:900;
+  font-family:system-ui,sans-serif;
+  overflow:hidden;
+}
+.logo-default span{
+  position:absolute;
+  line-height:1;
+}
+.logo-default .ha{
+  top:6px;left:7px;
+  font-size:22px;
+  color:#ef4444;
+}
+.logo-default .ha span:last-child{
+  margin-left:18px;
+  color:#facc15;
+}
+.logo-default .de{
+  bottom:4px;left:7px;
+  font-size:22px;
+}
+.logo-default .de span:first-child{
+  color:#22c55e;
+}
+.logo-default .de span:last-child{
+  margin-left:18px;
+  color:#3b82f6;
+}
+.logo-img{
+  width:50px;
+  height:50px;
+  border-radius:18px;
+  object-fit:cover;
+  display:none;
+}
+h1{
+  margin:0 0 4px;
+  font-size:22px;
+}
+.sub{
+  margin:0;
+  color:var(--muted);
+  font-size:12px;
+}
+
+.badge{
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:10px;
+  border:1px solid rgba(148,163,253,.35);
+  background:rgba(255,255,255,.96);
+  color:var(--muted);
+}
+.badge-soft{
+  background:#eef2ff;
+  color:#4f46e5;
+  border-color:transparent;
+}
+
+/* STATUS */
+.st{
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  padding:3px 9px;
+  border-radius:999px;
+  font-size:10px;
+  font-weight:600;
+  color:#fff;
+}
+.st-ok{
+  background:linear-gradient(90deg,var(--accent-ok),#16a34a);
+}
+.st-prog{
+  background:linear-gradient(90deg,var(--accent-prog),#fb923c);
+}
+.st-plan{
+  background:linear-gradient(90deg,var(--accent-plan),#a855f7);
+}
+.st-risk{
+  background:linear-gradient(90deg,var(--accent-risk),#f97316);
+}
+
+/* BUTTONS */
+button{
+  cursor:pointer;
+  padding:7px 11px;
+  border-radius:999px;
+  border:1px solid var(--line);
+  background:linear-gradient(180deg,#ffffff,#f5f7ff);
+  font:inherit;
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  color:var(--fg);
+  transition:var(--transition);
+  white-space:nowrap;
+}
+button span.icon{font-size:14px;}
+button:hover{
+  transform:translateY(-1px);
+  box-shadow:0 4px 16px rgba(148,163,253,.55);
+}
+.btn-ghost{
+  background:transparent;
+  border-color:transparent;
+  color:var(--muted);
+  box-shadow:none;
+}
+.btn-ghost:hover{
+  box-shadow:none;
+  color:#4f46e5;
+}
+
+/* MAIN & SIDEBAR */
+.main{
+  flex:1;
+  min-width:0;
+}
+.sidebar{
+  flex:0 0 210px;
+  max-width:210px;
+  position:sticky;
+  top:16px;
+  align-self:flex-start;
+  height:fit-content;
+}
+.side-card{
+  background:rgba(9,9,20,0.98);
+  color:#e5e7eb;
+  border-radius:18px;
+  padding:10px 9px 8px;
+  box-shadow:0 16px 40px rgba(15,23,42,.45);
+}
+.side-title{
+  font-size:11px;
+  font-weight:600;
+  color:#9ca3af;
+  margin:0 0 6px 4px;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:7px;
+  padding:6px 7px;
+  border-radius:999px;
+  font-size:11px;
+  color:#e5e7eb;
+  cursor:pointer;
+  transition:var(--transition);
+}
+.nav-item span.icon{
+  width:16px;
+  text-align:center;
+}
+.nav-item small{
+  color:#9ca3af;
+  font-size:9px;
+}
+.nav-item:hover{
+  background:rgba(79,70,229,0.18);
+  transform:translateX(2px);
+}
+.nav-item.active{
+  background:linear-gradient(90deg,#4f46e5,#22c55e);
+  color:#fff;
+}
+.nav-item.active small{color:#e5e7eb;}
+.side-footer{
+  margin-top:8px;
+  font-size:8px;
+  color:#6b7280;
+  text-align:center;
+}
+
+/* MODULES */
+.section-title{
+  margin:4px 0 6px;
+  font-size:13px;
+  font-weight:600;
+  color:#4b5563;
+}
+.modules-grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fill,minmax(240px,1fr));
+  gap:8px;
+}
+.mod{
+  background:var(--card);
+  border-radius:16px;
+  padding:9px 9px 8px;
+  border:1px solid rgba(226,232,240,1);
+  box-shadow:0 8px 24px rgba(15,23,42,.06);
+  transition:var(--transition);
+  position:relative;
+}
+.mod:hover{
+  box-shadow:0 12px 30px rgba(15,23,42,.16);
+  transform:translateY(-1px);
+}
+.mod-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:flex-start;
+  gap:6px;
+}
+.mod-title{
+  font-size:12px;
+  font-weight:600;
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.mod-title span.icon{
+  width:16px;
+  text-align:center;
+  font-size:14px;
+}
+.mod-desc{
+  margin:2px 0 3px;
+  font-size:10px;
+  color:var(--muted);
+}
+.mod-tags{
+  display:flex;
+  flex-wrap:wrap;
+  gap:4px;
+  margin-top:2px;
+}
+.tag{
+  padding:2px 6px;
+  border-radius:999px;
+  font-size:8px;
+  background:#eff6ff;
+  color:#1d4ed8;
+}
+.tag-soft{
+  background:#fdf2ff;
+  color:#a855f7;
+}
+.tag-wire{
+  background:#ecfdf5;
+  color:#16a34a;
+}
+
+/* SUMMARY STRIP */
+.summary-strip{
+  display:flex;
+  flex-wrap:wrap;
+  gap:6px;
+  margin:6px 0 4px;
+}
+.summary-pill{
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:10px;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+  background:#ffffff;
+  border:1px solid rgba(226,232,240,1);
+}
+
+/* PRINT HEADER */
+.print-header{
+  display:none;
+  margin-bottom:8px;
+}
+.print-top{
+  display:flex;
+  align-items:center;
+  gap:8px;
+}
+.print-logo{
+  width:26px;
+  height:26px;
+  border-radius:9px;
+  background:#000;
+  position:relative;
+  overflow:hidden;
+}
+.print-logo span{
+  position:absolute;
+  font-size:11px;
+  font-weight:900;
+  color:#fff;
+  line-height:1;
+}
+.print-logo .ha{
+  top:2px;left:3px;color:#ef4444;
+}
+.print-logo .de{
+  bottom:1px;left:3px;color:#22c55e;
+}
+.print-title{
+  font-weight:800;
+  font-size:14px;
+}
+.print-company{
+  font-size:11px;
+  color:#4b5563;
+}
+.print-meta{
+  display:flex;
+  justify-content:space-between;
+  margin-top:2px;
+  font-size:9px;
+  color:#6b7280;
+}
+
+/* PRINT: hanya header + daftar modul */
+@media print{
+  .sidebar, .no-print{display:none!important;}
+  body{
+    background:#ffffff;
+  }
+  .wrap{
+    max-width:none;
+    margin:0;
+    padding:8mm;
+    display:block;
+  }
+  .print-header{display:block!important;}
+  .header-card{display:none!important;}
+  .modules-grid{grid-template-columns:repeat(2,minmax(0,1fr));}
+  .mod{box-shadow:none;border-radius:10px;}
+}
+
+/* RESPONSIVE */
+@media (max-width:900px){
+  .wrap{flex-direction:column-reverse;}
+  .sidebar{
+    position:static;
+    max-width:none;
+    width:100%;
+  }
+}
+.footer{
+  margin-top:8px;
+  font-size:9px;
+  color:#9ca3af;
+  text-align:center;
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- HEADER UI -->
+    <div class="header-card no-print">
+      <div style="display:flex;gap:12px;align-items:center">
+        <div class="logo-wrap">
+          <div id="brandLogoBox" class="logo-default">
+            <span class="ha"><span>H</span><span>a</span></span>
+            <span class="de"><span>D</span><span>e</span></span>
+          </div>
+          <img id="brandLogoImg" class="logo-img" alt="Logo">
+        </div>
+        <div style="flex:1">
+          <h1>Roadmap Kasir & Penjualan</h1>
+          <p class="sub" id="brandName">Hade Indonesia</p>
+          <p class="sub" id="brandAddr">—</p>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:4px;align-items:flex-end">
+          <div>
+            <span class="badge">Alur modul POS • Penjualan • Stok • Keuangan</span>
+          </div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end">
+            <button class="btn-ghost" id="btnScan"><span class="icon">🔄</span><span>Scan Modul</span></button>
+            <button id="btnPrint" title="Print / Simpan PDF"><span class="icon">🖨️</span><span>Print</span></button>
+          </div>
+        </div>
+      </div>
+      <div class="summary-strip" id="summaryStrip"></div>
+    </div>
+
+    <!-- PRINT HEADER -->
+    <div class="print-header">
+      <div class="print-top">
+        <div class="print-logo">
+          <span class="ha">Ha</span>
+          <span class="de">De</span>
+        </div>
+        <div>
+          <div class="print-title">ROADMAP KASIR & PENJUALAN</div>
+          <div class="print-company" id="phCompany">Hade Indonesia</div>
+        </div>
+      </div>
+      <div class="print-meta">
+        <div id="phInfo">Peta modul kasir, penjualan, stok, dan laporan</div>
+        <div id="phDate"></div>
+      </div>
+    </div>
+
+    <!-- 1. PENGATURAN & MASTER -->
+    <div>
+      <div class="section-title">1. Pengaturan & Master Data</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="pengaturan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🏁</span>
+              <span>Identitas & Pengaturan Global</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Nama toko, logo HaDe default, alamat, kontak, kode cabang, tema, format nomor nota & invoice. Dipakai semua modul kasir.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">pengaturan.html</div>
+            <div class="tag-wire">satu sumber</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="produk">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📦</span>
+              <span>Master Produk & Layanan</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            Katalog produk, SKU, kategori, harga jual, HPP, satuan, termasuk item sablon & produksi khusus.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">produk</div>
+            <div class="tag">sablon</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="pelanggan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🧑‍💼</span>
+              <span>Master Pelanggan</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Data pelanggan retail & grosir, histori transaksi, sinkron dengan invoice & piutang.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">pelanggan.html</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="supplier">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🏭</span>
+              <span>Master Supplier</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Data pemasok bahan baku & barang, terhubung ke pembelian & hutang.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">supplier.html</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 2. PENJUALAN & POS -->
+    <div>
+      <div class="section-title">2. Penjualan & POS</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="pos">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🖥️</span>
+              <span>Kasir POS Utama</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Input transaksi cepat, scan SKU, diskon, multi-metode bayar, cetak struk. Terhubung ke stok & laporan harian.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">kasir.html / kasir_pos</div>
+            <div class="tag-wire">real-time</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="pesanan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📑</span>
+              <span>Pesanan & Invoice</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Pencatatan PO/Invoice dengan nomor otomatis, status (DP/Lunas/Belum Bayar), bisa dicetak & dikirim.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">kasir_pesanan.html</div>
+            <div class="tag">invoice</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="sablon_pesanan">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🧵</span>
+              <span>Pesanan Sablon & Produksi</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            Input batch, tier harga, auto subtotal, kartu produksi, sinkron dengan kasir & status pengerjaan.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">sablon_pesanan.html</div>
+            <div class="tag">sablon_kartu.html</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📥</span>
+              <span>Order Online & Marketplace</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Sinkron pesanan dari channel online (WA, web, marketplace) ke modul kasir & produksi.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">integrasi</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 3. PEMBELIAN & STOK -->
+    <div>
+      <div class="section-title">3. Pembelian, Stok & Produksi</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="pembelian">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🧾</span>
+              <span>Pembelian & Hutang</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Input pembelian dari supplier, nomor dokumen, jatuh tempo, sinkron stok & hutang.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">pembelian.html</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="stok">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📊</span>
+              <span>Stok, Mutasi & Opname</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            Kartu stok per SKU, mutasi antar gudang, opname, minimum stok, terhubung ke kasir & pembelian otomatis.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">stok_barang.html</div>
+            <div class="tag">stok_mutasi.html</div>
+            <div class="tag">stok_opname.html</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🧬</span>
+              <span>Biaya Produksi & Bahan Baku</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            HPP berbasis bahan, tenaga kerja, overhead untuk produk sablon & custom.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">HPP</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 4. KAS, PIUTANG, LAPORAN -->
+    <div>
+      <div class="section-title">4. Kas, Piutang & Laporan</div>
+      <div class="modules-grid">
+
+        <div class="mod" data-key="kas_harian">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">💵</span>
+              <span>Laporan Kas Harian</span>
+            </div>
+            <div class="st st-ok">Selesai</div>
+          </div>
+          <div class="mod-desc">
+            Rekap penjualan tunai, non-tunai, pengeluaran kas kecil. Cocok dengan kas fisik harian.
+          </div>
+          <div class="mod-tags">
+            <div class="tag">kas_harian.html</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="piutang">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📂</span>
+              <span>Piutang Pelanggan</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            Daftar invoice belum lunas, jatuh tempo, histori pembayaran, link ke pelanggan & kasir.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">credit</div>
+          </div>
+        </div>
+
+        <div class="mod" data-key="hutang">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📉</span>
+              <span>Hutang Supplier</span>
+            </div>
+            <div class="st st-prog">On Progress</div>
+          </div>
+          <div class="mod-desc">
+            Rekap faktur pembelian belum dibayar, jatuh tempo, sinkron ke kas keluar.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">AP</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">📈</span>
+              <span>Laporan Penjualan & Laba</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Laporan per hari/bulan/produk/cabang, margin kotor, tren top produk, sebagai ringkasan manajemen.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">analytics</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- 5. ADD-ON & INTEGRASI -->
+    <div>
+      <div class="section-title">5. Add-on & Integrasi</div>
+      <div class="modules-grid">
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🔗</span>
+              <span>Integrasi HR & Kasir</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Gaji berbasis komisi penjualan, bonus target, lembur kasir, semua otomatis dari data kasir & absensi.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">cross-module</div>
+          </div>
+        </div>
+
+        <div class="mod">
+          <div class="mod-head">
+            <div class="mod-title">
+              <span class="icon">🧾</span>
+              <span>e-Struk & e-Invoice</span>
+            </div>
+            <div class="st st-plan">Rencana</div>
+          </div>
+          <div class="mod-desc">
+            Kirim struk & invoice via WhatsApp / email langsung dari kasir.
+          </div>
+          <div class="mod-tags">
+            <div class="tag-soft">digital</div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <div class="footer no-print">
+      Made with ♡ by Vicksi
+    </div>
+
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print">
+    <div class="side-card">
+      <div class="side-title">Menu Roadmap Kasir</div>
+      <div class="nav-item active" data-jump="1">
+        <span class="icon">1️⃣</span>
+        <div>
+          <div>Pengaturan & Master</div>
+          <small>Identitas, produk, relasi</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="2">
+        <span class="icon">2️⃣</span>
+        <div>
+          <div>Penjualan & POS</div>
+          <small>Kasir & pesanan</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="3">
+        <span class="icon">3️⃣</span>
+        <div>
+          <div>Pembelian & Stok</div>
+          <small>Gudang & produksi</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="4">
+        <span class="icon">4️⃣</span>
+        <div>
+          <div>Kas & Laporan</div>
+          <small>Kas, piutang, hutang</small>
+        </div>
+      </div>
+      <div class="nav-item" data-jump="5">
+        <span class="icon">5️⃣</span>
+        <div>
+          <div>Add-on</div>
+          <small>Integrasi & digital</small>
+        </div>
+      </div>
+      <div class="side-footer">
+        Roadmap ini jadi panduan sinkron semua file kasir & penjualan.
+      </div>
+    </div>
+  </aside>
+
+</div>
+
+<script>
+function $(s){return document.querySelector(s);}
+function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s));}
+function J(key,def){
+  try{
+    var raw=localStorage.getItem(key);
+    if(raw===null||raw===undefined||raw==="") return def;
+    return JSON.parse(raw);
+  }catch(e){return def;}
+}
+
+/* BRAND */
+(function(){
+  var p=J('pengaturan',{});
+  var nama=p.toko_nama||p.namaToko||p.namaPerusahaan||p.nama||'Hade Indonesia';
+  var alamat=p.alamat||p.alamat_toko||'';
+  var logo=p.logo||p.logo_toko||'';
+  $('#brandName').textContent=nama;
+  $('#brandAddr').textContent=alamat||'';
+  $('#phCompany').textContent=nama;
+  if(logo){
+    var img=$('#brandLogoImg');
+    img.src=logo;
+    img.style.display='block';
+    $('#brandLogoBox').style.display='none';
+  }
+})();
+
+/* SECTIONS JUMP */
+var sectionTitles = document.querySelectorAll('.section-title');
+var sections = Array.prototype.slice.call(sectionTitles);
+$$('.nav-item').forEach(function(nav){
+  nav.onclick=function(){
+    $$('.nav-item').forEach(n=>n.classList.remove('active'));
+    nav.classList.add('active');
+    var idx=parseInt(nav.getAttribute('data-jump'),10)-1;
+    var sec=sections[idx];
+    if(sec){
+      window.scrollTo({
+        top:sec.getBoundingClientRect().top + window.scrollY - 70,
+        behavior:'smooth'
+      });
+    }
+  };
+});
+
+/* SUMMARY */
+function updateSummary(){
+  var ok=0,prog=0,plan=0,risk=0;
+  $$('.mod .st').forEach(function(s){
+    if(s.classList.contains('st-ok')) ok++;
+    else if(s.classList.contains('st-prog')) prog++;
+    else if(s.classList.contains('st-plan')) plan++;
+    else if(s.classList.contains('st-risk')) risk++;
+  });
+  var wrap=$('#summaryStrip');
+  wrap.innerHTML='';
+  function pill(text,icon){
+    var d=document.createElement('div');
+    d.className='summary-pill';
+    d.innerHTML='<span>'+icon+'</span><span>'+text+'</span>';
+    return d;
+  }
+  wrap.appendChild(pill('Modul selesai: '+ok,'✅'));
+  wrap.appendChild(pill('On progress: '+prog,'🛠️'));
+  wrap.appendChild(pill('Rencana: '+plan,'📌'));
+  if(risk>0) wrap.appendChild(pill('Perlu perhatian: '+risk,'⚠️'));
+}
+
+/* SCAN localStorage untuk mark risiko sederhana */
+function scanModules(){
+  var havePengaturan = !!J('pengaturan',null);
+  var haveProduk     = !!J('produk',null) || !!J('barang',null);
+  var havePenjualan  = !!J('penjualan',null) || !!J('transaksi',null);
+  if(!havePengaturan) markRisk('pengaturan','Belum ada pengaturan identitas pusat kasir.');
+  if(!haveProduk)     markRisk('produk','Belum ada master produk yang konsisten.');
+  if(!havePenjualan)  markRisk('pos','Belum ada data penjualan terdeteksi.');
+  updateSummary();
+}
+function markRisk(key,msg){
+  var m = document.querySelector('.mod[data-key="'+key+'"] .st');
+  if(!m) return;
+  m.className='st st-risk';
+  m.textContent='Perlu perhatian';
+  if(msg){
+    var d = m.closest('.mod').querySelector('.mod-desc');
+    if(d && d.textContent.indexOf(msg)===-1){
+      d.textContent += ' • '+msg;
+    }
+  }
+}
+
+/* PRINT */
+function fmtDatePrint(){
+  var d=new Date();
+  return d.toLocaleDateString('id-ID',{
+    weekday:'long',year:'numeric',month:'long',day:'numeric'
+  });
+}
+$('#btnPrint').onclick=function(){
+  $('#phDate').textContent=fmtDatePrint();
+  window.print();
+};
+
+/* SCAN BUTTON */
+$('#btnScan').onclick=function(){
+  scanModules();
+  alert('Scan selesai. Status modul kasir diperbarui dari data lokal.');
+};
+
+/* INIT */
+updateSummary();
+scanModules();
+$('#phDate').textContent=fmtDatePrint();
+</script>
+</body>
+</html>

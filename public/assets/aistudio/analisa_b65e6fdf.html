@@ -1,0 +1,1356 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Daftar Karyawan - HaDe Panel</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+:root{
+  --bg: #e8f5ff;
+  --bg-soft: #fdfefe;
+  --fg: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --card: #ffffff;
+
+  --brand-red: #ef4444;
+  --brand-yellow: #facc15;
+  --brand-green: #22c55e;
+  --brand-blue: #3b82f6;
+
+  --brand1: #2563eb;
+  --brand2: #8b5cf6;
+
+  --accent-ok: #22c55e;
+  --accent-bad: #e11d48;
+
+  --radius-xl: 22px;
+  --radius-md: 16px;
+  --shadow-soft: 0 14px 40px rgba(15,23,42,.10);
+  --shadow-card: 0 10px 24px rgba(15,23,42,.08);
+
+  --font-main: system-ui,-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,Ubuntu,sans-serif;
+  --font-mono: ui-monospace,Menlo,Consolas,monospace;
+
+  --transition-fast: all .18s ease-out;
+  --sidebar-width: 230px;
+  --page-size: 10;
+}
+
+/* DARK */
+body.dark{
+  --bg: #020817;
+  --bg-soft: #020817;
+  --fg: #e5e7eb;
+  --muted: #9ca3af;
+  --line: #111827;
+  --card: #020817;
+  --shadow-soft: 0 18px 60px rgba(0,0,0,.7);
+  --shadow-card: 0 12px 40px rgba(0,0,0,.65);
+}
+
+/* RESET */
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{height:100%;}
+body{
+  font:14px/1.5 var(--font-main);
+  background: radial-gradient(circle at top left,rgba(148,163,253,.22),rgba(56,189,248,.06)), var(--bg);
+  color:var(--fg);
+  transition:var(--transition-fast);
+}
+
+/* LAYOUT */
+.app-shell{
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-width);
+  padding:14px 10px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  background:rgba(255,255,255,0.98);
+  border-right:1px solid rgba(148,163,253,.22);
+  box-shadow:var(--shadow-soft);
+  position:sticky;
+  top:0;
+  align-self:flex-start;
+  transition:var(--transition-fast);
+}
+body.dark .sidebar{
+  background:#020817;
+  border-right:1px solid #111827;
+}
+.sidebar.hidden{
+  transform:translateX(-30px);
+  opacity:0;
+  pointer-events:none;
+}
+
+.brand-mini{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 6px;
+}
+.brand-logo{
+  width:32px;
+  height:28px;
+  position:relative;
+}
+.brand-logo span{
+  position:absolute;
+  font-weight:900;
+  font-size:15px;
+  line-height:1;
+}
+.brand-logo .ha{top:0;left:0;}
+.brand-logo .ha span:first-child{color:var(--brand-red);}
+.brand-logo .ha span:last-child{margin-left:9px;color:var(--brand-yellow);}
+.brand-logo .de{bottom:0;left:0;}
+.brand-logo .de span:first-child{color:var(--brand-green);}
+.brand-logo .de span:last-child{margin-left:9px;color:var(--brand-blue);}
+#brandLogoImg{
+  display:none;
+  width:30px;
+  height:30px;
+  border-radius:10px;
+  object-fit:cover;
+}
+.brand-text{display:flex;flex-direction:column;}
+.brand-text strong{font-size:14px;}
+.brand-text small{font-size:10px;color:var(--muted);}
+
+.nav-group-label{
+  font-size:9px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:4px 6px 2px;
+  letter-spacing:.06em;
+}
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 9px;
+  margin:1px 2px;
+  border-radius:999px;
+  font-size:11px;
+  color:var(--muted);
+  cursor:pointer;
+  transition:var(--transition-fast);
+}
+.nav-item span.icon{
+  width:16px;
+  text-align:center;
+  font-size:13px;
+}
+.nav-item:hover{
+  color:var(--fg);
+  background:rgba(129,140,248,.12);
+  transform:translateX(2px);
+}
+.nav-item.active{
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  color:#ffffff;
+  box-shadow:0 8px 18px rgba(79,70,229,.45);
+}
+.nav-item.active span.icon{color:#ffffff;}
+.nav-spacer{flex:1;}
+.nav-foot{
+  font-size:8px;
+  text-align:center;
+  color:var(--muted);
+}
+
+/* MAIN */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding:10px 14px 12px;
+  gap:10px;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.top-left{display:flex;flex-direction:column;gap:2px;}
+.top-title{font-size:17px;font-weight:600;}
+.top-sub{font-size:10px;color:var(--muted);}
+.top-right{display:flex;align-items:center;gap:6px;}
+.chip{
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:9px;
+  border:1px solid rgba(148,163,253,.4);
+  background:rgba(255,255,255,.96);
+  display:flex;
+  align-items:center;
+  gap:4px;
+  color:var(--muted);
+}
+body.dark .chip{
+  background:#020817;
+  border-color:#111827;
+  color:#9ca3af;
+}
+.btn-icon{
+  width:26px;height:26px;
+  border-radius:999px;
+  border:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  cursor:pointer;
+  background:rgba(255,255,255,.98);
+  box-shadow:var(--shadow-card);
+  transition:var(--transition-fast);
+}
+.btn-icon:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 14px rgba(15,23,42,.22);
+}
+body.dark .btn-icon{
+  background:#020817;
+  color:#e5e7eb;
+}
+#themeToggle span{display:none;}
+body:not(.dark) #sunIcon{display:inline;}
+body.dark #moonIcon{display:inline;}
+
+/* ACTION BAR */
+.actions-bar{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+}
+.actions-left{
+  display:flex;
+  align-items:flex-end;
+  gap:6px;
+  flex-wrap:wrap;
+}
+.actions-right{
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+label.small{
+  font-size:9px;
+  color:var(--muted);
+  display:block;
+  margin-bottom:1px;
+}
+input,select,textarea{
+  font:11px var(--font-main);
+  padding:6px 8px;
+  border-radius:10px;
+  border:1px solid var(--line);
+  background:#fff;
+  outline:none;
+  color:var(--fg);
+  transition:var(--transition-fast);
+}
+textarea{resize:vertical;min-height:40px;}
+input:focus,select:focus,textarea:focus{
+  border-color:var(--brand1);
+  box-shadow:0 0 0 2px rgba(37,99,235,.12);
+}
+body.dark input,
+body.dark select,
+body.dark textarea{
+  background:#020817;
+  color:#e5e7eb;
+  border-color:#111827;
+}
+.btn-pill{
+  padding:6px 9px;
+  border-radius:999px;
+  font-size:10px;
+  border:none;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:4px;
+  background:linear-gradient(180deg,#ffffff,#f3f4ff);
+  box-shadow:var(--shadow-card);
+  color:var(--fg);
+  transition:var(--transition-fast);
+}
+.btn-pill span.icon{font-size:12px;}
+.btn-pill:hover{
+  transform:translateY(-1px);
+  box-shadow:0 8px 18px rgba(15,23,42,.22);
+}
+.btn-pill.primary{
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  color:#fff;
+}
+.btn-pill.soft{
+  background:#eef2ff;
+  color:#4f46e5;
+}
+.btn-pill.ghost{
+  background:transparent;
+  box-shadow:none;
+  border:1px solid rgba(148,163,253,.26);
+  color:var(--muted);
+}
+body.dark .btn-pill{
+  background:#020817;
+  color:#e5e7eb;
+  box-shadow:var(--shadow-card);
+}
+body.dark .btn-pill.ghost{
+  background:#020817;
+  border-color:#111827;
+}
+
+/* GRID */
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:2.1fr 1.2fr;
+  gap:10px;
+  align-items:flex-start;
+}
+.cards-row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin:4px 0 6px;
+}
+.card{
+  background:var(--card);
+  border-radius:var(--radius-md);
+  padding:7px;
+  box-shadow:var(--shadow-card);
+  border:1px solid rgba(226,232,240,.96);
+  transition:var(--transition-fast);
+}
+.card:hover{
+  transform:translateY(-1px);
+  box-shadow:0 14px 32px rgba(15,23,42,.16);
+}
+body.dark .card{
+  background:#020817;
+  border-color:#111827;
+}
+.card-label{
+  font-size:9px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.card-value{
+  font-size:15px;
+  font-weight:600;
+  margin-top:2px;
+}
+.card-sub{
+  font-size:8px;
+  color:var(--muted);
+}
+
+/* TABLE */
+.panel{margin-top:4px;}
+.panel-title{
+  font-size:11px;
+  font-weight:600;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+}
+.panel-title small{font-size:8px;color:var(--muted);}
+.table-wrap{
+  margin-top:3px;
+  border-radius:12px;
+  overflow:auto;
+  border:1px solid rgba(226,232,240,.96);
+  max-height:320px;
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:9px;
+}
+th,td{
+  padding:4px 6px;
+  border-bottom:1px solid rgba(229,231,235,.96);
+  white-space:nowrap;
+}
+th{
+  background:rgba(248,250,252,1);
+  font-weight:600;
+  text-align:left;
+  color:#6b7280;
+  position:sticky;
+  top:0;
+  z-index:1;
+}
+tr:nth-child(even) td{
+  background:rgba(249,250,251,.96);
+}
+.status-pill{
+  padding:2px 6px;
+  border-radius:999px;
+  font-size:8px;
+  display:inline-flex;
+  align-items:center;
+  gap:3px;
+}
+.status-aktif{background:#dcfce7;color:#166534;}
+.status-non{background:#fee2e2;color:#991b1b;}
+td.actions{white-space:nowrap;}
+.btn-xs{
+  padding:2px 5px;
+  font-size:8px;
+  border-radius:999px;
+  border:none;
+  cursor:pointer;
+  margin-right:2px;
+  background:#eef2ff;
+  color:#4f46e5;
+}
+.btn-xs.del{
+  background:#fee2e2;
+  color:#b91c1c;
+}
+.btn-xs:hover{
+  transform:translateY(-1px);
+  box-shadow:0 3px 8px rgba(148,163,253,.7);
+}
+
+/* PAGINATION */
+.pagination{
+  margin-top:4px;
+  display:flex;
+  justify-content:center;
+  gap:4px;
+}
+.page-btn{
+  min-width:20px;
+  padding:2px 6px;
+  border-radius:999px;
+  font-size:8px;
+  border:1px solid rgba(209,213,219,1);
+  background:#fff;
+  cursor:pointer;
+}
+.page-btn.active{
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  color:#fff;
+  border-color:transparent;
+}
+.page-btn:hover{
+  box-shadow:0 3px 8px rgba(148,163,253,.7);
+  transform:translateY(-1px);
+}
+
+/* RIGHT: CHARTS */
+.chart-card{
+  background:var(--card);
+  border-radius:var(--radius-md);
+  padding:7px;
+  margin-bottom:8px;
+  box-shadow:var(--shadow-card);
+  border:1px solid rgba(226,232,240,.96);
+  font-size:9px;
+}
+.chart-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:4px;
+  margin-bottom:2px;
+}
+.chart-header span.label{font-weight:600;}
+.chart-header span.sub{
+  font-size:8px;
+  color:var(--muted);
+}
+canvas{
+  width:100%;
+  height:120px;
+  display:block;
+}
+
+/* FORM SLIDE PANEL */
+.form-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(15,23,42,.25);
+  display:none;
+  align-items:flex-start;
+  justify-content:flex-end;
+  z-index:90;
+}
+.form-overlay.show{
+  display:flex;
+}
+.form-panel{
+  width:380px;
+  max-width:100%;
+  background:var(--card);
+  border-radius:18px 0 0 18px;
+  padding:10px;
+  margin:10px 0 10px;
+  box-shadow:-8px 0 26px rgba(15,23,42,.35);
+  border-left:1px solid rgba(148,163,253,.35);
+  display:flex;
+  flex-direction:column;
+  gap:6px;
+}
+.form-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:6px;
+}
+.form-header h2{
+  margin:0;
+  font-size:14px;
+}
+.close-btn{
+  cursor:pointer;
+  font-size:16px;
+  color:var(--muted);
+}
+.form-row{margin-bottom:4px;}
+.form-row label{
+  display:block;
+  font-size:9px;
+  color:var(--muted);
+  margin-bottom:2px;
+}
+.form-row-inline{
+  display:flex;
+  gap:4px;
+}
+.form-row-inline > div{flex:1;}
+.form-actions{
+  display:flex;
+  justify-content:space-between;
+  gap:6px;
+  margin-top:4px;
+}
+.form-note{
+  font-size:8px;
+  color:var(--muted);
+}
+
+/* PRINT */
+@media print{
+  .sidebar,
+  .top-right,
+  .actions-bar,
+  .cards-row,
+  .chart-card,
+  .pagination,
+  .nav-foot,
+  .form-overlay{display:none!important;}
+  body{background:#ffffff;}
+  .app-shell{display:block;}
+  .main{padding:10mm;}
+  .table-wrap{
+    max-height:none;
+    box-shadow:none;
+    border-color:#e5e7eb;
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width:960px){
+  .sidebar{display:none;}
+  .main{padding:8px;}
+  .dashboard-grid{grid-template-columns:1fr;}
+  .cards-row{grid-template-columns:repeat(2,minmax(0,1fr));}
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar no-print" id="sidebar">
+    <div class="brand-mini">
+      <div class="brand-logo" id="brandLogoBox">
+        <div class="ha"><span>H</span><span>a</span></div>
+        <div class="de"><span>D</span><span>e</span></div>
+      </div>
+      <img id="brandLogoImg" alt="Logo">
+      <div class="brand-text">
+        <strong id="brandNameSide">HaDe Panel</strong>
+        <small id="brandSubSide">Daftar & Manajemen Karyawan</small>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Menu</div>
+      <div class="nav-item active"><span class="icon">📋</span><span>Daftar Karyawan</span></div>
+      <div class="nav-item" id="navForm"><span class="icon">👤</span><span>Form Karyawan</span></div>
+      <div class="nav-item"><span class="icon">📝</span><span>Kontrak</span></div>
+      <div class="nav-item"><span class="icon">⏱️</span><span>Absensi</span></div>
+      <div class="nav-item"><span class="icon">💰</span><span>Gaji & Slip</span></div>
+      <div class="nav-item"><span class="icon">📦</span><span>Produksi / Kasir</span></div>
+      <div class="nav-item"><span class="icon">⚙️</span><span>Pengaturan HR</span></div>
+    </div>
+
+    <div class="nav-spacer"></div>
+    <div class="nav-foot">Made with ♡ by Vicksi</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="top-left">
+        <div class="top-title">Daftar Karyawan</div>
+        <div class="top-sub" id="companyCaption">Data terpusat untuk absensi, kontrak, dan payroll.</div>
+      </div>
+      <div class="top-right">
+        <div class="chip">
+          <span>📅</span><span id="todayLabel">-</span>
+        </div>
+        <div class="chip">
+          <span>🌏</span><span>WIB (GMT+7)</span>
+        </div>
+        <button class="btn-icon" id="themeToggle" title="Light/Dark">
+          <span id="sunIcon">🔆</span>
+          <span id="moonIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- FILTER + ACTIONS -->
+    <section class="actions-bar no-print">
+      <div class="actions-left">
+        <div>
+          <label class="small">Cari NIK / Nama</label>
+          <input id="searchInput" placeholder="Ketik NIK atau nama">
+        </div>
+        <div>
+          <label class="small">Status</label>
+          <select id="statusFilter">
+            <option value="">Semua</option>
+            <option value="Aktif">Aktif</option>
+            <option value="Nonaktif">Nonaktif</option>
+            <option value="Probation">Probation</option>
+          </select>
+        </div>
+        <div>
+          <label class="small">Divisi</label>
+          <select id="divisiFilter">
+            <option value="">Semua</option>
+          </select>
+        </div>
+      </div>
+      <div class="actions-right">
+        <button class="btn-pill primary" id="btnAdd"><span class="icon">➕</span><span>Karyawan Baru</span></button>
+        <button class="btn-pill soft" id="btnImport"><span class="icon">⬆️</span><span>Import</span></button>
+        <button class="btn-pill soft" id="btnExport"><span class="icon">⬇️</span><span>Export</span></button>
+        <button class="btn-pill ghost" id="btnPrint"><span class="icon">🖨️</span><span>Print</span></button>
+        <button class="btn-pill ghost" id="btnReload"><span class="icon">🔄</span></button>
+      </div>
+    </section>
+
+    <!-- SUMMARY CARDS -->
+    <section class="cards-row no-print">
+      <div class="card">
+        <div class="card-label">Total Karyawan Aktif</div>
+        <div class="card-value" id="sumAktif">0</div>
+        <div class="card-sub">Termasuk tetap & kontrak</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Nonaktif / Keluar</div>
+        <div class="card-value" id="sumNon">0</div>
+        <div class="card-sub">Perlu arsip & surat keluar</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Divisi Terdaftar</div>
+        <div class="card-value" id="sumDivisi">0</div>
+        <div class="card-sub">Otomatis dari data karyawan</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Rata-rata Masa Kerja</div>
+        <div class="card-value" id="avgMasaKerja">0 th</div>
+        <div class="card-sub">Berdasar tanggal masuk</div>
+      </div>
+    </section>
+
+    <!-- GRID: TABLE + CHARTS -->
+    <section class="dashboard-grid">
+      <!-- TABLE -->
+      <div class="panel">
+        <div class="panel-title">
+          <span>Daftar Karyawan</span>
+          <small>Per halaman: 10 • Sumber: localStorage.karyawan</small>
+        </div>
+        <div class="table-wrap">
+          <table id="tblKaryawan">
+            <thead>
+            <tr>
+              <th>NIK</th>
+              <th>Nama</th>
+              <th>Jabatan</th>
+              <th>Divisi</th>
+              <th>Jenis</th>
+              <th>Cabang</th>
+              <th>Tgl Masuk</th>
+              <th>Status</th>
+              <th class="no-print">Aksi</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="pagination no-print" id="pagination"></div>
+      </div>
+
+      <!-- CHARTS -->
+      <div class="no-print">
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="label">Komposisi Status</span>
+            <span class="sub">Aktif vs Nonaktif / lainnya</span>
+          </div>
+          <canvas id="pieStatus"></canvas>
+        </div>
+        <div class="chart-card">
+          <div class="chart-header">
+            <span class="label">Tren Jumlah Karyawan</span>
+            <span class="sub">Berdasar bulan masuk (gaya trading)</span>
+          </div>
+          <canvas id="lineTrend"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <div class="nav-foot no-print" style="margin-top:4px;">Made with ♡ by Vicksi</div>
+  </main>
+</div>
+
+<!-- FORM KARYAWAN SLIDE -->
+<div class="form-overlay no-print" id="formOverlay">
+  <div class="form-panel">
+    <div class="form-header">
+      <div>
+        <h2 id="formTitle">Karyawan Baru</h2>
+        <div class="form-note">Form ini akan menyimpan ke <code>localStorage.karyawan</code> dan terhubung ke modul lain.</div>
+      </div>
+      <div class="close-btn" id="btnFormClose">✕</div>
+    </div>
+
+    <div class="form-row">
+      <label>Upload Foto</label>
+      <input type="file" id="foto" accept="image/*">
+      <div class="form-note">Foto disimpan sebagai data URL / path terpisah sesuai implementasi backend.</div>
+    </div>
+
+    <div class="form-row">
+      <label>NIK (auto jika dikosongkan)</label>
+      <input id="nik">
+      <div class="form-note">Format default: KHI[KodeJabatan][YY][MM][DD][Urut].</div>
+    </div>
+
+    <div class="form-row">
+      <label>Nama Lengkap</label>
+      <input id="nama">
+    </div>
+
+    <div class="form-row-inline">
+      <div>
+        <label>Jenis Kelamin</label>
+        <select id="jk">
+          <option value="">Pilih</option>
+          <option>Laki-laki</option>
+          <option>Perempuan</option>
+        </select>
+      </div>
+      <div>
+        <label>Status Perkawinan</label>
+        <select id="status_nikah">
+          <option value="">Pilih</option>
+          <option>Belum Kawin</option>
+          <option>Kawin</option>
+          <option>Cerai</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row-inline">
+      <div>
+        <label>Tgl Lahir</label>
+        <input type="date" id="tgl_lahir">
+      </div>
+      <div>
+        <label>No. HP</label>
+        <input id="hp" placeholder="08xxxxxxxxxx">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Email</label>
+      <input id="email" placeholder="email@contoh.com">
+    </div>
+
+    <div class="form-row">
+      <label>Alamat</label>
+      <textarea id="alamat"></textarea>
+    </div>
+
+    <div class="form-row">
+      <label>No. KTP</label>
+      <input id="ktp" maxlength="16" placeholder="16 digit">
+      <div class="form-note">Wajib 16 digit. Bisa dipakai logika validasi & autoisi gender / tanggal lahir di modul lanjutan.</div>
+    </div>
+
+    <div class="form-row">
+      <label>No. NPWP</label>
+      <input id="npwp" placeholder="15 digit / format resmi">
+      <div class="form-note">Format akan dicek dasar: hanya angka & titik / strip.</div>
+    </div>
+
+    <div class="form-row-inline">
+      <div>
+        <label>Pendidikan Terakhir</label>
+        <select id="pendidikan">
+          <option value="">Pilih</option>
+          <option>SD</option>
+          <option>SMP</option>
+          <option>SMA/SMK</option>
+          <option>D3</option>
+          <option>S1</option>
+          <option>S2</option>
+          <option>S3</option>
+        </select>
+      </div>
+      <div>
+        <label>Lampiran CV (URL / path)</label>
+        <input id="cv" placeholder="/dokumen/NIK/cv.pdf">
+      </div>
+    </div>
+
+    <div class="form-row-inline">
+      <div>
+        <label>Jabatan</label>
+        <input id="jabatan" placeholder="Misal: HRD">
+      </div>
+      <div>
+        <label>Divisi</label>
+        <input id="divisi" placeholder="Misal: HR & GA">
+      </div>
+    </div>
+
+    <div class="form-row-inline">
+      <div>
+        <label>Cabang / Lokasi</label>
+        <input id="cabang" placeholder="Misal: Offline / Online / Gudang">
+      </div>
+      <div>
+        <label>Jenis Pekerja</label>
+        <select id="jenis_pekerja">
+          <option value="">Pilih</option>
+          <option>PKWT</option>
+          <option>PKWTT</option>
+          <option>Paruh Waktu</option>
+          <option>Harian Lepas</option>
+          <option>Magang</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-row-inline">
+      <div>
+        <label>Tgl Masuk</label>
+        <input type="date" id="tgl_masuk">
+      </div>
+      <div>
+        <label>Tgl Keluar (jika ada)</label>
+        <input type="date" id="tgl_keluar">
+      </div>
+    </div>
+
+    <div class="form-row-inline">
+      <div>
+        <label>Status Karyawan</label>
+        <select id="status_karyawan">
+          <option>Aktif</option>
+          <option>Nonaktif</option>
+          <option>Probation</option>
+        </select>
+      </div>
+      <div>
+        <label>Status Pajak / PTKP</label>
+        <input id="ptkp" placeholder="Misal: TK/0, K/1">
+      </div>
+    </div>
+
+    <div class="form-row">
+      <label>Lampiran Lain (Ijazah, Kontrak, dll)</label>
+      <input id="lampiran" placeholder="/dokumen/NIK/... atau URL">
+    </div>
+
+    <div class="form-actions">
+      <button class="btn-pill ghost" id="btnFormCancel">Batal</button>
+      <button class="btn-pill primary" id="btnFormSave">Simpan</button>
+    </div>
+
+    <input type="hidden" id="editIndex">
+  </div>
+</div>
+
+<script>
+function J(k,d){try{const r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d}}
+function S(k,v){localStorage.setItem(k,JSON.stringify(v));}
+function fmtDate(iso){
+  if(!iso) return '';
+  return new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function todayISO(){const d=new Date();return d.toISOString().slice(0,10);}
+
+/* Brand & tanggal */
+(function(){
+  const p = J('pengaturan',{}) || {};
+  const hr= J('pengaturanKaryawan',{}) || {};
+  const nama = p.toko_nama||p.namaPerusahaan||p.nama||hr.namaPerusahaan||'Hade Indonesia';
+  const sub  = hr.deskripsi||'Panel karyawan, absensi, dan payroll.';
+  const logo = hr.logo||p.logo||p.logo_toko||'';
+
+  document.getElementById('brandNameSide').textContent = nama;
+  document.getElementById('companyCaption').textContent = sub;
+
+  if(logo){
+    const img=document.getElementById('brandLogoImg');
+    img.src=logo;
+    img.style.display='block';
+    document.getElementById('brandLogoBox').style.display='none';
+  }
+
+  const d=new Date();
+  document.getElementById('todayLabel').textContent =
+    d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+})();
+
+/* Theme */
+(function(){
+  const saved=localStorage.getItem('hadeTheme');
+  if(saved==='dark') document.body.classList.add('dark');
+  document.getElementById('themeToggle').onclick=function(){
+    document.body.classList.toggle('dark');
+    localStorage.setItem('hadeTheme',document.body.classList.contains('dark')?'dark':'light');
+    drawCharts();
+  };
+})();
+
+/* Data */
+let all=[];
+let filtered=[];
+let currentPage=1;
+
+function loadData(){
+  const src=J('karyawan',[])||[];
+  all = src.map(k=>({
+    foto: k.foto||'',
+    nik: k.nik||k.NIK||'',
+    nama: k.nama||k.nama_lengkap||'',
+    jk: k.jk||k.jenis_kelamin||'',
+    status_nikah: k.status_nikah||'',
+    tgl_lahir: k.tgl_lahir||'',
+    hp: k.hp||k.no_hp||'',
+    email: k.email||'',
+    alamat: k.alamat||'',
+    ktp: k.ktp||k.no_ktp||'',
+    npwp: k.npwp||'',
+    pendidikan: k.pendidikan||'',
+    cv: k.cv||'',
+    jabatan: k.jabatan||'',
+    divisi: k.divisi||'',
+    cabang: k.cabang||k.lokasi||'',
+    jenis_pekerja: k.jenis_pekerja||k.jenis||'',
+    tgl_masuk: k.tgl_masuk||k.tanggal_masuk||'',
+    tgl_keluar: k.tgl_keluar||'',
+    status_karyawan: k.status_karyawan||k.status||'Aktif',
+    ptkp: k.ptkp||'',
+    lampiran: k.lampiran||''
+  }));
+}
+function saveData(){
+  S('karyawan',all);
+}
+
+/* Filter & render */
+function applyFilter(){
+  const q=(document.getElementById('searchInput').value||'').toLowerCase();
+  const st=document.getElementById('statusFilter').value;
+  const dv=document.getElementById('divisiFilter').value;
+
+  filtered = all.filter(r=>{
+    if(q){
+      const hay=(r.nik+' '+r.nama).toLowerCase();
+      if(!hay.includes(q)) return false;
+    }
+    if(st && !(r.status_karyawan||'').toLowerCase().includes(st.toLowerCase())) return false;
+    if(dv && r.divisi!==dv) return false;
+    return true;
+  });
+
+  currentPage=1;
+  renderTable();
+  updateSummary();
+  drawCharts();
+}
+function renderTable(){
+  const tbody=document.querySelector('#tblKaryawan tbody');
+  tbody.innerHTML='';
+  const size=parseInt(getComputedStyle(document.documentElement).getPropertyValue('--page-size'))||10;
+  const total=filtered.length;
+  const maxPage=total?Math.ceil(total/size):1;
+  if(currentPage>maxPage) currentPage=maxPage;
+  const start=(currentPage-1)*size;
+  const end=Math.min(start+size,total);
+
+  for(let i=start;i<end;i++){
+    const r=filtered[i];
+    const index = all.indexOf(r);
+    const tr=document.createElement('tr');
+    const st=(r.status_karyawan||'Aktif').toLowerCase();
+    const cls=st.includes('aktif')&&!st.includes('non')?'status-aktif':'status-non';
+    tr.innerHTML =
+      `<td>${r.nik}</td>`+
+      `<td>${r.nama}</td>`+
+      `<td>${r.jabatan}</td>`+
+      `<td>${r.divisi}</td>`+
+      `<td>${r.jenis_pekerja}</td>`+
+      `<td>${r.cabang}</td>`+
+      `<td>${fmtDate(r.tgl_masuk)}</td>`+
+      `<td><span class="status-pill ${cls}">${r.status_karyawan||'-'}</span></td>`+
+      `<td class="actions no-print">
+         <button class="btn-xs" data-act="view" data-i="${index}">👁</button>
+         <button class="btn-xs" data-act="edit" data-i="${index}">✏️</button>
+         <button class="btn-xs del" data-act="del" data-i="${index}">🗑</button>
+       </td>`;
+    tbody.appendChild(tr);
+  }
+
+  // actions
+  tbody.querySelectorAll('button[data-act]').forEach(btn=>{
+    const i=parseInt(btn.getAttribute('data-i'),10);
+    const act=btn.getAttribute('data-act');
+    btn.onclick=function(){
+      if(act==='edit') openForm(i);
+      else if(act==='del') deleteRow(i);
+      else if(act==='view') alert('Detail / ID Card / dokumen bisa dibuka modul lain (link by NIK).');
+    };
+  });
+
+  // pager
+  const pag=document.getElementById('pagination');
+  pag.innerHTML='';
+  if(total>size){
+    const pages=Math.ceil(total/size);
+    for(let p=1;p<=pages;p++){
+      const b=document.createElement('button');
+      b.className='page-btn'+(p===currentPage?' active':'');
+      b.textContent=p;
+      b.onclick=()=>{currentPage=p;renderTable();};
+      pag.appendChild(b);
+    }
+  }
+}
+
+/* Summary & divisi dropdown */
+function updateSummary(){
+  const aktif=all.filter(r=>(r.status_karyawan||'').toLowerCase().includes('aktif') && !(r.status_karyawan||'').toLowerCase().includes('non')).length;
+  const non=all.length-aktif;
+  document.getElementById('sumAktif').textContent=aktif;
+  document.getElementById('sumNon').textContent=non;
+
+  const setDiv=new Set(all.map(r=>r.divisi).filter(Boolean));
+  document.getElementById('sumDivisi').textContent=setDiv.size;
+
+  // rata masa kerja
+  const today=new Date(todayISO()+'T00:00:00');
+  let totalHari=0,cnt=0;
+  all.forEach(r=>{
+    if(r.tgl_masuk){
+      const d=new Date(r.tgl_masuk+'T00:00:00');
+      if(!isNaN(d)){
+        const diff=(today-d)/(1000*60*60*24);
+        if(diff>0){totalHari+=diff;cnt++;}
+      }
+    }
+  });
+  const th = cnt? (totalHari/cnt/365).toFixed(1):'0';
+  document.getElementById('avgMasaKerja').textContent=th+' th';
+
+  // isi dropdown divisi
+  const dvSel=document.getElementById('divisiFilter');
+  const cur=dvSel.value;
+  dvSel.innerHTML='<option value="">Semua</option>';
+  Array.from(setDiv).sort().forEach(dv=>{
+    const o=document.createElement('option');
+    o.value=dv;o.textContent=dv;
+    dvSel.appendChild(o);
+  });
+  if(cur && setDiv.has(cur)) dvSel.value=cur;
+}
+
+/* Charts: pie & line seperti sebelumnya */
+let pieCtx,lineCtx;
+function drawPie(data){
+  if(!pieCtx) pieCtx=document.getElementById('pieStatus').getContext('2d');
+  const ctx=pieCtx;
+  const w=ctx.canvas.width,h=ctx.canvas.height;
+  ctx.clearRect(0,0,w,h);
+  const total=data.reduce((s,d)=>s+d.value,0)||1;
+  const cx=w/2,cy=h/2,r=Math.min(w,h)/2-6;
+  let start=-Math.PI/2;
+  const colors=['#22c55e','#3b82f6','#f97316','#e11d48','#8b5cf6'];
+  data.forEach((seg,i)=>{
+    const ang=(seg.value/total)*Math.PI*2;
+    ctx.beginPath();
+    ctx.moveTo(cx,cy);
+    ctx.arc(cx,cy,r,start,start+ang);
+    ctx.closePath();
+    ctx.fillStyle=colors[i%colors.length];
+    ctx.fill();
+    start+=ang;
+  });
+  ctx.font='8px '+getComputedStyle(document.body).fontFamily;
+  ctx.fillStyle=getComputedStyle(document.body).color;
+  let y=8;
+  data.forEach((seg,i)=>{
+    ctx.fillStyle=colors[i%colors.length];
+    ctx.fillRect(4,y-5,6,6);
+    ctx.fillStyle=getComputedStyle(document.body).color;
+    ctx.fillText(seg.label+' ('+seg.value+')',14,y+1);
+    y+=10;
+  });
+}
+function drawLine(points){
+  if(!lineCtx) lineCtx=document.getElementById('lineTrend').getContext('2d');
+  const ctx=lineCtx;
+  const w=ctx.canvas.width,h=ctx.canvas.height;
+  ctx.clearRect(0,0,w,h);
+  if(!points.length) return;
+  const maxVal=Math.max(...points.map(p=>p.value))||1;
+  const pl=22,pr=4,pt=6,pb=12;
+  const width=w-pl-pr,height=h-pt-pb;
+
+  ctx.strokeStyle='rgba(148,163,253,.4)';
+  ctx.lineWidth=1;
+  ctx.beginPath();
+  ctx.moveTo(pl,pt);
+  ctx.lineTo(pl,pt+height);
+  ctx.lineTo(pl+width,pt+height);
+  ctx.stroke();
+
+  ctx.beginPath();
+  points.forEach((p,i)=>{
+    const x=pl+(i/Math.max(points.length-1,1))*width;
+    const y=pt+height-(p.value/maxVal)*height;
+    if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+  });
+  ctx.strokeStyle='#22c55e';
+  ctx.lineWidth=1.5;
+  ctx.stroke();
+
+  ctx.fillStyle='#22c55e';
+  points.forEach((p,i)=>{
+    const x=pl+(i/Math.max(points.length-1,1))*width;
+    const y=pt+height-(p.value/maxVal)*height;
+    ctx.beginPath();
+    ctx.arc(x,y,2,0,Math.PI*2);
+    ctx.fill();
+  });
+
+  ctx.font='7px '+getComputedStyle(document.body).fontFamily;
+  ctx.fillStyle=getComputedStyle(document.body).color;
+  points.forEach((p,i)=>{
+    const x=pl+(i/Math.max(points.length-1,1))*width;
+    ctx.fillText(p.label,x-8,h-2);
+  });
+}
+function drawCharts(){
+  // pie
+  const map={};
+  all.forEach(r=>{
+    const s=(r.status_karyawan||'Lainnya').trim()||'Lainnya';
+    map[s]=(map[s]||0)+1;
+  });
+  const pieData=Object.keys(map).map(k=>({label:k,value:map[k]}));
+  drawPie(pieData);
+
+  // line
+  const mMap={};
+  all.forEach(r=>{
+    if(!r.tgl_masuk) return;
+    const ym=r.tgl_masuk.slice(0,7);
+    if(!ym) return;
+    mMap[ym]=(mMap[ym]||0)+1;
+  });
+  const months=Object.keys(mMap).sort();
+  let cum=0;
+  const pts=months.map(m=>{
+    cum+=mMap[m];
+    const [y,mm]=m.split('-');
+    return {label:mm+'/'+String(y).slice(2),value:cum};
+  });
+  drawLine(pts);
+}
+
+/* Form helpers */
+function openForm(index){
+  const overlay=document.getElementById('formOverlay');
+  const sidebar=document.getElementById('sidebar');
+  overlay.classList.add('show');
+  sidebar.classList.add('hidden');
+
+  if(index!=null && all[index]){
+    const r=all[index];
+    document.getElementById('formTitle').textContent='Edit Karyawan';
+    document.getElementById('editIndex').value=index;
+    nik.value=r.nik||'';
+    nama.value=r.nama||'';
+    jk.value=r.jk||r.jenis_kelamin||'';
+    status_nikah.value=r.status_nikah||'';
+    tgl_lahir.value=r.tgl_lahir||'';
+    hp.value=r.hp||'';
+    email.value=r.email||'';
+    alamat.value=r.alamat||'';
+    ktp.value=r.ktp||'';
+    npwp.value=r.npwp||'';
+    pendidikan.value=r.pendidikan||'';
+    cv.value=r.cv||'';
+    jabatan.value=r.jabatan||'';
+    divisi.value=r.divisi||'';
+    cabang.value=r.cabang||'';
+    jenis_pekerja.value=r.jenis_pekerja||'';
+    tgl_masuk.value=r.tgl_masuk||'';
+    tgl_keluar.value=r.tgl_keluar||'';
+    status_karyawan.value=r.status_karyawan||'Aktif';
+    ptkp.value=r.ptkp||'';
+    lampiran.value=r.lampiran||'';
+  }else{
+    document.getElementById('formTitle').textContent='Karyawan Baru';
+    document.getElementById('editIndex').value='';
+    ['nik','nama','jk','status_nikah','tgl_lahir','hp','email','alamat','ktp','npwp',
+     'pendidikan','cv','jabatan','divisi','cabang','jenis_pekerja',
+     'tgl_masuk','tgl_keluar','status_karyawan','ptkp','lampiran']
+      .forEach(id=>{document.getElementById(id).value='';});
+    status_karyawan.value='Aktif';
+  }
+}
+function closeForm(){
+  document.getElementById('formOverlay').classList.remove('show');
+  document.getElementById('sidebar').classList.remove('hidden');
+}
+function genNIKAuto(data){
+  // sederhana: KHI + 01 (jabatan tinggi default) + YYMMDD + urut 3 digit
+  const now=todayISO().replace(/-/g,'');
+  const yy=now.slice(2,4),mm=now.slice(4,6),dd=now.slice(6,8);
+  let jab='01';
+  // kalau ada jabatan di struktur lain bisa mapping
+  const prefix='KHI'+jab+yy+mm+dd;
+  let max=0;
+  all.forEach(k=>{
+    if((k.nik||'').startsWith(prefix)){
+      const t=parseInt((k.nik||'').slice(prefix.length),10);
+      if(t>max) max=t;
+    }
+  });
+  return prefix+String(max+1).padStart(3,'0');
+}
+function submitForm(){
+  const idx=document.getElementById('editIndex').value;
+  let obj={};
+  obj.nik = nik.value.trim();
+  if(!obj.nik){
+    obj.nik = genNIKAuto();
+  }
+  obj.nama = nama.value.trim();
+  if(!obj.nama){
+    alert('Nama wajib diisi.');
+    return;
+  }
+  obj.jk = jk.value;
+  obj.status_nikah = status_nikah.value;
+  obj.tgl_lahir = tgl_lahir.value;
+  obj.hp = hp.value.trim();
+  obj.email = email.value.trim();
+  obj.alamat = alamat.value.trim();
+  obj.ktp = ktp.value.trim();
+  obj.npwp = npwp.value.trim();
+  obj.pendidikan = pendidikan.value;
+  obj.cv = cv.value.trim();
+  obj.jabatan = jabatan.value.trim();
+  obj.divisi = divisi.value.trim();
+  obj.cabang = cabang.value.trim();
+  obj.jenis_pekerja = jenis_pekerja.value;
+  obj.tgl_masuk = tgl_masuk.value;
+  obj.tgl_keluar = tgl_keluar.value;
+  obj.status_karyawan = status_karyawan.value||'Aktif';
+  obj.ptkp = ptkp.value.trim();
+  obj.lampiran = lampiran.value.trim();
+
+  if(idx!==''){
+    all[parseInt(idx,10)] = Object.assign(all[parseInt(idx,10)],obj);
+  }else{
+    all.push(obj);
+  }
+  saveData();
+  loadData();
+  applyFilter();
+  closeForm();
+}
+function deleteRow(i){
+  if(i<0 || !all[i]) return;
+  if(!confirm('Hapus karyawan '+(all[i].nama||'')+' ?')) return;
+  all.splice(i,1);
+  saveData();
+  loadData();
+  applyFilter();
+}
+
+/* Events */
+document.getElementById('searchInput').oninput=applyFilter;
+document.getElementById('statusFilter').onchange=applyFilter;
+document.getElementById('divisiFilter').onchange=applyFilter;
+document.getElementById('btnReload').onclick=function(){loadData();applyFilter();};
+document.getElementById('btnPrint').onclick=function(){window.print();};
+document.getElementById('btnAdd').onclick=function(){openForm(null);};
+document.getElementById('navForm').onclick=function(){openForm(null);};
+document.getElementById('btnFormClose').onclick=closeForm;
+document.getElementById('btnFormCancel').onclick=closeForm;
+document.getElementById('btnFormSave').onclick=submitForm;
+// Import/Export placeholder
+document.getElementById('btnImport').onclick=function(){alert('Import: baca file lalu simpan ke localStorage.karyawan');};
+document.getElementById('btnExport').onclick=function(){
+  const data='data:text/json;charset=utf-8,'+encodeURIComponent(JSON.stringify(all,null,2));
+  const a=document.createElement('a');
+  a.href=data;a.download='karyawan_export.json';a.click();
+};
+
+/* Init */
+(function init(){
+  loadData();
+  updateSummary();
+  filtered=all.slice();
+  renderTable();
+  drawCharts();
+})();
+</script>
+</body>
+</html>

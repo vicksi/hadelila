@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Purchase Order</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+<script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+<style>
+  :root{
+    --ink:#0f172a; --mut:#64748b; --soft:#e5e7eb; --bandA:#0ea5e9; --bandB:#22c55e;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  @page{ size:A4; margin:14mm }
+  *{ box-sizing:border-box; -webkit-print-color-adjust:exact; print-color-adjust:exact }
+  html,body{ margin:0; background:#fff; color:var(--ink);
+    font-family:Inter, ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial }
+  .doc{ max-width:900px; margin:0 auto; padding:12px 16px 20px }
+  .mono{ font-family:var(--mono) }
+  .right{ text-align:right }
+
+  /* HEADER kiri/kanan */
+  .hdr{ display:grid; grid-template-columns:1fr auto; gap:16px; align-items:start }
+  .leftHead{ display:grid; grid-template-columns:auto 1fr; gap:12px; align-items:center }
+  .logo{ width:64px; height:64px; border-radius:14px; overflow:hidden; background:#eef2ff; display:flex; align-items:center; justify-content:center }
+  .logo img{ width:100%; height:100%; object-fit:contain }
+  .logo .grid{ width:100%; height:100%; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr }
+  .lg-r,.lg-g,.lg-b,.lg-y{display:flex;align-items:center;justify-content:center;color:#fff;font-weight:900}
+  .lg-r{background:#ef4444}.lg-g{background:#22c55e}.lg-b{background:#3b82f6}.lg-y{background:#f59e0b}
+
+  .seller h1{ margin:0; font-size:22px; line-height:1.1; font-weight:900 }
+  .meta{ margin-top:6px; font-size:12px; color:#374151; display:grid; gap:4px }
+  .meta .row{ display:flex; gap:8px; align-items:center; flex-wrap:wrap }
+
+  .rightHead{ text-align:right }
+  .rightHead .ttl{ font-weight:900; letter-spacing:1px }
+  #barcode{ max-width:220px; height:56px }
+
+  .band{ height:4px; background:linear-gradient(90deg,var(--bandA),var(--bandB)); border-radius:3px; margin:12px 0 }
+
+  /* GRID INFO */
+  .grid{ display:grid; grid-template-columns:1.2fr 1.2fr 1fr; gap:14px; font-size:12px }
+  .card{ border:1px solid var(--soft); border-radius:10px; padding:10px 12px }
+  .card h3{ margin:0 0 6px; font-size:13px; letter-spacing:.3px }
+  .kv{ display:flex; justify-content:space-between; gap:8px; padding:2px 0 }
+  .kv .k{ color:#475569 } .kv .v{ text-align:right }
+
+  /* TABLE */
+  table{ width:100%; border-collapse:collapse; font-size:12px; margin-top:12px }
+  thead th{ text-align:left; color:#0f172a; font-weight:700; padding:8px 10px; background:#f8fafc; border:1px solid var(--soft) }
+  tbody td{ padding:8px 10px; border-left:1px solid var(--soft); border-right:1px solid var(--soft); border-bottom:1px solid var(--soft) }
+
+  .sum{ width:100%; margin-top:10px }
+  .sum .row{ display:flex; justify-content:flex-end; gap:12px; margin:4px 0 }
+  .sum .row .label{ min-width:180px; text-align:right }
+  .sum .row .val{ min-width:160px; text-align:right }
+
+  .notes, .terms{ border:1px solid var(--soft); border-radius:10px; padding:10px 12px; margin-top:14px }
+  .notes h4, .terms h4{ margin:0 0 6px; font-size:13px }
+
+  .signs{ border:1px solid var(--soft); border-radius:10px; padding:10px 12px; margin-top:14px; position:relative }
+  .signwrap{ display:grid; grid-template-columns:1fr 1fr; gap:16px; margin-top:8px }
+  .line{ border-top:1px solid #94a3b8; width:90%; margin:60px auto 4px }
+  .nm{ text-align:center; font-weight:700 }
+  .role{ text-align:center; color:#475569; font-size:12px }
+  .stamp{ position:absolute; left:50%; top:30%; transform:translate(-50%,-50%) rotate(-8deg);
+          opacity:.18; pointer-events:none }
+  .stamp img{ width:160px; height:auto; object-fit:contain; }
+
+  .qrwa{ margin-top:8px; text-align:right }
+  .qrwa canvas{ width:92px; height:92px; display:inline-block; border:1px solid var(--soft) }
+
+  .printbar{ margin-top:16px; text-align:center }
+  @media print{ .printbar{ display:none } }
+</style>
+</head>
+<body>
+<div class="doc" id="doc">
+
+  <!-- HEADER -->
+  <div class="hdr">
+    <div class="leftHead">
+      <div class="logo" id="logoBox">
+        <div class="grid">
+          <div class="lg-r">H</div><div class="lg-g">a</div><div class="lg-b">D</div><div class="lg-y">e</div>
+        </div>
+      </div>
+      <div class="seller">
+        <h1 id="toko_nama">PT. Kita Hade Indonesia</h1>
+        <div class="meta">
+          <div id="toko_alamat">Alamat toko</div>
+          <div class="row"><i class="fa-brands fa-whatsapp"></i><span id="toko_wa">08xx-xxxx</span></div>
+          <div class="row" id="buyer_row"><span class="mono" id="buyer_line">Dari: —</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="rightHead">
+      <div class="ttl">PURCHASE ORDER</div>
+      <svg id="barcode"></svg>
+      <div class="mono" id="po_no_head" style="font-weight:700">PO-000</div>
+    </div>
+  </div>
+
+  <div class="band" id="colorBand"></div>
+
+  <!-- INFO GRID -->
+  <div class="grid">
+    <div class="card">
+      <h3>Supplier (Tujuan)</h3>
+      <div id="sup_nama" style="font-weight:700">—</div>
+      <div id="sup_alamat"></div>
+      <div class="kv"><span class="k">Telepon</span><span class="v" id="sup_telp">-</span></div>
+      <div class="kv" id="sup_npwp_row" style="display:none"><span class="k">NPWP</span><span class="v mono" id="sup_npwp">-</span></div>
+      <div class="kv" id="sup_cp_row" style="display:none"><span class="k">PIC</span><span class="v" id="sup_cp">-</span></div>
+    </div>
+    <div class="card">
+      <h3>Rincian</h3>
+      <div class="kv"><span class="k">Tanggal PO</span><span class="v mono" id="tgl_po">—</span></div>
+      <div class="kv"><span class="k">Tanggal Pengiriman</span><span class="v mono" id="est_kirim">—</span></div>
+      <div class="kv"><span class="k">No. PO</span><span class="v mono" id="po_no">—</span></div>
+      <div class="kv" id="ref_row" style="display:none"><span class="k">Referensi (Internal)</span><span class="v mono" id="ref_no">—</span></div>
+      <div class="kv" id="inv_row" style="display:none"><span class="k">No. Invoice Ref</span><span class="v mono" id="inv_no">—</span></div>
+      <div class="kv" id="pay_method_row" style="display:none"><span class="k">Metode Pembayaran</span><span class="v" id="pay_method">—</span></div>
+      <div class="kv" id="terms_row" style="display:none"><span class="k">Termin</span><span class="v" id="terms_dur">—</span></div>
+    </div>
+    <div class="card">
+      <h3>Pengiriman</h3>
+      <div class="kv"><span class="k">Tujuan Kirim</span><span class="v" id="ship_to">Gudang Toko</span></div>
+      <div class="kv"><span class="k">Kurir</span><span class="v" id="kurir">-</span></div>
+      <div class="kv"><span class="k">Catatan</span><span class="v" id="ship_note">-</span></div>
+    </div>
+  </div>
+
+  <!-- ITEMS -->
+  <table id="tbl">
+    <thead>
+      <tr>
+        <th>No</th>
+        <th>Nama Barang / Jasa</th>
+        <th>Deskripsi</th>
+        <th class="right">Qty</th>
+        <th class="right" id="col_unitprice">Harga/Unit</th>
+        <th class="right" id="col_total">Total</th>
+      </tr>
+    </thead>
+    <tbody></tbody>
+  </table>
+
+  <!-- RINGKASAN -->
+  <div class="sum" id="summary">
+    <div class="row"><div class="label">Subtotal</div><div class="val mono" id="s_subtotal">Rp 0</div></div>
+    <div class="row" id="s_diskon_row" style="display:none"><div class="label">Diskon</div><div class="val mono" id="s_diskon">-</div></div>
+    <div class="row"><div class="label">DPP</div><div class="val mono" id="s_dpp">Rp 0</div></div>
+    <div class="row"><div class="label" id="s_ppn_lbl">PPN</div><div class="val mono" id="s_ppn">Rp 0</div></div>
+    <div class="row" style="border-top:1px solid var(--soft);padding-top:6px"><div class="label"><b>Total</b></div><div class="val mono" id="s_total"><b>Rp 0</b></div></div>
+  </div>
+
+  <!-- Syarat & Ketentuan -->
+  <div class="notes">
+    <h4>Syarat Pembayaran</h4>
+    <div id="pay_terms">Pembayaran via transfer sesuai invoice dari supplier.</div>
+  </div>
+  <div class="terms">
+    <h4>Syarat Pengiriman</h4>
+    <div id="ship_terms">Pengiriman ke alamat gudang. Barang harus sesuai spesifikasi dan jumlah pada PO.</div>
+  </div>
+  <div class="terms">
+    <h4>Ketentuan</h4>
+    <ol style="margin:6px 0 0 18px">
+      <li>Barang harus sesuai spesifikasi yang disepakati.</li>
+      <li>Perbedaan jumlah/kerusakan dikonfirmasi 2×24 jam setelah terima barang.</li>
+      <li>Garansi sesuai ketentuan pabrikan/penjual.</li>
+      <li>Perselisihan diselesaikan secara musyawarah.</li>
+    </ol>
+  </div>
+
+  <!-- TANDA TANGAN -->
+  <div class="signs" id="signBox">
+    <div class="stamp" id="companyStamp" style="display:none"></div>
+    <div class="signwrap">
+      <div class="center">
+        <div id="sig_admin_img" style="height:60px;text-align:center"></div>
+        <div class="line"></div>
+        <div class="nm" id="nm_purch">Pemesan</div>
+        <div class="role">Purchasing</div>
+      </div>
+      <div class="center">
+        <div class="line"></div>
+        <div class="nm">Menyetujui</div>
+        <div class="role">Supplier</div>
+      </div>
+    </div>
+    <div class="qrwa" id="qrwa" style="display:none">
+      <div style="font-size:11px;color:#475569">Konfirmasi via WhatsApp</div>
+      <canvas id="qr"></canvas>
+    </div>
+  </div>
+
+  <div class="printbar"><button onclick="window.print()">Cetak</button></div>
+</div>
+
+<script>
+/* ========= helpers ========= */
+const Rp = n => 'Rp ' + Number(n||0).toLocaleString('id-ID');
+const P  = () => { try{return JSON.parse(localStorage.getItem('pengaturan')||'{}')}catch{return{}} };
+const K  = () => { try{return JSON.parse(localStorage.getItem('kasir_print_payload')||'null')}catch{return null} };
+const PO = () => { try{return JSON.parse(localStorage.getItem('po_data')||'null')}catch{return null} };
+const PF = () => { try{return JSON.parse(localStorage.getItem('po_prefs')||'null')}catch{return null} };
+function formatWIB(iso){const d=iso?new Date(iso):new Date();const ds=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(d);const ts=new Intl.DateTimeFormat('id-ID',{timeZone:'Asia/Jakarta',hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d).replaceAll('.',':');return ds+'; '+ts+' WIB'}
+function maskNPWP(raw){ if(!raw) return ''; const s=String(raw).replace(/\D+/g,''); if(s.length===15) return `${s.slice(0,2)}.${s.slice(2,5)}.${s.slice(5,8)}.${s.slice(8,9)}-${s.slice(9,12)}.${s.slice(12,15)}`; return raw; }
+
+/* ========= perhitungan PPN inklusif/eksklusif ========= */
+function compute({items=[], diskon=0, rate=12, inclusive=true}){
+  const r = Number(rate||0)/100;
+  const sum = items.reduce((a,b)=>a + Number(b.qty||0)*Number(b.harga||0), 0);
+  const baseIncl = Math.max(sum - Number(diskon||0), 0);
+
+  if(!inclusive){ // eksklusif
+    const dpp = baseIncl;
+    const ppn = Math.round(dpp*r);
+    return { subtotal:sum, dpp, ppn, total:dpp+ppn, diskon:Number(diskon||0) };
+  }
+
+  // inklusif (per-item rounding)
+  let dpp=0, ppn=0, grossTot=0, shareAcc=0;
+  const gross = items.map(it => Math.round(Number(it.qty||0)*Number(it.harga||0)));
+  const sumGross = gross.reduce((a,b)=>a+b,0);
+  items.forEach((it,i)=>{
+    const g = gross[i]; grossTot += g;
+    let share = Math.round(Number(diskon||0) * (g/Math.max(sumGross,1)));
+    if(i===items.length-1) share += (Number(diskon||0) - (shareAcc+share));
+    shareAcc += share;
+    const base_i = Math.max(g - share, 0);
+    const dpp_i = Math.round(base_i/(1+r));
+    const ppn_i = base_i - dpp_i;
+    dpp += dpp_i; ppn += ppn_i;
+  });
+  return { subtotal:sumGross, dpp, ppn, total:(dpp+ppn), diskon:Number(diskon||0) };
+}
+
+/* ========= render ========= */
+(function(){
+  const peng = P();
+  const kasir = K() || {};
+  const po    = PO() || {};
+  const pref  = PF() || {color:true, showSignatureAdmin:true, showCompanyStamp:true, enableWhatsAppQR:true};
+
+  // Theme color toggle
+  if(pref.color!==true){
+    document.documentElement.style.setProperty('--bandA', '#9ca3af');
+    document.documentElement.style.setProperty('--bandB', '#6b7280');
+  }
+
+  // Header toko
+  document.getElementById('toko_nama').textContent   = peng.toko_nama || 'PT. Kita Hade Indonesia';
+  document.getElementById('toko_alamat').textContent = peng.toko_alamat || '';
+  document.getElementById('toko_wa').textContent     = peng.toko_telp || peng.whatsapp || peng.wa || '-';
+  const logo = peng.logo || peng._logo_base64 || peng.logo_base64;
+  if(logo){ document.getElementById('logoBox').innerHTML = `<img src="${logo}" alt="logo">`; }
+  document.getElementById('buyer_line').textContent = `Dari: ${peng.toko_nama || '—'} • ${peng.toko_telp || peng.whatsapp || '-'}`;
+
+  // No PO + barcode
+  const poNo = po.po_no || `PO-${new Date().getFullYear()}${String(Date.now()).slice(-6)}`;
+  document.getElementById('po_no_head').textContent = poNo;
+  document.getElementById('po_no').textContent = poNo;
+  try{ JsBarcode("#barcode", poNo, {format:"CODE128", displayValue:false, height:56, margin:0}); }catch{}
+
+  // Supplier
+  const sup = po.supplier || {};
+  document.getElementById('sup_nama').textContent   = sup.nama   || '—';
+  document.getElementById('sup_alamat').textContent = sup.alamat || '';
+  document.getElementById('sup_telp').textContent   = sup.telp   || '-';
+  if(sup.npwp){ document.getElementById('sup_npwp_row').style.display='flex'; document.getElementById('sup_npwp').textContent = maskNPWP(sup.npwp); }
+  if(sup.cp){ document.getElementById('sup_cp_row').style.display='flex'; document.getElementById('sup_cp').textContent = sup.cp; }
+
+  // Rincian
+  const tglPO = po.tanggal_po || new Date().toISOString();
+  document.getElementById('tgl_po').textContent = formatWIB(tglPO);
+  document.getElementById('est_kirim').textContent = po.estimasi_kirim ? formatWIB(po.estimasi_kirim) : '—';
+  if(po.referensi){ document.getElementById('ref_row').style.display='flex'; document.getElementById('ref_no').textContent = po.referensi; }
+  if(po.inv_ref || kasir.invoice){ document.getElementById('inv_row').style.display='flex'; document.getElementById('inv_no').textContent = po.inv_ref || kasir.invoice; }
+  if(po.payment_method){ document.getElementById('pay_method_row').style.display='flex'; document.getElementById('pay_method').textContent = po.payment_method; }
+  if(po.terms_duration){ document.getElementById('terms_row').style.display='flex'; document.getElementById('terms_dur').textContent = po.terms_duration; }
+
+  // Pengiriman
+  document.getElementById('ship_to').textContent = po.ship_to || peng.toko_alamat || 'Gudang Toko';
+  document.getElementById('kurir').textContent   = po.kurir || '-';
+  document.getElementById('ship_note').textContent = po.ship_note || '-';
+
+  // Items (kasir items -> override jika ada)
+  const showPrice = po.show_price !== false;   // default tampil harga
+  const inclusive = po.inclusive !== false;    // default inklusif
+  const itemsSrc  = Array.isArray(po.itemsOverride)? po.itemsOverride : (kasir.items||[]);
+  const items     = itemsSrc.map((x,i)=>({
+    nama: x.nama||x.name||`Item ${i+1}`,
+    deskripsi: x.keterangan||x.deskripsi||'',
+    qty: Number(x.qty||0),
+    harga: Number(x.harga||0),
+    sku: x.sku||''
+  }));
+
+  // Hitung ringkasan
+  const rate = Number(peng.ppn_rate ?? 12);
+  const diskon = Number(po.diskon||0);
+  const c = compute({items, diskon, rate, inclusive});
+  document.getElementById('s_ppn_lbl').textContent = `PPN (${rate}%)`;
+
+  // Render table
+  if(!showPrice){
+    document.getElementById('col_unitprice').style.display='none';
+    document.getElementById('col_total').style.display='none';
+  }
+  const tbody = document.querySelector('#tbl tbody');
+  tbody.innerHTML = items.map((it,i)=>{
+    const line = Math.round(it.qty * it.harga);
+    return `<tr>
+      <td>${i+1}</td>
+      <td><b>${it.nama}</b><div style="color:#64748b;font-size:11px">${it.sku||''}</div></td>
+      <td>${it.deskripsi||''}</td>
+      <td class="right mono">${it.qty||0}</td>
+      ${showPrice?`<td class="right mono">${Rp(it.harga||0)}</td>`:''}
+      ${showPrice?`<td class="right mono">${Rp(line)}</td>`:''}
+    </tr>`;
+  }).join('');
+
+  // Summary
+  if(showPrice){
+    document.getElementById('s_subtotal').textContent = Rp(c.subtotal);
+    if(c.diskon>0){ document.getElementById('s_diskon_row').style.display='flex'; document.getElementById('s_diskon').textContent = '-'+Rp(c.diskon); }
+    document.getElementById('s_dpp').textContent = Rp(c.dpp);
+    document.getElementById('s_ppn').textContent = Rp(c.ppn);
+    document.getElementById('s_total').textContent = Rp(c.total);
+  }else{
+    document.getElementById('summary').style.display='none';
+  }
+
+  // Terms override
+  if(po.terms_pay)  document.getElementById('pay_terms').textContent  = po.terms_pay;
+  if(po.terms_ship) document.getElementById('ship_terms').textContent = po.terms_ship;
+
+  // Tanda tangan admin (gambar) atau manual
+  const adminName  = po.purchaser_name || peng.kasir_nama || peng.admin_nama || (peng.admin?.nama) || 'Pemesan';
+  document.getElementById('nm_purch').textContent = adminName;
+  const sigImg = peng.admin_signature || peng.admin_ttd || (peng.admin?.signature) || '';
+  if(pref.showSignatureAdmin && sigImg){
+    document.getElementById('sig_admin_img').innerHTML = `<img src="${sigImg}" alt="ttd" style="height:60px;object-fit:contain;opacity:.95">`;
+  }
+
+  // Cap perusahaan opsional
+  const stamp = peng.company_stamp || peng.cap_perusahaan || peng.stempel || '';
+  if(pref.showCompanyStamp && stamp){
+    document.getElementById('companyStamp').style.display='block';
+    document.getElementById('companyStamp').innerHTML = `<img src="${stamp}" alt="stamp">`;
+  }
+
+  // QR WA konfirmasi ke purchasing (opsional)
+  const wa = (peng.purchasing_wa || peng.kasir_wa || peng.admin_wa || peng.toko_telp || peng.whatsapp || '').toString().replace(/\D+/g,'');
+  if(pref.enableWhatsAppQR && wa){
+    const msg = `Halo ${peng.toko_nama||'Kami'}, saya konfirmasi PO ${poNo}.`;
+    QRCode.toCanvas(document.getElementById('qr'), `https://wa.me/${wa}?text=${encodeURIComponent(msg)}`, {width:92,margin:1});
+    document.getElementById('qrwa').style.display = 'block';
+  }
+
+  // Auto-print
+  const auto = localStorage.getItem('kasir_auto_print_po')==='1' || po.print_po===true;
+  if(auto){
+    setTimeout(()=>{ try{ window.print(); }catch{} }, 300);
+    localStorage.removeItem('kasir_auto_print_po');
+    window.onafterprint = ()=>{ try{ window.close(); }catch{} };
+  }
+})();
+</script>
+</body>
+</html>

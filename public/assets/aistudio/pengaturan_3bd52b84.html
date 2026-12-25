@@ -1,0 +1,1554 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Pengaturan Karyawan · Hade Indonesia</title>
+
+<style>
+  :root{
+    --font-main: system-ui,-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;
+    --radius-xl:18px;
+    --radius-lg:14px;
+    --radius-md:10px;
+    --shadow-soft:0 16px 40px rgba(15,23,42,.18);
+    --shadow-card:0 14px 34px rgba(15,23,42,.18);
+    --border-soft:rgba(148,163,253,.26);
+    --transition-fast:0.18s ease-out;
+    --transition-slow:0.28s cubic-bezier(.25,.8,.25,1);
+  }
+
+  /* ===== THEME: HADE (default, colorful light) ===== */
+  body{
+    margin:0;
+    padding:0;
+    font:13px/1.65 var(--font-main);
+    -webkit-font-smoothing:antialiased;
+    background:#f4f5fb;
+    color:#111827;
+  }
+  body.hade{
+    background:
+      radial-gradient(circle at top left,rgba(255,0,0,0.08),transparent 60%),
+      radial-gradient(circle at top right,rgba(255,204,0,0.12),transparent 60%),
+      radial-gradient(circle at center,rgba(0,204,0,0.06),transparent 65%),
+      radial-gradient(circle at bottom,rgba(0,122,255,0.09),transparent 65%),
+      #f5f6ff;
+    color:#020817;
+    --card-bg:#ffffff;
+    --card-alt:#f9fafb;
+    --accent:#2563eb;
+    --accent-soft:rgba(37,99,235,.12);
+    --accent-r: #ef4444;
+    --accent-y: #f59e0b;
+    --accent-g: #22c55e;
+    --accent-b: #3b82f6;
+    --muted:#6b7280;
+    --line-soft:#e5e7eb;
+    --pill-bg:rgba(255,255,255,.9);
+    --ring:rgba(37,99,235,.28);
+  }
+
+  /* ===== THEME: DARK ===== */
+  body.dark{
+    background:
+      radial-gradient(circle at top left,rgba(248,250,252,0.02),transparent 55%),
+      radial-gradient(circle at bottom right,rgba(56,189,248,0.04),transparent 65%),
+      #020817;
+    color:#e5e7eb;
+    --card-bg:#020817;
+    --card-alt:#020817;
+    --accent:#38bdf8;
+    --accent-soft:rgba(56,189,248,.16);
+    --accent-r:#f97316;
+    --accent-y:#eab308;
+    --accent-g:#22c55e;
+    --accent-b:#60a5fa;
+    --muted:#9ca3af;
+    --line-soft:#111827;
+    --pill-bg:rgba(9,9,11,.96);
+    --ring:rgba(56,189,248,.35);
+    --shadow-soft:0 22px 55px rgba(15,23,42,.9);
+    --shadow-card:0 18px 48px rgba(15,23,42,.9);
+  }
+
+  /* ===== THEME: LIGHT NETRAL ===== */
+  body.light{
+    background:#f3f4f6;
+    color:#111827;
+    --card-bg:#ffffff;
+    --card-alt:#f9fafb;
+    --accent:#0f766e;
+    --accent-soft:rgba(15,118,110,.10);
+    --accent-r:#ef4444;
+    --accent-y:#f59e0b;
+    --accent-g:#22c55e;
+    --accent-b:#3b82f6;
+    --muted:#6b7280;
+    --line-soft:#e5e7eb;
+    --pill-bg:#ffffff;
+    --ring:rgba(15,118,110,.26);
+  }
+
+  .wrap{
+    max-width:1120px;
+    margin:24px auto 32px;
+    padding:0 16px 32px;
+  }
+
+  /* ===== HEADER ===== */
+  .page-header{
+    margin:8px 0 16px;
+    padding:14px 16px 14px;
+    border-radius:var(--radius-xl);
+    background:
+      linear-gradient(135deg,
+        rgba(239,68,68,.12),
+        rgba(250,204,21,.12),
+        rgba(34,197,94,.12),
+        rgba(59,130,246,.16)
+      ),
+      var(--card-bg);
+    border:1px solid rgba(148,163,253,.30);
+    box-shadow:var(--shadow-soft);
+    display:flex;
+    gap:14px;
+    align-items:flex-start;
+    position:relative;
+    overflow:hidden;
+  }
+  .logo-block{
+    width:54px;
+    height:54px;
+    border-radius:16px;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 10px 26px rgba(15,23,42,.5);
+    flex-shrink:0;
+  }
+  .logo-block svg{
+    width:44px;
+    height:44px;
+    display:block;
+  }
+  .page-header-main h1{
+    margin:0 0 2px;
+    font-size:20px;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  .page-header-main p{
+    margin:0;
+    font-size:11px;
+    color:var(--muted);
+  }
+  .page-header-chips{
+    margin-left:auto;
+    display:flex;
+    flex-wrap:wrap;
+    gap:5px;
+  }
+  .chip{
+    padding:4px 8px;
+    border-radius:999px;
+    background:var(--pill-bg);
+    font-size:9px;
+    color:var(--muted);
+    display:flex;
+    align-items:center;
+    gap:5px;
+    border:1px solid rgba(148,163,253,.22);
+  }
+  .chip span.dot{
+    width:6px;
+    height:6px;
+    border-radius:999px;
+    background:var(--accent-b);
+  }
+
+  /* ===== TOOLBAR ===== */
+  .toolbar{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    align-items:center;
+    margin:2px 0 14px;
+  }
+  .toolbar .spacer{flex:1}
+  .pill{
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    padding:6px 9px;
+    border-radius:999px;
+    border:1px solid rgba(148,163,253,.25);
+    background:var(--pill-bg);
+    box-shadow:0 6px 18px rgba(15,23,42,.18);
+    font-size:10px;
+    color:var(--muted);
+  }
+  .pill select{
+    border:none;
+    background:transparent;
+    font:inherit;
+    color:inherit;
+    padding:0 2px;
+    outline:none;
+  }
+  button{
+    border:none;
+    outline:none;
+    border-radius:999px;
+    padding:7px 11px;
+    font-size:10px;
+    font-weight:600;
+    display:inline-flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+    transition:all var(--transition-fast);
+    box-shadow:0 8px 22px rgba(15,23,42,.16);
+  }
+  button.primary{
+    background:linear-gradient(135deg,var(--accent-b),var(--accent));
+    color:#f9fafb;
+  }
+  button.ghost{
+    background:transparent;
+    color:var(--muted);
+    border:1px solid rgba(148,163,253,.35);
+    box-shadow:none;
+  }
+  button.warn{
+    background:linear-gradient(135deg,var(--accent-r),#ef4444);
+    color:#f9fafb;
+  }
+  button:hover{
+    transform:translateY(-1px);
+    box-shadow:0 10px 26px rgba(15,23,42,.22);
+  }
+  button.ghost:hover{
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+
+  /* ===== ACCORDION ===== */
+  .acc{display:grid;gap:10px}
+  details.acc-item{
+    border-radius:var(--radius-xl);
+    background:var(--card-bg);
+    border:1px solid var(--border-soft);
+    box-shadow:var(--shadow-card);
+    overflow:hidden;
+    transition:all var(--transition-slow);
+  }
+  .acc-summary{
+    list-style:none;
+    margin:0;
+    padding:10px 13px;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+    user-select:none;
+  }
+  .acc-summary::-webkit-details-marker{display:none}
+  .acc-icon{
+    width:22px;
+    height:22px;
+    border-radius:8px;
+    background:linear-gradient(135deg,var(--accent-b),var(--accent-g));
+    color:#f9fafb;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:13px;
+    box-shadow:0 6px 16px rgba(37,99,235,.45);
+    flex-shrink:0;
+  }
+  .acc-title{
+    font-size:12px;
+    font-weight:600;
+  }
+  .acc-tag{
+    padding:2px 7px;
+    border-radius:999px;
+    font-size:8px;
+    background:var(--accent-soft);
+    color:var(--accent);
+  }
+  .acc-chevron{
+    margin-left:auto;
+    width:18px;
+    height:18px;
+    border-radius:999px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11px;
+    color:var(--muted);
+    transition:transform .18s ease;
+  }
+  details[open] .acc-chevron{transform:rotate(90deg);}
+  .acc-body{
+    padding:10px 12px 11px;
+    border-top:1px solid rgba(148,163,253,.2);
+    display:grid;
+    gap:9px;
+    background:linear-gradient(to bottom,rgba(148,163,253,.02),transparent);
+  }
+
+  /* ===== FORMS & CARDS ===== */
+  label{
+    display:block;
+    margin-bottom:2px;
+    font-size:9px;
+    color:var(--muted);
+  }
+  input[type="text"],
+  input[type="number"],
+  input[type="time"],
+  input[type="date"],
+  textarea,
+  select{
+    width:100%;
+    padding:6px 8px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--line-soft);
+    background:var(--card-alt);
+    color:inherit;
+    font:11px/1.5 var(--font-main);
+    outline:none;
+    box-sizing:border-box;
+    transition:border var(--transition-fast),box-shadow var(--transition-fast),background var(--transition-fast),transform var(--transition-fast);
+  }
+  textarea{resize:vertical;min-height:52px}
+  input:focus,
+  select:focus,
+  textarea:focus{
+    border-color:var(--accent);
+    box-shadow:0 0 0 2px var(--ring);
+    background:#ffffff;
+  }
+
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:9px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .col{flex:1;min-width:220px}
+  @media(max-width:820px){
+    .grid2,.grid3{grid-template-columns:1fr}
+    .page-header{flex-direction:row;flex-wrap:wrap}
+  }
+
+  .card{
+    padding:8px 9px;
+    border-radius:var(--radius-lg);
+    background:var(--card-alt);
+    border:1px solid rgba(148,163,253,.20);
+    box-shadow:0 6px 18px rgba(15,23,42,.10);
+  }
+  .card b{font-size:10px}
+
+  .hint{
+    font-size:8.5px;
+    color:var(--muted);
+  }
+  .kbd{
+    font-family:ui-monospace,Menlo,Consolas,monospace;
+    font-size:8px;
+    padding:2px 5px;
+    border-radius:7px;
+    background:rgba(15,23,42,.96);
+    color:#e5e7eb;
+    border:1px solid rgba(148,163,253,.4);
+    display:inline-block;
+    margin-right:3px;
+  }
+
+  /* ===== BRAND BLOCK ===== */
+  .kp-card{
+    margin:10px 0 14px;
+    padding:10px 11px;
+    border-radius:var(--radius-xl);
+    background:var(--card-bg);
+    border:1px solid rgba(148,163,253,.26);
+    box-shadow:var(--shadow-card);
+  }
+  .kp-row{display:flex;gap:9px;flex-wrap:wrap}
+  .kp-col{flex:1;min-width:220px}
+  .kp-label{font-size:9px;color:var(--muted);margin-bottom:3px}
+  .kp-input{
+    width:100%;
+    padding:6px 8px;
+    border-radius:var(--radius-md);
+    border:1px solid var(--line-soft);
+    background:var(--card-alt);
+    font-size:10px;
+    box-sizing:border-box;
+  }
+  .kp-logo{
+    width:82px;
+    height:82px;
+    border-radius:18px;
+    background:#000;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    box-shadow:0 10px 26px rgba(15,23,42,.5);
+    overflow:hidden;
+  }
+  .kp-logo img{width:100%;height:100%;object-fit:cover;}
+
+  /* Picker modal */
+  .kp-modal{
+    position:fixed;
+    inset:0;
+    background:rgba(15,23,42,.78);
+    backdrop-filter:blur(12px);
+    display:none;
+    align-items:center;
+    justify-content:center;
+    z-index:80;
+  }
+  .kp-modal.show{display:flex}
+  .kp-box{
+    width:96vw;
+    max-width:620px;
+    max-height:90vh;
+    border-radius:var(--radius-xl);
+    background:#020817;
+    color:#e5e7eb;
+    padding:10px 11px 9px;
+    box-shadow:0 24px 70px rgba(0,0,0,.9);
+    border:1px solid rgba(148,163,253,.36);
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .kp-pick-list{
+    flex:1;
+    overflow:auto;
+    border-radius:var(--radius-md);
+    border:1px solid rgba(75,85,99,.9);
+    background:#020817;
+  }
+  .kp-pick-row{
+    display:flex;
+    gap:8px;
+    padding:6px 8px;
+    border-bottom:1px solid rgba(31,41,55,.9);
+    cursor:pointer;
+    font-size:10px;
+  }
+  .kp-pick-row:last-child{border-bottom:none}
+  .kp-pick-row:hover{
+    background:radial-gradient(circle at left,rgba(56,189,248,.20),transparent 80%);
+  }
+  .kp-nik{font-weight:600;font-size:10px}
+  .kp-jab{font-size:8.5px;color:#9ca3af}
+
+  table{border-collapse:collapse;width:100%;font-size:9px}
+  th,td{padding:4px 5px}
+  th{
+    text-align:left;
+    color:var(--muted);
+    border-bottom:1px solid rgba(148,163,253,.26);
+    font-size:8px;
+  }
+  td{border-bottom:1px solid rgba(148,163,253,.10);}
+
+  /* PRINT */
+  @media print{
+    .no-print{display:none!important}
+    body{background:#ffffff;color:#000}
+    .wrap{max-width:none;margin:0;padding:0}
+    .page-header{border-radius:0;margin:0 0 6px;box-shadow:none;}
+    details.acc-item{box-shadow:none;border-radius:0}
+    .kp-card{box-shadow:none;border-radius:0}
+  }
+</style>
+</head>
+<body class="hade">
+<div class="wrap">
+
+  <!-- HEADER -->
+  <div class="page-header no-print">
+    <div class="logo-block" aria-label="Logo Hade Indonesia">
+      <!-- SVG Logo HaDe -->
+      <svg viewBox="0 0 100 100">
+        <rect x="0" y="0" width="100" height="100" rx="22" ry="22" fill="#000"/>
+        <text x="18" y="40" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#ef4444">H</text>
+        <text x="50" y="40" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#facc15">a</text>
+        <text x="17" y="78" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#22c55e">D</text>
+        <text x="52" y="78" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#3b82f6">e</text>
+      </svg>
+    </div>
+    <div class="page-header-main">
+      <h1>Pengaturan Karyawan</h1>
+      <p>Panel kebijakan HR, payroll, borongan, penomoran & branding yang dipakai semua modul Hade Indonesia.</p>
+    </div>
+    <div class="page-header-chips">
+      <div class="chip"><span class="dot"></span>Global HR Config</div>
+      <div class="chip">🧾 PPh21 &amp; BPJS Ready</div>
+      <div class="chip">🆔 NIK &amp; Dokumen Otomatis</div>
+    </div>
+  </div>
+
+  <!-- BRAND / PERUSAHAAN -->
+  <div class="kp-card">
+    <div class="row" style="align-items:center;margin-bottom:4px">
+      <div style="font-size:11px;font-weight:600;display:flex;gap:6px;align-items:center">
+        <span>🏢</span>
+        <span>Identitas Perusahaan / Toko</span>
+      </div>
+      <div class="chip" style="margin-left:auto">Tersinkron ke semua halaman</div>
+    </div>
+    <div class="kp-row">
+      <div class="kp-col">
+        <div class="kp-label">Logo Default</div>
+        <div class="row" style="gap:7px;align-items:flex-start">
+          <div class="kp-logo">
+            <img id="kp-logoPrev" alt="Logo">
+          </div>
+          <div class="col">
+            <input id="kp-logoFile" class="kp-input" type="file" accept="image/*">
+            <div class="hint">Jika kosong, sistem pakai logo HaDe warna-warni di atas.</div>
+          </div>
+        </div>
+      </div>
+      <div class="kp-col">
+        <div class="kp-label">Nama Perusahaan / Toko</div>
+        <input id="kp-peru_nama" class="kp-input" placeholder="Hade Indonesia">
+        <div class="kp-label" style="margin-top:6px">No. Telp / WA</div>
+        <input id="kp-peru_telp" class="kp-input" placeholder="08xxxxxxxxxx">
+      </div>
+      <div class="kp-col">
+        <div class="kp-label">Alamat</div>
+        <textarea id="kp-peru_alamat" class="kp-input" rows="3" placeholder="Alamat lengkap untuk slip & dokumen"></textarea>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLBAR -->
+  <div class="toolbar no-print">
+    <span class="pill">
+      🎨 Tema
+      <select id="uiTema">
+        <option value="hade">Hade (Colorful)</option>
+        <option value="dark">Dark</option>
+        <option value="light">Light</option>
+      </select>
+    </span>
+    <span class="pill">
+      🅰️ Font
+      <select id="uiFont">
+        <option value="Default">Default</option>
+        <option>Inter</option>
+        <option>Poppins</option>
+        <option>Nunito</option>
+        <option>Rubik</option>
+        <option>Montserrat</option>
+        <option>Lato</option>
+        <option>Source Sans 3</option>
+      </select>
+    </span>
+    <span class="spacer"></span>
+    <button class="ghost" id="btnExport">⬇️ Export JSON</button>
+    <label class="pill" style="cursor:pointer">
+      📁 Import
+      <input type="file" id="fileImport" accept=".json" hidden>
+    </label>
+    <button class="warn" id="btnReset">⟳ Reset</button>
+    <button class="primary" id="btnSimpan">💾 Simpan</button>
+  </div>
+
+  <!-- ACCORDION -->
+  <div class="acc">
+
+    <!-- JAM KERJA -->
+    <details class="acc-item" open>
+      <summary class="acc-summary">
+        <div class="acc-icon">⏱️</div>
+        <div class="acc-title">Jam Kerja &amp; Lembur</div>
+        <div class="acc-tag">Dipakai modul Absensi &amp; Payroll</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="grid3">
+          <div class="card">
+            <label>Jam Masuk</label>
+            <input type="time" id="jamMasuk">
+          </div>
+          <div class="card">
+            <label>Jam Pulang</label>
+            <input type="time" id="jamPulang">
+          </div>
+          <div class="card">
+            <label>Maks. Jam Kerja / Hari</label>
+            <input type="number" id="maxJamHarian" min="1" placeholder="8">
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <label>Istirahat Mulai</label>
+            <input type="time" id="restMulai">
+          </div>
+          <div class="card">
+            <label>Istirahat Selesai</label>
+            <input type="time" id="restSelesai">
+          </div>
+          <div class="card">
+            <label>Upah Lembur per Jam (Rp)</label>
+            <input type="text" id="lemburPerJam" placeholder="Rp 0">
+          </div>
+        </div>
+        <div class="card">
+          <label>Override penalti keterlambatan per karyawan</label>
+          <select id="allowPenaltyOverride">
+            <option value="true">Diizinkan</option>
+            <option value="false">Terkunci dari pengaturan</option>
+          </select>
+        </div>
+        <div class="hint">Semua halaman absensi & payroll harus membaca nilai dari sini sebagai default.</div>
+      </div>
+    </details>
+
+    <!-- HARI KERJA -->
+    <details class="acc-item">
+      <summary class="acc-summary">
+        <div class="acc-icon">📅</div>
+        <div class="acc-title">Hari Kerja &amp; Libur</div>
+        <div class="acc-tag">Skema kalender kerja</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="grid3">
+          <div class="card">
+            <label>Skema Hari Kerja</label>
+            <select id="hariSkema">
+              <option value="senin-sabtu">Senin–Sabtu</option>
+              <option value="senin-jumat">Senin–Jumat</option>
+              <option value="custom">Custom</option>
+            </select>
+          </div>
+          <div class="card">
+            <label>Libur Nasional Otomatis</label>
+            <select id="libnasOtomatis">
+              <option value="ya">Ya</option>
+              <option value="tidak">Tidak</option>
+            </select>
+          </div>
+          <div class="card">
+            <label>Hari Libur Tambahan (koma)</label>
+            <input type="text" id="hariLiburTambahan" placeholder="2025-12-24, 2025-12-31">
+          </div>
+        </div>
+        <div class="hint">Jika skema Custom, modul absensi wajib membaca daftar hari kerja dari pengaturan ini.</div>
+      </div>
+    </details>
+
+    <!-- PENGGAJIAN -->
+    <details class="acc-item">
+      <summary class="acc-summary">
+        <div class="acc-icon">💰</div>
+        <div class="acc-title">Sistem Penggajian</div>
+        <div class="acc-tag">Default periode &amp; bonus</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="grid3">
+          <div class="card">
+            <label>Jenis Gaji Default</label>
+            <select id="tipeGaji">
+              <option>Bulanan</option>
+              <option>Harian</option>
+              <option>Mingguan</option>
+            </select>
+          </div>
+          <div class="card">
+            <label>Tanggal Gajian Bulanan</label>
+            <input type="number" id="tglGajiBulanan" min="1" max="31" placeholder="25">
+          </div>
+          <div class="card">
+            <label>Hari Gajian Mingguan</label>
+            <select id="hariGajiMingguan">
+              <option>Jumat</option>
+              <option>Senin</option><option>Selasa</option>
+              <option>Rabu</option><option>Kamis</option>
+              <option>Sabtu</option><option>Minggu</option>
+            </select>
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <label>Potong Kasbon Otomatis</label>
+            <select id="potongKasbonAuto">
+              <option>Ya</option><option>Tidak</option>
+            </select>
+          </div>
+          <div class="card">
+            <label>Bonus Harian Otomatis (Rp)</label>
+            <input id="bonusHarianAuto" type="text" placeholder="Rp 0">
+          </div>
+          <div class="card">
+            <label>Bulan THR</label>
+            <select id="thrBulan">
+              <option value="0">Tidak Ada</option>
+              <option value="4">Ramadan / Idul Fitri</option>
+              <option value="12">Akhir Tahun</option>
+            </select>
+          </div>
+        </div>
+        <div class="hint">Modul payroll menjadikan ini default, tapi tetap boleh override per-payroll.</div>
+      </div>
+    </details>
+
+    <!-- BPJS & PPh21 -->
+    <details class="acc-item">
+      <summary class="acc-summary">
+        <div class="acc-icon">📊</div>
+        <div class="acc-title">BPJS &amp; PPh21</div>
+        <div class="acc-tag">Rumus global</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="row">
+          <div class="col card">
+            <b>BPJS (Karyawan)</b>
+            <label>JHT (%)</label><input id="bpjs_jht_k" type="number" step="0.0001">
+            <label>JP (%)</label><input id="bpjs_jp_k" type="number" step="0.0001">
+            <label>JKN (%)</label><input id="bpjs_jkn_k" type="number" step="0.0001">
+            <label>Batas Upah JP (Rp)</label><input id="bpjs_jp_cap" type="text">
+          </div>
+          <div class="col card">
+            <b>BPJS (Perusahaan)</b>
+            <label>JHT (%)</label><input id="bpjs_jht_p" type="number" step="0.0001">
+            <label>JP (%)</label><input id="bpjs_jp_p" type="number" step="0.0001">
+            <label>JKN (%)</label><input id="bpjs_jkn_p" type="number" step="0.0001">
+            <label>JKK (%)</label><input id="bpjs_jkk" type="number" step="0.0001">
+            <label>JKM (%)</label><input id="bpjs_jkm" type="number" step="0.0001">
+          </div>
+        </div>
+        <div class="grid3">
+          <div class="card">
+            <label>Aktifkan PPh21</label>
+            <select id="pph21Aktif">
+              <option>Ya</option><option>Tidak</option>
+            </select>
+          </div>
+          <div class="card">
+            <label>Metode PPh21 Default</label>
+            <select id="pph21Metode">
+              <option>Tarif Efektif Bulanan</option>
+              <option>Tarif Efektif Harian</option>
+              <option>Non-Gross Up (Basic)</option>
+              <option>Gross-Up</option>
+            </select>
+          </div>
+          <div class="card">
+            <label>PTKP Tahunan (Rp)</label>
+            <input id="ptkp" type="text">
+          </div>
+        </div>
+        <div class="hint">Helper <span class="kbd">PPH21.calc()</span> disediakan untuk modul lain; bisa diganti ke tabel resmi saat integrasi backend.</div>
+      </div>
+    </details>
+
+    <!-- ID CARD & SLIP -->
+    <details class="acc-item">
+      <summary class="acc-summary">
+        <div class="acc-icon">🆔</div>
+        <div class="acc-title">ID Card &amp; Slip</div>
+        <div class="acc-tag">Brand konsisten</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="grid2">
+          <div class="card">
+            <label>Format NIK</label>
+            <select id="formatNIK">
+              <option>Auto</option>
+              <option>Manual</option>
+            </select>
+            <label style="margin-top:6px">Tampilkan QR di ID Card</label>
+            <select id="showQR">
+              <option>Ya</option><option>Tidak</option>
+            </select>
+          </div>
+          <div class="card">
+            <label>Logo Khusus Slip / ID</label>
+            <div class="hint">Jika tidak diisi, gunakan logo default Hade.</div>
+            <img id="logoPrev" alt="Logo Slip" style="width:74px;height:74px;border-radius:16px;margin-top:4px;background:#000;object-fit:cover;box-shadow:0 6px 18px rgba(15,23,42,.5);">
+            <input type="file" id="logoFile" accept="image/*" style="margin-top:6px">
+          </div>
+        </div>
+        <div class="grid2" style="margin-top:6px">
+          <div class="card">
+            <label>Header Slip</label>
+            <textarea id="slipHeader" rows="3"></textarea>
+          </div>
+          <div class="card">
+            <label>Footer Slip</label>
+            <textarea id="slipFooter" rows="3"></textarea>
+          </div>
+        </div>
+      </div>
+    </details>
+
+    <!-- HRD & TTD -->
+    <details class="acc-item">
+      <summary class="acc-summary">
+        <div class="acc-icon">👤</div>
+        <div class="acc-title">HRD &amp; Penandatangan</div>
+        <div class="acc-tag">Referensi ke master karyawan</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="grid2">
+          <div class="card">
+            <label>Kepala HRD (NIK)</label>
+            <div class="row">
+              <input id="kp-hrd_nik" class="kp-input" placeholder="Klik pilih…" readonly>
+              <button type="button" class="ghost" data-kp-pick="kp-hrd_nik">🔍</button>
+            </div>
+            <div id="kp-hrd_preview" class="hint" style="margin-top:3px"></div>
+          </div>
+          <div class="card">
+            <label>Info HRD</label>
+            <textarea id="kp-hrd_info" rows="3"></textarea>
+          </div>
+        </div>
+        <div class="card" style="margin-top:4px">
+          <table>
+            <thead>
+            <tr>
+              <th>Dokumen</th>
+              <th>NIK Penandatangan</th>
+              <th>Nama &amp; Jabatan</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+              <td>Slip Gaji</td>
+              <td>
+                <div class="row">
+                  <input id="kp-ttd_slip_nik" class="kp-input" placeholder="Klik pilih…" readonly>
+                  <button type="button" class="ghost" data-kp-pick="kp-ttd_slip_nik">🔍</button>
+                </div>
+              </td>
+              <td><span id="kp-ttd_slip_info" class="hint">—</span></td>
+            </tr>
+            <tr>
+              <td>Kontrak Kerja</td>
+              <td>
+                <div class="row">
+                  <input id="kp-ttd_kontrak_nik" class="kp-input" placeholder="Klik pilih…" readonly>
+                  <button type="button" class="ghost" data-kp-pick="kp-ttd_kontrak_nik">🔍</button>
+                </div>
+              </td>
+              <td><span id="kp-ttd_kontrak_info" class="hint">—</span></td>
+            </tr>
+            <tr>
+              <td>Rekap / Laporan</td>
+              <td>
+                <div class="row">
+                  <input id="kp-ttd_rekap_nik" class="kp-input" placeholder="Klik pilih…" readonly>
+                  <button type="button" class="ghost" data-kp-pick="kp-ttd_rekap_nik">🔍</button>
+                </div>
+              </td>
+              <td><span id="kp-ttd_rekap_info" class="hint">—</span></td>
+            </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <!-- BORONGAN -->
+    <details class="acc-item">
+      <summary class="acc-summary">
+        <div class="acc-icon">🛠️</div>
+        <div class="acc-title">Borongan Produksi</div>
+        <div class="acc-tag">Tarif &amp; jenis kerja</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="grid3">
+          <div class="card">
+            <label>Jenis Pekerjaan (koma)</label>
+            <input id="bor_ops" type="text" placeholder="Sablon, Sortir, Packing">
+          </div>
+          <div class="card">
+            <label>Tarif Default (JSON)</label>
+            <textarea id="bor_default" rows="4" placeholder='{"Sablon":100,"Sortir":50}'></textarea>
+          </div>
+          <div class="card">
+            <label>Tarif per Jabatan (JSON)</label>
+            <textarea id="bor_job" rows="4" placeholder='{"Operator":{"Sablon":120}}'></textarea>
+          </div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <button class="ghost" id="bor_export_cfg">⬇️ Export Borongan</button>
+          <label class="pill" style="cursor:pointer">
+            📁 Import
+            <input type="file" id="bor_import_cfg" accept=".json" hidden>
+          </label>
+        </div>
+      </div>
+    </details>
+
+    <!-- PENOMORAN -->
+    <details class="acc-item">
+      <summary class="acc-summary">
+        <div class="acc-icon">🔢</div>
+        <div class="acc-title">Penomoran &amp; NIK</div>
+        <div class="acc-tag">Generator terpusat</div>
+        <div class="acc-chevron">▶</div>
+      </summary>
+      <div class="acc-body">
+        <div class="grid2">
+          <div class="card">
+            <b>Cabang</b>
+            <label>Daftar Cabang (JSON)</label>
+            <textarea id="branches" rows="4" placeholder='[{"code":"KHI","name":"Kota Bogor"}]'></textarea>
+            <label style="margin-top:4px">Cabang Default</label>
+            <input id="branchDefault" type="text" placeholder="KHI">
+          </div>
+          <div class="card">
+            <b>Kode Jabatan</b>
+            <label>Mapping (JSON)</label>
+            <textarea id="jobCodeMap" rows="4" placeholder='{"Direktur Utama":"01","HRD":"02"}'></textarea>
+          </div>
+        </div>
+        <div class="grid3" style="margin-top:4px">
+          <div class="card">
+            <b>Format NIK</b>
+            <label>Pola</label>
+            <input id="nikPattern" type="text" value="{YEAR}{MONTH}{SEQ3}{BRANCH2}{JOB2}">
+            <div class="hint">
+              <span class="kbd">{YEAR}</span>
+              <span class="kbd">{MONTH}</span>
+              <span class="kbd">{SEQ3}</span>
+              <span class="kbd">{BRANCH2}</span>
+              <span class="kbd">{JOB2}</span>
+            </div>
+            <label style="margin-top:4px">Urut per Cabang?</label>
+            <select id="nikSeqPerBranch">
+              <option>Ya</option><option>Tidak</option>
+            </select>
+            <label style="margin-top:4px">Preview</label>
+            <div class="kbd" id="nikPreview">NIK</div>
+          </div>
+          <div class="card">
+            <b>SPK</b>
+            <label>Pola</label>
+            <input id="spkPattern" type="text" value="{PREFIX}-{BRANCH}/{YYYYMMDD}/{SEQ3}">
+            <label style="margin-top:4px">Prefix per Status (JSON)</label>
+            <textarea id="spkPrefix" rows="3" placeholder='{"PKWT":"SPK-PKWT"}'></textarea>
+            <label style="margin-top:4px">Reset Counter</label>
+            <select id="spkReset">
+              <option>Bulanan</option><option>Harian</option><option>Tahunan</option><option>Tidak Pernah</option>
+            </select>
+          </div>
+          <div class="card">
+            <b>Dokumen Lain</b>
+            <label>INV</label><input id="invPattern" type="text" value="INV-{BRANCH}/{YYYYMMDD}/{SEQ3}">
+            <label>SJ</label><input id="sjPattern" type="text" value="SJ-{BRANCH}/{YYYYMMDD}/{SEQ3}">
+            <label>RTV</label><input id="rtvPattern" type="text" value="RTV-{BRANCH}/{YYYYMMDD}/{SEQ3}">
+            <label>RFC</label><input id="rfcPattern" type="text" value="RFC-{BRANCH}/{YYYYMMDD}/{SEQ3}">
+            <label style="margin-top:4px">Reset Counter</label>
+            <select id="docReset">
+              <option>Bulanan</option><option>Harian</option><option>Tahunan</option><option>Tidak Pernah</option>
+            </select>
+          </div>
+        </div>
+        <div class="row" style="margin-top:4px">
+          <button class="ghost" id="doc_export_cfg">⬇️ Export Penomoran</button>
+          <label class="pill" style="cursor:pointer">
+            📁 Import
+            <input type="file" id="doc_import_cfg" accept=".json" hidden>
+          </label>
+        </div>
+      </div>
+    </details>
+
+  </div><!-- /acc -->
+
+  <p class="hint no-print" style="margin-top:8px">
+    Semua nilai disimpan di <span class="kbd">localStorage.pengaturanKaryawan</span> dan disinkronkan ke
+    <span class="kbd">localStorage.pengaturan</span> untuk dipakai modul lain (karyawan, absensi, sablon, dsb).
+  </p>
+
+</div><!-- /wrap -->
+
+<!-- MODAL PICKER KARYAWAN -->
+<div id="kp-pickModal" class="kp-modal" aria-hidden="true">
+  <div class="kp-box">
+    <div style="display:flex;align-items:center;gap:6px">
+      <span>🔍</span><b style="font-size:11px">Pilih Karyawan</b>
+      <span class="hint" style="margin-left:auto">Cari NIK / Nama / Jabatan</span>
+    </div>
+    <input id="kp-pickSearch" class="kp-input" placeholder="Ketik untuk mencari…">
+    <div id="kp-pickList" class="kp-pick-list"></div>
+    <div style="display:flex;justify-content:flex-end;gap:6px;margin-top:4px">
+      <button type="button" class="ghost" id="kp-pickClose">Tutup</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Helpers ===== */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const J = (k,d) => { try{const v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch{return d;} };
+const S = (k,v) => localStorage.setItem(k,JSON.stringify(v));
+const num = v => Number(String(v||'').replace(/[^\d.-]/g,''))||0;
+
+/* Keys */
+const KEY_PK  = 'pengaturanKaryawan';
+const KEY_UNI = 'pengaturan';
+const KEY_KAR = 'karyawan';
+
+/* Default Logo (SVG -> data URL) */
+const HADE_SVG =
+  'data:image/svg+xml;utf8,'+
+  encodeURIComponent(`
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <rect x="0" y="0" width="100" height="100" rx="22" ry="22" fill="#000"/>
+  <text x="18" y="40" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#ef4444">H</text>
+  <text x="50" y="40" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#facc15">a</text>
+  <text x="17" y="78" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#22c55e">D</text>
+  <text x="52" y="78" font-size="34" font-family="system-ui, sans-serif" font-weight="700" fill="#3b82f6">e</text>
+</svg>`);
+
+/* Default Config */
+function defaultCfg(){
+  return {
+    perusahaan:{logoDataUrl:'',nama:'Hade Indonesia',alamat:'',telp:''},
+    sales:{komisi_sales:0,note:''},
+    hrd:{nik:'',info:''},
+    ttd:{slip_nik:'',kontrak_nik:'',rekap_nik:''},
+    worktime:{
+      jamMasuk:'08:00',
+      jamPulang:'17:00',
+      maxJamHarian:8,
+      restMulai:'12:00',
+      restSelesai:'13:00',
+      lemburPerJam:0,
+      allowPenaltyOverride:true
+    },
+    kalender:{
+      hariSkema:'senin-sabtu',
+      libnasOtomatis:'ya',
+      hariLiburTambahan:''
+    },
+    payroll:{
+      tipeGaji:'Bulanan',
+      tglGajiBulanan:25,
+      hariGajiMingguan:'Jumat',
+      potongKasbonAuto:'Ya',
+      bonusHarianAuto:0,
+      thrBulan:0
+    },
+    bpjs:{
+      jht_k:0.02,jp_k:0.01,jkn_k:0.01,jp_cap:12000000,
+      jht_p:0.037,jp_p:0.02,jkn_p:0.04,jkk:0.0089,jkm:0.003
+    },
+    pph21:{aktif:true,metode:'Tarif Efektif Bulanan',ptkp:54000000},
+    idcard:{formatNIK:'Auto',showQR:'Ya',logoDataUrl:'',slipHeader:'',slipFooter:''},
+    theme:{tema:'Hade',font:'Default',tagline:'',kontak:''},
+    borongan:{ops:'Sablon, Sortir, Packing',default:'{"Sablon":100}',perJabatan:'{}'},
+    numbering:{
+      branches:'[{"code":"KHI","name":"Kota Bogor"}]',
+      branchDefault:'KHI',
+      jobCodeMap:'{"Direktur Utama":"01","HRD":"02"}',
+      nikPattern:'{YEAR}{MONTH}{SEQ3}{BRANCH2}{JOB2}',
+      nikSeqPerBranch:'Ya',
+      spkPattern:'{PREFIX}-{BRANCH}/{YYYYMMDD}/{SEQ3}',
+      spkPrefix:'{"PKWT":"SPK-PKWT"}',
+      spkReset:'Bulanan',
+      invPattern:'INV-{BRANCH}/{YYYYMMDD}/{SEQ3}',
+      sjPattern:'SJ-{BRANCH}/{YYYYMMDD}/{SEQ3}',
+      rtvPattern:'RTV-{BRANCH}/{YYYYMMDD}/{SEQ3}',
+      rfcPattern:'RFC-{BRANCH}/{YYYYMMDD}/{SEQ3}',
+      docReset:'Bulanan',
+      counters:{}
+    }
+  };
+}
+
+/* Merge */
+function mergeDefault(cur){
+  const d = defaultCfg();
+  function m(a,b){
+    for(const k in b){
+      if(Object.prototype.toString.call(b[k])==='[object Object]'){
+        if(!a[k] || typeof a[k]!=='object') a[k]={};
+        m(a[k],b[k]);
+      }else if(a[k]===undefined){
+        a[k]=b[k];
+      }
+    }
+  }
+  if(!cur || typeof cur!=='object') cur={};
+  m(cur,d);
+  return cur;
+}
+
+let st = mergeDefault(J(KEY_PK,{}));
+
+/* THEME + FONT */
+function applyTema(mode){
+  document.body.classList.remove('hade','dark','light');
+  if(mode==='Dark' || mode==='dark') document.body.classList.add('dark');
+  else if(mode==='Light' || mode==='light') document.body.classList.add('light');
+  else document.body.classList.add('hade');
+}
+function applyFont(name){
+  if(!name || name==='Default'){
+    document.body.style.fontFamily = '';
+    return;
+  }
+  const id = 'font-'+name.replace(/\s+/g,'-').toLowerCase();
+  if(!document.getElementById(id)){
+    const link = document.createElement('link');
+    link.id=id;
+    link.rel='stylesheet';
+    link.href='https://fonts.googleapis.com/css2?family='+encodeURIComponent(name)+':wght@300;400;500;600;700&display=swap';
+    document.head.appendChild(link);
+  }
+  document.body.style.fontFamily = name+', var(--font-main)';
+}
+
+/* SIMPLE BINDER */
+function bind(id, path, parser){
+  const el = $('#'+id);
+  if(!el) return;
+  el.addEventListener('change', ()=>{
+    let val = el.type==='file' ? el.files[0] : el.value;
+    if(parser) val = parser(val);
+    setPath(path,val);
+    S(KEY_PK,st);
+    if(path.startsWith('theme.')){ applyTema(st.theme.tema); applyFont(st.theme.font); syncGlobalTheme(); }
+    if(path.startsWith('numbering.')) updateNikPreview();
+    if(path.startsWith('ttd.')||path.startsWith('hrd.')) refreshTTDLabels();
+  });
+}
+function setPath(path,val){
+  const parts = path.split('.');
+  let o = st;
+  while(parts.length>1){
+    const k = parts.shift();
+    if(!o[k] || typeof o[k]!=='object') o[k]={};
+    o = o[k];
+  }
+  o[parts[0]] = val;
+}
+
+/* REFLECT UI */
+function reflect(){
+  // brand
+  $('#kp-peru_nama').value   = st.perusahaan.nama||'';
+  $('#kp-peru_alamat').value = st.perusahaan.alamat||'';
+  $('#kp-peru_telp').value   = st.perusahaan.telp||'';
+  $('#kp-logoPrev').src = st.perusahaan.logoDataUrl || HADE_SVG;
+
+  // theme
+  $('#uiTema').value = (st.theme.tema||'Hade').toLowerCase();
+  $('#uiFont').value = st.theme.font||'Default';
+  applyTema(st.theme.tema);
+  applyFont(st.theme.font);
+
+  // jam kerja
+  $('#jamMasuk').value       = st.worktime.jamMasuk||'';
+  $('#jamPulang').value      = st.worktime.jamPulang||'';
+  $('#maxJamHarian').value   = st.worktime.maxJamHarian||'';
+  $('#restMulai').value      = st.worktime.restMulai||'';
+  $('#restSelesai').value    = st.worktime.restSelesai||'';
+  $('#lemburPerJam').value   = st.worktime.lemburPerJam||'';
+  $('#allowPenaltyOverride').value = String(!!st.worktime.allowPenaltyOverride);
+
+  // kalender
+  $('#hariSkema').value         = st.kalender.hariSkema;
+  $('#libnasOtomatis').value    = st.kalender.libnasOtomatis;
+  $('#hariLiburTambahan').value = st.kalender.hariLiburTambahan;
+
+  // payroll
+  $('#tipeGaji').value        = st.payroll.tipeGaji;
+  $('#tglGajiBulanan').value  = st.payroll.tglGajiBulanan;
+  $('#hariGajiMingguan').value= st.payroll.hariGajiMingguan;
+  $('#potongKasbonAuto').value= st.payroll.potongKasbonAuto;
+  $('#bonusHarianAuto').value = st.payroll.bonusHarianAuto;
+  $('#thrBulan').value        = st.payroll.thrBulan;
+
+  // bpjs
+  $('#bpjs_jht_k').value = st.bpjs.jht_k;
+  $('#bpjs_jp_k').value  = st.bpjs.jp_k;
+  $('#bpjs_jkn_k').value = st.bpjs.jkn_k;
+  $('#bpjs_jp_cap').value= st.bpjs.jp_cap;
+  $('#bpjs_jht_p').value = st.bpjs.jht_p;
+  $('#bpjs_jp_p').value  = st.bpjs.jp_p;
+  $('#bpjs_jkn_p').value = st.bpjs.jkn_p;
+  $('#bpjs_jkk').value   = st.bpjs.jkk;
+  $('#bpjs_jkm').value   = st.bpjs.jkm;
+
+  // pph21
+  $('#pph21Aktif').value  = st.pph21.aktif!==false ? 'Ya':'Tidak';
+  $('#pph21Metode').value = st.pph21.metode;
+  $('#ptkp').value        = st.pph21.ptkp;
+
+  // id card
+  $('#formatNIK').value   = st.idcard.formatNIK;
+  $('#showQR').value      = st.idcard.showQR;
+  if(st.idcard.logoDataUrl) $('#logoPrev').src = st.idcard.logoDataUrl;
+  $('#slipHeader').value  = st.idcard.slipHeader;
+  $('#slipFooter').value  = st.idcard.slipFooter;
+
+  // HRD & TTD
+  $('#kp-hrd_nik').value        = st.hrd.nik||'';
+  $('#kp-hrd_info').value       = st.hrd.info||'';
+  $('#kp-ttd_slip_nik').value   = st.ttd.slip_nik||'';
+  $('#kp-ttd_kontrak_nik').value= st.ttd.kontrak_nik||'';
+  $('#kp-ttd_rekap_nik').value  = st.ttd.rekap_nik||'';
+  refreshTTDLabels();
+
+  // borongan
+  $('#bor_ops').value     = st.borongan.ops;
+  $('#bor_default').value = st.borongan.default;
+  $('#bor_job').value     = st.borongan.perJabatan;
+
+  // numbering
+  $('#branches').value       = st.numbering.branches;
+  $('#branchDefault').value  = st.numbering.branchDefault;
+  $('#jobCodeMap').value     = st.numbering.jobCodeMap;
+  $('#nikPattern').value     = st.numbering.nikPattern;
+  $('#nikSeqPerBranch').value= st.numbering.nikSeqPerBranch;
+  $('#spkPattern').value     = st.numbering.spkPattern;
+  $('#spkPrefix').value      = st.numbering.spkPrefix;
+  $('#spkReset').value       = st.numbering.spkReset;
+  $('#invPattern').value     = st.numbering.invPattern;
+  $('#sjPattern').value      = st.numbering.sjPattern;
+  $('#rtvPattern').value     = st.numbering.rtvPattern;
+  $('#rfcPattern').value     = st.numbering.rfcPattern;
+  $('#docReset').value       = st.numbering.docReset;
+  updateNikPreview();
+}
+
+/* Binds */
+bind('kp-peru_nama','perusahaan.nama');
+bind('kp-peru_alamat','perusahaan.alamat');
+bind('kp-peru_telp','perusahaan.telp');
+
+bind('jamMasuk','worktime.jamMasuk');
+bind('jamPulang','worktime.jamPulang');
+bind('maxJamHarian','worktime.maxJamHarian',v=>Number(v||0));
+bind('restMulai','worktime.restMulai');
+bind('restSelesai','worktime.restSelesai');
+bind('lemburPerJam','worktime.lemburPerJam',num);
+bind('allowPenaltyOverride','worktime.allowPenaltyOverride',v=>v==='true');
+
+bind('hariSkema','kalender.hariSkema');
+bind('libnasOtomatis','kalender.libnasOtomatis');
+bind('hariLiburTambahan','kalender.hariLiburTambahan');
+
+bind('tipeGaji','payroll.tipeGaji');
+bind('tglGajiBulanan','payroll.tglGajiBulanan',v=>Number(v||0));
+bind('hariGajiMingguan','payroll.hariGajiMingguan');
+bind('potongKasbonAuto','payroll.potongKasbonAuto');
+bind('bonusHarianAuto','payroll.bonusHarianAuto',num);
+bind('thrBulan','payroll.thrBulan',v=>Number(v||0));
+
+bind('bpjs_jht_k','bpjs.jht_k',Number);
+bind('bpjs_jp_k','bpjs.jp_k',Number);
+bind('bpjs_jkn_k','bpjs.jkn_k',Number);
+bind('bpjs_jp_cap','bpjs.jp_cap',num);
+bind('bpjs_jht_p','bpjs.jht_p',Number);
+bind('bpjs_jp_p','bpjs.jp_p',Number);
+bind('bpjs_jkn_p','bpjs.jkn_p',Number);
+bind('bpjs_jkk','bpjs.jkk',Number);
+bind('bpjs_jkm','bpjs.jkm',Number);
+
+bind('pph21Aktif','pph21.aktif',v=>v==='Ya');
+bind('pph21Metode','pph21.metode');
+bind('ptkp','pph21.ptkp',num);
+
+bind('formatNIK','idcard.formatNIK');
+bind('showQR','idcard.showQR');
+bind('slipHeader','idcard.slipHeader');
+bind('slipFooter','idcard.slipFooter');
+
+bind('kp-hrd_nik','hrd.nik');
+bind('kp-hrd_info','hrd.info');
+bind('kp-ttd_slip_nik','ttd.slip_nik');
+bind('kp-ttd_kontrak_nik','ttd.kontrak_nik');
+bind('kp-ttd_rekap_nik','ttd.rekap_nik');
+
+bind('bor_ops','borongan.ops');
+bind('bor_default','borongan.default');
+bind('bor_job','borongan.perJabatan');
+
+bind('branches','numbering.branches');
+bind('branchDefault','numbering.branchDefault');
+bind('jobCodeMap','numbering.jobCodeMap');
+bind('nikPattern','numbering.nikPattern');
+bind('nikSeqPerBranch','numbering.nikSeqPerBranch');
+bind('spkPattern','numbering.spkPattern');
+bind('spkPrefix','numbering.spkPrefix');
+bind('spkReset','numbering.spkReset');
+bind('invPattern','numbering.invPattern');
+bind('sjPattern','numbering.sjPattern');
+bind('rtvPattern','numbering.rtvPattern');
+bind('rfcPattern','numbering.rfcPattern');
+bind('docReset','numbering.docReset');
+
+/* Logo upload */
+$('#kp-logoFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    st.perusahaan.logoDataUrl = ev.target.result||'';
+    $('#kp-logoPrev').src = st.perusahaan.logoDataUrl || HADE_SVG;
+    S(KEY_PK,st);
+  };
+  r.readAsDataURL(f);
+});
+$('#logoFile').addEventListener('change',e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=ev=>{
+    st.idcard.logoDataUrl = ev.target.result||'';
+    $('#logoPrev').src = st.idcard.logoDataUrl;
+    S(KEY_PK,st);
+  };
+  r.readAsDataURL(f);
+});
+
+/* Tema/Font UI */
+$('#uiTema').addEventListener('change',e=>{
+  st.theme.tema = e.target.value.charAt(0).toUpperCase()+e.target.value.slice(1);
+  S(KEY_PK,st);
+  applyTema(st.theme.tema);
+  syncGlobalTheme();
+});
+$('#uiFont').addEventListener('change',e=>{
+  st.theme.font = e.target.value;
+  S(KEY_PK,st);
+  applyFont(st.theme.font);
+  syncGlobalTheme();
+});
+
+/* Picker HRD */
+function findKaryawanByNik(nik){
+  const list = J(KEY_KAR,[]);
+  return list.find(k => String(k.nik||'').toLowerCase() === String(nik||'').toLowerCase());
+}
+function labelForNik(nik){
+  if(!nik) return '—';
+  const k = findKaryawanByNik(nik);
+  return k ? `${k.nama||''} • ${k.jabatan||''}` : `NIK ${nik}`;
+}
+function refreshTTDLabels(){
+  $('#kp-hrd_preview').textContent   = st.hrd.nik ? labelForNik(st.hrd.nik) : '';
+  $('#kp-ttd_slip_info').textContent = labelForNik(st.ttd.slip_nik);
+  $('#kp-ttd_kontrak_info').textContent = labelForNik(st.ttd.kontrak_nik);
+  $('#kp-ttd_rekap_info').textContent = labelForNik(st.ttd.rekap_nik);
+}
+function openPickModal(targetId){
+  const modal = $('#kp-pickModal');
+  modal.dataset.target = targetId;
+  const list = J(KEY_KAR,[]);
+  const listBox = $('#kp-pickList');
+  const search = $('#kp-pickSearch');
+
+  function render(q=''){
+    const s = q.toLowerCase();
+    listBox.innerHTML='';
+    list.filter(k=>{
+      if(!s) return true;
+      return String(k.nik||'').toLowerCase().includes(s) ||
+             String(k.nama||'').toLowerCase().includes(s) ||
+             String(k.jabatan||'').toLowerCase().includes(s);
+    }).forEach(k=>{
+      const row=document.createElement('div');
+      row.className='kp-pick-row';
+      row.innerHTML=
+        `<div class="kp-nik">${k.nik||''}</div>
+         <div>
+           <div>${k.nama||''}</div>
+           <div class="kp-jab">${k.jabatan||''}</div>
+         </div>`;
+      row.onclick=()=>{
+        const t=$('#'+targetId);
+        if(t){ t.value=k.nik||''; t.dispatchEvent(new Event('change')); }
+        modal.classList.remove('show');
+      };
+      listBox.appendChild(row);
+    });
+  }
+
+  search.value='';
+  search.oninput=e=>render(e.target.value||'');
+  render('');
+  modal.classList.add('show');
+  search.focus();
+}
+$$('[data-kp-pick]').forEach(btn=>{
+  btn.addEventListener('click',()=>openPickModal(btn.dataset.kpPick));
+});
+$('#kp-pickClose').onclick=()=>$('#kp-pickModal').classList.remove('show');
+window.addEventListener('click',e=>{
+  const m=$('#kp-pickModal');
+  if(e.target===m) m.classList.remove('show');
+});
+
+/* Numbering helpers + preview */
+function parseJSONSafe(str,fallback){ try{return JSON.parse(str);}catch{return fallback;} }
+function pad(n,l){return String(n).padStart(l,'0');}
+function tokenize(p,ctx){
+  const y=ctx.year,m=ctx.month,d=ctx.day,b=ctx.branch,seq=ctx.seq;
+  return p
+    .replace(/{YYYY}/g,String(y))
+    .replace(/{YY}/g,String(y).slice(-2))
+    .replace(/{MM}/g,pad(m,2))
+    .replace(/{DD}/g,pad(d,2))
+    .replace(/{YYYYMMDD}/g,`${y}${pad(m,2)}${pad(d,2)}`)
+    .replace(/{BRANCH}/g,b)
+    .replace(/{BRANCH2}/g,b.slice(0,2))
+    .replace(/{SEQ2}/g,pad(seq,2))
+    .replace(/{SEQ3}/g,pad(seq,3))
+    .replace(/{SEQ4}/g,pad(seq,4))
+    .replace(/{JOB2}/g,ctx.jobCode2||'01')
+    .replace(/{JOB3}/g,ctx.jobCode3||'001')
+    .replace(/{PREFIX}/g,ctx.prefix||'SPK');
+}
+function updateNikPreview(){
+  const nb = st.numbering;
+  const pat = $('#nikPattern').value || nb.nikPattern;
+  const d = new Date();
+  const branch = nb.branchDefault || 'KHI';
+  const jobMap = parseJSONSafe(nb.jobCodeMap||'{}',{});
+  const anyJob = Object.keys(jobMap)[0] || 'Direktur Utama';
+  const jc = jobMap[anyJob] || '01';
+  const ctx = {
+    year:d.getFullYear(),
+    month:d.getMonth()+1,
+    day:d.getDate(),
+    branch,
+    jobCode2:String(jc).slice(0,2),
+    jobCode3:String(jc).padStart(3,'0'),
+    seq:1
+  };
+  $('#nikPreview').textContent = tokenize(pat,ctx);
+}
+$('#nikPattern').addEventListener('input',updateNikPreview);
+
+/* PPh21 ringkas */
+window.PPH21 = {
+  calc: ({metode,brutoBulanan}={})=>{
+    const cfg=st.pph21;
+    if(cfg.aktif===false) return {pph21:0,rate:0,note:'Non-aktif'};
+    const m = metode||cfg.metode;
+    const base = num(brutoBulanan);
+    if(!base) return {pph21:0,rate:0,note:'Tanpa dasar'};
+    let rate = 0.05;
+    if(m==='Tarif Efektif Harian') rate=0.03;
+    return {pph21:Math.round(base*rate),rate,note:m};
+  }
+};
+
+/* Penandatangan helper */
+window.getPenandatangan = type=>{
+  const map={slip:st.ttd.slip_nik,kontrak:st.ttd.kontrak_nik,rekap:st.ttd.rekap_nik};
+  const nik = map[type] || st.hrd.nik || '';
+  const k = findKaryawanByNik(nik)||{};
+  return {nik, nama:k.nama||'', jabatan:k.jabatan||''};
+};
+
+/* Sync theme globally */
+function syncGlobalTheme(){
+  const g = J(KEY_UNI,{});
+  g.theme = g.theme || {};
+  g.theme.mode = st.theme.tema || 'Hade';
+  g.theme.font = st.theme.font || 'Default';
+  g.toko_nama = g.toko_nama || (st.perusahaan.nama||'Hade Indonesia');
+  S(KEY_UNI,g);
+}
+
+/* Export/Import/Reset */
+$('#btnExport').onclick=()=>{
+  const blob=new Blob([JSON.stringify(st,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='pengaturan_karyawan.json';
+  a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('#fileImport').onchange=e=>{
+  const f=e.target.files[0]; if(!f) return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      st=mergeDefault(JSON.parse(r.result||'{}')||{});
+      S(KEY_PK,st);
+      reflect();
+      syncGlobalTheme();
+      alert('Import pengaturan berhasil.');
+    }catch(err){alert('Gagal import: '+err.message);}
+  };
+  r.readAsText(f);
+};
+$('#btnReset').onclick=()=>{
+  if(!confirm('Reset ke default Hade?'))return;
+  st=defaultCfg();
+  S(KEY_PK,st);
+  reflect();
+  syncGlobalTheme();
+};
+$('#btnSimpan').onclick=()=>{
+  S(KEY_PK,st);
+  syncGlobalTheme();
+  alert('Pengaturan tersimpan.');
+};
+
+/* Borongan & Penomoran Export/Import ringkas */
+$('#bor_export_cfg').onclick=()=>{
+  const blob=new Blob([JSON.stringify(st.borongan,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='borongan_config.json';a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('#bor_import_cfg').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      st.borongan=Object.assign({},st.borongan,JSON.parse(r.result||'{}'));
+      S(KEY_PK,st);reflect();
+    }catch(err){alert('Gagal import borongan: '+err.message);}
+  };r.readAsText(f);
+};
+$('#doc_export_cfg').onclick=()=>{
+  const blob=new Blob([JSON.stringify(st.numbering,null,2)],{type:'application/json'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='penomoran_config.json';a.click();
+  URL.revokeObjectURL(a.href);
+};
+$('#doc_import_cfg').onchange=e=>{
+  const f=e.target.files[0]; if(!f)return;
+  const r=new FileReader();
+  r.onload=()=>{
+    try{
+      st.numbering=Object.assign({},st.numbering,JSON.parse(r.result||'{}'));
+      S(KEY_PK,st);reflect();
+    }catch(err){alert('Gagal import penomoran: '+err.message);}
+  };r.readAsText(f);
+};
+
+/* Init */
+reflect();
+syncGlobalTheme();
+</script>
+</body>
+</html>

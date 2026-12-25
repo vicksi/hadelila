@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Data Suplier</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+<style>
+  :root{
+    --ink:#0f172a; --mut:#6b7280; --line:#e5e7eb; --soft:#f8fafc; --brand:#0ea5e9;
+    --ok:#10b981; --warn:#f59e0b; --bad:#ef4444; --card:#ffffff;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;background:#ffffff;color:var(--ink);font:14px/1.5 system-ui,Segoe UI,Roboto,Helvetica,Arial}
+  header{position:sticky;top:0;z-index:5;background:#ffffffdd;backdrop-filter:blur(6px);border-bottom:1px solid var(--line);padding:10px 14px}
+  h1{margin:0;font-size:18px}
+  .wrap{max-width:1200px;margin:12px auto;padding:0 12px 40px}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+  .btn{display:inline-flex;gap:8px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:#fff;cursor:pointer}
+  .btn.pri{background:linear-gradient(180deg,#38bdf8,#0ea5e9);border-color:#0ea5e9;color:#fff}
+  .btn.ok{background:#10b981;color:#fff;border-color:#059669}
+  .btn.warn{background:#f59e0b;color:#fff;border-color:#d97706}
+  .btn.bad{background:#ef4444;color:#fff;border-color:#dc2626}
+  .pill{display:inline-flex;gap:6px;align-items:center;background:#eef2ff;border:1px solid #c7d2fe;border-radius:999px;padding:4px 8px}
+  input,select,textarea{width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#fff}
+  label{display:block;font-size:12px;color:#111827;margin:0 0 6px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px}
+  .tblwrap{border:1px solid var(--line);border-radius:12px;background:#fff;padding:8px;margin-top:10px}
+  table{width:100%;border-collapse:separate;border-spacing:0 8px}
+  thead th{background:#f8fafc;border-bottom:1px solid var(--line);padding:8px;text-align:left;position:sticky;top:0;z-index:1;cursor:pointer}
+  tbody tr{background:#fff;border:1px solid var(--line)}
+  tbody td{padding:8px;border-top:1px solid var(--line);vertical-align:top}
+  .mut{color:var(--mut)}
+  .mono{font-family:ui-monospace,Menlo,Consolas,monospace}
+  .center{text-align:center}
+  .right{text-align:right}
+  .badge{font-size:12px;border:1px solid var(--line);border-radius:999px;padding:2px 8px;background:#f8fafc}
+  .active{color:#065f46;background:#ecfdf5;border-color:#a7f3d0}
+  .inactive{color:#7c2d12;background:#fff7ed;border-color:#fed7aa}
+  .print-head{display:none;grid-template-columns:1fr auto;gap:12px;align-items:center;margin-bottom:8px}
+  .ph-left{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:center}
+  .ph-logo{width:52px;height:52px;border-radius:12px;overflow:hidden;background:#eef2ff;display:flex;align-items:center;justify-content:center}
+  .ph-logo img{width:100%;height:100%;object-fit:contain}
+  .ph-title{text-align:right}
+  .ph-title h2{margin:0;font-size:16px}
+  .ph-title .mut{font-size:12px}
+  @media print{
+    header,.screen-only{display:none !important}
+    .wrap{padding-bottom:0}
+    .print-head{display:grid !important}
+  }
+  dialog{border:none;border-radius:16px;width:min(920px,96vw);padding:0;overflow:hidden}
+  dialog::backdrop{background:rgba(0,0,0,.2)}
+  .m-head{padding:12px 14px;border-bottom:1px solid var(--line);background:#f8fafc;font-weight:700}
+  .m-body{padding:12px 14px}
+  .m-foot{padding:10px 14px;border-top:1px solid var(--line);display:flex;gap:8px;justify-content:flex-end;background:#fff}
+  .bank-row{display:grid;grid-template-columns:1.2fr 1.6fr 1.2fr auto;gap:8px;align-items:center}
+  .hint{font-size:12px;color:var(--mut)}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>Data Suplier</h1>
+    <div class="toolbar">
+      <button class="btn pri" id="btnAdd"><i class="fa fa-user-plus"></i> Tambah Suplier</button>
+      <button class="btn" id="btnExportJSON"><i class="fa fa-file-export"></i> Export JSON</button>
+      <button class="btn" id="btnExportCSV"><i class="fa fa-table"></i> Export CSV</button>
+      <label class="btn">
+        <i class="fa fa-file-import"></i> Import
+        <input id="fileImport" type="file" accept=".json,.csv" style="display:none"/>
+      </label>
+      <button class="btn ok" id="btnPrint"><i class="fa fa-print"></i> Print</button>
+      <span class="pill">Total: <b id="count">0</b></span>
+      <span class="pill">Aktif: <b id="countActive">0</b></span>
+    </div>
+    <div class="toolbar">
+      <input id="q" placeholder="Cari nama / kode / telp / email / alamat / bank"/>
+      <select id="fActive">
+        <option value="">Semua Status</option>
+        <option value="1">Aktif</option>
+        <option value="0">Non-aktif</option>
+      </select>
+      <select id="fPKP">
+        <option value="">PKP & Non-PKP</option>
+        <option value="PKP">PKP</option>
+        <option value="NON">Non-PKP</option>
+      </select>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <!-- Header cetak -->
+  <div class="print-head">
+    <div class="ph-left">
+      <div class="ph-logo" id="phLogo"></div>
+      <div>
+        <div style="font-weight:900" id="phToko">Nama Toko</div>
+        <div class="mut" id="phAlamat">Alamat Toko</div>
+        <div class="mut"><i class="fa-brands fa-whatsapp"></i> <span id="phWa">08xx-xxxx</span></div>
+      </div>
+    </div>
+    <div class="ph-title">
+      <h2>DAFTAR SUPLIER</h2>
+      <div class="mut" id="phInfo">—</div>
+    </div>
+  </div>
+
+  <div class="tblwrap">
+    <div style="overflow:auto;max-height:70vh">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th data-k="kode">Kode</th>
+            <th data-k="nama">Nama</th>
+            <th data-k="pkp">PKP</th>
+            <th data-k="npwp">NPWP</th>
+            <th data-k="kontak">Kontak</th>
+            <th data-k="telp">Telp/WA</th>
+            <th data-k="email">Email</th>
+            <th data-k="alamat">Alamat</th>
+            <th data-k="termin">Termin</th>
+            <th data-k="aktif" class="center">Status</th>
+            <th class="center">Aksi</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+
+<!-- Modal Form -->
+<dialog id="dlg">
+  <div class="m-head" id="dlgTitle">Tambah Suplier</div>
+  <div class="m-body">
+    <div class="grid">
+      <div>
+        <label>Kode Suplier</label>
+        <input id="f_kode" placeholder="Otomatis jika kosong">
+      </div>
+      <div>
+        <label>Nama Suplier *</label>
+        <input id="f_nama" placeholder="PT / CV / Toko / Perorangan">
+      </div>
+      <div>
+        <label>Kontak PIC</label>
+        <input id="f_kontak" placeholder="Nama PIC">
+      </div>
+      <div>
+        <label>Telp / WA</label>
+        <input id="f_telp" placeholder="08xxxxxxxxxx">
+      </div>
+      <div>
+        <label>Email</label>
+        <input id="f_email" type="email" placeholder="email@domain.com">
+      </div>
+      <div>
+        <label>Status PKP</label>
+        <select id="f_pkp">
+          <option value="NON" selected>Non-PKP</option>
+          <option value="PKP">PKP</option>
+        </select>
+      </div>
+      <div>
+        <label>NPWP (format DJP)</label>
+        <input id="f_npwp" placeholder="99.999.999.9-999.999" maxlength="20">
+        <div class="hint">Otomatis diformat: 15 digit → 99.999.999.9-999.999</div>
+      </div>
+      <div>
+        <label>Termin Pembayaran (hari)</label>
+        <input id="f_termin" type="number" min="0" placeholder="mis. 30">
+      </div>
+      <div class="grid" style="grid-template-columns:1fr">
+        <div>
+          <label>Alamat</label>
+          <textarea id="f_alamat" placeholder="Alamat lengkap"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <div style="margin-top:10px">
+      <div class="row" style="justify-content:space-between;align-items:center">
+        <label style="margin:0">Rekening Bank</label>
+        <button class="btn" id="btnAddRek"><i class="fa fa-plus"></i> Tambah Rekening</button>
+      </div>
+      <div id="bankList" style="display:grid;gap:8px;margin-top:8px"></div>
+      <div class="hint">Minimal isi satu jika supplier menerima transfer. Nama bank, nomor rekening, atas nama.</div>
+    </div>
+
+    <div class="grid" style="margin-top:10px">
+      <div>
+        <label>Status</label>
+        <select id="f_aktif">
+          <option value="1" selected>Aktif</option>
+          <option value="0">Non-aktif</option>
+        </select>
+      </div>
+      <div>
+        <label>Catatan</label>
+        <input id="f_catatan" placeholder="Catatan internal (opsional)">
+      </div>
+    </div>
+  </div>
+  <div class="m-foot">
+    <button class="btn" id="btnCancel">Batal</button>
+    <button class="btn pri" id="btnSave"><i class="fa fa-save"></i> Simpan</button>
+  </div>
+</dialog>
+
+<script>
+/* ========= Helpers ========= */
+const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
+function L(k,d){ try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch{return d} }
+function S(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+function uid(){ return 'SUP-'+new Date().getFullYear()+('-'+Math.random().toString(36).slice(2,6).toUpperCase()); }
+function nowISO(){ return new Date().toISOString(); }
+
+/* Pengaturan untuk header cetak */
+function mountPrintHeader(){
+  const p=L('pengaturan', {})||{};
+  const logo=p.logo||p._logo_base64||p.logo_base64;
+  $('#phLogo').innerHTML = logo? `<img src="${logo}" alt="logo">`:`<div style="font-weight:800">LOGO</div>`;
+  $('#phToko').textContent = p.toko_nama || 'Toko';
+  $('#phAlamat').textContent = p.toko_alamat || '';
+  $('#phWa').textContent = p.toko_telp || p.whatsapp || '-';
+}
+
+/* Storage adaptor (kompat) */
+function readSuppliers(){
+  let arr = L('suppliers', null);
+  if(!Array.isArray(arr)){
+    const alt = L('supplier_list', []);
+    arr = Array.isArray(alt)? alt: [];
+  }
+  return arr;
+}
+function writeSuppliers(list){
+  S('suppliers', list);
+  S('supplier_list', list); // kompat untuk modul lain
+}
+
+/* NPWP Mask (DJP: 15 digit → 99.999.999.9-999.999) */
+function formatNPWP(raw){
+  const dig = String(raw||'').replace(/\D/g,'').slice(0,15);
+  // 2-3-3-1-3-3 (with punctuation) => 15 digits
+  let out = dig.replace(/^(\d{2})(\d{3})(\d{3})(\d{1})(\d{3})(\d{3}).*$/, '$1.$2.$3.$4-$5.$6');
+  if(!out || out.includes('undefined')) out = dig;
+  return out;
+}
+
+/* State tabel */
+let SORT={key:'nama',dir:'asc'};
+function render(){
+  const q = ($('#q').value||'').toLowerCase();
+  const fAct = $('#fActive').value;
+  const fPKP = $('#fPKP').value;
+
+  const rows = readSuppliers().filter(r=>{
+    if(fAct!=='' && String(r.aktif??1)!==fAct) return false;
+    if(fPKP==='PKP' && r.pkp!=='PKP') return false;
+    if(fPKP==='NON' && r.pkp!=='NON') return false;
+    const hay = [
+      r.kode,r.nama,r.kontak,r.telp,r.email,r.alamat,
+      ...(Array.isArray(r.rekening)? r.rekening.flatMap(x=>[x.bank,x.norek,x.atas_nama]):[])
+    ].join(' ').toLowerCase();
+    return !q || hay.includes(q);
+  }).sort((a,b)=>{
+    let A=a[SORT.key]??'', B=b[SORT.key]??'';
+    if(SORT.key==='aktif'){ A=Number(A); B=Number(B); }
+    else { A = String(A).toLowerCase(); B=String(B).toLowerCase(); }
+    return SORT.dir==='asc' ? (A>B?1:A<B?-1:0) : (A<B?1:A>B?-1:0);
+  });
+
+  const tb = $('#tbl tbody'); tb.innerHTML='';
+  rows.forEach(r=>{
+    const rek = (r.rekening||[]).map(x=>`${x.bank} • ${x.norek} a/n ${x.atas_nama}`).join('<br>');
+    const tr=document.createElement('tr');
+    tr.innerHTML=`
+      <td class="mono">${r.kode||''}</td>
+      <td>${r.nama||''}</td>
+      <td>${r.pkp==='PKP' ? '<span class="badge active">PKP</span>' : '<span class="badge">Non-PKP</span>'}</td>
+      <td class="mono">${r.npwp||''}</td>
+      <td>${r.kontak||''}</td>
+      <td class="mono">${r.telp||''}</td>
+      <td class="mono">${r.email||''}</td>
+      <td>${(r.alamat||'').replace(/\n/g,'<br>')}</td>
+      <td class="center">${r.termin? (r.termin+' hari'):'—'}</td>
+      <td class="center">${String(r.aktif??1)==='1' ? '<span class="badge active">Aktif</span>' : '<span class="badge inactive">Non-aktif</span>'}</td>
+      <td class="center">
+        <button class="btn" data-edit="${r.kode}"><i class="fa fa-pen"></i></button>
+        <button class="btn warn" data-toggle="${r.kode}"><i class="fa fa-power-off"></i></button>
+        <button class="btn bad" data-del="${r.kode}"><i class="fa fa-trash"></i></button>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  // Bind aksi
+  tb.querySelectorAll('button[data-edit]').forEach(b=> b.onclick=()=> openForm(b.getAttribute('data-edit')));
+  tb.querySelectorAll('button[data-del]').forEach(b=> b.onclick=()=> delSupplier(b.getAttribute('data-del')));
+  tb.querySelectorAll('button[data-toggle]').forEach(b=> b.onclick=()=> toggleActive(b.getAttribute('data-toggle')));
+
+  $('#count').textContent = rows.length;
+  const all = readSuppliers();
+  const act = all.filter(x=>String(x.aktif??1)==='1').length;
+  $('#countActive').textContent = act;
+
+  // info cetak
+  $('#phInfo').textContent = `Total: ${rows.length} | Filter: Status=${fAct===''?'Semua':(fAct==='1'?'Aktif':'Non-aktif')} | PKP=${fPKP||'All'}`;
+}
+
+/* Sort header */
+$$('#tbl thead th[data-k]').forEach(th=>{
+  th.addEventListener('click', ()=>{
+    const k = th.getAttribute('data-k');
+    if(SORT.key===k){ SORT.dir = SORT.dir==='asc'?'desc':'asc'; }
+    else { SORT.key=k; SORT.dir='asc'; }
+    render();
+  });
+});
+
+/* Dialog form */
+const dlg = $('#dlg');
+let editingCode = null;
+
+function openForm(kode){
+  const list = readSuppliers();
+  const row = list.find(x=>x.kode===kode) || {
+    kode:'', nama:'', kontak:'', telp:'', email:'', alamat:'',
+    pkp:'NON', npwp:'', termin:0, rekening:[], aktif:1, catatan:'',
+    created_at: nowISO(), updated_at: nowISO()
+  };
+  editingCode = kode || null;
+
+  $('#dlgTitle').textContent = editingCode? 'Ubah Suplier' : 'Tambah Suplier';
+  $('#f_kode').value = row.kode||'';
+  $('#f_nama').value = row.nama||'';
+  $('#f_kontak').value = row.kontak||'';
+  $('#f_telp').value = row.telp||'';
+  $('#f_email').value = row.email||'';
+  $('#f_alamat').value = row.alamat||'';
+  $('#f_pkp').value = row.pkp||'NON';
+  $('#f_npwp').value = row.npwp||'';
+  $('#f_termin').value = row.termin||'';
+  $('#f_aktif').value = String(row.aktif??1);
+  $('#f_catatan').value = row.catatan||'';
+  renderBankRows(row.rekening||[]);
+  dlg.showModal();
+  $('#f_nama').focus();
+}
+
+/* Rekening subform */
+function renderBankRows(list){
+  const wrap = $('#bankList'); wrap.innerHTML='';
+  (list||[]).forEach((b,i)=> wrap.appendChild(bankRowEl(b,i)));
+  if(!list || !list.length) wrap.appendChild(bankRowEl({bank:'',norek:'',atas_nama:''},0));
+}
+function bankRowEl(b,idx){
+  const div=document.createElement('div');
+  div.className='bank-row';
+  div.innerHTML=`
+    <input data-bank placeholder="Nama bank" value="${b.bank||''}">
+    <input data-norek placeholder="No. rekening" value="${b.norek||''}">
+    <input data-an placeholder="Atas nama" value="${b.atas_nama||''}">
+    <button class="btn bad" data-delrow><i class="fa fa-times"></i></button>
+  `;
+  div.querySelector('[data-delrow]').onclick=()=> div.remove();
+  return div;
+}
+$('#btnAddRek').addEventListener('click', ()=>{
+  $('#bankList').appendChild(bankRowEl({bank:'',norek:'',atas_nama:''}, 0));
+});
+
+/* Simpan / Batal */
+$('#btnCancel').addEventListener('click', ()=> dlg.close());
+$('#btnSave').addEventListener('click', ()=>{
+  // kumpulkan data
+  const kode = ($('#f_kode').value||'').trim() || uid();
+  const nama = ($('#f_nama').value||'').trim();
+  if(!nama){ alert('Nama suplier wajib diisi.'); return; }
+
+  const telp = ($('#f_telp').value||'').trim();
+  const email= ($('#f_email').value||'').trim();
+  const alamat= $('#f_alamat').value||'';
+  const pkp = $('#f_pkp').value||'NON';
+  const npwp= formatNPWP($('#f_npwp').value||'');
+  const termin = Number($('#f_termin').value||0);
+  const aktif = Number($('#f_aktif').value||1);
+  const catatan = $('#f_catatan').value||'';
+  const kontak = $('#f_kontak').value||'';
+
+  // rekening
+  const reks=[];
+  $('#bankList .bank-row').forEach(r=>{
+    const bank = r.querySelector('[data-bank]').value.trim();
+    const norek= r.querySelector('[data-norek]').value.trim();
+    const an   = r.querySelector('[data-an]').value.trim();
+    if(bank||norek||an) reks.push({bank,norek,atas_nama:an});
+  });
+
+  // dedup sederhana: nama+telp
+  const list = readSuppliers();
+  const dup = list.find(x=> x.kode!==editingCode && x.nama?.toLowerCase()===nama.toLowerCase() && (x.telp||'')===(telp||''));
+  if(dup && !confirm('Duplikasi terdeteksi (nama & telp sama). Tetap simpan?')) return;
+
+  const now = nowISO();
+  const rec = {
+    kode, nama, kontak, telp, email, alamat,
+    pkp, npwp, termin, rekening: reks,
+    aktif, catatan,
+    created_at: editingCode? (list.find(x=>x.kode===editingCode)?.created_at || now) : now,
+    updated_at: now
+  };
+
+  if(editingCode){
+    const idx = list.findIndex(x=>x.kode===editingCode);
+    if(idx>=0) list[idx]=rec; else list.push(rec);
+  }else{
+    list.push(rec);
+  }
+  writeSuppliers(list);
+  dlg.close();
+  render();
+});
+
+/* Toggle aktif / hapus */
+function toggleActive(kode){
+  const list=readSuppliers();
+  const idx=list.findIndex(x=>x.kode===kode); if(idx<0) return;
+  list[idx].aktif = Number(!(Number(list[idx].aktif??1)));
+  list[idx].updated_at = nowISO();
+  writeSuppliers(list); render();
+}
+function delSupplier(kode){
+  if(!confirm('Hapus suplier ini?')) return;
+  const list=readSuppliers().filter(x=>x.kode!==kode);
+  writeSuppliers(list); render();
+}
+
+/* Import/Export/Print */
+$('#btnExportJSON').addEventListener('click', ()=>{
+  const blob=new Blob([JSON.stringify(readSuppliers(),null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='suppliers.json'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),100);
+});
+$('#btnExportCSV').addEventListener('click', ()=>{
+  const rows=readSuppliers();
+  const cols=['kode','nama','kontak','telp','email','alamat','pkp','npwp','termin','aktif','catatan','rekening'];
+  const head=cols.join(',');
+  const lines=rows.map(r=>{
+    const rek = (r.rekening||[]).map(x=>`${x.bank}|${x.norek}|${x.atas_nama}`).join('~');
+    return [
+      r.kode,r.nama,r.kontak,r.telp,r.email,(r.alamat||'').replace(/\n/g,' '),
+      r.pkp,r.npwp,r.termin,Number(r.aktif??1),r.catatan||'',rek
+    ].map(v=> {
+      v = v==null?'':String(v);
+      if(v.includes(',')||v.includes('"')) v = '"'+v.replace(/"/g,'""')+'"';
+      return v;
+    }).join(',');
+  });
+  const csv=[head,...lines].join('\n');
+  const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='suppliers.csv'; a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),100);
+});
+
+$('#fileImport').addEventListener('change', async (e)=>{
+  const file=e.target.files[0]; if(!file) return;
+  const text=await file.text();
+  let list = readSuppliers();
+  if(file.name.endsWith('.json')){
+    let arr=null; try{ arr=JSON.parse(text) }catch{ alert('JSON tidak valid'); return; }
+    if(!Array.isArray(arr)) return alert('Format JSON tidak valid.');
+    // merge by kode
+    const map=new Map(list.map(x=>[x.kode,x]));
+    arr.forEach(r=>{
+      const rec = {
+        kode:r.kode||uid(), nama:r.nama||'',
+        kontak:r.kontak||'', telp:r.telp||'', email:r.email||'',
+        alamat:r.alamat||'', pkp:r.pkp==='PKP'?'PKP':'NON',
+        npwp: formatNPWP(r.npwp||''), termin:Number(r.termin||0),
+        rekening: Array.isArray(r.rekening)? r.rekening.map(y=>({bank:y.bank||'',norek:y.norek||'',atas_nama:y.atas_nama||''})) : [],
+        aktif:Number(r.aktif??1), catatan:r.catatan||'',
+        created_at:r.created_at||nowISO(), updated_at:nowISO()
+      };
+      map.set(rec.kode, rec);
+    });
+    list = Array.from(map.values());
+  }else{
+    // CSV: kode,nama,kontak,telp,email,alamat,pkp,npwp,termin,aktif,catatan,rekening
+    const lines = text.split(/\r?\n/).filter(Boolean);
+    if(!lines.length) return alert('CSV kosong.');
+    const head = lines.shift().split(',').map(s=>s.replace(/^"|"$/g,'').trim().toLowerCase());
+    const idx = k=> head.indexOf(k);
+    const map=new Map(list.map(x=>[x.kode,x]));
+    lines.forEach(line=>{
+      const cells=[]; let cur='', inQ=false;
+      for(let i=0;i<line.length;i++){
+        const ch=line[i];
+        if(ch==='"'){ if(inQ && line[i+1]==='"'){ cur+='"'; i++; } else inQ=!inQ; }
+        else if(ch===',' && !inQ){ cells.push(cur); cur=''; }
+        else cur+=ch;
+      }
+      cells.push(cur);
+      const get = k=>{ const i=idx(k); return i>=0? cells[i].replace(/^"|"$/g,''):''; };
+      const kode = get('kode') || uid();
+      const rekstr = get('rekening')||'';
+      const reks = rekstr? rekstr.split('~').map(s=>{
+        const [bank='',norek='',an='']=s.split('|'); return {bank,norek,atas_nama:an};
+      }):[];
+      const rec = {
+        kode,
+        nama:get('nama'),
+        kontak:get('kontak'),
+        telp:get('telp'),
+        email:get('email'),
+        alamat:get('alamat'),
+        pkp:(get('pkp')==='PKP'?'PKP':'NON'),
+        npwp: formatNPWP(get('npwp')),
+        termin:Number(get('termin')||0),
+        rekening:reks,
+        aktif:Number(get('aktif')||1),
+        catatan:get('catatan'),
+        created_at:nowISO(),
+        updated_at:nowISO()
+      };
+      map.set(kode, rec);
+    });
+    list = Array.from(map.values());
+  }
+  writeSuppliers(list);
+  render();
+  e.target.value='';
+  alert('Import selesai.');
+});
+
+$('#btnPrint').addEventListener('click', ()=>{
+  window.print();
+});
+
+/* Top bar actions */
+$('#btnAdd').addEventListener('click', ()=> openForm(null));
+$('#q').addEventListener('input', render);
+$('#fActive').addEventListener('change', render);
+$('#fPKP').addEventListener('change', render);
+
+/* NPWP live mask */
+$('#f_npwp').addEventListener('input', e=>{
+  const pos = e.target.selectionStart;
+  const prevLen = e.target.value.length;
+  e.target.value = formatNPWP(e.target.value);
+  const diff = e.target.value.length - prevLen;
+  e.target.setSelectionRange(pos+diff, pos+diff);
+});
+
+/* Header cetak info */
+function boot(){
+  mountPrintHeader();
+  render();
+}
+boot();
+</script>
+</body>
+</html>

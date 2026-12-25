@@ -1,0 +1,2213 @@
+HADE-ERP/docs/master-data/HADE-ERP-MASTER-DATA-ORGANIZATION-SPECIFICATION.txt
+
+============================================================
+HADE ERP
+MASTER DATA & ORGANIZATION SPECIFICATION
+VERSION 1.0
+============================================================
+
+DOCUMENT ID
+MD-ORG-001
+
+DOCUMENT STATUS
+MASTER SPECIFICATION
+
+============================================================
+01. PURPOSE
+============================================================
+
+Dokumen ini mendefinisikan struktur Master Data Organisasi HADE ERP.
+
+Master Data Organisasi menjadi fondasi untuk:
+
+Company
+Branch
+Store
+Channel
+Warehouse
+Location
+Department
+Cost Center
+Employee
+User
+Marketplace Account
+Business Unit
+
+Seluruh transaksi harus dapat dikaitkan dengan organizational scope
+yang benar.
+
+============================================================
+02. CORE PRINCIPLE
+============================================================
+
+Satu entitas bisnis hanya boleh memiliki satu master canonical.
+
+Tidak diperbolehkan membuat:
+
+branch di modul sales
+branch berbeda di inventory
+branch berbeda di HR
+
+Semua modul menggunakan Organization Master yang sama.
+
+============================================================
+03. ORGANIZATION HIERARCHY
+============================================================
+
+Struktur utama:
+
+COMPANY
+  |
+  +-- BRANCH
+       |
+       +-- STORE
+       |
+       +-- CHANNEL
+       |
+       +-- WAREHOUSE
+            |
+            +-- LOCATION
+
+Struktur tambahan:
+
+COMPANY
+  |
+  +-- DEPARTMENT
+  |
+  +-- COST CENTER
+  |
+  +-- EMPLOYEE
+  |
+  +-- USER
+
+============================================================
+04. COMPANY
+============================================================
+
+Company adalah badan usaha utama.
+
+Contoh:
+
+PT. Kita Hade Indonesia
+
+Company menjadi parent utama seluruh organizational entity.
+
+============================================================
+05. COMPANY FIELDS
+============================================================
+
+company_id
+company_code
+legal_name
+trade_name
+business_type
+country_code
+currency_id
+timezone
+tax_identity
+address
+phone
+email
+website
+status
+created_at
+updated_at
+created_by
+updated_by
+
+Opsional:
+
+logo_file_id
+legal_document_file_id
+npwp
+nib
+pkp_status
+tax_settings
+default_branch_id
+
+============================================================
+06. COMPANY CODE
+============================================================
+
+company_code wajib:
+
+unik
+immutable
+tidak kosong
+
+Contoh:
+
+KHI
+
+Company code tidak boleh berubah hanya karena perubahan nama.
+
+============================================================
+07. LEGAL NAME
+============================================================
+
+legal_name menyimpan nama legal perusahaan.
+
+Contoh:
+
+PT. Kita Hade Indonesia
+
+Trade name dapat berbeda.
+
+============================================================
+08. TRADE NAME
+============================================================
+
+trade_name menyimpan nama komersial.
+
+Contoh:
+
+HADE
+HADE INDONESIA
+
+============================================================
+09. BUSINESS TYPE
+============================================================
+
+Business type dapat berupa:
+
+PT
+CV
+UD
+Firma
+Koperasi
+Perorangan
+Lainnya
+
+Master harus configurable.
+
+============================================================
+10. COMPANY STATUS
+============================================================
+
+ACTIVE
+INACTIVE
+SUSPENDED
+CLOSED
+
+Company CLOSED tidak boleh menerima transaksi baru kecuali
+migration/recovery operation.
+
+============================================================
+11. BRANCH
+============================================================
+
+Branch adalah unit operasional di bawah Company.
+
+Contoh:
+
+HADE Jakarta
+HADE Bogor
+HADE Bandung
+
+Branch dapat memiliki:
+
+Store
+Warehouse
+Channel
+Employee
+Cost Center
+
+============================================================
+12. BRANCH FIELDS
+============================================================
+
+branch_id
+company_id
+branch_code
+branch_name
+branch_type
+address
+phone
+email
+timezone
+currency_id
+status
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+13. BRANCH CODE
+============================================================
+
+branch_code unik dalam satu company.
+
+Contoh:
+
+JKT
+BGR
+BDG
+
+Tidak boleh terdapat dua branch:
+
+JKT
+JKT
+
+dalam company yang sama.
+
+============================================================
+14. BRANCH TYPE
+============================================================
+
+Contoh:
+
+HEAD_OFFICE
+RETAIL
+WAREHOUSE
+PRODUCTION
+DISTRIBUTION
+SERVICE
+OTHER
+
+Type dapat diperluas.
+
+============================================================
+15. STORE
+============================================================
+
+Store merupakan titik penjualan/operasional.
+
+Store dapat berupa:
+
+toko offline
+POS
+marketplace store
+online store
+showroom
+outlet
+
+Store berada di bawah Branch.
+
+============================================================
+16. STORE FIELDS
+============================================================
+
+store_id
+branch_id
+store_code
+store_name
+store_type
+status
+address
+phone
+email
+timezone
+currency_id
+default_warehouse_id
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+17. STORE TYPE
+============================================================
+
+OFFLINE_STORE
+ONLINE_STORE
+MARKETPLACE_STORE
+POS
+SHOWROOM
+OTHER
+
+============================================================
+18. CHANNEL
+============================================================
+
+Channel menggambarkan sumber transaksi.
+
+Contoh:
+
+OFFLINE
+WEBSITE
+SHOPEE
+TOKOPEDIA
+LAZADA
+TIKTOK
+WHATSAPP
+SALES_TEAM
+MARKETPLACE_OTHER
+
+Channel berbeda dengan Store.
+
+============================================================
+19. STORE VS CHANNEL
+============================================================
+
+Store:
+
+unit operasional.
+
+Channel:
+
+sumber transaksi.
+
+Contoh:
+
+Store:
+HADE SHOPEE 01
+
+Channel:
+SHOPEE
+
+============================================================
+20. CHANNEL FIELDS
+============================================================
+
+channel_id
+company_id
+channel_code
+channel_name
+channel_type
+status
+configuration
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+21. CHANNEL TYPE
+============================================================
+
+OFFLINE
+ONLINE
+MARKETPLACE
+WEBSITE
+SOCIAL
+SALES
+PARTNER
+OTHER
+
+============================================================
+22. MARKETPLACE ACCOUNT
+============================================================
+
+Marketplace Account menyimpan koneksi account external.
+
+Contoh:
+
+Shopee HADE
+Tokopedia HADE
+Lazada HADE
+TikTok Shop HADE
+
+Marketplace account terhubung dengan:
+
+company
+branch
+store
+channel
+integration credential reference
+
+============================================================
+23. MARKETPLACE ACCOUNT FIELDS
+============================================================
+
+marketplace_account_id
+channel_id
+store_id
+external_account_id
+display_name
+status
+credential_reference
+sync_status
+last_sync_at
+created_at
+updated_at
+
+Credential secret tidak boleh disimpan plaintext.
+
+============================================================
+24. WAREHOUSE
+============================================================
+
+Warehouse adalah tempat penyimpanan inventory.
+
+Contoh:
+
+Gudang Utama
+Gudang Produksi
+Gudang Jadi
+Gudang Retur
+
+Warehouse berada di bawah Branch.
+
+============================================================
+25. WAREHOUSE FIELDS
+============================================================
+
+warehouse_id
+branch_id
+warehouse_code
+warehouse_name
+warehouse_type
+address
+status
+allow_negative_stock
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+26. WAREHOUSE TYPE
+============================================================
+
+RAW_MATERIAL
+FINISHED_GOODS
+GENERAL
+PRODUCTION
+RETURN
+TRANSIT
+QUARANTINE
+VIRTUAL
+OTHER
+
+============================================================
+27. LOCATION
+============================================================
+
+Location merupakan lokasi lebih detail di dalam warehouse.
+
+Contoh:
+
+A01
+A02
+B01
+RAK-01
+QC-01
+RETUR-01
+
+============================================================
+28. LOCATION FIELDS
+============================================================
+
+location_id
+warehouse_id
+location_code
+location_name
+location_type
+parent_location_id
+status
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+29. LOCATION HIERARCHY
+============================================================
+
+Location dapat memiliki parent.
+
+Contoh:
+
+Gudang Utama
+|
++-- RAK-A
+    |
+    +-- A01
+    +-- A02
+    +-- A03
+
+============================================================
+30. LOCATION TYPE
+============================================================
+
+BIN
+RACK
+ZONE
+QC
+RECEIVING
+PICKING
+PACKING
+RETURN
+QUARANTINE
+OTHER
+
+============================================================
+31. DEPARTMENT
+============================================================
+
+Department menggambarkan struktur organisasi.
+
+Contoh:
+
+Management
+Sales
+Marketing
+Cashier
+Warehouse
+Purchase
+Production
+QC
+Packing
+Shipping
+Finance
+Accounting
+HR
+IT
+
+============================================================
+32. DEPARTMENT FIELDS
+============================================================
+
+department_id
+company_id
+branch_id
+department_code
+department_name
+parent_department_id
+manager_employee_id
+status
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+33. DEPARTMENT HIERARCHY
+============================================================
+
+Department dapat memiliki parent.
+
+Contoh:
+
+OPERATIONS
+|
++-- Warehouse
++-- Production
++-- QC
++-- Packing
+
+============================================================
+34. COST CENTER
+============================================================
+
+Cost Center digunakan untuk analisis biaya.
+
+Contoh:
+
+CC-SALES
+CC-MARKETING
+CC-WAREHOUSE
+CC-PRODUCTION
+CC-ADMIN
+CC-HR
+
+============================================================
+35. COST CENTER FIELDS
+============================================================
+
+cost_center_id
+company_id
+branch_id
+department_id
+cost_center_code
+cost_center_name
+status
+created_at
+updated_at
+created_by
+updated_by
+
+============================================================
+36. COMPANY RELATION
+============================================================
+
+Company:
+
+1 Company
+→ many Branch
+
+============================================================
+37. BRANCH RELATION
+============================================================
+
+Branch:
+
+1 Branch
+→ many Store
+
+1 Branch
+→ many Warehouse
+
+1 Branch
+→ many Department
+
+1 Branch
+→ many Cost Center
+
+1 Branch
+→ many Employee
+
+============================================================
+38. STORE RELATION
+============================================================
+
+Store:
+
+1 Store
+→ many transactions
+
+1 Store
+→ many marketplace accounts
+
+1 Store
+→ default warehouse
+
+============================================================
+39. WAREHOUSE RELATION
+============================================================
+
+Warehouse:
+
+1 Warehouse
+→ many Locations
+
+1 Warehouse
+→ many Inventory Ledger entries
+
+1 Warehouse
+→ many Inventory Balances
+
+============================================================
+40. LOCATION RELATION
+============================================================
+
+Location:
+
+1 Location
+→ many inventory records
+
+1 Location
+→ many inventory ledger entries
+
+============================================================
+41. EMPLOYEE RELATION
+============================================================
+
+Employee dapat memiliki:
+
+company
+branch
+department
+cost center
+position
+user account
+
+Employee berbeda dengan User.
+
+============================================================
+42. USER RELATION
+============================================================
+
+User adalah account untuk login.
+
+Employee adalah person/worker.
+
+Satu employee dapat memiliki:
+
+0 atau 1 active user account
+
+sesuai policy.
+
+============================================================
+43. USER SCOPE
+============================================================
+
+User dapat memiliki scope:
+
+COMPANY
+BRANCH
+STORE
+WAREHOUSE
+DEPARTMENT
+
+Scope menentukan data yang dapat diakses.
+
+============================================================
+44. MULTI-BRANCH
+============================================================
+
+HADE ERP wajib mendukung multi-branch.
+
+Contoh:
+
+Company
+|
++-- Jakarta
++-- Bogor
++-- Bandung
+
+Data transaksi harus menyimpan branch_id jika transaksi
+memiliki organizational scope.
+
+============================================================
+45. CROSS-BRANCH
+============================================================
+
+Cross-branch transaction membutuhkan authorization.
+
+Contoh:
+
+Branch Jakarta
+transfer stock
+→ Branch Bogor
+
+harus melalui Transfer Engine.
+
+============================================================
+46. BRANCH DATA ISOLATION
+============================================================
+
+User Branch A secara default tidak dapat melihat/mengubah
+transaksi Branch B.
+
+Exception:
+
+role dengan permission cross-branch.
+
+============================================================
+47. WAREHOUSE DATA ISOLATION
+============================================================
+
+User warehouse tertentu dapat dibatasi pada warehouse scope.
+
+Contoh:
+
+Warehouse Operator:
+
+WH-JKT-01
+
+tidak otomatis dapat mengubah:
+
+WH-BDG-01
+
+============================================================
+48. STORE DATA ISOLATION
+============================================================
+
+Cashier Store A tidak boleh memfinalisasi transaksi Store B
+kecuali permission mengizinkan.
+
+============================================================
+49. DEFAULT ORGANIZATION
+============================================================
+
+User dapat memiliki:
+
+default_company
+default_branch
+default_store
+default_warehouse
+
+Default bukan pembatas permission.
+
+Permission tetap berasal dari RBAC + scope.
+
+============================================================
+50. ORGANIZATION CONTEXT
+============================================================
+
+Setiap request API yang membutuhkan scope harus memiliki context.
+
+Contoh:
+
+company_id
+branch_id
+store_id
+warehouse_id
+
+Context harus divalidasi backend.
+
+============================================================
+51. CONTEXT SECURITY
+============================================================
+
+Frontend tidak boleh menentukan scope sebagai authority.
+
+Contoh:
+
+Frontend mengirim:
+
+branch_id = BOGOR
+
+Backend harus memastikan user memang memiliki akses BOGOR.
+
+============================================================
+52. ORGANIZATION ACTIVE STATUS
+============================================================
+
+Entity inactive tidak boleh digunakan untuk transaksi baru.
+
+Contoh:
+
+Warehouse INACTIVE
+
+→ tidak dapat digunakan untuk stock receipt baru.
+
+Historis tetap dapat dibaca.
+
+============================================================
+53. ORGANIZATION SOFT DELETE
+============================================================
+
+Company
+Branch
+Store
+Channel
+Warehouse
+Location
+Department
+Cost Center
+
+menggunakan soft delete/inactive policy.
+
+Hard delete hanya untuk data yang benar-benar belum pernah digunakan
+dan memenuhi dependency rule.
+
+============================================================
+54. HISTORICAL ORGANIZATION SNAPSHOT
+============================================================
+
+Transaction dapat menyimpan:
+
+branch_name_snapshot
+store_name_snapshot
+warehouse_name_snapshot
+
+jika dibutuhkan untuk historical document.
+
+============================================================
+55. ORGANIZATION CONFIGURATION
+============================================================
+
+Configuration dapat memiliki scope:
+
+GLOBAL
+COMPANY
+BRANCH
+STORE
+WAREHOUSE
+USER
+
+Priority:
+
+USER
+→ WAREHOUSE
+→ STORE
+→ BRANCH
+→ COMPANY
+→ GLOBAL
+
+Kecuali engine menetapkan hierarchy berbeda.
+
+============================================================
+56. DEFAULT WAREHOUSE
+============================================================
+
+Store dapat memiliki default warehouse.
+
+Contoh:
+
+Store Shopee
+→ Gudang Marketplace
+
+Store Offline
+→ Gudang Toko
+
+Default dapat dioverride jika user memiliki permission.
+
+============================================================
+57. DEFAULT LOCATION
+============================================================
+
+Warehouse dapat memiliki default:
+
+receiving location
+picking location
+packing location
+return location
+quarantine location
+
+============================================================
+58. DEFAULT COST CENTER
+============================================================
+
+Department dapat memiliki default cost center.
+
+Transaction dapat mengambil default tersebut,
+tetapi final transaction harus menyimpan snapshot/reference yang sesuai.
+
+============================================================
+59. DEFAULT TAX
+============================================================
+
+Company dapat memiliki default tax configuration.
+
+Branch/store dapat memiliki override jika diperlukan.
+
+Tax Engine tetap menjadi source untuk tax calculation.
+
+============================================================
+60. DEFAULT CURRENCY
+============================================================
+
+Company memiliki base currency.
+
+Default HADE:
+
+IDR
+
+Jika multi-currency diaktifkan,
+transaction menyimpan currency dan exchange rate snapshot.
+
+============================================================
+61. DEFAULT TIMEZONE
+============================================================
+
+Company default:
+
+Asia/Jakarta
+
+Branch dapat memiliki timezone berbeda jika diperlukan.
+
+Transaction timestamp tetap mengikuti server standard,
+display mengikuti organizational timezone.
+
+============================================================
+62. BUSINESS CALENDAR
+============================================================
+
+Organization dapat memiliki:
+
+working days
+holiday
+cut-off
+operational hours
+
+Data ini dapat digunakan oleh:
+
+HR
+Production
+Shipping
+SLA
+CRM
+Sales
+
+============================================================
+63. OPERATING HOURS
+============================================================
+
+Store dapat memiliki:
+
+opening_time
+closing_time
+break_time
+operational_days
+
+Data ini tidak boleh digunakan sebagai security boundary.
+
+============================================================
+64. HOLIDAY
+============================================================
+
+Holiday master dapat digunakan oleh:
+
+HR
+Production
+Shipping
+SLA
+Due Date
+
+Holiday tidak otomatis mengubah historical transaction.
+
+============================================================
+65. BRANCH NUMBERING
+============================================================
+
+Branch dapat memiliki numbering scope.
+
+Contoh:
+
+INV/JKT/2026/000001
+
+INV/BGR/2026/000001
+
+Jika configuration mengizinkan.
+
+Numbering Engine menjadi source of truth.
+
+============================================================
+66. STORE NUMBERING
+============================================================
+
+Store juga dapat menjadi numbering scope.
+
+Contoh:
+
+POS-JKT-01-000001
+
+POS-JKT-02-000001
+
+============================================================
+67. DOCUMENT SCOPE
+============================================================
+
+Document numbering dapat menggunakan:
+
+COMPANY
+BRANCH
+STORE
+CHANNEL
+GLOBAL
+
+Scope ditentukan Document Numbering Configuration.
+
+============================================================
+68. ORGANIZATION AND INVENTORY
+============================================================
+
+Inventory minimal terhubung dengan:
+
+company
+branch
+warehouse
+location
+
+Product tidak otomatis berarti stock.
+
+Stock selalu berada pada inventory location/scope tertentu.
+
+============================================================
+69. ORGANIZATION AND SALES
+============================================================
+
+Sales transaction dapat memiliki:
+
+company
+branch
+store
+channel
+
+Contoh:
+
+Company:
+PT Kita Hade Indonesia
+
+Branch:
+Bogor
+
+Store:
+HADE Shopee
+
+Channel:
+SHOPEE
+
+============================================================
+70. ORGANIZATION AND PURCHASE
+============================================================
+
+Purchase dapat memiliki:
+
+company
+branch
+warehouse
+
+Supplier tidak menjadi bagian dari organization hierarchy.
+
+Supplier adalah external master.
+
+============================================================
+71. ORGANIZATION AND PRODUCTION
+============================================================
+
+Production dapat memiliki:
+
+company
+branch
+production warehouse
+work center
+department
+
+============================================================
+72. ORGANIZATION AND HR
+============================================================
+
+Employee dapat memiliki:
+
+company
+branch
+department
+cost center
+position
+
+============================================================
+73. ORGANIZATION AND FINANCE
+============================================================
+
+Finance transaction dapat memiliki:
+
+company
+branch
+store
+cost center
+account
+
+============================================================
+74. ORGANIZATION AND ACCOUNTING
+============================================================
+
+Accounting journal dapat memiliki:
+
+company
+branch
+cost center
+department
+
+sesuai kebutuhan reporting.
+
+============================================================
+75. ORGANIZATION AND MARKETPLACE
+============================================================
+
+Marketplace Account:
+
+Company
+→ Store
+→ Channel
+→ Marketplace Account
+
+Contoh:
+
+PT Kita Hade Indonesia
+→ Branch Bogor
+→ Store HADE Shopee
+→ Channel Shopee
+→ Marketplace Account
+
+============================================================
+76. ORGANIZATION AND SHIPPING
+============================================================
+
+Shipment dapat memiliki:
+
+branch
+store
+warehouse
+courier
+
+Warehouse menjadi origin shipment.
+
+============================================================
+77. ORGANIZATION AND RETURN
+============================================================
+
+Return dapat memiliki:
+
+origin branch
+origin store
+receiving warehouse
+return location
+
+============================================================
+78. ORGANIZATION AND AUDIT
+============================================================
+
+Audit dapat menyimpan organizational context:
+
+company_id
+branch_id
+store_id
+warehouse_id
+user_id
+
+sehingga aktivitas dapat ditelusuri.
+
+============================================================
+79. ORGANIZATION AND OFFLINE
+============================================================
+
+Offline device harus memiliki assigned organizational context.
+
+Contoh:
+
+Device POS-01:
+
+company = HADE
+branch = Bogor
+store = Offline Store
+warehouse = Toko
+
+Offline transaction menggunakan context tersebut.
+
+============================================================
+80. DEVICE ASSIGNMENT
+============================================================
+
+Device dapat memiliki:
+
+device_id
+device_code
+device_name
+company_id
+branch_id
+store_id
+warehouse_id
+status
+
+Device yang inactive tidak boleh membuat transaksi baru.
+
+============================================================
+81. ORGANIZATION AND API
+============================================================
+
+API harus memvalidasi:
+
+User
+Role
+Permission
+Organization Scope
+
+sebelum mengakses transaction.
+
+============================================================
+82. ORGANIZATION AND REPORTING
+============================================================
+
+Report dapat difilter:
+
+Company
+Branch
+Store
+Channel
+Warehouse
+Department
+Cost Center
+
+============================================================
+83. CONSOLIDATED REPORT
+============================================================
+
+Management dapat melihat consolidated report jika memiliki permission.
+
+Contoh:
+
+Sales:
+
+Jakarta
++
+Bogor
++
+Bandung
+=
+Total Company
+
+============================================================
+84. BRANCH REPORT
+============================================================
+
+Branch report hanya menampilkan data branch sesuai scope.
+
+============================================================
+85. CHANNEL REPORT
+============================================================
+
+Channel report:
+
+Offline
+Shopee
+Tokopedia
+Lazada
+TikTok
+Website
+Sales
+
+harus dapat dipisahkan.
+
+============================================================
+86. STORE PROFITABILITY
+============================================================
+
+Store dapat memiliki:
+
+Revenue
+COGS
+Marketplace Fee
+Affiliate Fee
+Shipping Cost
+Operating Cost
+Gross Profit
+Contribution Margin
+
+Cost allocation mengikuti Finance/Accounting Engine.
+
+============================================================
+87. BRANCH PROFITABILITY
+============================================================
+
+Branch profitability dapat dihitung dari:
+
+Revenue
+COGS
+Direct Expense
+Allocated Expense
+
+Allocation rule harus configurable.
+
+============================================================
+88. COST CENTER ALLOCATION
+============================================================
+
+Expense dapat dialokasikan berdasarkan:
+
+direct assignment
+percentage
+headcount
+revenue
+usage
+manual allocation
+
+Metode harus terdokumentasi.
+
+============================================================
+89. INTER-BRANCH TRANSACTION
+============================================================
+
+Transaksi antar branch harus memiliki:
+
+source_branch_id
+destination_branch_id
+
+Contoh:
+
+Stock Transfer.
+
+============================================================
+90. INTER-BRANCH ACCOUNTING
+============================================================
+
+Jika diperlukan,
+inter-branch transaction dapat menghasilkan accounting treatment.
+
+Mapping harus ditentukan Accounting Engine.
+
+============================================================
+91. ORGANIZATION VALIDATION
+============================================================
+
+Backend harus memvalidasi:
+
+company exists
+branch belongs to company
+store belongs to branch
+warehouse belongs to branch
+location belongs to warehouse
+department belongs to company/branch
+cost center belongs to company/branch
+
+============================================================
+92. INVALID RELATION EXAMPLE
+============================================================
+
+Forbidden:
+
+company = HADE
+
+branch = Bogor
+
+store = Jakarta Store
+
+jika Jakarta Store bukan child Bogor.
+
+============================================================
+93. CROSS-SCOPE VALIDATION
+============================================================
+
+Transaction:
+
+branch = Bogor
+warehouse = Jakarta
+
+harus ditolak jika warehouse Jakarta tidak valid untuk context tersebut.
+
+Exception hanya jika cross-branch transaction memang didukung.
+
+============================================================
+94. MASTER CODE
+============================================================
+
+Code harus:
+
+unique
+stable
+human readable
+uppercase/lowercase policy konsisten
+tidak mengandung karakter berbahaya
+
+============================================================
+95. MASTER NAME
+============================================================
+
+Name:
+
+tidak boleh kosong
+memiliki batas panjang
+harus dinormalisasi untuk search
+
+Original display name tetap dipertahankan.
+
+============================================================
+96. MASTER STATUS
+============================================================
+
+Master status minimal:
+
+ACTIVE
+INACTIVE
+
+Entity tertentu dapat memiliki:
+
+SUSPENDED
+CLOSED
+ARCHIVED
+
+============================================================
+97. AUDIT MASTER DATA
+============================================================
+
+Perubahan penting master harus diaudit.
+
+Contoh:
+
+Branch name change
+Warehouse status change
+Store change
+Cost center change
+Department change
+
+============================================================
+98. MASTER CHANGE POLICY
+============================================================
+
+Master yang telah digunakan dalam transaction:
+
+tidak boleh hard delete.
+
+Gunakan:
+
+INACTIVE
+ARCHIVED
+
+============================================================
+99. MASTER MERGE
+============================================================
+
+Jika terdapat duplicate master:
+
+MASTER A
+MASTER B
+
+dapat dilakukan merge melalui controlled process.
+
+Merge harus menyimpan:
+
+source_id
+target_id
+reason
+approved_by
+merged_at
+
+============================================================
+100. MASTER MERGE SAFETY
+============================================================
+
+Merge tidak boleh merusak historical transaction.
+
+Foreign key harus dipindahkan secara controlled.
+
+============================================================
+101. ORGANIZATION IMPORT
+============================================================
+
+Import organization harus:
+
+STAGING
+→ VALIDATION
+→ PREVIEW
+→ APPROVAL
+→ APPLY
+
+============================================================
+102. ORGANIZATION IMPORT VALIDATION
+============================================================
+
+Validasi:
+
+duplicate code
+missing parent
+invalid parent
+invalid status
+duplicate hierarchy
+invalid timezone
+invalid currency
+
+============================================================
+103. ORGANIZATION EXPORT
+============================================================
+
+Export dapat berupa:
+
+CSV
+XLSX
+JSON
+PDF
+sesuai kebutuhan.
+
+Export tidak mengubah master.
+
+============================================================
+104. ORGANIZATION API
+============================================================
+
+Minimal API:
+
+GET company
+POST company
+PATCH company
+GET branches
+POST branch
+PATCH branch
+GET stores
+POST store
+PATCH store
+GET channels
+POST channel
+PATCH channel
+GET warehouses
+POST warehouse
+PATCH warehouse
+GET locations
+POST location
+PATCH location
+
+Permission tetap berlaku.
+
+============================================================
+105. ORGANIZATION API DELETE
+============================================================
+
+DELETE hanya boleh digunakan untuk master yang belum digunakan.
+
+Untuk master aktif/historis:
+
+deactivate/archive.
+
+============================================================
+106. ORGANIZATION SEARCH
+============================================================
+
+Search mendukung:
+
+code
+name
+type
+status
+parent
+branch
+store
+warehouse
+
+============================================================
+107. ORGANIZATION TREE
+============================================================
+
+UI harus dapat menampilkan:
+
+Company
+└── Branch
+    ├── Store
+    ├── Channel
+    └── Warehouse
+        └── Location
+
+============================================================
+108. ORGANIZATION UI
+============================================================
+
+UI harus sederhana.
+
+Pattern:
+
+Seller Center style.
+
+Tidak menampilkan semua konfigurasi sekaligus.
+
+Gunakan:
+
+tabs
+sections
+drawer
+modal
+wizard
+
+sesuai kompleksitas.
+
+============================================================
+109. ORGANIZATION PERMISSION
+============================================================
+
+Permission granular:
+
+organization.view
+organization.create
+organization.edit
+organization.archive
+organization.approve
+organization.export
+
+============================================================
+110. ORGANIZATION APPROVAL
+============================================================
+
+Perubahan tertentu dapat membutuhkan approval.
+
+Contoh:
+
+company legal identity
+branch closure
+warehouse closure
+financial cost center changes
+
+============================================================
+111. ORGANIZATION CONFIGURATION
+============================================================
+
+Central Configuration Engine mengatur:
+
+default branch
+default warehouse
+tax
+currency
+timezone
+numbering
+operating hours
+inventory policy
+
+============================================================
+112. NO HARD-CODE
+============================================================
+
+UI tidak boleh hard-code:
+
+branch name
+warehouse name
+tax
+currency
+numbering
+payment method
+
+Semua berasal dari master/configuration.
+
+============================================================
+113. LEGACY MAPPING
+============================================================
+
+Legacy data yang berkaitan dengan organization harus dipetakan.
+
+Contoh:
+
+legacy stock location
+→ warehouse/location
+
+legacy toko
+→ store
+
+legacy marketplace source
+→ channel/store
+
+============================================================
+114. LEGACY STORAGE
+============================================================
+
+Legacy localStorage keys tidak menjadi canonical storage baru.
+
+Data lama harus dimigrasikan melalui migration layer.
+
+============================================================
+115. ORGANIZATION MIGRATION
+============================================================
+
+Migration order:
+
+1 Company
+2 Branch
+3 Store
+4 Channel
+5 Warehouse
+6 Location
+7 Department
+8 Cost Center
+9 Employee
+10 User
+11 Transaction
+
+============================================================
+116. MIGRATION VALIDATION
+============================================================
+
+Sebelum transaction migration:
+
+semua parent organization harus valid.
+
+Tidak boleh ada transaction yang menunjuk ke organization
+yang belum ada.
+
+============================================================
+117. ORGANIZATION SNAPSHOT
+============================================================
+
+Historical documents dapat menyimpan:
+
+company name snapshot
+branch name snapshot
+store name snapshot
+warehouse name snapshot
+
+sesuai kebutuhan dokumen.
+
+============================================================
+118. ORGANIZATION INTEGRITY
+============================================================
+
+System harus memastikan:
+
+No orphan branch
+No orphan store
+No orphan warehouse
+No orphan location
+No orphan department
+No orphan cost center
+
+============================================================
+119. ORGANIZATION UNIQUE
+============================================================
+
+Unique constraint minimal:
+
+company_code
+
+branch_code + company_id
+
+store_code + branch_id
+
+channel_code + company_id
+
+warehouse_code + branch_id
+
+location_code + warehouse_id
+
+department_code + company_id
+
+cost_center_code + company_id
+
+============================================================
+120. ORGANIZATION FOREIGN KEY
+============================================================
+
+FK utama:
+
+branch.company_id
+store.branch_id
+channel.company_id
+warehouse.branch_id
+location.warehouse_id
+department.company_id
+cost_center.company_id
+
+Semua wajib memiliki referential integrity.
+
+============================================================
+121. ORGANIZATION TRANSACTION RULE
+============================================================
+
+Transaction wajib menggunakan organization reference yang valid.
+
+Tidak boleh menggunakan nama string sebagai relational authority.
+
+Contoh buruk:
+
+branch_name = "Bogor"
+
+Contoh benar:
+
+branch_id = UUID
+
+Nama dapat menjadi snapshot.
+
+============================================================
+122. UUID PRINCIPLE
+============================================================
+
+Semua organization entity menggunakan UUID sebagai primary identity.
+
+Contoh:
+
+company_id
+branch_id
+store_id
+channel_id
+warehouse_id
+location_id
+
+============================================================
+123. CODE VS UUID
+============================================================
+
+UUID:
+
+system identity.
+
+Code:
+
+human/business identifier.
+
+Name:
+
+display label.
+
+Ketiganya berbeda fungsi.
+
+============================================================
+124. ORGANIZATION HEALTH CHECK
+============================================================
+
+Health check:
+
+orphan branch
+orphan store
+orphan warehouse
+orphan location
+duplicate code
+inactive parent with active child
+invalid scope
+invalid timezone
+invalid currency
+
+============================================================
+125. INACTIVE PARENT
+============================================================
+
+Jika Branch INACTIVE:
+
+Store baru tidak boleh dibuat di branch tersebut.
+
+Warehouse baru tidak boleh dibuat.
+
+Transaction baru tidak boleh dibuat.
+
+Historical transaction tetap dapat dibaca.
+
+============================================================
+126. ACTIVE CHILD
+============================================================
+
+Jika parent inactive,
+child aktif harus ditinjau.
+
+System dapat:
+
+auto-disable child
+atau
+block parent deactivation
+
+sesuai configuration.
+
+Default:
+
+block jika masih terdapat active dependency.
+
+============================================================
+127. COMPANY CLOSURE
+============================================================
+
+Company tidak boleh ditutup jika masih memiliki:
+
+active branch
+open accounting period
+unsettled AP
+unsettled AR
+inventory balance
+pending transaction
+
+kecuali controlled closure procedure.
+
+============================================================
+128. BRANCH CLOSURE
+============================================================
+
+Branch tidak boleh ditutup jika masih memiliki:
+
+pending sales
+pending purchase
+inventory
+open cash
+open AR/AP
+production job
+
+kecuali controlled closure.
+
+============================================================
+129. WAREHOUSE CLOSURE
+============================================================
+
+Warehouse tidak boleh ditutup jika:
+
+inventory > 0
+
+kecuali stock dipindahkan melalui Inventory Transfer.
+
+============================================================
+130. LOCATION CLOSURE
+============================================================
+
+Location tidak boleh ditutup jika masih memiliki stock aktif.
+
+Stock harus dipindahkan terlebih dahulu.
+
+============================================================
+131. ORGANIZATION EVENT
+============================================================
+
+Event yang dapat dihasilkan:
+
+BRANCH_CREATED
+BRANCH_UPDATED
+BRANCH_DEACTIVATED
+STORE_CREATED
+STORE_UPDATED
+WAREHOUSE_CREATED
+WAREHOUSE_UPDATED
+WAREHOUSE_CLOSED
+LOCATION_CREATED
+LOCATION_UPDATED
+
+============================================================
+132. ORGANIZATION AUDIT
+============================================================
+
+Audit perubahan harus menyimpan:
+
+entity_type
+entity_id
+action
+before
+after
+user_id
+timestamp
+reason
+
+============================================================
+133. ORGANIZATION SECURITY
+============================================================
+
+Data legal perusahaan memiliki access restriction.
+
+Contoh:
+
+NPWP
+NIB
+legal document
+tax identity
+
+tidak boleh terbuka ke seluruh user.
+
+============================================================
+134. ORGANIZATION PRIVACY
+============================================================
+
+Data pribadi employee/customer tidak boleh ikut terbuka hanya karena
+user memiliki organization access.
+
+Organization permission berbeda dengan personal-data permission.
+
+============================================================
+135. ORGANIZATION BACKUP
+============================================================
+
+Organization master wajib termasuk dalam backup.
+
+Urutan restore:
+
+Company
+→ Branch
+→ Store/Channel
+→ Warehouse
+→ Location
+→ Department
+→ Cost Center
+→ Employee/User
+→ Transaction
+
+============================================================
+136. ORGANIZATION TEST MATRIX
+============================================================
+
+Test:
+
+[ ] create company
+[ ] create branch
+[ ] create store
+[ ] create channel
+[ ] create warehouse
+[ ] create location
+[ ] create department
+[ ] create cost center
+[ ] invalid parent
+[ ] duplicate code
+[ ] inactive parent
+[ ] cross-branch access
+[ ] cross-warehouse access
+[ ] branch closure
+[ ] warehouse closure
+[ ] location closure
+[ ] migration
+[ ] audit
+[ ] permission
+[ ] offline context
+[ ] API validation
+
+============================================================
+137. GOLDEN ORGANIZATION FLOW
+============================================================
+
+COMPANY
+↓
+BRANCH
+↓
+STORE
+↓
+CHANNEL
+
+dan:
+
+BRANCH
+↓
+WAREHOUSE
+↓
+LOCATION
+
+dan:
+
+BRANCH
+↓
+DEPARTMENT
+↓
+COST CENTER
+
+dan:
+
+BRANCH
+↓
+EMPLOYEE
+↓
+USER
+
+============================================================
+138. DEFINITION OF DONE
+============================================================
+
+[ ] Company Master
+[ ] Branch Master
+[ ] Store Master
+[ ] Channel Master
+[ ] Warehouse Master
+[ ] Location Master
+[ ] Department Master
+[ ] Cost Center Master
+[ ] Marketplace Account
+[ ] Device Scope
+[ ] Organization Context
+[ ] RBAC Scope
+[ ] API Validation
+[ ] Foreign Key
+[ ] Unique Constraint
+[ ] Soft Delete/Archive
+[ ] Audit
+[ ] Snapshot
+[ ] Import
+[ ] Export
+[ ] Migration
+[ ] Health Check
+[ ] Multi-Branch
+[ ] Multi-Store
+[ ] Multi-Warehouse
+[ ] Multi-Channel
+[ ] Offline Context
+[ ] Testing
+
+============================================================
+139. FINAL ORGANIZATION CONSTITUTION
+============================================================
+
+HADE ERP harus memiliki satu sumber kebenaran untuk struktur organisasi.
+
+Tidak boleh ada:
+
+Branch Master versi Sales
+Branch Master versi Warehouse
+Branch Master versi HR
+Branch Master versi Finance.
+
+Semua menggunakan:
+
+ORGANIZATION MASTER.
+
+Struktur utama:
+
+COMPANY
+→ BRANCH
+→ STORE / CHANNEL
+→ WAREHOUSE
+→ LOCATION
+
+Struktur organisasi:
+
+COMPANY
+→ DEPARTMENT
+→ COST CENTER
+→ EMPLOYEE
+→ USER
+
+Setiap transaksi harus mengetahui:
+
+SIAPA PERUSAHAANNYA
+DI CABANG MANA
+DI STORE MANA
+MELALUI CHANNEL APA
+DARI WAREHOUSE MANA
+DENGAN USER SIAPA
+
+Dengan demikian HADE ERP dapat berkembang dari:
+
+UMKM
+→ multi-store
+→ multi-branch
+→ marketplace
+→ warehouse
+→ production
+→ perusahaan skala besar
+
+tanpa harus mengganti fondasi database.
+
+============================================================
+END OF DOCUMENT
+============================================================

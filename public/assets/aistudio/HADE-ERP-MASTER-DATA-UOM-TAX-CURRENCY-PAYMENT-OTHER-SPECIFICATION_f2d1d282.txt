@@ -1,0 +1,4047 @@
+HADE-ERP/docs/master-data/HADE-ERP-MASTER-DATA-UOM-TAX-CURRENCY-PAYMENT-OTHER-SPECIFICATION.txt
+
+================================================================================
+HADE ERP
+MASTER DATA SPECIFICATION
+UOM • TAX • CURRENCY • PAYMENT METHOD • COURIER • ACCOUNT • OTHER MASTER
+================================================================================
+
+DOCUMENT ID      : SPEC-02F
+VERSION          : V1.0
+STATUS           : MASTER SPECIFICATION
+COMPANY          : PT. KITA HADE INDONESIA
+BRAND            : HADE INDONESIA
+CURRENCY         : IDR
+TIMEZONE         : Asia/Jakarta
+LOCALE DEFAULT   : id-ID
+ARCHITECTURE     : API-FIRST / MODULAR MONOLITH
+BACKEND          : PHP / LARAVEL
+DATABASE         : POSTGRESQL
+CLIENT           : VUE 3 / TYPESCRIPT / PWA
+SOURCE OF TRUTH  : HADE ERP BACKEND DATABASE
+
+
+================================================================================
+01. PURPOSE
+================================================================================
+
+Dokumen ini mendefinisikan master data pendukung yang digunakan oleh seluruh
+HADE ERP.
+
+Master yang termasuk:
+
+1. Unit of Measure / UOM
+2. UOM Conversion
+3. Tax
+4. Tax Rate
+5. Currency
+6. Exchange Rate
+7. Payment Method
+8. Payment Channel
+9. Bank / Cash Account
+10. Courier
+11. Courier Service
+12. Shipping Service
+13. Document Type
+14. Numbering Profile
+15. Cost Center
+16. Department
+17. Business Calendar
+18. Holiday
+19. Reason Code
+20. Adjustment Reason
+21. Return Reason
+22. Cancellation Reason
+23. Warehouse Operation Type
+24. Inventory Movement Type
+25. Other controlled master data.
+
+Tujuan:
+
+- satu sumber master.
+- tidak ada hard-code.
+- tidak ada duplicate master.
+- seluruh transaksi menggunakan ID canonical.
+- historical transaction memiliki snapshot.
+- konfigurasi dapat berubah tanpa merusak transaksi lama.
+- mendukung multi-company.
+- mendukung multi-branch.
+- mendukung marketplace.
+- mendukung offline.
+- mendukung accounting.
+- mendukung production.
+- mendukung shipping.
+- mendukung payment.
+- mendukung reporting.
+
+
+================================================================================
+02. GOLDEN PRINCIPLE
+================================================================================
+
+MASTER DATA ≠ TRANSACTION DATA
+
+Master menentukan:
+
+"aturan dan referensi yang tersedia."
+
+Transaction menentukan:
+
+"apa yang benar-benar terjadi."
+
+Contoh:
+
+Tax Master:
+PPN 12%
+
+Invoice:
+menggunakan tax_id tertentu dan menyimpan tax snapshot.
+
+Jika Tax Master berubah menjadi 13% di masa depan:
+
+invoice lama tetap menggunakan rate snapshot ketika invoice tersebut dibuat/
+diposting sesuai policy.
+
+
+================================================================================
+03. SINGLE SOURCE OF TRUTH
+================================================================================
+
+Setiap konsep hanya boleh memiliki satu master canonical.
+
+Contoh:
+
+UOM:
+satu UOM Master.
+
+Tax:
+satu Tax Master.
+
+Currency:
+satu Currency Master.
+
+Payment Method:
+satu Payment Method Master.
+
+Courier:
+satu Courier Master.
+
+Tidak boleh:
+
+kasir membuat payment method sendiri,
+marketplace membuat courier master sendiri,
+inventory membuat UOM sendiri,
+sablon membuat unit sendiri.
+
+
+================================================================================
+04. UOM — UNIT OF MEASURE
+================================================================================
+
+UOM digunakan untuk menyatakan kuantitas.
+
+Contoh:
+
+PCS
+LUSIN
+KODI
+KG
+GRAM
+METER
+CM
+MM
+LITER
+ML
+BOX
+DUS
+SET
+ROLL
+LEMBAR
+JASA
+
+
+================================================================================
+05. UOM IDENTITY
+================================================================================
+
+Field minimum:
+
+uom_id
+uom_code
+uom_name
+symbol
+uom_type
+decimal_scale
+is_active
+company_id
+created_at
+updated_at
+
+
+================================================================================
+06. UOM CODE
+================================================================================
+
+uom_code harus:
+
+- unique.
+- stabil.
+- uppercase.
+- tidak berubah sembarangan.
+
+Contoh:
+
+PCS
+LUSIN
+KODI
+KG
+M
+CM
+BOX
+
+
+================================================================================
+07. UOM TYPE
+================================================================================
+
+Minimum:
+
+COUNT
+WEIGHT
+LENGTH
+AREA
+VOLUME
+TIME
+SERVICE
+PACKAGING
+OTHER
+
+
+================================================================================
+08. BASE UOM
+================================================================================
+
+Setiap product/variant yang menggunakan konversi harus mempunyai base UOM.
+
+Contoh:
+
+Product:
+Tas Spunbond
+
+Base UOM:
+PCS
+
+
+================================================================================
+09. UOM CONVERSION
+================================================================================
+
+Conversion menyimpan hubungan antar UOM.
+
+Contoh:
+
+1 LUSIN = 12 PCS
+
+1 KODI = 20 PCS
+
+
+================================================================================
+10. LEGACY UOM RULE
+================================================================================
+
+HADE legacy menggunakan:
+
+1 LUSIN = 12 PCS
+
+1 KODI = 20 PCS
+
+Aturan ini harus dipertahankan dalam migration dan seed awal.
+
+
+================================================================================
+11. CONVERSION FORMULA
+================================================================================
+
+Jika:
+
+1 A = X B
+
+maka:
+
+quantity_B = quantity_A × X
+
+Contoh:
+
+2 LUSIN
+
+= 2 × 12
+
+= 24 PCS
+
+
+================================================================================
+12. CONVERSION DIRECTION
+================================================================================
+
+Sistem harus dapat melakukan:
+
+PCS → LUSIN
+
+LUSIN → PCS
+
+PCS → KODI
+
+KODI → PCS
+
+Conversion tidak boleh menghasilkan nilai ambigu.
+
+
+================================================================================
+13. DECIMAL UOM
+================================================================================
+
+UOM tertentu dapat menggunakan decimal.
+
+Contoh:
+
+KG:
+2.5 KG
+
+M:
+1.75 M
+
+PCS secara default:
+
+bilangan bulat.
+
+
+================================================================================
+14. DECIMAL SCALE
+================================================================================
+
+Setiap UOM dapat menentukan:
+
+decimal_scale.
+
+Contoh:
+
+PCS = 0
+KG = 3
+M = 3
+LITER = 3
+
+
+================================================================================
+15. ROUNDING
+================================================================================
+
+Rounding harus centralized.
+
+Configuration:
+
+rounding_mode
+decimal_scale
+
+Contoh:
+
+HALF_UP
+HALF_DOWN
+FLOOR
+CEILING
+
+Jangan membuat rounding berbeda di setiap halaman.
+
+
+================================================================================
+16. TRANSACTION UOM
+================================================================================
+
+Transaksi menyimpan:
+
+uom_id
+quantity
+
+dan bila diperlukan:
+
+base_quantity.
+
+Contoh:
+
+2 LUSIN
+
+transaction_quantity:
+2
+
+transaction_uom:
+LUSIN
+
+base_quantity:
+24
+
+base_uom:
+PCS
+
+
+================================================================================
+17. UOM SNAPSHOT
+================================================================================
+
+Historical transaction dapat menyimpan:
+
+uom_code_snapshot
+uom_name_snapshot
+conversion_factor_snapshot
+
+agar dokumen lama tetap dapat direproduksi.
+
+
+================================================================================
+18. PRODUCT UOM
+================================================================================
+
+Product dapat memiliki:
+
+purchase_uom
+sales_uom
+inventory_uom
+
+Contoh:
+
+Purchase:
+KODI
+
+Sales:
+PCS
+
+Inventory:
+PCS
+
+
+================================================================================
+19. PACKAGING UOM
+================================================================================
+
+Packaging dapat menggunakan:
+
+PCS
+BOX
+DUS
+KARTON
+ROLL
+
+Packaging configuration terpisah dari inventory base UOM.
+
+
+================================================================================
+20. SERVICE UOM
+================================================================================
+
+Service dapat menggunakan:
+
+JASA
+PCS
+METER
+M2
+ORDER
+PROJECT
+
+Contoh sablon:
+
+JASA / PCS.
+
+
+================================================================================
+21. TAX MASTER
+================================================================================
+
+Tax Master adalah sumber konfigurasi pajak.
+
+Field minimum:
+
+tax_id
+tax_code
+tax_name
+tax_type
+rate
+effective_from
+effective_to
+is_active
+company_id
+account_mapping
+created_at
+updated_at
+
+
+================================================================================
+22. TAX TYPE
+================================================================================
+
+Minimum:
+
+VAT
+WITHHOLDING
+INCOME_TAX
+OTHER
+
+
+================================================================================
+23. TAX RATE
+================================================================================
+
+Rate menggunakan numeric/decimal.
+
+Contoh:
+
+12.00
+
+bukan:
+
+"12%"
+
+
+================================================================================
+24. PPN
+================================================================================
+
+PPN harus configurable.
+
+Legacy HADE memiliki perbedaan implementasi 11% dan 12%.
+
+Kondisi tersebut berstatus:
+
+REVIEW_REQUIRED
+
+Implementasi baru tidak boleh hard-code 11% atau 12%.
+
+Rate aktif berasal dari Tax Configuration.
+
+
+================================================================================
+25. TAX EFFECTIVE DATE
+================================================================================
+
+Tax memiliki:
+
+effective_from
+effective_to
+
+Tax rate baru tidak boleh mengubah transaksi historis.
+
+
+================================================================================
+26. TAX SNAPSHOT
+================================================================================
+
+Transaksi pajak wajib menyimpan snapshot minimal:
+
+tax_id
+tax_code
+tax_name
+tax_rate
+tax_base
+tax_amount
+
+
+================================================================================
+27. TAX CALCULATION ENGINE
+================================================================================
+
+Formula tidak berada di UI.
+
+Tax Engine menerima:
+
+taxable_amount
+tax_id
+configuration
+
+menghasilkan:
+
+tax_rate
+tax_amount
+total.
+
+
+================================================================================
+28. TAXABLE AMOUNT
+================================================================================
+
+Taxable amount dapat berasal dari:
+
+subtotal
+discount
+shipping
+other charge
+
+sesuai tax policy.
+
+Formula harus configurable berdasarkan transaction type.
+
+
+================================================================================
+29. LEGACY QUOTATION TAX
+================================================================================
+
+Legacy CRM quotation menggunakan konsep:
+
+taxable = subtotal - discount
+
+tax = taxable × tax_rate
+
+grand_total = taxable + tax
+
+
+================================================================================
+30. HISTORICAL TAX
+================================================================================
+
+Invoice lama tidak boleh berubah ketika:
+
+- tax rate berubah.
+- tax master diubah.
+- tax code berubah.
+- configuration berubah.
+
+
+================================================================================
+31. TAX EXEMPTION
+================================================================================
+
+Customer dapat memiliki tax status tertentu.
+
+Contoh:
+
+TAXABLE
+NON_TAXABLE
+EXEMPT
+SPECIAL
+
+
+================================================================================
+32. TAX CUSTOMER PROFILE
+================================================================================
+
+Customer tax profile tetap berada pada Customer Master.
+
+Tax Engine membaca profile tersebut.
+
+Tax Master tetap canonical untuk rate/rule.
+
+
+================================================================================
+33. TAX PRODUCT PROFILE
+================================================================================
+
+Product dapat memiliki:
+
+default_tax_id.
+
+Namun transaction dapat memiliki tax override jika policy mengizinkan.
+
+
+================================================================================
+34. TAX OVERRIDE
+================================================================================
+
+Override tax harus:
+
+- permission controlled.
+- reason required.
+- audited.
+- snapshot disimpan.
+
+
+================================================================================
+35. TAX ACCOUNTING
+================================================================================
+
+Tax dapat dipetakan ke:
+
+input tax account
+output tax account
+withholding account
+
+Mapping dilakukan melalui accounting configuration.
+
+
+================================================================================
+36. TAX REPORTING
+================================================================================
+
+Tax report harus dapat dikelompokkan berdasarkan:
+
+tax code
+tax rate
+period
+branch
+transaction
+customer
+supplier
+
+
+================================================================================
+37. CURRENCY MASTER
+================================================================================
+
+Currency Master menyimpan mata uang.
+
+Field:
+
+currency_id
+currency_code
+currency_name
+symbol
+decimal_places
+is_active
+
+
+================================================================================
+38. BASE CURRENCY
+================================================================================
+
+Company memiliki base currency.
+
+Default HADE:
+
+IDR
+
+
+================================================================================
+39. ISO CURRENCY CODE
+================================================================================
+
+Currency menggunakan standard code jika tersedia.
+
+Contoh:
+
+IDR
+USD
+SGD
+MYR
+EUR
+
+
+================================================================================
+40. CURRENCY SYMBOL
+================================================================================
+
+Contoh:
+
+IDR:
+Rp
+
+USD:
+$
+
+Symbol hanya presentation.
+
+Currency code adalah canonical identifier.
+
+
+================================================================================
+41. DECIMAL PLACES
+================================================================================
+
+IDR secara default:
+
+0 decimal.
+
+USD:
+
+2 decimal.
+
+Configuration dapat diperluas.
+
+
+================================================================================
+42. MULTI CURRENCY
+================================================================================
+
+ERP harus mendukung transaksi foreign currency.
+
+Transaction menyimpan:
+
+currency_id
+foreign_amount
+exchange_rate
+base_amount
+
+
+================================================================================
+43. EXCHANGE RATE
+================================================================================
+
+Exchange rate memiliki:
+
+rate_id
+currency_id
+base_currency_id
+rate
+effective_from
+effective_to
+source
+created_at
+
+
+================================================================================
+44. EXCHANGE RATE SNAPSHOT
+================================================================================
+
+Transaction menyimpan rate yang digunakan.
+
+Perubahan exchange rate tidak mengubah transaksi lama.
+
+
+================================================================================
+45. FX ROUNDING
+================================================================================
+
+FX rounding centralized.
+
+Accounting dapat memiliki:
+
+realized_gain_loss
+unrealized_gain_loss
+
+sesuai accounting policy.
+
+
+================================================================================
+46. PAYMENT METHOD
+================================================================================
+
+Payment Method Master mendefinisikan metode pembayaran.
+
+Contoh:
+
+CASH
+BANK_TRANSFER
+DEBIT_CARD
+CREDIT_CARD
+QRIS
+EWALLET
+MARKETPLACE_BALANCE
+COD
+OTHER
+
+
+================================================================================
+47. PAYMENT METHOD IDENTITY
+================================================================================
+
+Field minimum:
+
+payment_method_id
+code
+name
+type
+currency_policy
+requires_reference
+requires_attachment
+requires_gateway
+is_cash
+is_active
+
+
+================================================================================
+48. PAYMENT CHANNEL
+================================================================================
+
+Payment Method dan Payment Channel dapat dipisahkan.
+
+Contoh:
+
+Method:
+BANK_TRANSFER
+
+Channel:
+BCA
+
+Method:
+EWALLET
+
+Channel:
+OVO
+
+Method:
+QRIS
+
+Channel:
+QRIS BCA
+
+
+================================================================================
+49. PAYMENT ACCOUNT
+================================================================================
+
+Payment Method dapat terhubung ke:
+
+cash account
+bank account
+gateway account
+marketplace settlement account.
+
+
+================================================================================
+50. CASH
+================================================================================
+
+Cash account dapat berupa:
+
+Kasir
+Kas toko
+Petty cash
+
+Setiap cash location dapat memiliki account.
+
+
+================================================================================
+51. BANK ACCOUNT
+================================================================================
+
+Bank account master:
+
+bank_account_id
+bank_name
+account_name
+account_number_masked
+currency_id
+branch_id
+status
+
+Nomor rekening sensitif harus dilindungi.
+
+
+================================================================================
+52. BANK ACCOUNT SECURITY
+================================================================================
+
+Full bank account number:
+
+- restricted.
+- encrypted bila diperlukan.
+- masked pada UI.
+- tidak masuk log.
+
+
+================================================================================
+53. PAYMENT REFERENCE
+================================================================================
+
+Payment tertentu wajib memiliki reference.
+
+Contoh:
+
+bank transfer:
+transaction reference
+
+gateway:
+gateway transaction ID
+
+marketplace:
+settlement reference
+
+
+================================================================================
+54. PAYMENT GATEWAY
+================================================================================
+
+Gateway account terpisah dari Payment Method.
+
+Contoh:
+
+Payment Method:
+QRIS
+
+Gateway:
+Payment Gateway A
+
+
+================================================================================
+55. PAYMENT STATUS
+================================================================================
+
+Minimum:
+
+PENDING
+AUTHORIZED
+PAID
+FAILED
+CANCELLED
+REFUNDED
+PARTIALLY_REFUNDED
+
+
+================================================================================
+56. PAYMENT IDEMPOTENCY
+================================================================================
+
+Payment creation harus mendukung idempotency.
+
+Tujuannya:
+
+request yang sama tidak membuat pembayaran ganda.
+
+
+================================================================================
+57. CASHIER PAYMENT
+================================================================================
+
+Kasir memilih Payment Method.
+
+Payment Engine memvalidasi:
+
+- method aktif.
+- currency.
+- amount.
+- reference.
+- authorization.
+
+
+================================================================================
+58. MULTIPLE PAYMENT
+================================================================================
+
+Invoice dapat dibayar menggunakan beberapa metode.
+
+Contoh:
+
+Cash:
+Rp100.000
+
+QRIS:
+Rp150.000
+
+Total:
+Rp250.000
+
+
+================================================================================
+59. PAYMENT SPLIT
+================================================================================
+
+Payment split harus menjaga:
+
+sum(payment allocations) = amount paid.
+
+Tidak boleh:
+
+over allocation.
+
+
+================================================================================
+60. PAYMENT REFUND
+================================================================================
+
+Refund harus menjadi transaction baru/reversal.
+
+Jangan mengedit payment lama secara destruktif.
+
+
+================================================================================
+61. COURIER MASTER
+================================================================================
+
+Courier Master menyimpan penyedia pengiriman.
+
+Contoh:
+
+JNE
+J&T
+SiCepat
+AnterAja
+Pos
+dan lainnya.
+
+Nama/availability dapat berbeda menurut wilayah dan integration.
+
+
+================================================================================
+62. COURIER IDENTITY
+================================================================================
+
+Field:
+
+courier_id
+code
+name
+logo_reference
+contact
+status
+
+
+================================================================================
+63. COURIER SERVICE
+================================================================================
+
+Satu courier dapat memiliki banyak service.
+
+Contoh:
+
+REG
+YES
+EZ
+BEST
+CARGO
+
+Service memiliki:
+
+service_id
+courier_id
+code
+name
+service_type
+estimated_days
+status
+
+
+================================================================================
+64. SHIPPING SERVICE
+================================================================================
+
+Shipping Service digunakan Shipping Engine.
+
+Informasi:
+
+courier
+service
+rate
+estimated delivery
+coverage
+weight rules.
+
+
+================================================================================
+65. SHIPPING RATE
+================================================================================
+
+Rate dapat berasal dari:
+
+- API courier.
+- contract rate.
+- manual configuration.
+- marketplace.
+- internal pricing.
+
+Rate transaction harus disnapshot.
+
+
+================================================================================
+66. SHIPPING SNAPSHOT
+================================================================================
+
+Shipment menyimpan:
+
+courier_id
+service_id
+courier_name_snapshot
+service_name_snapshot
+rate_snapshot
+
+
+================================================================================
+67. AWB
+================================================================================
+
+AWB adalah identifier shipment.
+
+Tidak boleh digunakan sebagai primary key internal.
+
+Shipment tetap memiliki:
+
+shipment_id UUID.
+
+
+================================================================================
+68. DOCUMENT TYPE
+================================================================================
+
+Document Type Master:
+
+QUOTATION
+SALES_ORDER
+INVOICE
+RECEIPT
+DELIVERY_NOTE
+PURCHASE_ORDER
+GOODS_RECEIPT
+SUPPLIER_INVOICE
+PAYMENT
+STOCK_TRANSFER
+STOCK_ADJUSTMENT
+PRODUCTION_ORDER
+JOB_CARD
+SHIPMENT
+RETURN
+
+
+================================================================================
+69. DOCUMENT TYPE CONFIG
+================================================================================
+
+Document Type dapat memiliki:
+
+code
+name
+prefix
+numbering_profile_id
+workflow
+approval_required
+print_template
+status
+
+
+================================================================================
+70. NUMBERING PROFILE
+================================================================================
+
+Numbering harus centralized.
+
+Field:
+
+numbering_profile_id
+document_type
+scope_type
+prefix
+sequence
+padding
+reset_policy
+period_format
+is_active
+
+
+================================================================================
+71. NUMBERING SCOPE
+================================================================================
+
+Numbering dapat berdasarkan:
+
+COMPANY
+BRANCH
+STORE
+DOCUMENT_TYPE
+YEAR
+MONTH
+
+sesuai configuration.
+
+
+================================================================================
+72. NUMBERING ATOMICITY
+================================================================================
+
+Nomor dokumen harus generated secara atomic.
+
+Dua transaksi tidak boleh memperoleh nomor sama.
+
+
+================================================================================
+73. NUMBERING GAP
+================================================================================
+
+Gap numbering dapat terjadi jika transaksi gagal setelah nomor diberikan.
+
+Policy gap harus terdokumentasi.
+
+Jangan melakukan manipulasi nomor untuk "menutup gap" tanpa policy.
+
+
+================================================================================
+74. DOCUMENT NUMBER SNAPSHOT
+================================================================================
+
+Historical document menyimpan nomor final.
+
+Perubahan numbering configuration tidak mengubah dokumen lama.
+
+
+================================================================================
+75. COST CENTER
+================================================================================
+
+Cost Center digunakan untuk pelacakan biaya.
+
+Contoh:
+
+OPERASIONAL
+MARKETING
+PRODUKSI
+WAREHOUSE
+ADMIN
+IT
+
+
+================================================================================
+76. COST CENTER RELATION
+================================================================================
+
+Transaction dapat memiliki:
+
+cost_center_id
+
+Contoh:
+
+Iklan:
+MARKETING
+
+Listrik produksi:
+PRODUKSI
+
+
+================================================================================
+77. DEPARTMENT
+================================================================================
+
+Department Master canonical.
+
+Contoh:
+
+SALES
+CRM
+MARKETING
+KASIR
+WAREHOUSE
+PURCHASING
+PRODUCTION
+QC
+PACKING
+SHIPPING
+FINANCE
+ACCOUNTING
+HR
+IT
+MANAGEMENT
+
+
+================================================================================
+78. DEPARTMENT VS COST CENTER
+================================================================================
+
+Department:
+
+struktur organisasi.
+
+Cost Center:
+
+struktur pelaporan biaya.
+
+Keduanya tidak harus identik.
+
+
+================================================================================
+79. BUSINESS CALENDAR
+================================================================================
+
+Business Calendar menyimpan:
+
+working days
+working hours
+holiday
+special working day.
+
+Digunakan oleh:
+
+HR
+Payroll
+Production
+SLA
+CRM
+Shipping
+Reporting.
+
+
+================================================================================
+80. WORKING DAY
+================================================================================
+
+Configuration dapat menentukan:
+
+Senin
+Selasa
+Rabu
+Kamis
+Jumat
+Sabtu
+Minggu
+
+sebagai working/non-working.
+
+
+================================================================================
+81. WORKING HOURS
+================================================================================
+
+Jam kerja tidak boleh hard-coded.
+
+Contoh:
+
+08:00–17:00
+
+adalah configuration.
+
+
+================================================================================
+82. BREAK
+================================================================================
+
+Break dapat dikonfigurasi.
+
+Contoh:
+
+12:00–13:00
+
+Attendance engine menggunakan configuration.
+
+
+================================================================================
+83. OVERTIME POLICY REFERENCE
+================================================================================
+
+Overtime tidak berada di Calendar Master.
+
+Calendar menyediakan:
+
+scheduled working time.
+
+Overtime Engine menghitung berdasarkan policy.
+
+
+================================================================================
+84. HOLIDAY MASTER
+================================================================================
+
+Holiday:
+
+holiday_id
+date
+name
+type
+company_id
+branch_id
+is_working_day_override
+
+
+================================================================================
+85. BRANCH HOLIDAY
+================================================================================
+
+Holiday dapat berbeda antar branch.
+
+Contoh:
+
+hari libur lokal.
+
+Scope branch digunakan.
+
+
+================================================================================
+86. REASON CODE
+================================================================================
+
+Reason Code adalah master alasan.
+
+Digunakan untuk menghindari input teks bebas untuk proses penting.
+
+
+================================================================================
+87. INVENTORY ADJUSTMENT REASON
+================================================================================
+
+Contoh:
+
+DAMAGED
+LOST
+FOUND
+COUNT_CORRECTION
+EXPIRED
+QUALITY_REJECT
+SYSTEM_CORRECTION
+OTHER
+
+
+================================================================================
+88. RETURN REASON
+================================================================================
+
+Customer return:
+
+WRONG_ITEM
+DAMAGED
+DEFECTIVE
+CUSTOMER_CHANGED_MIND
+WRONG_QTY
+OTHER
+
+
+================================================================================
+89. SUPPLIER RETURN REASON
+================================================================================
+
+RTV:
+
+DAMAGED
+DEFECTIVE
+WRONG_ITEM
+OVER_DELIVERY
+QUALITY_REJECT
+OTHER
+
+
+================================================================================
+90. CANCELLATION REASON
+================================================================================
+
+Contoh:
+
+CUSTOMER_REQUEST
+OUT_OF_STOCK
+PAYMENT_FAILED
+DUPLICATE
+SYSTEM_ERROR
+WRONG_ENTRY
+OTHER
+
+
+================================================================================
+91. REASON REQUIREMENT
+================================================================================
+
+Reason dapat diwajibkan berdasarkan action.
+
+Contoh:
+
+Inventory adjustment:
+
+reason wajib.
+
+Invoice cancellation:
+
+reason wajib.
+
+Role revoke:
+
+reason wajib.
+
+
+================================================================================
+92. FREE TEXT
+================================================================================
+
+Free text tetap boleh digunakan sebagai note.
+
+Namun untuk business-critical classification:
+
+gunakan Reason Code.
+
+
+================================================================================
+93. INVENTORY MOVEMENT TYPE
+================================================================================
+
+Canonical movement types:
+
+RECEIPT
+SALE
+RETURN_IN
+TRANSFER_OUT
+TRANSFER_IN
+ADJUSTMENT_IN
+ADJUSTMENT_OUT
+PRODUCTION_CONSUMPTION
+PRODUCTION_OUTPUT
+SCRAP
+RTV
+OTHER
+
+
+================================================================================
+94. MOVEMENT SIGN
+================================================================================
+
+Inventory Engine menentukan:
+
+IN
+OUT
+
+berdasarkan movement type.
+
+UI tidak menentukan sendiri dengan angka negatif secara sembarangan.
+
+
+================================================================================
+95. WAREHOUSE OPERATION TYPE
+================================================================================
+
+Contoh:
+
+RECEIVING
+PUTAWAY
+PICKING
+PACKING
+TRANSFER
+OPNAME
+ADJUSTMENT
+DISPATCH
+
+
+================================================================================
+96. STATUS MASTER
+================================================================================
+
+Status business-critical sebaiknya canonical.
+
+Contoh:
+
+DRAFT
+CONFIRMED
+APPROVED
+POSTED
+CANCELLED
+VOID
+COMPLETED
+
+Namun workflow state machine tetap menjadi authority.
+
+
+================================================================================
+97. STATUS VS REASON
+================================================================================
+
+Status:
+
+apa kondisi transaksi.
+
+Reason:
+
+mengapa kondisi tersebut terjadi.
+
+
+================================================================================
+98. MASTER STATUS
+================================================================================
+
+Semua master dapat memiliki:
+
+ACTIVE
+INACTIVE
+ARCHIVED
+
+Master tidak boleh dihapus jika masih direferensikan.
+
+
+================================================================================
+99. SOFT DELETE
+================================================================================
+
+Master yang telah digunakan transaksi:
+
+archive/inactive.
+
+Bukan hard delete.
+
+
+================================================================================
+100. MASTER EFFECTIVE DATE
+================================================================================
+
+Master tertentu mendukung:
+
+effective_from
+effective_to
+
+Contoh:
+
+tax
+price
+exchange rate
+working calendar
+promotion.
+
+
+================================================================================
+101. MASTER VERSION
+================================================================================
+
+Master configuration yang berdampak pada transaksi dapat memiliki version.
+
+Contoh:
+
+Tax Policy V3.
+
+Transaction menyimpan policy version bila diperlukan.
+
+
+================================================================================
+102. CONFIGURATION SCOPE
+================================================================================
+
+Configuration dapat memiliki:
+
+GLOBAL
+COMPANY
+BRANCH
+STORE
+WAREHOUSE
+USER
+
+Urutan precedence harus canonical.
+
+
+================================================================================
+103. CONFIGURATION PRECEDENCE
+================================================================================
+
+Default:
+
+USER
+↓
+WAREHOUSE/STORE
+↓
+BRANCH
+↓
+COMPANY
+↓
+GLOBAL
+
+Namun tidak semua configuration boleh override sampai USER.
+
+
+================================================================================
+104. CONFIGURATION SECURITY
+================================================================================
+
+Configuration sensitif membutuhkan permission.
+
+Contoh:
+
+Tax
+Numbering
+Payment
+Accounting
+Security.
+
+
+================================================================================
+105. PAYMENT METHOD CONFIGURATION
+================================================================================
+
+Payment method dapat memiliki:
+
+minimum_amount
+maximum_amount
+fee
+currency
+branch availability
+store availability.
+
+
+================================================================================
+106. PAYMENT FEE
+================================================================================
+
+Payment fee dapat dikonfigurasi.
+
+Contoh:
+
+Gateway fee.
+
+Fee tidak boleh otomatis mengubah invoice subtotal tanpa rule yang jelas.
+
+
+================================================================================
+107. PAYMENT LIMIT
+================================================================================
+
+Payment method dapat memiliki limit.
+
+Contoh:
+
+minimum:
+Rp10.000
+
+maximum:
+Rp20.000.000
+
+Nilai harus configuration.
+
+
+================================================================================
+108. PAYMENT REFERENCE VALIDATION
+================================================================================
+
+Jika requires_reference = true:
+
+reference wajib.
+
+================================================================================
+109. COURIER AVAILABILITY
+================================================================================
+
+Courier/service dapat dibatasi:
+
+company
+branch
+store
+marketplace.
+
+================================================================================
+110. UOM PRODUCT VALIDATION
+================================================================================
+
+Product transaction harus menggunakan UOM yang diizinkan product.
+
+Contoh:
+
+Product PCS-only:
+
+LUSIN mungkin diizinkan jika conversion tersedia.
+
+================================================================================
+111. UOM CONVERSION VALIDATION
+================================================================================
+
+Tidak boleh terdapat:
+
+A → B = 12
+
+dan:
+
+A → B = 10
+
+pada scope dan effective period yang sama.
+
+================================================================================
+112. TAX DUPLICATION
+================================================================================
+
+Tidak boleh terdapat dua tax code aktif yang sama dalam scope yang sama
+tanpa alasan configuration khusus.
+
+
+================================================================================
+113. CURRENCY DUPLICATION
+================================================================================
+
+Currency code canonical harus unique.
+
+
+================================================================================
+114. PAYMENT METHOD DUPLICATION
+================================================================================
+
+Payment method code unique dalam company scope.
+
+
+================================================================================
+115. COURIER DUPLICATION
+================================================================================
+
+Courier code unique.
+
+================================================================================
+116. SERVICE DUPLICATION
+================================================================================
+
+Courier service code unique dalam courier scope.
+
+
+================================================================================
+117. ACCOUNT RELATION
+================================================================================
+
+Payment method dapat terhubung ke account.
+
+Contoh:
+
+Cash:
+CASH_ON_HAND
+
+Bank:
+BANK_BCA
+
+QRIS:
+PAYMENT_GATEWAY_CLEARING
+
+
+================================================================================
+118. ACCOUNT MASTER
+================================================================================
+
+Account Master digunakan oleh Finance/Accounting.
+
+Minimum:
+
+account_id
+account_code
+account_name
+account_type
+currency_id
+parent_account_id
+status
+
+
+================================================================================
+119. ACCOUNT TYPE
+================================================================================
+
+Minimum:
+
+ASSET
+LIABILITY
+EQUITY
+REVENUE
+COGS
+EXPENSE
+OTHER_INCOME
+OTHER_EXPENSE
+
+
+================================================================================
+120. ACCOUNT HIERARCHY
+================================================================================
+
+COA dapat memiliki parent.
+
+Contoh:
+
+1000 ASSET
+  1100 CASH
+    1110 CASHIER
+    1120 PETTY CASH
+  1200 BANK
+    1210 BCA
+
+
+================================================================================
+121. ACCOUNT POSTING
+================================================================================
+
+Posting account harus:
+
+- active.
+- valid.
+- sesuai company.
+- sesuai currency/policy.
+
+
+================================================================================
+122. ACCOUNT DEACTIVATION
+================================================================================
+
+Account yang pernah digunakan transaksi tidak boleh hard delete.
+
+Gunakan inactive.
+
+
+================================================================================
+123. TAX ACCOUNT RELATION
+================================================================================
+
+Tax dapat memiliki:
+
+sales_tax_account
+purchase_tax_account
+withholding_account
+
+
+================================================================================
+124. PAYMENT ACCOUNT RELATION
+================================================================================
+
+Payment Method:
+
+PAYMENT METHOD
+→ PAYMENT ACCOUNT
+→ ACCOUNT MASTER
+
+
+================================================================================
+125. SHIPPING ACCOUNT
+================================================================================
+
+Shipping revenue/cost dapat dipetakan ke account tertentu.
+
+Configuration dilakukan di Finance.
+
+
+================================================================================
+126. INVENTORY ACCOUNT
+================================================================================
+
+Product/category dapat memiliki accounting mapping:
+
+inventory_account
+cogs_account
+sales_account
+purchase_account
+
+Mapping dapat berada pada level:
+
+product
+category
+company
+
+
+================================================================================
+127. SERVICE ACCOUNT
+================================================================================
+
+Service dapat memiliki:
+
+revenue_account
+expense_account
+
+sesuai accounting configuration.
+
+
+================================================================================
+128. REASON ACCOUNTING
+================================================================================
+
+Reason Code dapat mempengaruhi account mapping.
+
+Contoh:
+
+SCRAP:
+Inventory → Scrap Expense.
+
+Mapping harus explicit.
+
+
+================================================================================
+129. DOCUMENT TEMPLATE
+================================================================================
+
+Document template dapat memiliki:
+
+template_id
+document_type
+version
+language
+format
+storage_reference
+status
+
+
+================================================================================
+130. TEMPLATE VERSIONING
+================================================================================
+
+Historical document harus dapat direproduksi menggunakan template/version yang
+relevan jika diperlukan.
+
+
+================================================================================
+131. PRINT FORMAT
+================================================================================
+
+Format:
+
+A4
+A5
+THERMAL_58
+THERMAL_80
+LABEL
+CUSTOM
+
+
+================================================================================
+132. LANGUAGE TEMPLATE
+================================================================================
+
+Template dapat mendukung:
+
+id-ID
+en-US
+dan bahasa lain.
+
+
+================================================================================
+133. TIMEZONE MASTER
+================================================================================
+
+Company memiliki timezone.
+
+Branch dapat override bila diperlukan.
+
+Default HADE:
+
+Asia/Jakarta.
+
+
+================================================================================
+134. TIMEZONE TRANSACTION
+================================================================================
+
+Server menyimpan timestamp canonical.
+
+Display mengikuti timezone configuration.
+
+
+================================================================================
+135. LOCALE
+================================================================================
+
+Locale menentukan:
+
+- number format
+- date format
+- language
+- currency display.
+
+
+================================================================================
+136. BUSINESS DATE
+================================================================================
+
+Business date harus dibedakan dari server timestamp jika diperlukan.
+
+Contoh:
+
+shift kasir melewati midnight.
+
+Cashier shift memiliki business_date.
+
+
+================================================================================
+137. FISCAL PERIOD
+================================================================================
+
+Fiscal period:
+
+period_id
+company_id
+start_date
+end_date
+status
+
+
+================================================================================
+138. PERIOD STATUS
+================================================================================
+
+Minimum:
+
+OPEN
+SOFT_CLOSED
+CLOSED
+LOCKED
+
+
+================================================================================
+139. PERIOD LOCK
+================================================================================
+
+Period locked tidak boleh menerima posting normal.
+
+Reopening membutuhkan permission tinggi dan audit.
+
+
+================================================================================
+140. MASTER DATA RELATION
+================================================================================
+
+Core relation:
+
+PRODUCT
+→ UOM
+
+PRODUCT
+→ TAX
+
+CUSTOMER
+→ TAX PROFILE
+
+SUPPLIER
+→ TAX PROFILE
+
+PAYMENT
+→ PAYMENT METHOD
+→ ACCOUNT
+
+SHIPMENT
+→ COURIER
+→ SERVICE
+
+TRANSACTION
+→ DOCUMENT TYPE
+→ NUMBERING
+
+TRANSACTION
+→ CURRENCY
+
+TRANSACTION
+→ COST CENTER
+
+TRANSACTION
+→ REASON
+
+
+================================================================================
+141. SALES RELATION
+================================================================================
+
+Sales:
+
+Sales Order
+→ Currency
+→ UOM
+→ Tax
+→ Payment Method
+→ Document Type
+→ Customer
+→ Product
+→ Cost Center
+
+
+================================================================================
+142. PURCHASE RELATION
+================================================================================
+
+Purchase:
+
+PO
+→ Supplier
+→ Currency
+→ UOM
+→ Tax
+→ Payment Terms
+→ Cost Center
+
+
+================================================================================
+143. INVENTORY RELATION
+================================================================================
+
+Inventory:
+
+Movement
+→ Product
+→ Variant
+→ UOM
+→ Warehouse
+→ Location
+→ Movement Type
+→ Reason
+
+
+================================================================================
+144. SHIPPING RELATION
+================================================================================
+
+Shipment:
+
+Shipment
+→ Courier
+→ Courier Service
+→ Rate
+→ Currency
+→ AWB
+→ Address
+→ Branch/Store
+
+
+================================================================================
+145. CASHIER RELATION
+================================================================================
+
+Cashier:
+
+Shift
+→ Store
+→ User
+→ Payment Method
+→ Cash Account
+→ Transaction.
+
+
+================================================================================
+146. ACCOUNTING RELATION
+================================================================================
+
+Accounting:
+
+Journal
+→ Account
+→ Currency
+→ Tax
+→ Cost Center
+→ Source Transaction.
+
+
+================================================================================
+147. PRODUCTION RELATION
+================================================================================
+
+Production:
+
+Production Order
+→ UOM
+→ Product
+→ Work Center
+→ Reason
+→ Cost Center
+→ Employee.
+
+
+================================================================================
+148. HR RELATION
+================================================================================
+
+HR:
+
+Employee
+→ Department
+→ Cost Center
+→ Calendar
+→ Currency
+→ Payroll Configuration.
+
+
+================================================================================
+149. MASTER DATA API
+================================================================================
+
+GET /api/v1/uoms
+GET /api/v1/taxes
+GET /api/v1/currencies
+GET /api/v1/payment-methods
+GET /api/v1/couriers
+GET /api/v1/document-types
+GET /api/v1/numbering-profiles
+GET /api/v1/cost-centers
+GET /api/v1/departments
+GET /api/v1/reasons
+
+
+================================================================================
+150. MASTER CREATE API
+================================================================================
+
+POST endpoint digunakan untuk master yang memang boleh dibuat user.
+
+Tidak semua master boleh dibuat oleh seluruh role.
+
+
+================================================================================
+151. MASTER EDIT API
+================================================================================
+
+Master edit harus:
+
+- permission checked.
+- validation.
+- effective date bila diperlukan.
+- audit.
+
+
+================================================================================
+152. MASTER ARCHIVE API
+================================================================================
+
+POST:
+
+/archive
+
+digunakan daripada hard delete.
+
+
+================================================================================
+153. MASTER IMPORT
+================================================================================
+
+Flow:
+
+Upload
+→ Parse
+→ Validate
+→ Preview
+→ Duplicate Detection
+→ Review
+→ Commit
+→ Audit
+
+
+================================================================================
+154. MASTER EXPORT
+================================================================================
+
+Export membutuhkan permission.
+
+Sensitive master:
+
+- bank account
+- tax configuration
+- account mapping
+
+memerlukan permission tambahan.
+
+
+================================================================================
+155. OFFLINE MASTER CACHE
+================================================================================
+
+Master yang diperlukan untuk offline dapat dicache:
+
+UOM
+Tax
+Payment Method
+Product
+Courier
+Reason
+Configuration tertentu.
+
+
+================================================================================
+156. OFFLINE CACHE RULE
+================================================================================
+
+Offline cache bukan source of truth.
+
+Server tetap authority.
+
+
+================================================================================
+157. MASTER SYNC
+================================================================================
+
+Sync record:
+
+entity_type
+entity_id
+version
+updated_at
+sync_status
+
+
+================================================================================
+158. VERSION CONFLICT
+================================================================================
+
+Jika dua device mengubah master:
+
+CONFLICT
+
+jika perubahan tidak dapat digabung otomatis.
+
+
+================================================================================
+159. MASTER CONFLICT
+================================================================================
+
+Untuk master sensitif:
+
+server version menang kecuali conflict resolution workflow menyatakan lain.
+
+
+================================================================================
+160. AUDIT
+================================================================================
+
+Audit master mencatat:
+
+CREATE
+EDIT
+ARCHIVE
+RESTORE
+IMPORT
+EXPORT
+ACTIVATE
+DEACTIVATE
+
+
+================================================================================
+161. TAX AUDIT
+================================================================================
+
+Tax change wajib menyimpan:
+
+old_rate
+new_rate
+reason
+effective_date
+actor.
+
+
+================================================================================
+162. PAYMENT AUDIT
+================================================================================
+
+Payment method/account change wajib diaudit.
+
+
+================================================================================
+163. NUMBERING AUDIT
+================================================================================
+
+Numbering change wajib diaudit.
+
+================================================================================
+164. ACCOUNT AUDIT
+================================================================================
+
+COA mapping change wajib diaudit.
+
+
+================================================================================
+165. UOM AUDIT
+================================================================================
+
+Conversion change wajib diaudit.
+
+================================================================================
+166. REASON AUDIT
+================================================================================
+
+Reason code archive/change tetap harus menjaga historical transaction.
+
+
+================================================================================
+167. SECURITY
+================================================================================
+
+Master permission minimum:
+
+MASTER.VIEW
+MASTER.CREATE
+MASTER.EDIT
+MASTER.ARCHIVE
+MASTER.IMPORT
+MASTER.EXPORT
+
+
+================================================================================
+168. SPECIAL PERMISSION
+================================================================================
+
+Sensitive:
+
+TAX.CONFIG
+PAYMENT.CONFIG
+ACCOUNT.CONFIG
+NUMBERING.CONFIG
+SECURITY.CONFIG
+
+
+================================================================================
+169. SEPARATION OF DUTIES
+================================================================================
+
+User yang mengubah:
+
+tax
+payment account
+COA
+numbering
+
+tidak otomatis boleh approve posting yang terpengaruh perubahan tersebut,
+sesuai policy SoD.
+
+
+================================================================================
+170. CONFIGURATION CHANGE
+================================================================================
+
+High-risk configuration:
+
+request
+→ review
+→ approve
+→ activate
+→ audit
+
+
+================================================================================
+171. EFFECTIVE DATE CHANGE
+================================================================================
+
+Perubahan future-effective dapat dijadwalkan.
+
+Contoh:
+
+Tax rate mulai 1 Januari.
+
+Sistem dapat menyimpan configuration sebelum tanggal efektif.
+
+
+================================================================================
+172. HISTORICAL REPRODUCTION
+================================================================================
+
+ERP harus dapat menghasilkan kembali dokumen lama dengan:
+
+- UOM snapshot
+- tax snapshot
+- currency
+- exchange rate
+- price snapshot
+- payment method snapshot
+- courier snapshot
+- document template/version.
+
+
+================================================================================
+173. REPORTING
+================================================================================
+
+Master reports:
+
+UOM list
+Tax list
+Currency list
+Payment method list
+Courier list
+Account list
+Reason list
+Document type list
+Numbering status
+Cost center
+Department
+
+
+================================================================================
+174. MASTER DATA HEALTH CHECK
+================================================================================
+
+Check:
+
+duplicate code
+inactive master used in new transaction
+missing account mapping
+missing UOM conversion
+tax without effective date
+payment method without account
+courier service without courier
+document type without numbering
+reason without required configuration.
+
+
+================================================================================
+175. ORPHAN CHECK
+================================================================================
+
+Tidak boleh ada:
+
+payment method tanpa valid account bila account diwajibkan.
+
+courier service tanpa courier.
+
+conversion tanpa UOM.
+
+tax mapping tanpa tax.
+
+document numbering tanpa document type.
+
+
+================================================================================
+176. TRANSACTION VALIDATION
+================================================================================
+
+Sebelum posting:
+
+semua referenced master harus:
+
+- exists.
+- active/effective.
+- within scope.
+- authorized.
+
+
+================================================================================
+177. MASTER DEACTIVATION
+================================================================================
+
+Jika master inactive:
+
+transaksi baru tidak boleh menggunakannya.
+
+Historical transaction tetap dapat membaca snapshot.
+
+
+================================================================================
+178. MASTER RESTORE
+================================================================================
+
+Restore master harus memiliki permission.
+
+Jika terdapat reason/business policy:
+
+approval diperlukan.
+
+
+================================================================================
+179. MASTER MERGE
+================================================================================
+
+Master tertentu dapat merge.
+
+Contoh:
+
+duplicate reason.
+
+Namun merge harus:
+
+- preserve historical references.
+- maintain mapping.
+- audit.
+
+
+================================================================================
+180. UOM MERGE
+================================================================================
+
+UOM merge sangat sensitif.
+
+Tidak boleh mengubah historical quantity.
+
+Migration harus memetakan references dengan hati-hati.
+
+
+================================================================================
+181. TAX MERGE
+================================================================================
+
+Tax merge tidak boleh mengubah historical tax snapshot.
+
+
+================================================================================
+182. PAYMENT METHOD MERGE
+================================================================================
+
+Historical payment tetap menggunakan payment method snapshot.
+
+New payment menggunakan canonical method.
+
+
+================================================================================
+183. COURIER MERGE
+================================================================================
+
+Marketplace/shipping external mapping harus diperiksa sebelum merge.
+
+
+================================================================================
+184. ACCOUNT MERGE
+================================================================================
+
+COA merge membutuhkan accounting review dan audit.
+
+
+================================================================================
+185. LEGACY MAPPING
+================================================================================
+
+Legacy master yang harus dipetakan meliputi:
+
+- UOM
+- PPN
+- Payment
+- Supplier
+- Customer
+- Product
+- Pricelist
+- Courier
+- Document numbering
+- Department
+- Cost Center
+- Account.
+
+
+================================================================================
+186. LEGACY UOM
+================================================================================
+
+Legacy confirmed:
+
+LUSIN = 12 PCS
+KODI = 20 PCS
+
+Mapping wajib mempertahankan aturan tersebut.
+
+
+================================================================================
+187. LEGACY TAX
+================================================================================
+
+Legacy memiliki PPN 11% dan 12%.
+
+Status:
+
+REVIEW_REQUIRED
+
+Migration harus mengetahui transaction date dan historical configuration bila
+tersedia.
+
+
+================================================================================
+188. LEGACY PAYMENT
+================================================================================
+
+Payment methods lama dipetakan ke canonical Payment Method.
+
+Jangan membuat payment method baru hanya karena label UI berbeda.
+
+
+================================================================================
+189. LEGACY NUMBERING
+================================================================================
+
+Nomor dokumen lama harus dipertahankan.
+
+Nomor baru menggunakan Numbering Engine.
+
+
+================================================================================
+190. LEGACY REASON
+================================================================================
+
+Jika legacy menggunakan free-text reason:
+
+migration dapat membuat mapping ke Reason Code.
+
+Original text tetap dapat disimpan sebagai legacy note.
+
+
+================================================================================
+191. LEGACY ACCOUNT
+================================================================================
+
+Jika historical accounting mapping tidak tersedia:
+
+jangan mengarang.
+
+Data masuk review queue.
+
+
+================================================================================
+192. MIGRATION PRINCIPLE
+================================================================================
+
+Tidak boleh silent transformation.
+
+Setiap mapping:
+
+source
+→ target
+→ transformation
+→ validation
+→ result.
+
+
+================================================================================
+193. DATABASE CONSTRAINT
+================================================================================
+
+UOM code unique.
+
+Tax code unique sesuai scope.
+
+Currency code unique.
+
+Payment method code unique.
+
+Courier code unique.
+
+Reason code unique sesuai scope.
+
+Document type code unique.
+
+
+================================================================================
+194. FOREIGN KEY
+================================================================================
+
+Semua relationship canonical menggunakan FK.
+
+Contoh:
+
+product.uom_id
+product.tax_id
+payment.payment_method_id
+shipment.courier_id
+shipment.service_id
+journal.account_id
+
+
+================================================================================
+195. CHECK CONSTRAINT
+================================================================================
+
+Contoh:
+
+tax rate >= 0
+
+exchange rate > 0
+
+conversion factor > 0
+
+decimal scale >= 0
+
+
+================================================================================
+196. QUANTITY INTEGRITY
+================================================================================
+
+Quantity harus valid.
+
+PCS tidak boleh:
+
+1.5 PCS
+
+jika decimal_scale = 0.
+
+
+================================================================================
+197. MONEY INTEGRITY
+================================================================================
+
+Money menggunakan:
+
+NUMERIC
+
+bukan floating point.
+
+
+================================================================================
+198. RATE INTEGRITY
+================================================================================
+
+Tax rate:
+
+0 ≤ rate ≤ configured maximum.
+
+Tidak menggunakan JavaScript floating-point sebagai source of truth.
+
+
+================================================================================
+199. CURRENCY INTEGRITY
+================================================================================
+
+Currency code tidak boleh kosong.
+
+Base currency company harus valid.
+
+
+================================================================================
+200. PAYMENT INTEGRITY
+================================================================================
+
+Payment allocation:
+
+sum allocation = payment amount
+
+sesuai rounding policy.
+
+
+================================================================================
+201. NUMBERING INTEGRITY
+================================================================================
+
+Sequence harus atomic.
+
+Tidak boleh duplicate document number dalam scope.
+
+
+================================================================================
+202. EFFECTIVE PERIOD INTEGRITY
+================================================================================
+
+Configuration period yang overlapping harus dilarang bila rule mensyaratkan
+single active configuration.
+
+
+================================================================================
+203. TRANSACTION SAFETY
+================================================================================
+
+Master changes tidak boleh langsung mengubah transaction historical data.
+
+
+================================================================================
+204. REPORTING SAFETY
+================================================================================
+
+Report historical harus menggunakan transaction snapshot untuk nilai yang
+memang bersifat historical.
+
+
+================================================================================
+205. CACHE SAFETY
+================================================================================
+
+Cache invalidation dilakukan setelah master update berhasil.
+
+Jika transaction rollback:
+
+cache tidak boleh menampilkan perubahan yang belum committed.
+
+
+================================================================================
+206. QUEUE SAFETY
+================================================================================
+
+Master change event dapat masuk:
+
+Outbox
+→ Queue
+→ Cache invalidation
+→ Integration.
+
+
+================================================================================
+207. EVENT
+================================================================================
+
+Contoh:
+
+UOM_CREATED
+UOM_UPDATED
+UOM_ARCHIVED
+
+TAX_CREATED
+TAX_UPDATED
+TAX_ACTIVATED
+
+CURRENCY_UPDATED
+
+PAYMENT_METHOD_UPDATED
+
+COURIER_UPDATED
+
+ACCOUNT_UPDATED
+
+NUMBERING_UPDATED
+
+
+================================================================================
+208. AI SUPPORT
+================================================================================
+
+AI dapat membantu:
+
+- mendeteksi duplicate UOM.
+- mendeteksi duplicate payment method.
+- mendeteksi duplicate courier.
+- mendeteksi tax anomaly.
+- menyarankan mapping legacy.
+- mendeteksi missing account mapping.
+
+
+================================================================================
+209. AI RESTRICTION
+================================================================================
+
+AI tidak boleh:
+
+- mengubah tax tanpa approval.
+- mengubah account mapping tanpa authorization.
+- mengubah numbering.
+- menghapus master.
+- mengaktifkan payment account.
+
+AI hanya memberikan recommendation kecuali workflow secara eksplisit
+mengizinkan automation.
+
+
+================================================================================
+210. UI PRINCIPLE
+================================================================================
+
+Master UI mengikuti prinsip HADE:
+
+SIMPLE
+FAST
+CLEAN
+SEARCHABLE
+FILTERABLE
+AUDITABLE
+
+
+================================================================================
+211. MASTER LIST UI
+================================================================================
+
+List:
+
+Search
+Filter
+Status
+Scope
+Effective Date
+
+Actions:
+
+View
+Edit
+Archive
+History
+
+
+================================================================================
+212. MASTER DETAIL UI
+================================================================================
+
+Tabs:
+
+Overview
+Configuration
+Usage
+History
+Audit
+
+
+================================================================================
+213. USAGE VIEW
+================================================================================
+
+Master detail harus dapat menunjukkan:
+
+berapa transaksi menggunakan master.
+
+Contoh:
+
+Tax PPN 12%
+
+Used in:
+12.532 invoices
+
+
+================================================================================
+214. IMPACT ANALYSIS
+================================================================================
+
+Sebelum archive/modify master penting:
+
+System menampilkan impact.
+
+Contoh:
+
+"This payment method is used by 1,250 historical transactions."
+
+
+================================================================================
+215. CONFIRMATION
+================================================================================
+
+High-risk change membutuhkan confirmation.
+
+Contoh:
+
+"Changing this tax configuration will affect future transactions."
+
+
+================================================================================
+216. MOBILE
+================================================================================
+
+Mobile fokus:
+
+View
+Search
+Approve
+Activate/Deactivate sesuai permission.
+
+
+================================================================================
+217. TABLET
+================================================================================
+
+Tablet:
+
+Cashier
+Warehouse
+Shipping
+Production
+
+menggunakan master melalui compact selector.
+
+
+================================================================================
+218. DESKTOP
+================================================================================
+
+Desktop:
+
+Master administration
+Accounting
+Tax
+Numbering
+Payment configuration
+Reporting
+
+
+================================================================================
+219. OFFLINE
+================================================================================
+
+Master yang dibutuhkan operational workflow tersedia melalui encrypted/local
+cache sesuai security policy.
+
+================================================================================
+220. OFFLINE MASTER EXPIRY
+================================================================================
+
+Cache master dapat memiliki expiry.
+
+Jika terlalu lama:
+
+system meminta reconnect untuk refresh.
+
+
+================================================================================
+221. OFFLINE TAX
+================================================================================
+
+Tax configuration harus memiliki effective date.
+
+Offline device tidak boleh menggunakan tax configuration yang expired tanpa
+policy eksplisit.
+
+
+================================================================================
+222. OFFLINE PAYMENT
+================================================================================
+
+Payment method offline hanya dapat menggunakan method yang telah disinkronkan.
+
+Gateway-dependent payment membutuhkan online confirmation bila diperlukan.
+
+
+================================================================================
+223. OFFLINE COURIER
+================================================================================
+
+Courier/service cache dapat digunakan untuk:
+
+shipping preparation
+
+tetapi rate real-time mungkin membutuhkan online.
+
+
+================================================================================
+224. TEST — UOM
+================================================================================
+
+Test:
+
+PCS
+LUSIN
+KODI
+conversion
+decimal
+rounding
+invalid conversion
+duplicate conversion.
+
+
+================================================================================
+225. TEST — TAX
+================================================================================
+
+Test:
+
+0%
+11%
+12%
+future rate
+expired rate
+tax exemption
+override
+historical snapshot.
+
+
+================================================================================
+226. TEST — CURRENCY
+================================================================================
+
+Test:
+
+IDR
+USD
+exchange rate
+rounding
+historical rate.
+
+
+================================================================================
+227. TEST — PAYMENT
+================================================================================
+
+Test:
+
+cash
+bank
+QRIS
+split payment
+overpayment
+underpayment
+refund
+duplicate request
+inactive payment method.
+
+
+================================================================================
+228. TEST — COURIER
+================================================================================
+
+Test:
+
+courier
+service
+rate
+inactive service
+shipping snapshot.
+
+
+================================================================================
+229. TEST — NUMBERING
+================================================================================
+
+Test:
+
+concurrent numbering
+branch scope
+monthly reset
+yearly reset
+duplicate prevention
+failed transaction gap.
+
+
+================================================================================
+230. TEST — ACCOUNT
+================================================================================
+
+Test:
+
+account mapping
+inactive account
+duplicate code
+parent-child account
+posting validation.
+
+
+================================================================================
+231. TEST — REASON
+================================================================================
+
+Test:
+
+required reason
+optional reason
+invalid reason
+archived reason
+historical reason.
+
+
+================================================================================
+232. TEST — EFFECTIVE DATE
+================================================================================
+
+Test:
+
+future configuration
+current configuration
+expired configuration
+overlapping configuration.
+
+
+================================================================================
+233. TEST — OFFLINE
+================================================================================
+
+Test:
+
+cache
+offline use
+stale cache
+sync
+conflict
+server update.
+
+
+================================================================================
+234. TEST — SECURITY
+================================================================================
+
+Test:
+
+unauthorized master edit
+tax configuration restriction
+payment configuration restriction
+account configuration restriction
+numbering restriction
+export restriction.
+
+
+================================================================================
+235. GOLDEN FLOW — NEW TAX
+================================================================================
+
+Admin:
+
+Create Tax
+
+→ Set Rate
+
+→ Set Effective Date
+
+→ Set Accounting Mapping
+
+→ Review
+
+→ Approve
+
+→ Activate
+
+→ Audit.
+
+
+================================================================================
+236. GOLDEN FLOW — PAYMENT METHOD
+================================================================================
+
+Admin:
+
+Create Payment Method
+
+→ Set Account
+
+→ Set Availability
+
+→ Set Limits
+
+→ Review
+
+→ Activate
+
+→ Audit.
+
+
+================================================================================
+237. GOLDEN FLOW — COURIER
+================================================================================
+
+Admin:
+
+Create Courier
+
+→ Add Service
+
+→ Configure Availability
+
+→ Configure Integration
+
+→ Test Connection
+
+→ Activate.
+
+
+================================================================================
+238. GOLDEN FLOW — UOM
+================================================================================
+
+Admin:
+
+Create UOM
+
+→ Set Type
+
+→ Set Decimal Scale
+
+→ Create Conversion
+
+→ Validate
+
+→ Activate.
+
+
+================================================================================
+239. GOLDEN FLOW — NUMBERING
+================================================================================
+
+Admin:
+
+Create Numbering Profile
+
+→ Set Scope
+
+→ Set Prefix
+
+→ Set Sequence
+
+→ Test
+
+→ Approve
+
+→ Activate.
+
+
+================================================================================
+240. GOLDEN FLOW — MASTER CHANGE
+================================================================================
+
+Request
+
+→ Impact Analysis
+
+→ Review
+
+→ Approval
+
+→ Commit
+
+→ Audit
+
+→ Event
+
+→ Cache Invalidation.
+
+
+================================================================================
+241. GOLDEN FLOW — TRANSACTION
+================================================================================
+
+Transaction:
+
+Select Master
+
+→ Validate
+
+→ Snapshot
+
+→ Post
+
+→ Ledger
+
+→ Audit.
+
+
+================================================================================
+242. MASTER DATA HEALTH
+================================================================================
+
+Dashboard:
+
+UOM Issues
+Tax Issues
+Payment Issues
+Courier Issues
+Account Mapping Issues
+Numbering Issues
+Reason Issues
+Configuration Conflicts
+
+
+================================================================================
+243. MANAGEMENT REPORT
+================================================================================
+
+Management dapat melihat:
+
+Active Tax
+Active Payment Methods
+Active Couriers
+Active UOM
+Open Fiscal Period
+Numbering Status
+Account Mapping Status
+
+
+================================================================================
+244. MASTER DATA GOVERNANCE
+================================================================================
+
+Setiap master memiliki owner.
+
+Contoh:
+
+UOM:
+Operations
+
+Tax:
+Finance/Accounting
+
+Currency:
+Finance
+
+Payment:
+Finance
+
+Courier:
+Shipping/Operations
+
+Account:
+Accounting
+
+Department:
+HR/Management
+
+Numbering:
+System/Finance
+
+
+================================================================================
+245. CHANGE OWNER
+================================================================================
+
+Owner bertanggung jawab terhadap:
+
+- correctness
+- lifecycle
+- approval
+- documentation.
+
+
+================================================================================
+246. MASTER DATA VERSIONING
+================================================================================
+
+Setiap major configuration dapat memiliki version.
+
+Contoh:
+
+Tax Configuration V1
+Tax Configuration V2
+
+
+================================================================================
+247. DOCUMENTATION
+================================================================================
+
+Perubahan master penting harus memperbarui:
+
+- specification
+- configuration history
+- audit
+- migration mapping jika berdampak.
+
+
+================================================================================
+248. NO HARDCODE
+================================================================================
+
+Tidak boleh hard-code:
+
+PPN
+UOM conversion
+payment method
+courier
+working hours
+numbering prefix
+approval threshold
+currency.
+
+
+================================================================================
+249. CENTRAL ENGINE
+================================================================================
+
+Central engines:
+
+UOM Engine
+Tax Engine
+Currency Engine
+Payment Engine
+Shipping Engine
+Numbering Engine
+Accounting Engine
+Reason Engine
+Configuration Engine
+
+
+================================================================================
+250. UI RESPONSIBILITY
+================================================================================
+
+UI hanya:
+
+display
+input
+selection
+validation UX
+
+Business calculation berada di Engine.
+
+
+================================================================================
+251. HISTORICAL IMMUTABILITY
+================================================================================
+
+Master perubahan tidak boleh mengubah:
+
+historical transaction
+posted ledger
+historical document.
+
+
+================================================================================
+252. SOURCE TRACEABILITY
+================================================================================
+
+Setiap transaction harus dapat ditelusuri:
+
+transaction
+→ master IDs
+→ snapshot
+→ actor
+→ audit.
+
+
+================================================================================
+253. RECONCILIATION
+================================================================================
+
+System dapat memeriksa:
+
+payment method vs cash account
+tax vs tax ledger
+currency vs accounting
+inventory UOM vs product UOM
+courier shipment vs external AWB.
+
+
+================================================================================
+254. MIGRATION RECONCILIATION
+================================================================================
+
+Setelah migration:
+
+legacy UOM count
+legacy tax count
+legacy payment count
+legacy courier count
+legacy document numbering
+
+dibandingkan dengan target.
+
+
+================================================================================
+255. BACKUP
+================================================================================
+
+Backup mencakup seluruh master.
+
+Master critical:
+
+- tax
+- account
+- payment
+- numbering
+- currency
+
+harus memiliki recovery priority tinggi.
+
+
+================================================================================
+256. RECOVERY
+================================================================================
+
+Jika master rusak:
+
+restore master configuration.
+
+Historical transactions tetap harus valid.
+
+
+================================================================================
+257. DISASTER RECOVERY
+================================================================================
+
+Priority:
+
+Organization
+UOM
+Tax
+Currency
+Payment
+Account
+Numbering
+Courier
+Reason
+Configuration
+
+
+================================================================================
+258. DEFINITION OF DONE — UOM
+================================================================================
+
+[ ] UOM Master
+[ ] Conversion
+[ ] Decimal scale
+[ ] Rounding
+[ ] Product relation
+[ ] Transaction snapshot
+[ ] Audit
+[ ] API
+[ ] Offline cache
+[ ] Tests
+
+
+================================================================================
+259. DEFINITION OF DONE — TAX
+================================================================================
+
+[ ] Tax Master
+[ ] Rate
+[ ] Effective date
+[ ] Tax engine
+[ ] Tax snapshot
+[ ] Tax exemption
+[ ] Accounting mapping
+[ ] Audit
+[ ] API
+[ ] Tests
+
+
+================================================================================
+260. DEFINITION OF DONE — CURRENCY
+================================================================================
+
+[ ] Currency Master
+[ ] Base currency
+[ ] Exchange rate
+[ ] Snapshot
+[ ] FX calculation
+[ ] Rounding
+[ ] Audit
+[ ] Tests
+
+
+================================================================================
+261. DEFINITION OF DONE — PAYMENT
+================================================================================
+
+[ ] Payment Method
+[ ] Payment Channel
+[ ] Account relation
+[ ] Split payment
+[ ] Refund
+[ ] Idempotency
+[ ] Security
+[ ] Audit
+[ ] API
+[ ] Tests
+
+
+================================================================================
+262. DEFINITION OF DONE — COURIER
+================================================================================
+
+[ ] Courier Master
+[ ] Service Master
+[ ] Rate
+[ ] Integration
+[ ] AWB relation
+[ ] Snapshot
+[ ] Audit
+[ ] Tests
+
+
+================================================================================
+263. DEFINITION OF DONE — ACCOUNT
+================================================================================
+
+[ ] COA
+[ ] Hierarchy
+[ ] Account mapping
+[ ] Currency
+[ ] Tax relation
+[ ] Status
+[ ] Audit
+[ ] Tests
+
+
+================================================================================
+264. DEFINITION OF DONE — NUMBERING
+================================================================================
+
+[ ] Document Type
+[ ] Numbering Profile
+[ ] Scope
+[ ] Atomic sequence
+[ ] Reset policy
+[ ] Historical number
+[ ] Audit
+[ ] Concurrency test
+
+
+================================================================================
+265. DEFINITION OF DONE — REASON
+================================================================================
+
+[ ] Reason Master
+[ ] Category
+[ ] Required flag
+[ ] Module relation
+[ ] Status
+[ ] Audit
+[ ] Historical preservation
+
+
+================================================================================
+266. FINAL MASTER RELATION
+================================================================================
+
+PRODUCT
+    ↓
+UOM
+    ↓
+CONVERSION
+
+PRODUCT
+    ↓
+TAX
+
+CUSTOMER
+    ↓
+TAX PROFILE
+
+SUPPLIER
+    ↓
+TAX PROFILE
+
+TRANSACTION
+    ↓
+CURRENCY
+    ↓
+EXCHANGE RATE
+
+PAYMENT
+    ↓
+PAYMENT METHOD
+    ↓
+ACCOUNT
+
+SHIPMENT
+    ↓
+COURIER
+    ↓
+SERVICE
+
+DOCUMENT
+    ↓
+DOCUMENT TYPE
+    ↓
+NUMBERING PROFILE
+
+TRANSACTION
+    ↓
+COST CENTER
+    ↓
+REASON
+
+
+================================================================================
+267. FINAL HADE ERP MASTER DATA CONSTITUTION
+================================================================================
+
+1. Satu business concept = satu canonical master.
+
+2. Master Data bukan Transaction Data.
+
+3. UOM harus centralized.
+
+4. UOM conversion harus centralized.
+
+5. Legacy:
+   1 LUSIN = 12 PCS.
+
+6. Legacy:
+   1 KODI = 20 PCS.
+
+7. Tax rate tidak boleh hard-coded.
+
+8. PPN 11%/12% legacy adalah REVIEW_REQUIRED.
+
+9. Tax historical wajib memiliki snapshot.
+
+10. Currency harus canonical.
+
+11. Exchange rate historical harus disnapshot.
+
+12. Payment Method harus canonical.
+
+13. Payment harus idempotent.
+
+14. Split payment harus balanced.
+
+15. Payment refund tidak boleh mengedit payment lama secara destruktif.
+
+16. Courier harus canonical.
+
+17. Courier Service harus terhubung ke Courier.
+
+18. AWB bukan primary key internal.
+
+19. Document numbering harus centralized.
+
+20. Document number harus atomic.
+
+21. Numbering gap tidak boleh dimanipulasi sembarangan.
+
+22. Account/COA harus centralized.
+
+23. Cost Center berbeda dengan Department.
+
+24. Working hours tidak boleh hard-coded.
+
+25. Holiday harus configurable.
+
+26. Reason Code digunakan untuk business-critical reason.
+
+27. Master yang telah digunakan tidak boleh hard delete.
+
+28. Historical transaction tidak boleh berubah karena master berubah.
+
+29. Transaction harus menyimpan snapshot untuk nilai historical yang relevan.
+
+30. Configuration memiliki scope.
+
+31. Configuration memiliki effective date bila diperlukan.
+
+32. High-risk configuration membutuhkan authorization.
+
+33. Tax change wajib audit.
+
+34. Payment configuration wajib audit.
+
+35. Account mapping wajib audit.
+
+36. Numbering change wajib audit.
+
+37. Offline master cache bukan source of truth.
+
+38. Server database adalah source of truth.
+
+39. AI boleh membantu analisis dan mapping.
+
+40. AI tidak boleh bypass authorization.
+
+41. UI bukan tempat business calculation.
+
+42. Formula berada di Engine.
+
+43. Master update harus dapat direkonsiliasi.
+
+44. Master migration tidak boleh silent.
+
+45. Legacy mapping harus traceable.
+
+46. Master deletion harus mempertimbangkan historical reference.
+
+47. Semua master penting harus memiliki owner.
+
+48. Semua master penting harus memiliki lifecycle.
+
+49. Semua master penting harus dapat diaudit.
+
+50. HADE ERP harus menjaga prinsip:
+
+MASTER DATA STABIL
+TRANSACTION TERLACAK
+HISTORICAL TIDAK BERUBAH
+CONFIGURATION TERPUSAT
+BUSINESS RULE TERKONTROL
+
+================================================================================
+END OF SPEC-02F
+================================================================================

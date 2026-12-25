@@ -1,0 +1,734 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Rekap Gaji Karyawan — Finance</title>
+
+<!-- SheetJS untuk Excel -->
+<script src="https://cdn.jsdelivr.net/npm/xlsx@0.19.3/dist/xlsx.full.min.js"></script>
+<!-- Chart.js untuk grafik loyalitas -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+
+<style>
+  :root{
+    --bg:#f7f8fb; --fg:#0f172a; --muted:#6b7280; --line:#e5e7eb; --card:#ffffff;
+    --brand:#2563eb; --ok:#10b981; --warn:#f59e0b; --danger:#ef4444;
+    --radius:14px; --shadow:0 10px 28px rgba(15,23,42,.08);
+    --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html,body{background:var(--bg);color:var(--fg);font:14px/1.55 system-ui,-apple-system,"Segoe UI",Inter,Roboto,Ubuntu,sans-serif;margin:0}
+  .wrap{max-width:1200px;margin:24px auto;padding:0 16px}
+  h1{margin:0 0 4px}
+  .sub{margin:0 0 14px;color:var(--muted)}
+  .toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:10px 0 16px}
+  input,select,button{padding:8px 10px;border:1px solid var(--line);border-radius:12px;background:#fff;color:var(--fg);font:inherit}
+  button{cursor:pointer}
+  .btn{background:linear-gradient(180deg,#fff,#f6f7fb)}
+  .btn-primary{background:linear-gradient(90deg,var(--brand),#6c5ce7);color:#fff;border-color:transparent}
+  .btn-ok{background:var(--ok);color:#fff;border-color:transparent}
+  .btn-warn{background:var(--warn);color:#111;border-color:transparent}
+  .btn-danger{background:var(--danger);color:#fff;border-color:transparent}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);padding:12px;margin-bottom:12px}
+  .grid{display:grid;grid-template-columns:repeat(12,1fr);gap:10px}
+  .logo{width:56px;height:56px;border-radius:12px;border:1px solid var(--line);object-fit:cover;background:#fff}
+  .muted{color:var(--muted)}
+  .right{text-align:right}
+  .mono{font-family:var(--mono)}
+  .badge{display:inline-block;padding:2px 8px;border-radius:999px;font-size:12px;border:1px solid var(--line);background:#fff}
+  .title{font-weight:800}
+
+  table{width:100%;border-collapse:collapse}
+  th,td{padding:8px;border-bottom:1px solid #eceff3;vertical-align:top}
+  th{background:#f1f5f9;text-align:left;position:sticky;top:0;z-index:2}
+  tfoot td{font-weight:700}
+
+  .chart-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px}
+  .table-wrap{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px;overflow:auto;max-height:70vh}
+
+  /* Header untuk mode print (hanya tabel+total yang dicetak) */
+  .print-header{display:none;margin-bottom:10px;text-align:center}
+  .print-header .title{font-weight:900;font-size:18px}
+  .print-meta{display:flex;justify-content:space-between;margin-top:6px;color:#6b7280;font-size:12px}
+
+  /* Print: hanya tabel dan total (dengan header cetak) */
+  @media print {
+    @page{size:A4;margin:12mm}
+    body{background:#fff}
+    .no-print, .card:not(.table-card), .chart-wrap, .toolbar, .header-card{display:none!important}
+    .print-header{display:block!important}
+    .table-card{border:none;box-shadow:none;padding:0}
+    table{font-size:12px}
+    th,td{padding:6px}
+    th.th-check, td.td-check{display:none!important}
+  }
+  /* kolom checkbox */
+  th.th-check, td.td-check { width: 38px; text-align:center; }
+  .row-disabled { opacity:.55 }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Header (non-print) -->
+  <div class="card header-card">
+    <div style="display:flex;gap:12px;align-items:center">
+      <img id="brandLogo" class="logo" alt="logo">
+      <div style="flex:1">
+        <h1 id="brandName">Rekap Gaji Karyawan</h1>
+        <div class="sub" id="brandAddr">—</div>
+        <div class="sub" id="brandTel">—</div>
+      </div>
+      <div class="right">
+        <div class="badge" id="badgeRows">0 baris</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filter & Actions -->
+  <div class="card no-print">
+    <div class="toolbar">
+      <select id="modePeriode" title="Mode Periode">
+        <option value="mingguan">Mingguan (Sabtu)</option>
+        <option value="bulanan">Bulanan</option>
+        <option value="tahunan">Tahunan</option>
+        <option value="harian">Harian</option>
+        <option value="rentang">Tanggal → Tanggal</option>
+      </select>
+      <input id="inputBulan" type="month" value="">
+      <input id="inputTahun" type="number" placeholder="Tahun" min="2000" style="width:110px;display:none">
+      <input id="tglAwal" type="date" style="display:none">
+      <input id="tglAkhir" type="date" style="display:none">
+
+      <select id="filterJenisPekerja" title="Jenis Pekerja">
+        <option value="">Semua Pekerja</option>
+        <option>PKWT</option><option>PKWTT</option><option>Harian Lepas</option>
+        <option>Borongan</option><option>Magang/PKL</option><option>Freelance/Outsource</option>
+      </select>
+      <select id="filterStatus" title="Status Pembayaran">
+        <option value="">Semua Status Pembayaran</option>
+        <option value="Belum Dibayar">Belum Dibayar</option>
+        <option value="Lunas">Lunas</option>
+      </select>
+      <!-- STATUS SLIP -->
+      <select id="filterSlip" title="Status Slip Gaji">
+        <option value="">Semua Slip</option>
+        <option value="ada">Slip sudah dibuat</option>
+        <option value="tidak">Slip belum dibuat</option>
+      </select>
+
+      <input id="qNik" placeholder="Cari NIK" style="width:160px">
+
+      <button type="button" class="btn btn-primary" id="btnGenerate">Generate Rekap</button>
+      <button type="button" class="btn" id="btnPrint">🖨️ Print</button>
+    </div>
+    <div class="toolbar">
+      <button type="button" class="btn btn-ok" id="btnMakeSlip">Buat Slip (baris terpilih)</button>
+      <button type="button" class="btn" id="btnExportXLSX">Export Excel</button>
+      <button type="button" class="btn" id="btnImportXLSX">Import Excel</button>
+      <button type="button" class="btn" id="btnExportJSON">Backup (JSON)</button>
+      <button type="button" class="btn" id="btnImportJSON">Restore (JSON)</button>
+      <span class="badge">Dari: <span id="labelRange">—</span></span>
+      <span class="badge">Total Bersih: <span id="labelTotal">Rp 0</span></span>
+    </div>
+  </div>
+
+  <!-- Grafik Loyalitas -->
+  <div class="card chart-wrap no-print">
+    <div class="title" style="margin-bottom:8px">Grafik Loyalitas Karyawan (Masa Kerja)</div>
+    <canvas id="loyaltyChart" height="120"></canvas>
+  </div>
+
+  <!-- Print header (muncul saat print) -->
+  <div class="print-header" id="printHeader">
+    <div class="title" id="printTitle">Rekap Gaji Karyawan</div>
+    <div id="printCompany"></div>
+    <div id="printAddress"></div>
+    <div id="printTel"></div>
+    <div class="print-meta">
+      <div>&lt; <span id="printFilter">—</span></div>
+      <div id="printDate">—</div>
+    </div>
+  </div>
+
+  <!-- Tabel Rekap -->
+  <div class="card table-card">
+    <div class="table-wrap">
+      <table id="rekapTable">
+        <thead>
+          <tr>
+            <th class="th-check"><input type="checkbox" id="checkAll" title="Pilih semua"></th>
+            <th>No</th>
+            <th>No Slip</th>
+            <th>NIK</th>
+            <th>Nama</th>
+            <th>Jabatan</th>
+            <th>Jenis Pekerja</th>
+            <th>Jenis Gaji</th>
+            <th>Periode</th>
+            <th class="right">Hari Hadir</th>
+            <th class="right">Jam Kerja</th>
+            <th class="right">Pokok</th>
+            <th class="right">Lembur</th>
+            <th class="right">Komisi</th>
+            <th class="right">Bonus</th>
+            <th class="right">Borongan</th>
+            <th class="right">Tunj. Tetap</th>
+            <th class="right">Tunj. Tidak Tetap</th>
+            <th class="right">Pendapatan</th>
+            <th class="right">BPJS</th>
+            <th class="right">PPh21</th>
+            <th class="right">Kasbon</th>
+            <th class="right">Penalty</th>
+            <th class="right">Potongan</th>
+            <th class="right">Bersih</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+        <tfoot>
+          <tr>
+            <td class="th-check"></td>
+            <td colspan="23" class="right">TOTAL GAJI (BERSIH):</td>
+            <td class="right mono" id="tfootTotal">Rp 0</td>
+            <td></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    <div style="margin-top:8px;display:flex;justify-content:space-between;flex-wrap:wrap">
+      <div class="muted">Periode: <span id="periodeLabel">—</span></div>
+      <div class="muted">Dari tanggal ke tanggal: <span id="rangeLabel">—</span></div>
+    </div>
+  </div>
+
+</div>
+
+<script>
+/* ====== Helpers ====== */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const J=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)??JSON.stringify(d))}catch{return d}};
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const toIDR=n=>'Rp '+(Number(n||0)).toLocaleString('id-ID');
+const num=s=>Number(String(s??0).toString().replace(/[^0-9.-]/g,''))||0;
+const fmtDate=(d)=>new Date(d).toLocaleDateString('id-ID',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+const ymd=(d)=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+function todayISO(){return ymd(new Date());}
+
+/* ====== Brand ====== */
+(function brand(){
+  const p = J('pengaturan',{toko_nama:'Perusahaan Demo',alamat:'Jl. Mawar No. 88, Jakarta',kontak:'0812-3456-7890',logo:''});
+  $('#brandName').textContent = 'Rekap Gaji Karyawan';
+  $('#brandAddr').textContent = p.alamat || '—';
+  $('#brandTel').textContent  = p.kontak ? 'Telp/WA: '+p.kontak : '—';
+  if(p.logo) $('#brandLogo').src = p.logo;
+
+  // print header
+  $('#printCompany').textContent = p.toko_nama||'Perusahaan';
+  $('#printAddress').textContent = p.alamat||'';
+  $('#printTel').textContent = p.kontak?('No Telp/WA: '+p.kontak):'';
+  $('#printTitle').textContent = 'Rekap Gaji Karyawan';
+})();
+
+/* ====== Filters UI ====== */
+(function initPeriodeUI(){
+  const now = new Date();
+  $('#inputBulan').value = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,'0')}`;
+  $('#inputTahun').value = now.getFullYear();
+  $('#modePeriode').addEventListener('change', onModeChange);
+  onModeChange();
+  function onModeChange(){
+    const m = $('#modePeriode').value;
+    $('#inputBulan').style.display = (m==='bulanan'||m==='mingguan')?'':'none';
+    $('#inputTahun').style.display = (m==='tahunan')?'':'none';
+    const range = (m==='harian'||m==='rentang');
+    $('#tglAwal').style.display = range?'':'none';
+    $('#tglAkhir').style.display = (m==='rentang')?'':'none';
+    if(m==='harian'){ $('#tglAwal').value = todayISO(); $('#tglAkhir').value=''; }
+  }
+})();
+
+/* ====== Data ====== */
+const getKaryawan = ()=>J('karyawan',[]);
+function findKaryawan(nik){ return getKaryawan().find(x=>String(x.nik)===String(nik)); }
+
+function listAbsensiInRange(startISO, endISO){
+  const items = [];
+  for(let i=0;i<localStorage.length;i++){
+    const key = localStorage.key(i);
+    if(!/^absensi[_-]/i.test(key)) continue;
+    try{
+      const arr = JSON.parse(localStorage.getItem(key) || '[]');
+      if(!Array.isArray(arr)) continue;
+      arr.forEach(r=>{
+        if(!r || !r.tanggal) return;
+        if(r.tanggal >= startISO && r.tanggal <= endISO) items.push(r);
+      });
+    }catch{}
+  }
+  return items;
+}
+function sumJamKerja(nik, startISO, endISO){
+  const all = listAbsensiInRange(startISO, endISO).filter(r=>String(r.nik)===String(nik));
+  return all.reduce((s,r)=>s + Number(r.totalJam||0), 0);
+}
+function countHariHadir(nik, startISO, endISO){
+  const set = new Set(listAbsensiInRange(startISO, endISO)
+    .filter(r=>String(r.nik)===String(nik) && Number(r.totalJam||0)>0)
+    .map(r=>r.tanggal));
+  return set.size;
+}
+function countHariKerjaEfektifBulan(year, monthIdx0){ // default Senin–Sabtu
+  const pk = J('pengaturanKaryawan',{})||{};
+  const hk = new Set((pk.hariKerja||['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu']).map(h=>h.toLowerCase()));
+  const map = ['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
+  const d1 = new Date(year, monthIdx0, 1), d2 = new Date(year, monthIdx0+1, 0);
+  let n=0;
+  for(let d=new Date(d1); d<=d2; d.setDate(d.getDate()+1)){
+    if(hk.has(map[d.getDay()])) n++;
+  }
+  return n;
+}
+
+function readKomisi(nik,start,end){ return sumByRange('komisiKaryawan','tanggal',nik,start,end); }
+function readBonus(nik,start,end){ return sumByRange('bonusKaryawan','tanggal',nik,start,end); }
+function readLembur(nik,start,end){
+  const data = J('lemburKaryawan',[]);
+  return data.filter(x=>x.nik===nik && x.tanggal>=start && x.tanggal<=end).reduce((s,x)=>s + Number(x.nilai||0),0);
+}
+function readBorongan(nik,start,end){
+  const data = J('boronganKaryawan',[]);
+  return data.filter(x=>x.nik===nik && x.tanggal>=start && x.tanggal<=end).reduce((s,x)=>s + Number(x.total||0),0);
+}
+function readTunjTetap(nik){ const map = J('tunjangan_tetap',{}); return Number((map[nik]?.total)||0); }
+function readTunjTidakTetap(nik,start,end){
+  const data = J('tunjangan_tidak_tetap',[]);
+  return data.filter(x=>x.nik===nik && x.tanggal>=start && x.tanggal<=end).reduce((s,x)=>s + Number(x.nilai||0),0);
+}
+function readKasbon(nik,start,end){
+  const data = J('kasbonKaryawan',[]);
+  return data.filter(x=>x.nik===nik && x.tanggal>=start && x.tanggal<=end).reduce((s,x)=>s + Number(x.potongan||x.cicilan||0),0);
+}
+function sumByRange(key, dateKey, nik, start, end){
+  const data = J(key,[]);
+  return data.filter(x=>x.nik===nik && x[dateKey]>=start && x[dateKey]<=end).reduce((s,x)=>s + Number(x.nilai||x.total||0),0);
+}
+function calcBPJSKaryawan(nik, gajiPokokBulanan){
+  const pk = J('pengaturanKaryawan',{}) || {};
+  const b = pk.bpjs || {};
+  const upah = Number(gajiPokokBulanan||0) + Number(readTunjTetap(nik)||0);
+  const jpCap = Number(b.jpCap||0) || upah;
+  const jht = upah * Number(b.jhtKaryawan||0);
+  const jkn = upah * Number(b.jknKaryawan||0);
+  const jp  = Math.min(upah, jpCap) * Number(b.jpKaryawan||0);
+  return Math.round(jht + jkn + jp);
+}
+function calcPPh21(bruto){
+  const pk = J('pengaturanKaryawan',{}) || {};
+  const aktif = (pk.pph21?.aktif||'Tidak')==='Ya';
+  if(!aktif) return 0;
+  const b = Number(bruto||0);
+  if(b<=4500000) return Math.round(b*0.005);
+  if(b<=10000000) return Math.round(b*0.025);
+  return Math.round(b*0.05);
+}
+
+/* ====== Periode Range ====== */
+function weeklyRangeFromSettings(){
+  const pk = J('pengaturanKaryawan',{})||{};
+  const payday = pk.hariGaji || 'Sabtu';
+  const map = {Minggu:0, Senin:1, Selasa:2, Rabu:3, Kamis:4, 'Jumat':5, 'Jum\'at':5, Sabtu:6};
+  const paydayIdx = map[payday] ?? 6;
+  const today = new Date();
+  // akhir periode: 1 hari sebelum payday
+  const end = new Date(today);
+  while(end.getDay() !== ((paydayIdx+6)%7)) end.setDate(end.getDate()-1);
+  const start = new Date(end); start.setDate(end.getDate()-6);
+  return {startISO: ymd(start), endISO: ymd(end), label:`${ymd(start)} s/d ${ymd(end)}`};
+}
+function getRange(){
+  const m = $('#modePeriode').value;
+  if(m==='bulanan'){
+    const ym = $('#inputBulan').value; if(!ym) return null;
+    const [y,mm] = ym.split('-').map(Number);
+    const s = new Date(y, mm-1, 1), e = new Date(y, mm, 0);
+    return {startISO: ymd(s), endISO: ymd(e), label: `${ymd(s)} s/d ${ymd(e)}`};
+  }
+  if(m==='mingguan'){
+    return weeklyRangeFromSettings();
+  }
+  if(m==='tahunan'){
+    const y = Number($('#inputTahun').value||new Date().getFullYear());
+    const s = new Date(y,0,1), e = new Date(y,11,31);
+    return {startISO: ymd(s), endISO: ymd(e), label:`${y}-01-01 s/d ${y}-12-31`};
+  }
+  if(m==='harian'){
+    const d = $('#tglAwal').value; if(!d) return null;
+    return {startISO:d, endISO:d, label:d};
+  }
+  if(m==='rentang'){
+    const a=$('#tglAwal').value, b=$('#tglAkhir').value; if(!a||!b) return null;
+    return {startISO:a, endISO:b, label:`${a} s/d ${b}`};
+  }
+  return null;
+}
+
+/* ====== Salary calc ====== */
+function workdaysInRange(startISO,endISO){
+  const allowed = new Set((J('pengaturanKaryawan',{}).hariKerja||['Senin','Selasa','Rabu','Kamis','Jumat','Sabtu']).map(h=>h.toLowerCase()));
+  const map = ['minggu','senin','selasa','rabu','kamis','jumat','sabtu'];
+  const a = new Date(startISO), b = new Date(endISO);
+  let days=0; for(let d=new Date(a); d<=b; d.setDate(d.getDate()+1)){ if(allowed.has(map[d.getDay()])) days++; }
+  return days;
+}
+function calcPenalty(nik, startISO, endISO){
+  const setup = J('pengaturanKaryawan',{}).penalty || {applyToStatuses:['PKWT','PKWTT','Harian','PHL']};
+  const k = findKaryawan(nik)||{}; const status = (k.statusPekerja||'').toUpperCase();
+  const allowed = (setup.applyToStatuses||[]).map(s=>String(s).toUpperCase()).includes(status);
+  if(!allowed || k.ignore_time_penalty) return {jamKurang:0, potongan:0};
+  const totalJam = sumJamKerja(nik, startISO, endISO);
+  const jamNormal = (J('pengaturanKaryawan',{}).jam?.maxJamHarian||8) * workdaysInRange(startISO,endISO);
+  const jamKurang = Math.max(0, jamNormal - totalJam);
+  const rate = Number(J('pengaturanKaryawan',{}).penalty?.rateTelatPerJam||0);
+  return {jamKurang, potongan: Math.round(jamKurang * rate)};
+}
+function calcSalary(nik, startISO, endISO){
+  const k = findKaryawan(nik)||{};
+  const tipe = (k.tipeGaji||'Bulanan').toLowerCase();
+  const gajiBulanan = Number(k.gajiBulanan||0), gajiHarian = Number(k.gajiHarian||0), gajiMingguan = Number(k.gajiMingguan||0);
+  const totalJam = sumJamKerja(nik, startISO, endISO);
+  const hariHadir = countHariHadir(nik, startISO, endISO);
+
+  let pokok=0;
+  if(tipe==='bulanan'){
+    const y = Number(startISO.slice(0,4)), m = Number(startISO.slice(5,7))-1;
+    const hkBulan = countHariKerjaEfektifBulan(y,m)||26;
+    pokok = Math.round(gajiBulanan * (hariHadir / hkBulan));
+  }else if(tipe==='harian'){
+    const jamPerHari = (J('pengaturanKaryawan',{}).jam?.maxJamHarian||8);
+    pokok = Math.round((totalJam/jamPerHari) * gajiHarian);
+  }else if(tipe==='mingguan'){
+    const hkPeriode = workdaysInRange(startISO,endISO)||6;
+    pokok = Math.round(gajiMingguan * (hariHadir / hkPeriode));
+  }
+
+  const lembur = readLembur(nik,startISO,endISO);
+  const komisi = readKomisi(nik,startISO,endISO);
+  const bonus  = readBonus(nik,startISO,endISO);
+  const borong = readBorongan(nik,startISO,endISO);
+  const tTetap = readTunjTetap(nik);
+  const tTidak = readTunjTidakTetap(nik,startISO,endISO);
+
+  const pendapatan = pokok + lembur + komisi + bonus + borong + tTetap + tTidak;
+
+  const penalty = calcPenalty(nik,startISO,endISO);
+  const bpjs = calcBPJSKaryawan(nik, gajiBulanan);
+  const kasbon = readKasbon(nik,startISO,endISO);
+  const pph21 = calcPPh21(pendapatan);
+
+  const potongan = penalty.potongan + bpjs + kasbon + pph21;
+  const bersih = pendapatan - potongan;
+
+  return {tipe, hariHadir, totalJam:Number(totalJam.toFixed(2)), pokok, lembur, komisi, bonus, borong, tTetap, tTidak, pendapatan, bpjs, pph21, kasbon, penalty:penalty.potongan, potongan, bersih};
+}
+
+/* ====== Ledger & No Slip ====== */
+function nextDocSeq(scope){
+  const key='docCounters';
+  const store = J(key,{});
+  store[scope] = (store[scope]||0)+1;
+  S(key,store);
+  return String(store[scope]).padStart(3,'0');
+}
+function genNoSlip(k, periodeKey){
+  const pk = J('pengaturanKaryawan',{}) || {};
+  const branch = (pk.numbering?.branchDefault || 'KHI').toUpperCase();
+  const statusKey = (k.statusPekerja||'').toUpperCase().replace(/\s+/g,'')||'STAFF';
+  const nik = String(k.nik).replace(/\D/g,'').slice(-6) || String(k.nik);
+  const ym = (periodeKey.includes('__')? periodeKey.split('__')[1].slice(0,7).replace('-','') : periodeKey.slice(0,7).replace('-',''));
+  const seq = nextDocSeq(`REKAP:${branch}:${ym}`);
+  return `SG-${branch}/${statusKey}/${nik}/${ym}${seq}`;
+}
+
+/* === open slip by NO SLIP only === */
+function openSlipByNo(no_slip){
+  if(!no_slip){ return; }
+  localStorage.setItem('slipContext', JSON.stringify({ no_slip }));
+  window.open('karyawan_slip_gaji16.html', '_blank');
+}
+
+/* ====== Generate Rekap ====== */
+let currentRows = [];
+$('#btnGenerate').onclick = generate;
+$('#btnPrint').onclick = ()=>window.print();
+[$('#modePeriode'),$('#inputBulan'),$('#inputTahun'),$('#tglAwal'),$('#tglAkhir'),$('#filterJenisPekerja'),$('#filterStatus'),$('#filterSlip'),$('#qNik')].forEach(
+  el=>el && el.addEventListener('change', ()=>{/* trigger via button */})
+);
+
+function generate(){
+  const range = getRange(); if(!range){ alert('Lengkapi periode.'); return; }
+  const {startISO,endISO,label} = range;
+  $('#labelRange').textContent = label;
+  $('#periodeLabel').textContent = label;
+  $('#rangeLabel').textContent = label;
+
+  const jenis = $('#filterJenisPekerja').value;
+  const fstatus = $('#filterStatus').value;
+  const fslip = $('#filterSlip').value; // '' | 'ada' | 'tidak'
+  const qnik = $('#qNik').value.trim();
+
+  const kars = getKaryawan()
+    .filter(k=>!jenis || (k.statusPekerja||'')===jenis)
+    .filter(k=>!qnik || String(k.nik).includes(qnik));
+
+  const tbody = $('#rekapTable tbody'); tbody.innerHTML='';
+  currentRows = [];
+  let totalBersih = 0;
+
+  const ledger = J('slipGaji',[]);
+
+  kars.forEach((k)=>{
+    const sal = calcSalary(k.nik, startISO, endISO);
+
+    const periodeKey = `${startISO}__${endISO}`;
+    const rec = ledger.find(x=>x.nik===k.nik && (
+      String(x.periode||'')===periodeKey ||
+      String(x.periode||'').includes(startISO.slice(0,7))
+    ));
+
+    const status = rec?.status || 'Belum Dibayar';
+    const noSlip = rec?.no_slip || ''; // pakai hanya dari ledger
+    const exists = !!noSlip;
+const canCheck = !exists; // ini yang boleh dicentang
+
+    // filter status bayar & slip
+    if(fstatus && status!==fstatus) return;
+    if(fslip==='ada' && !exists) return;
+    if(fslip==='tidak' && exists) return;
+
+    const row = {
+      idx: currentRows.length,
+      No: currentRows.length+1,
+      NoSlip: noSlip || genNoSlip(k, periodeKey), // tampilan fallback
+      _clickable: exists,
+      _startISO: startISO, _endISO: endISO,
+      NIK: k.nik, Nama: k.nama||'-', Jabatan: k.jabatan||'-',
+      JenisPekerja: k.statusPekerja||'-', JenisGaji: k.tipeGaji||'-',
+      Periode: `${startISO} s/d ${endISO}`,
+      HariHadir: sal.hariHadir, JamKerja: sal.totalJam,
+      Pokok: sal.pokok, Lembur: sal.lembur, Komisi: sal.komisi, Bonus: sal.bonus, Borongan: sal.borong,
+      TunjTetap: sal.tTetap, TunjTidak: sal.tTidak, Pendapatan: sal.pendapatan,
+      BPJS: sal.bpjs, PPh21: sal.pph21, Kasbon: sal.kasbon, Penalty: sal.penalty,
+      Potongan: sal.potongan, Bersih: sal.bersih, Status: status
+    };
+    currentRows.push(row);
+    totalBersih += row.Bersih;
+
+    const tr = document.createElement('tr');
+    tr.className = row._clickable ? '' : 'row-disabled';
+    tr.innerHTML = `
+      <td class="td-check">
+  <input type="checkbox" class="rowCheck"
+    data-index="${row.idx}"
+    ${canCheck ? '' : 'disabled'}
+    title="${canCheck ? 'Pilih untuk buat slip (belum ada)' : 'Slip sudah dibuat'}">
+</td>
+      <td>${row.No}</td>
+      <td class="mono">
+        ${
+          row._clickable
+            ? `<a href="#" onclick="openSlipByNo('${row.NoSlip}')">${row.NoSlip}</a>`
+            : `<span class="muted" title="Slip belum dibuat di ledger">(belum dibuat)</span>`
+        }
+      </td>
+      <td class="mono">${row.NIK}</td>
+      <td>${row.Nama}</td>
+      <td>${row.Jabatan}</td>
+      <td>${row.JenisPekerja}</td>
+      <td>${row.JenisGaji}</td>
+      <td class="mono">${row.Periode}</td>
+      <td class="right">${row.HariHadir}</td>
+      <td class="right">${row.JamKerja}</td>
+      <td class="right mono">${toIDR(row.Pokok)}</td>
+      <td class="right mono">${toIDR(row.Lembur)}</td>
+      <td class="right mono">${toIDR(row.Komisi)}</td>
+      <td class="right mono">${toIDR(row.Bonus)}</td>
+      <td class="right mono">${toIDR(row.Borongan)}</td>
+      <td class="right mono">${toIDR(row.TunjTetap)}</td>
+      <td class="right mono">${toIDR(row.TunjTidak)}</td>
+      <td class="right mono">${toIDR(row.Pendapatan)}</td>
+      <td class="right mono">${toIDR(row.BPJS)}</td>
+      <td class="right mono">${toIDR(row.PPh21)}</td>
+      <td class="right mono">${toIDR(row.Kasbon)}</td>
+      <td class="right mono">${toIDR(row.Penalty)}</td>
+      <td class="right mono">${toIDR(row.Potongan)}</td>
+      <td class="right mono"><b>${toIDR(row.Bersih)}</b></td>
+      <td><span class="badge" style="border-color:${row.Status==='Lunas'?'#bbf7d0':'#fde68a'}">${row.Status}</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  $('#checkAll').checked = false;
+  $('#checkAll').onchange = ()=>{
+    $$('.rowCheck').forEach(cb=>{
+      if(cb.disabled) return;
+      cb.checked = $('#checkAll').checked;
+    });
+  };
+
+  $('#badgeRows').textContent = currentRows.length+' baris';
+  $('#tfootTotal').textContent = toIDR(totalBersih);
+  $('#labelTotal').textContent = toIDR(totalBersih);
+
+  updatePrintHeader();
+  drawLoyaltyChart();
+}
+
+/* ====== Print Header ====== */
+function updatePrintHeader(){
+  const slipLabel = ({'':'Semua Slip','ada':'Slip: dibuat','tidak':'Slip: belum'}[$('#filterSlip').value] || '');
+  const filterStr = [
+    $('#modePeriode').value,
+    $('#filterJenisPekerja').value||'Semua',
+    $('#filterStatus').value||'Semua',
+    slipLabel,
+    $('#qNik').value ? `NIK:${$('#qNik').value}` : ''
+  ].filter(Boolean).join(' · ');
+  $('#printFilter').textContent = filterStr;
+  $('#printDate').textContent = fmtDate(new Date());
+}
+
+/* ====== Export / Import ====== */
+$('#btnExportXLSX').onclick = ()=>{
+  if(currentRows.length===0){
+    alert('Tidak ada data untuk diekspor. Klik "Generate Rekap" dulu.');
+    return;
+  }
+  try{
+    const rows = currentRows.map(r=>({
+      No: r.No, 'No Slip': r._clickable ? r.NoSlip : '',
+      NIK:r.NIK, Nama:r.Nama, Jabatan:r.Jabatan,
+      'Jenis Pekerja':r.JenisPekerja, 'Jenis Gaji':r.JenisGaji,
+      Periode:r.Periode, 'Hari Hadir':r.HariHadir, 'Jam Kerja':r.JamKerja,
+      Pokok:r.Pokok, Lembur:r.Lembur, Komisi:r.Komisi, Bonus:r.Bonus, Borongan:r.Borongan,
+      'Tunjangan Tetap':r.TunjTetap, 'Tunjangan Tidak Tetap':r.TunjTidak,
+      Pendapatan:r.Pendapatan, BPJS:r.BPJS, PPh21:r.PPh21, Kasbon:r.Kasbon, Penalty:r.Penalty,
+      Potongan:r.Potongan, Bersih:r.Bersih, Status:r.Status
+    }));
+    const wb = XLSX.utils.book_new();
+    const ws = XLSX.utils.json_to_sheet(rows);
+    XLSX.utils.book_append_sheet(wb, ws, 'Rekap');
+    XLSX.writeFile(wb, `rekap_gaji_${todayISO()}.xlsx`);
+  }catch(e){
+    alert('Gagal mengekspor Excel. Muat ulang halaman dan coba lagi. Detail: '+e.message);
+  }
+};
+
+$('#btnImportXLSX').onclick = ()=>{
+  const i=document.createElement('input'); i.type='file'; i.accept='.xlsx,.xls';
+  i.onchange = e=>{
+    const f=e.target.files?.[0]; if(!f) return;
+    const reader=new FileReader();
+    reader.onload = evt=>{
+      const data = new Uint8Array(evt.target.result);
+      const wb = XLSX.read(data,{type:'array'});
+      const ws = wb.Sheets[wb.SheetNames[0]];
+      const arr = XLSX.utils.sheet_to_json(ws,{defval:''});
+      const ledger = J('slipGaji',[]);
+      arr.forEach(r=>{
+        const nik = String(r.NIK||r.nik||'').trim();
+        const periode = String(r.Periode||r.periode||'').trim();
+        const total = Number(r.Bersih||r.total||0);
+        const status = String(r.Status||r.status||'').trim() || 'Belum Dibayar';
+        const no_slip = String(r['No Slip']||r.no_slip||'').trim();
+        if(!nik || !periode) return;
+        const idx = ledger.findIndex(x=>x.nik===nik && x.periode===periode);
+        if(idx>-1){
+          ledger[idx]={...ledger[idx], total:isNaN(total)?ledger[idx].total:total, status, no_slip: no_slip||ledger[idx].no_slip||''};
+        }else{
+          ledger.push({nik, periode, total, status, no_slip, tanggal_bayar:''});
+        }
+      });
+      S('slipGaji', ledger);
+      alert('Import Excel selesai. Ledger slip diperbarui.');
+      generate();
+    };
+    reader.readAsArrayBuffer(f);
+  };
+  i.click();
+};
+
+$('#btnExportJSON').onclick = ()=>{
+  const blob = new Blob([JSON.stringify({
+    ledger:J('slipGaji',[]),
+    karyawan:J('karyawan',[])
+  },null,2)],{type:'application/json'});
+  const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='backup_rekap.json'; a.click(); URL.revokeObjectURL(a.href);
+};
+$('#btnImportJSON').onclick = ()=>{
+  const i=document.createElement('input'); i.type='file'; i.accept='application/json';
+  i.onchange = e=>{
+    const f=e.target.files?.[0]; if(!f) return;
+    const r=new FileReader(); r.onload=()=>{
+      try{
+        const obj=JSON.parse(r.result||'{}');
+        if(obj.karyawan) S('karyawan', obj.karyawan);
+        if(obj.ledger) S('slipGaji', obj.ledger);
+        alert('Restore JSON selesai.');
+        generate();
+      }catch(err){ alert('Gagal import JSON: '+err.message); }
+    };
+    r.readAsText(f);
+  };
+  i.click();
+};
+
+/* ====== Loyalitas (tenure buckets) ====== */
+let loyaltyChart;
+function drawLoyaltyChart(){
+  const arr = getKaryawan();
+  const now = new Date();
+  const months = (d1,d2)=> (d2.getFullYear()-d1.getFullYear())*12 + (d2.getMonth()-d1.getMonth());
+  const buckets = { '0–3 bln':0, '3–6 bln':0, '6–12 bln':0, '12–24 bln':0, '24+ bln':0 };
+  arr.forEach(k=>{
+    const t = k.tanggalMasuk? new Date(k.tanggalMasuk) : null;
+    if(!t) return;
+    const m = Math.max(0, months(t, now));
+    if(m<3) buckets['0–3 bln']++;
+    else if(m<6) buckets['3–6 bln']++;
+    else if(m<12) buckets['6–12 bln']++;
+    else if(m<24) buckets['12–24 bln']++;
+    else buckets['24+ bln']++;
+  });
+  const ctx = document.getElementById('loyaltyChart');
+  loyaltyChart?.destroy?.();
+  loyaltyChart = new Chart(ctx, {
+    type:'bar',
+    data:{ labels:Object.keys(buckets), datasets:[{label:'Jumlah Karyawan', data:Object.values(buckets)}] },
+    options:{ responsive:true, plugins:{legend:{display:false}}, scales:{y:{beginAtZero:true, ticks:{precision:0}}} }
+  });
+}
+
+/* ====== Buat Slip untuk baris terpilih ====== */
+$('#btnMakeSlip').onclick = ()=>{
+  if(currentRows.length===0){ alert('Tidak ada data. Klik "Generate Rekap" dulu.'); return; }
+  const selected = $$('.rowCheck').filter(cb=>cb.checked && !cb.disabled).map(cb=>currentRows[Number(cb.dataset.index)]);
+  if(selected.length===0){ alert('Pilih minimal satu baris yang belum punya slip.'); return; }
+  // batasi bukaan tab liar
+  if(selected.length>5 && !confirm(`Akan membuka ${selected.length} tab slip. Lanjut?`)) return;
+
+  selected.forEach((r,i)=>{
+    // kirim prefill, TAPI tidak membuat nomor slip sampai disimpan di halaman slip
+    localStorage.setItem('slipContext', JSON.stringify({
+      nik: r.NIK, startISO: r._startISO, endISO: r._endISO, action: 'prefill'
+    }));
+    setTimeout(()=>window.open('karyawan_slip_gaji16.html', '_blank'), i*150);
+  });
+};
+
+/* ====== Init ====== */
+generate(); // render awal
+</script>
+</body>
+</html>

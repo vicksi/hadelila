@@ -1,0 +1,1251 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <title>Cetak Multi Dokumen (Invoice / Struk / Pre-Order / Surat Jalan)</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+  <!-- Font & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet"/>
+
+  <!-- Libs -->
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode@1.5.3/build/qrcode.min.js"></script>
+
+  <style>
+    :root{
+      --font-main:"Inter",system-ui,-apple-system,BlinkMacSystemFont,sans-serif;
+      --font-mono:"SF Mono","JetBrains Mono","Fira Mono",monospace;
+      --bg:#ffffff;
+      --text:#0f172a;
+      --muted:#6b7280;
+      --soft:#e5e7eb;
+      --accent:#22c55e;
+      --accent2:#0ea5e9;
+    }
+
+    *{
+      box-sizing:border-box;
+      -webkit-print-color-adjust:exact;
+      print-color-adjust:exact;
+    }
+
+    html,body{
+      margin:0;
+      padding:0;
+      background:#f1f5f9;
+      color:var(--text);
+      font-family:var(--font-main);
+    }
+
+    @page{
+      size:A4;
+      margin:8mm;
+    }
+
+    body{
+      display:flex;
+      justify-content:center;
+      align-items:flex-start;
+      min-height:100vh;
+      padding:8px;
+    }
+
+    #page{
+      width:100%;
+      max-width:1120px; /* muat A4 di layar */
+      background:var(--bg);
+      padding:8px;
+      box-shadow:0 10px 40px rgba(15,23,42,.18);
+      border-radius:10px;
+      position:relative;
+    }
+
+    .grid4{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      grid-template-rows:1fr 1fr;
+      gap:6px;
+      width:100%;
+      height:100%;
+    }
+
+    .doc-card{
+      position:relative;
+      border:1px solid var(--soft);
+      border-radius:6px;
+      padding:4px;
+      overflow:hidden;
+      background:#ffffff;
+      display:flex;
+      align-items:flex-start;
+      justify-content:flex-start;
+    }
+
+    .doc-inner{
+      transform-origin:top left;
+      /* scale diatur via JS */
+    }
+
+    .label-tag{
+      position:absolute;
+      right:4px;
+      top:4px;
+      padding:2px 6px;
+      font-size:8px;
+      border-radius:999px;
+      background:rgba(15,23,42,.04);
+      color:#6b7280;
+      text-transform:uppercase;
+      letter-spacing:.4px;
+    }
+
+    .toolbar{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:4px;
+      font-size:9px;
+      color:#6b7280;
+    }
+    .toolbar button{
+      padding:3px 10px;
+      font-size:9px;
+      border-radius:999px;
+      border:1px solid #d1d5db;
+      background:#f9fafb;
+      cursor:pointer;
+      display:inline-flex;
+      gap:4px;
+      align-items:center;
+    }
+    .toolbar button:hover{
+      background:#111827;
+      color:#f9fafb;
+      border-color:#111827;
+    }
+
+    @media print{
+      body{
+        background:#ffffff;
+        padding:0;
+      }
+      #page{
+        margin:0;
+        box-shadow:none;
+        border-radius:0;
+        padding:0;
+      }
+      .toolbar{
+        display:none !important;
+      }
+    }
+
+    /* ====== FRAGMENT STYLE: INVOICE (ringkas, pakai layout yang sudah kita setujui) ====== */
+    .inv-wrap{width:440px;}
+    .inv-hdr{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
+    .inv-logo{
+      width:40px;height:40px;border-radius:10px;background:#000;
+      display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;
+    }
+    .inv-logo img{width:100%;height:100%;object-fit:contain;}
+    .inv-logo svg{width:100%;height:100%;}
+    .inv-toko{font-size:8px;line-height:1.3;display:flex;flex-direction:column;gap:1px;}
+    .inv-toko-name{font-size:11px;font-weight:800;}
+    .inv-hdrR{text-align:right;font-size:7px;}
+    .inv-hdrR .title{font-size:7px;letter-spacing:1.2px;font-weight:700;color:#6b7280;}
+    .inv-hdrR .no{font-size:9px;font-weight:700;margin-top:1px;}
+    .inv-band{margin:4px 0;height:2px;background:linear-gradient(90deg,#22c55e,#22c55e,#0ea5e9);border-radius:2px;}
+    .inv-info{
+      display:grid;
+      grid-template-columns:1.5fr 1.3fr 1.2fr;
+      gap:4px;
+      font-size:7px;
+    }
+    .inv-card{border:1px solid #e5e7eb;border-radius:5px;padding:4px;}
+    .inv-card h3{margin:0 0 2px;font-size:6px;color:#6b7280;font-weight:700;text-transform:uppercase;}
+    .inv-kv{display:flex;justify-content:space-between;gap:2px;padding:1px 0;}
+    .inv-kv .k{color:#9ca3af;}
+    .inv-kv .v{text-align:right;font-weight:500;}
+    .inv-table{width:100%;border-collapse:collapse;font-size:7px;margin-top:4px;}
+    .inv-table th{
+      padding:3px;border:1px solid #e5e7eb;background:#f9fafb;font-weight:600;
+    }
+    .inv-table td{
+      padding:2px 3px;border:1px solid #e5e7eb;vertical-align:top;
+    }
+    .inv-right{text-align:right;}
+    .inv-bottom{
+      display:grid;
+      grid-template-columns:1.6fr 1.1fr;
+      gap:4px;
+      margin-top:4px;
+      font-size:6px;
+    }
+    .inv-notes{border:1px solid #e5e7eb;border-radius:5px;padding:3px;min-height:26px;}
+    .inv-notes h4{margin:0 0 1px;font-size:6px;color:#6b7280;}
+    .inv-notes div{white-space:pre-wrap;}
+    .inv-sum{border:1px solid #e5e7eb;border-radius:5px;padding:3px;}
+    .inv-sum-row{display:flex;justify-content:space-between;gap:3px;}
+    .inv-sum-row.total{margin-top:2px;padding-top:2px;border-top:1px solid #d1d5db;font-weight:700;font-size:7px;}
+    .inv-terbilang{margin-top:1px;font-size:5px;color:#6b7280;font-style:italic;}
+    .inv-signs{
+      display:grid;
+      grid-template-columns:1fr 1fr;
+      gap:4px;
+      margin-top:4px;
+      font-size:6px;
+    }
+    .inv-sign-box{
+      border:1px solid #e5e7eb;border-radius:5px;padding:3px;text-align:center;min-height:26px;position:relative;
+    }
+    .inv-sign-box h4{margin:0 0 8px;font-size:5px;color:#6b7280;}
+    .inv-sign-line{
+      margin-top:10px;border-top:1px solid #9ca3af;padding-top:1px;font-size:6px;font-weight:600;
+    }
+    .inv-stamp{
+      position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(-10deg);
+      padding:6px 10px;font-size:10px;font-weight:900;border:2px solid var(--accent);
+      border-radius:8px;color:var(--accent);opacity:.18;display:none;pointer-events:none;
+      text-transform:uppercase;letter-spacing:3px;
+    }
+
+    /* ====== FRAGMENT STYLE: STRUK 58mm (dikerdilkan sebagai kartu) ====== */
+    .struk-wrap{width:260px;font-size:7px;}
+    .struk-center{text-align:center;}
+    .struk-mono{font-family:var(--font-mono);}
+    .struk-hr{border-top:1px solid #111827;margin:1px 0;}
+    .struk-hr2{border-top:1px solid #111827;margin:1px 0;}
+    .struk-logo{
+      width:20px;height:20px;border-radius:4px;background:#fff;
+      overflow:hidden;display:flex;align-items:center;justify-content:center;
+    }
+    .struk-logo img{width:100%;height:100%;object-fit:contain;}
+    .struk-grid2{display:grid;grid-template-columns:1fr 1fr;gap:1px;font-size:6px;}
+    .struk-table{width:100%;border-collapse:collapse;font-size:6px;}
+    .struk-table th,.struk-table td{padding:1px 1px;}
+    .struk-right{text-align:right;}
+
+    /* ====== FRAGMENT STYLE: PRE-ORDER (diperkecil) ====== */
+    .po-wrap{width:440px;font-size:7px;}
+    .po-hdr{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:flex-start;}
+    .po-logo{
+      width:40px;height:40px;border-radius:10px;overflow:hidden;background:#eef2ff;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .po-logo img{width:100%;height:100%;object-fit:contain;}
+    .po-seller h1{margin:0;font-size:11px;font-weight:900;}
+    .po-meta{margin-top:2px;font-size:7px;color:#374151;display:grid;gap:1px;}
+    .po-band{height:2px;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:2px;margin:4px 0;}
+    .po-grid{display:grid;grid-template-columns:1.3fr 1.3fr 1fr;gap:4px;font-size:7px;}
+    .po-card{border:1px solid #e5e7eb;border-radius:5px;padding:4px;}
+    .po-card h3{margin:0 0 3px;font-size:7px;}
+    .po-kv{display:flex;justify-content:space-between;gap:4px;padding:1px 0;}
+    .po-table{width:100%;border-collapse:collapse;font-size:7px;margin-top:4px;}
+    .po-table th{padding:3px;border:1px solid #e5e7eb;background:#f8fafc;}
+    .po-table td{padding:2px 3px;border:1px solid #e5e7eb;}
+    .po-sum{width:100%;margin-top:4px;font-size:6px;}
+    .po-sum-row{display:flex;justify-content:flex-end;gap:4px;margin:1px 0;}
+    .po-block{border:1px solid #e5e7eb;border-radius:5px;padding:3px;margin-top:3px;font-size:6px;}
+    .po-signs{border:1px solid #e5e7eb;border-radius:5px;padding:4px;margin-top:4px;}
+    .po-signwrap{display:grid;grid-template-columns:1fr 1fr;gap:30px;margin-top:4px;align-items:flex-end;justify-items:center;}
+    .po-sigbox{text-align:center;width:100%;}
+    .po-line{border-top:1px solid #94a3b8;width:90%;margin:20px auto 2px;}
+    .po-nm{font-weight:700;font-size:6px;}
+    .po-role{font-size:6px;color:#6b7280;}
+
+    /* ====== FRAGMENT STYLE: SURAT JALAN (tanpa NPWP) ====== */
+    .sj-wrap{width:440px;font-size:7px;}
+    .sj-hdr{display:grid;grid-template-columns:1fr auto;gap:6px;align-items:flex-start;}
+    .sj-logo{
+      width:40px;height:40px;border-radius:10px;overflow:hidden;background:#000;
+      display:flex;align-items:center;justify-content:center;
+    }
+    .sj-logo img{width:100%;height:100%;object-fit:contain;}
+    .sj-seller h1{margin:0;font-size:11px;font-weight:900;}
+    .sj-meta{margin-top:2px;font-size:7px;color:#374151;display:grid;gap:1px;}
+    .sj-band{height:2px;background:linear-gradient(90deg,#0ea5e9,#22c55e);border-radius:2px;margin:4px 0;}
+    .sj-grid{display:grid;grid-template-columns:1.4fr 1.2fr 1fr;gap:4px;font-size:7px;}
+    .sj-card{border:1px solid #e5e7eb;border-radius:5px;padding:4px;}
+    .sj-card h3{margin:0 0 3px;font-size:7px;}
+    .sj-kv{display:flex;justify-content:space-between;gap:4px;padding:1px 0;}
+    .sj-table{width:100%;border-collapse:collapse;font-size:7px;margin-top:4px;}
+    .sj-table th{padding:3px;border:1px solid #e5e7eb;background:#f8fafc;}
+    .sj-table td{padding:2px 3px;border:1px solid #e5e7eb;}
+    .sj-btm{display:grid;grid-template-columns:1.4fr 1.6fr;gap:4px;margin-top:4px;font-size:6px;}
+    .sj-notes,.sj-att{border:1px solid #e5e7eb;border-radius:5px;padding:3px;}
+    .sj-signs{border:1px solid #e5e7eb;border-radius:5px;padding:4px;margin-top:4px;font-size:6px;}
+    .sj-signwrap{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:2px;}
+    .sj-sigcol{text-align:center;padding-top:14px;}
+    .sj-sigline{border-top:1px solid #94a3b8;width:90%;margin:14px auto 2px;}
+    .sj-nm{font-weight:700;font-size:6px;}
+    .sj-role{font-size:6px;color:#6b7280;}
+  </style>
+</head>
+<body>
+<div id="page">
+  <div class="toolbar">
+    <div>Multi-print: Invoice, Struk, Pre-Order, Surat Jalan dalam 1 halaman (otomatis sesuai centang kasir).</div>
+    <div>
+      <button id="btnPrint"><i class="fa-solid fa-print"></i> Cetak</button>
+    </div>
+  </div>
+
+  <div class="grid4">
+    <!-- INVOICE -->
+    <div class="doc-card" id="card_invoice">
+      <div class="label-tag">Invoice</div>
+      <div class="doc-inner inv-wrap" id="inv_inner">
+        <div class="inv-hdr">
+          <div style="display:flex;gap:4px;">
+            <div class="inv-logo" id="inv_logoBox"></div>
+            <div class="inv-toko">
+              <div class="inv-toko-name" id="inv_toko_nama">Hade Indonesia</div>
+              <div id="inv_toko_alamat"></div>
+              <div><span id="inv_toko_wa"></span> <span id="inv_toko_email"></span> <span id="inv_toko_web"></span></div>
+              <div id="inv_toko_npwp"></div>
+            </div>
+          </div>
+          <div class="inv-hdrR">
+            <div class="title">INVOICE</div>
+            <div class="no" id="inv_no">-</div>
+            <svg id="inv_barcode"></svg>
+          </div>
+        </div>
+        <div class="inv-band"></div>
+        <div class="inv-info">
+          <div class="inv-card">
+            <h3>Tagihan Kepada</h3>
+            <div class="inv-kv"><div class="k">Pelanggan</div><div class="v" id="inv_cust_nama">-</div></div>
+            <div class="inv-kv"><div class="k">Status</div><div class="v" id="inv_cust_status">-</div></div>
+            <div class="inv-kv" id="inv_cust_npwp_row" style="display:none;"><div class="k">NPWP</div><div class="v" id="inv_cust_npwp"></div></div>
+            <div class="inv-kv"><div class="k">Alamat</div><div class="v" id="inv_cust_alamat" style="white-space:pre-wrap;text-align:right;"></div></div>
+            <div class="inv-kv"><div class="k">Telp/WA</div><div class="v" id="inv_cust_telp"></div></div>
+            <div class="inv-kv" id="inv_dropship_row" style="display:none;"><div class="k">Dropship</div><div class="v" id="inv_dropship_to"></div></div>
+          </div>
+          <div class="inv-card">
+            <h3>Rincian</h3>
+            <div class="inv-kv"><div class="k">Tanggal</div><div class="v" id="inv_tgl">-</div></div>
+            <div class="inv-kv"><div class="k">Jatuh Tempo</div><div class="v" id="inv_due">-</div></div>
+            <div class="inv-kv"><div class="k">Kasir</div><div class="v" id="inv_kasir">-</div></div>
+            <div class="inv-kv"><div class="k">Metode</div><div class="v" id="inv_metode">-</div></div>
+            <div class="inv-kv"><div class="k">Referensi</div><div class="v" id="inv_ref">-</div></div>
+          </div>
+          <div class="inv-card">
+            <h3>Pengiriman</h3>
+            <div class="inv-kv"><div class="k">Kurir</div><div class="v" id="inv_ship_kurir">-</div></div>
+            <div class="inv-kv"><div class="k">Mode</div><div class="v" id="inv_ship_mode">-</div></div>
+            <div class="inv-kv"><div class="k">Ongkir</div><div class="v" id="inv_ship_fee">Rp 0</div></div>
+            <div class="inv-kv"><div class="k">Penerima</div><div class="v" id="inv_ship_to">-</div></div>
+            <div class="inv-kv" id="inv_preorder_row" style="display:none;"><div class="k">Pre-order</div><div class="v" id="inv_preorder_info"></div></div>
+            <div class="inv-kv" id="inv_po_row" style="display:none;"><div class="k">No. PO</div><div class="v" id="inv_po_no"></div></div>
+            <div class="inv-kv" id="inv_sj_row" style="display:none;"><div class="k">No. Surat Jalan</div><div class="v" id="inv_sj_no"></div></div>
+          </div>
+        </div>
+        <div class="inv-mid">
+          <div class="inv-stamp" id="inv_stamp"></div>
+          <table class="inv-table">
+            <thead>
+              <tr>
+                <th>Nama barang / jasa</th>
+                <th>SKU</th>
+                <th class="inv-right">Qty</th>
+                <th class="inv-right">Harga</th>
+                <th class="inv-right">Subtotal</th>
+              </tr>
+            </thead>
+            <tbody id="inv_tbl_body"></tbody>
+          </table>
+        </div>
+        <div class="inv-bottom">
+          <div class="inv-notes">
+            <h4>Catatan</h4>
+            <div id="inv_notes_text"></div>
+          </div>
+          <div class="inv-sum">
+            <div class="inv-sum-row"><div>Subtotal</div><div id="inv_sum_sub">Rp 0</div></div>
+            <div class="inv-sum-row"><div>Diskon</div><div id="inv_sum_disc">Rp 0</div></div>
+            <div class="inv-sum-row"><div>DPP</div><div id="inv_sum_dpp">Rp 0</div></div>
+            <div class="inv-sum-row"><div>PPN</div><div id="inv_sum_ppn">Rp 0</div></div>
+            <div class="inv-sum-row"><div>Ongkir</div><div id="inv_sum_ship">Rp 0</div></div>
+            <div class="inv-sum-row"><div>DP / Bayar</div><div id="inv_sum_pay">Rp 0</div></div>
+            <div class="inv-sum-row"><div>Sisa</div><div id="inv_sum_due">Rp 0</div></div>
+            <div class="inv-sum-row total"><div>TOTAL</div><div id="inv_sum_total">Rp 0</div></div>
+            <div class="inv-terbilang" id="inv_terbilang"></div>
+          </div>
+        </div>
+        <div class="inv-signs">
+          <div class="inv-sign-box">
+            <h4>Penerima / Pembeli</h4>
+            <div class="inv-sign-line" id="inv_cust_sign_name">________________</div>
+            <div class="inv-sign-sub" id="inv_cust_sign_extra"></div>
+          </div>
+          <div class="inv-sign-box">
+            <h4>Hormat Kami</h4>
+            <div id="inv_capBox"></div>
+            <div class="inv-sign-line" id="inv_admin_nama">________________</div>
+            <div class="inv-sign-sub" id="inv_admin_jabatan"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- STRUK -->
+    <div class="doc-card" id="card_struk">
+      <div class="label-tag">Struk</div>
+      <div class="doc-inner struk-wrap" id="struk_inner">
+        <div class="struk-center">
+          <div class="struk-logo" id="struk_logoBox"></div>
+          <div id="struk_toko_nama" style="font-size:9px;font-weight:800;">PT. Kita Hade Indonesia</div>
+          <div id="struk_toko_alamat" style="font-size:6px;"></div>
+          <div id="struk_toko_wa" style="font-size:6px;"></div>
+        </div>
+        <div class="struk-hr"></div>
+        <div class="struk-grid2">
+          <div><span>Tanggal</span><br><span id="struk_tgl" class="struk-mono">-</span></div>
+          <div><span>Kasir</span><br><span id="struk_kasir" class="struk-mono">-</span></div>
+          <div><span>Pelanggan</span><br><span id="struk_cust">Umum</span></div>
+          <div><span>Metode</span><br><span id="struk_metode">-</span></div>
+        </div>
+        <div class="struk-hr"></div>
+        <div class="midwrap">
+          <div id="struk_stamp" class="stamp" style="display:none">LUNAS</div>
+          <table class="struk-table">
+            <thead>
+              <tr>
+                <th>Barang / Jasa</th>
+                <th class="struk-right">Q</th>
+                <th class="struk-right">Hrg</th>
+                <th class="struk-right">Sub</th>
+              </tr>
+            </thead>
+            <tbody id="struk_tbl_body"></tbody>
+          </table>
+        </div>
+        <div class="struk-hr2"></div>
+        <div style="font-size:6px;">
+          <div class="struk-right">Subtotal: <span id="struk_subtotal" class="struk-mono">Rp 0</span></div>
+          <div id="struk_diskon_row" class="struk-right" style="display:none;">Diskon: <span id="struk_diskon" class="struk-mono">-</span></div>
+          <div class="struk-right">DPP: <span id="struk_dpp" class="struk-mono">Rp 0</span></div>
+          <div class="struk-right"><span id="struk_ppn_label">PPN</span>: <span id="struk_ppn" class="struk-mono">Rp 0</span></div>
+          <div id="struk_ongkir_row" class="struk-right" style="display:none;">Ongkir: <span id="struk_ongkir" class="struk-mono">Rp 0</span></div>
+          <div class="struk-hr"></div>
+          <div class="struk-center" style="font-size:9px;">
+            <b>Total: <span id="struk_total" class="struk-mono">Rp 0</span></b>
+          </div>
+          <div class="struk-center" id="struk_bayar_row" style="font-size:6px;display:none;">DP: <span id="struk_bayar" class="struk-mono">Rp 0</span></div>
+          <div class="struk-center" id="struk_sisa_row" style="font-size:6px;display:none;">Terhutang: <span id="struk_sisa" class="struk-mono">Rp 0</span></div>
+        </div>
+        <div class="struk-hr"></div>
+        <div class="struk-center" id="struk_note" style="font-size:6px;">Terima kasih 🙏🏼</div>
+      </div>
+    </div>
+
+    <!-- PRE ORDER -->
+    <div class="doc-card" id="card_preorder">
+      <div class="label-tag">Pre-Order</div>
+      <div class="doc-inner po-wrap" id="po_inner">
+        <!-- (struktur dari pre_order.html versi terbaru, diperkecil) -->
+        <div class="po-hdr">
+          <div class="leftHead">
+            <div class="po-logo" id="po_logoBox">
+              <div class="grid"><div class="lg-r">H</div><div class="lg-g">a</div><div class="lg-b">D</div><div class="lg-y">e</div></div>
+            </div>
+            <div class="po-seller">
+              <h1 id="po_toko_nama">PT. Kita Hade Indonesia</h1>
+              <div class="po-meta">
+                <div id="po_toko_alamat">Alamat toko</div>
+                <div class="row"><i class="fa-brands fa-whatsapp"></i><span id="po_toko_wa">08xx-xxxx</span></div>
+              </div>
+            </div>
+          </div>
+          <div class="rightHead">
+            <div class="ttl" style="font-size:8px;font-weight:900;letter-spacing:1px;">PRE-ORDER</div>
+            <svg id="po_barcode"></svg>
+            <div class="mono" id="po_no_head" style="font-weight:700;font-size:7px;">POC-000</div>
+          </div>
+        </div>
+        <div class="po-band"></div>
+        <div class="po-grid">
+          <div class="po-card">
+            <h3>Pembeli</h3>
+            <div id="po_cust_nama" style="font-weight:700">—</div>
+            <div id="po_cust_alamat"></div>
+            <div class="po-kv"><span class="k">Tipe</span><span class="v" id="po_cust_tipe">—</span></div>
+            <div class="po-kv"><span class="k">Telepon</span><span class="v" id="po_cust_telp">-</span></div>
+          </div>
+          <div class="po-card">
+            <h3>Rincian</h3>
+            <div class="po-kv"><span class="k">No. Pre-Order</span><span class="v mono" id="po_no">—</span></div>
+            <div class="po-kv"><span class="k">No. Invoice</span><span class="v mono" id="po_inv_no">—</span></div>
+            <div class="po-kv"><span class="k">Tanggal Pesan</span><span class="v mono" id="po_tgl_pesan">—</span></div>
+            <div class="po-kv"><span class="k">Pre-Order</span><span class="v mono" id="po_hari">— Hari</span></div>
+            <div class="po-kv"><span class="k">Batas Kirim</span><span class="v mono" id="po_batas_kirim">—</span></div>
+          </div>
+          <div class="po-card">
+            <h3>Pembayaran</h3>
+            <div class="po-kv"><span class="k">Metode</span><span class="v" id="po_metode">—</span></div>
+            <div class="po-kv"><span class="k">DP / Bayar</span><span class="v mono" id="po_dp">Rp 0</span></div>
+            <div class="po-kv"><span class="k">Sisa</span><span class="v mono" id="po_sisa">Rp 0</span></div>
+            <div class="po-kv"><span class="k">Status</span><span class="v" id="po_status">—</span></div>
+          </div>
+        </div>
+        <table class="po-table">
+          <thead>
+            <tr>
+              <th>Nama barang / jasa</th>
+              <th>SKU</th>
+              <th class="right">Qty</th>
+              <th class="right">Harga</th>
+              <th class="right">Subtotal</th>
+            </tr>
+          </thead>
+          <tbody id="po_tbl_body"></tbody>
+        </table>
+        <div class="po-sum">
+          <div class="po-sum-row"><div class="label">Subtotal</div><div class="val mono" id="po_s_subtotal">Rp 0</div></div>
+          <div class="po-sum-row" id="po_s_diskon_row" style="display:none;"><div class="label">Diskon</div><div class="val mono" id="po_s_diskon">-</div></div>
+          <div class="po-sum-row"><div class="label">DPP</div><div class="val mono" id="po_s_dpp">Rp 0</div></div>
+          <div class="po-sum-row"><div class="label" id="po_s_ppn_lbl">PPN</div><div class="val mono" id="po_s_ppn">Rp 0</div></div>
+          <div class="po-sum-row"><div class="label">Ongkir</div><div class="val mono" id="po_s_ongkir">Rp 0</div></div>
+          <div class="po-sum-row" style="border-top:1px solid #e5e7eb;padding-top:2px;"><div class="label"><b>Total</b></div><div class="val mono" id="po_s_total"><b>Rp 0</b></div></div>
+        </div>
+        <div class="po-block" id="po_terms_pay">
+          Pembayaran dilakukan sesuai kesepakatan. DP dianggap uang muka. Sisa dibayar sebelum pengiriman / saat pesanan selesai.
+        </div>
+        <div class="po-block" id="po_terms_ship">
+          Barang/jasa disiapkan sesuai batas kirim Pre-Order. Perubahan jadwal harus dikonfirmasi.
+        </div>
+        <div class="po-signs">
+          <div class="po-signwrap">
+            <div class="po-sigbox">
+              <div class="po-line"></div>
+              <div class="po-nm" id="po_nm_penjual">Penjual</div>
+              <div class="po-role">Penjual</div>
+            </div>
+            <div class="po-sigbox">
+              <div class="po-line"></div>
+              <div class="po-nm" id="po_nm_pembeli">Pembeli</div>
+              <div class="po-role">Pembeli</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SURAT JALAN -->
+    <div class="doc-card" id="card_sj">
+      <div class="label-tag">Surat Jalan</div>
+      <div class="doc-inner sj-wrap" id="sj_inner">
+        <div class="sj-hdr">
+          <div class="leftHead">
+            <div class="sj-logo" id="sj_logoBox"></div>
+            <div class="sj-seller">
+              <h1 id="sj_toko_nama">Hade Indonesia</h1>
+              <div class="sj-meta">
+                <div id="sj_toko_alamat"></div>
+                <div class="row"><i class="fa-brands fa-whatsapp"></i><span id="sj_toko_wa"></span></div>
+                <div class="row" id="sj_row_email_web" style="display:none;">
+                  <span id="sj_toko_email"></span>
+                  <span id="sj_toko_web" style="margin-left:4px;"></span>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="rightHead">
+            <div class="ttl" style="font-size:8px;font-weight:900;letter-spacing:1px;">SURAT JALAN</div>
+            <svg id="sj_barcode"></svg>
+            <div id="sj_no_head" class="mono" style="font-size:7px;">-</div>
+            <div id="sj_inv_ref" class="mono" style="color:#6b7280;font-size:6px;"></div>
+          </div>
+        </div>
+        <div class="sj-band"></div>
+        <div class="sj-grid">
+          <div class="sj-card">
+            <h3>Kepada (Penerima)</h3>
+            <div id="sj_cust_nama" style="font-weight:700">Penerima</div>
+            <div id="sj_cust_alamat"></div>
+            <div class="sj-kv">
+              <div class="k">Telepon/WA</div>
+              <div class="v" id="sj_cust_telp">-</div>
+            </div>
+            <div class="sj-kv" id="sj_dropship_row" style="display:none;">
+              <div class="k">Dropship oleh</div>
+              <div class="v" id="sj_dropship_from"></div>
+            </div>
+          </div>
+          <div class="sj-card">
+            <h3>Rincian</h3>
+            <div class="sj-kv"><div class="k">Tanggal</div><div class="v mono" id="sj_tgl">-</div></div>
+            <div class="sj-kv"><div class="k">No. Surat Jalan</div><div class="v mono" id="sj_no">-</div></div>
+            <div class="sj-kv"><div class="k">No. Invoice</div><div class="v mono" id="sj_inv_no">-</div></div>
+            <div class="sj-kv" id="sj_po_row" style="display:none;"><div class="k">No. PO</div><div class="v mono" id="sj_po_no">-</div></div>
+          </div>
+          <div class="sj-card">
+            <h3>Pengiriman</h3>
+            <div class="sj-kv"><div class="k">Kurir</div><div class="v" id="sj_ship_kurir">-</div></div>
+            <div class="sj-kv"><div class="k">Mode</div><div class="v" id="sj_ship_mode">-</div></div>
+            <div class="sj-kv"><div class="k">Ongkir</div><div class="v mono" id="sj_ship_fee">Rp 0</div></div>
+          </div>
+        </div>
+        <table class="sj-table">
+          <thead>
+            <tr>
+              <th>Nama barang / jasa</th>
+              <th class="right">SKU</th>
+              <th class="right">Qty</th>
+              <th class="right">Satuan</th>
+            </tr>
+          </thead>
+          <tbody id="sj_tbl_body"></tbody>
+        </table>
+        <div class="sj-btm">
+          <div class="sj-notes">
+            <h4>Catatan</h4>
+            <div id="sj_notes_text"></div>
+          </div>
+          <div class="sj-att">
+            <h4>PERHATIAN</h4>
+            <ol>
+              <li>Surat Jalan ini merupakan bukti resmi penerimaan barang.</li>
+              <li>Surat Jalan ini bukan bukti penjualan.</li>
+              <li>Surat Jalan ini akan dilengkapi Invoice sebagai bukti penjualan.</li>
+            </ol>
+          </div>
+        </div>
+        <div class="sj-signs">
+          <div class="sj-signwrap">
+            <div class="sj-sigcol">
+              <div>Gudang</div>
+              <div class="sj-sigline"></div>
+              <div class="sj-nm" id="sj_nm_gudang"></div>
+              <div class="sj-role">Gudang</div>
+            </div>
+            <div class="sj-sigcol">
+              <div>Quality Control</div>
+              <div class="sj-sigline"></div>
+              <div class="sj-nm" id="sj_nm_qc"></div>
+              <div class="sj-role">Quality Control</div>
+            </div>
+            <div class="sj-sigcol">
+              <div>Kurir</div>
+              <div class="sj-sigline"></div>
+              <div class="sj-nm" id="sj_nm_kurir"></div>
+              <div class="sj-role">Kurir</div>
+            </div>
+            <div class="sj-sigcol">
+              <div>Penerima</div>
+              <div class="sj-sigline"></div>
+              <div class="sj-nm" id="sj_nm_penerima"></div>
+              <div class="sj-role">Penerima</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /grid4 -->
+</div><!-- /page -->
+
+<script>
+/* ====== UTIL ====== */
+const getPengaturan=()=>{try{return JSON.parse(localStorage.getItem('pengaturan')||'{}')||{};}catch{return{};}};
+const getPayload=()=>{try{return JSON.parse(localStorage.getItem('kasir_print_payload')||'null');}catch{return null;}};
+const Rp=n=>'Rp '+Number(n||0).toLocaleString('id-ID');
+const num=v=>{
+  if(v==null) return 0;
+  if(typeof v==='number') return isFinite(v)?v:0;
+  const s=String(v).replace(/[^0-9\-.,]/g,'').replace(/\./g,'').replace(',', '.');
+  const n=parseFloat(s);
+  return isNaN(n)?0:n;
+};
+const isTrue=v=>v===true||v===1||v==='1'||v==='true';
+const fmtDate=(src)=>{
+  if(!src) return '-';
+  const d=new Date(src);
+  if(!isFinite(d)) return src;
+  return new Intl.DateTimeFormat('id-ID',{day:'2-digit',month:'short',year:'numeric'}).format(d);
+};
+const fmtFull=(src)=>{
+  const d=src?new Date(src):new Date();
+  if(!isFinite(d)) return src||'-';
+  const ds=new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).format(d);
+  const ts=new Intl.DateTimeFormat('id-ID',{hour:'2-digit',minute:'2-digit',second:'2-digit',hour12:false}).format(d).replace(/\./g,':');
+  return ds+'; '+ts+' WIB';
+};
+const terbilangID=(n)=>{
+  n=Math.floor(Number(n)||0);
+  const s=["","satu","dua","tiga","empat","lima","enam","tujuh","delapan","sembilan","sepuluh","sebelas"];
+  function w(x){
+    x=Math.floor(x);
+    if(x<12) return s[x];
+    if(x<20) return w(x-10)+" belas";
+    if(x<100) return w(x/10)+" puluh "+w(x%10);
+    if(x<200) return "seratus "+w(x-100);
+    if(x<1000) return w(x/100)+" ratus "+w(x%100);
+    if(x<2000) return "seribu "+w(x-1000);
+    if(x<1000000) return w(x/1000)+" ribu "+w(x%1000);
+    if(x<1000000000) return w(x/1000000)+" juta "+w(x%1000000);
+    if(x<1000000000000) return w(x/1000000000)+" miliar "+w(x%1000000000);
+    return "";
+  }
+  return w(n).replace(/\s+/g,' ').trim();
+};
+function fitAll(){
+  const page=document.getElementById('page');
+  const cards=[...document.querySelectorAll('.doc-card')].filter(c=>c.style.display!=='none');
+  if(!cards.length) return;
+  cards.forEach(c=>{
+    const inner=c.querySelector('.doc-inner');
+    if(inner) inner.style.transform='scale(1)';
+  });
+  const h=page.clientHeight||800;
+  const rows=2;
+  const colCount=2;
+  const rowHeights=[0,0];
+  cards.forEach((c,i)=>{
+    const r=Math.min(rows-1,Math.floor(i/colCount));
+    const inner=c.querySelector('.doc-inner');
+    if(inner) rowHeights[r]=Math.max(rowHeights[r], inner.offsetHeight);
+  });
+  const used=rowHeights[0]+rowHeights[1]+16; // padding kira-kira
+  const scale=Math.min(1, (h-20)/Math.max(used,1));
+  cards.forEach(c=>{
+    const inner=c.querySelector('.doc-inner');
+    if(inner) inner.style.transform='scale('+scale+')';
+  });
+}
+
+/* ====== RENDER INVOICE (ringkas dari invoice.html yang sudah fixed) ====== */
+function renderInvoice(p,d){
+  const logoBox=document.getElementById('inv_logoBox');
+  if(p.logo){
+    logoBox.innerHTML='<img src="'+p.logo+'" alt="Logo">';
+  }else{
+    logoBox.innerHTML=`
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="512" height="512" rx="80" fill="#000000"/>
+        <text x="60" y="190" font-family="Inter" font-weight="800" font-size="190" fill="#ff1d1d">H</text>
+        <text x="270" y="190" font-family="Inter" font-weight="800" font-size="190" fill="#ffcc00">a</text>
+        <text x="60" y="395" font-family="Inter" font-weight="800" font-size="190" fill="#13b10a">D</text>
+        <text x="270" y="395" font-family="Inter" font-weight="800" font-size="190" fill="#1e90ff">e</text>
+      </svg>`;
+  }
+  document.getElementById('inv_toko_nama').textContent=p.nama_toko||p.nama||'Hade Indonesia';
+  document.getElementById('inv_toko_alamat').textContent=p.alamat||'';
+  document.getElementById('inv_toko_wa').textContent=p.wa||'';
+  document.getElementById('inv_toko_email').textContent=p.email||'';
+  document.getElementById('inv_toko_web').textContent=p.web||'';
+  document.getElementById('inv_toko_npwp').textContent='NPWP : '+(p.npwp||'');
+
+  const invNo=d.invoice||d.no_invoice||'-';
+  document.getElementById('inv_no').textContent=invNo;
+  if(invNo && invNo!=='-'){
+    try{JsBarcode('#inv_barcode', invNo,{format:'CODE128',displayValue:false,height:26,margin:0});}catch(e){}
+  }
+
+  const pel=d.pelanggan||{};
+  const ds=d.dropship||null;
+  const ship=d.shipping||{};
+  const namaPel=pel.nama||(pel.tipe==='member'?'Member':'Pelanggan Umum');
+  document.getElementById('inv_cust_nama').textContent=namaPel||'-';
+  document.getElementById('inv_cust_alamat').textContent=pel.alamat||'';
+  document.getElementById('inv_cust_telp').textContent=pel.telp||pel.wa||'';
+  let status='Non PKP';
+  if(pel.tipe==='member') status='Member';
+  if((pel.pajak||'').toLowerCase()==='pkp') status='PKP';
+  document.getElementById('inv_cust_status').textContent=status;
+  if((pel.pajak||'').toLowerCase()==='pkp' && pel.npwp){
+    document.getElementById('inv_cust_npwp_row').style.display='flex';
+    document.getElementById('inv_cust_npwp').textContent=pel.npwp;
+  }
+
+  if(ds && (ds.nama||ds.alamat||ds.wa||ds.telp)){
+    document.getElementById('inv_dropship_row').style.display='flex';
+    document.getElementById('inv_dropship_to').textContent=[ds.nama,ds.wa||ds.telp,ds.alamat].filter(Boolean).join(' • ');
+  }
+
+  const printed=d.printed_at||d.tanggal||d.tgl||new Date().toISOString();
+  document.getElementById('inv_tgl').textContent=fmtFull(printed);
+
+  let due='-';
+  if(d.jatuh_tempo) due=d.jatuh_tempo;
+  else if(d.tempo_hari||d.po_hari){
+    const h=Number(d.tempo_hari||d.po_hari||0);
+    if(h>0) due=h+' hari';
+  }
+  document.getElementById('inv_due').textContent=due;
+  document.getElementById('inv_kasir').textContent=d.kasir||p.kasir_nama||p.admin_nama||'Kasir';
+  const metode=(d.metode||d.metode_bayar||'-').toString().toUpperCase();
+  document.getElementById('inv_metode').textContent=metode;
+  document.getElementById('inv_ref').textContent=d.pay_ref||d.referensi||d.no_ref||'-';
+
+  const kurir=ship.kurir||ship.ekspedisi||ship.type||'-';
+  document.getElementById('inv_ship_kurir').textContent=kurir;
+  let mode='-';
+  if(ship.mode==='gratis') mode='Gratis';
+  else if(ship.mode==='bayar') mode='Bayar';
+  document.getElementById('inv_ship_mode').textContent=mode;
+  const ongkir=(ship.mode==='bayar')?num(ship.ongkir):0;
+  document.getElementById('inv_ship_fee').textContent=Rp(ongkir);
+
+  let penerima=ship.penerima||null;
+  if(!penerima){
+    if(ds) penerima={nama:ds.nama||namaPel,telp:ds.wa||ds.telp,alamat:ds.alamat||pel.alamat};
+    else penerima={nama:namaPel,telp:pel.telp||pel.wa,alamat:pel.alamat};
+  }
+  document.getElementById('inv_ship_to').textContent=[penerima.nama,penerima.telp,penerima.alamat].filter(Boolean).join(' • ')||'-';
+
+  const poHari=d.pre_order_hari??d.po_hari;
+  const poNo=d.po_no??d.no_preorder;
+  if(poHari && poNo){
+    document.getElementById('inv_preorder_row').style.display='flex';
+    document.getElementById('inv_preorder_info').textContent=poHari+' Hari';
+    document.getElementById('inv_po_row').style.display='flex';
+    document.getElementById('inv_po_no').textContent=poNo;
+  }
+  const sjNo=d.no_surat_jalan||d.surat_jalan_no||d.surat_jalan||ship.no_surat_jalan||ship.surat_jalan_no||ship.surat_jalan||'';
+  if(sjNo){
+    document.getElementById('inv_sj_row').style.display='flex';
+    document.getElementById('inv_sj_no').textContent=sjNo;
+  }
+
+  // items
+  const tb=document.getElementById('inv_tbl_body');
+  const items=Array.isArray(d.items)?d.items:[];
+  if(!items.length){
+    tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Tidak ada item.</td></tr>';
+  }else{
+    tb.innerHTML=items.map(it=>{
+      const qty=num(it.qty||it.jumlah);
+      const harga=num(it.harga||it.price);
+      const sub=qty*harga;
+      return `<tr>
+        <td>${(it.nama||'').toString()}</td>
+        <td>${(it.sku||'').toString()}</td>
+        <td class="inv-right">${qty}</td>
+        <td class="inv-right">${Rp(harga)}</td>
+        <td class="inv-right">${Rp(sub)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  // totals simple (ikutkan PPN kalau ada)
+  let sub=num(d.subtotal)||items.reduce((a,it)=>a+num(it.qty||it.jumlah)*num(it.harga||it.price),0);
+  const diskon=num(d.diskon);
+  const afterDisc=Math.max(sub-diskon,0);
+  const rate=(d.ppn_rate!=null)?Number(d.ppn_rate):(p.ppn_rate!=null?Number(p.ppn_rate):0);
+  const ppnInc=(d.ppn_mode||d.ppn_include)?true:false;
+  let dpp=afterDisc,ppn=0;
+  if(rate>0){
+    if(ppnInc){
+      dpp=Math.round(afterDisc/(1+rate/100));
+      ppn=afterDisc-dpp;
+    }else{
+      ppn=Math.round(afterDisc*rate/100);
+    }
+  }
+  let total=d.grand?num(d.grand):(dpp+ppn+ongkir);
+  let bayar=num(d.total_bayar??d.bayar??d.dp);
+  if(metode==='CASH' && total>0 && !bayar) bayar=total;
+  const sisa=Math.max(total-bayar,0);
+
+  document.getElementById('inv_sum_sub').textContent=Rp(sub);
+  document.getElementById('inv_sum_disc').textContent=Rp(diskon);
+  document.getElementById('inv_sum_dpp').textContent=Rp(dpp);
+  document.getElementById('inv_sum_ppn').textContent=Rp(ppn);
+  document.getElementById('inv_sum_ship').textContent=Rp(ongkir);
+  document.getElementById('inv_sum_pay').textContent=Rp(bayar);
+  document.getElementById('inv_sum_due').textContent=Rp(sisa);
+  document.getElementById('inv_sum_total').textContent=Rp(total);
+  document.getElementById('inv_terbilang').textContent=total>0?('Terbilang: '+terbilangID(total)+' rupiah'):'';
+
+  document.getElementById('inv_notes_text').textContent=(d.catatan||d.note||'Terima kasih telah berbelanja.').toString();
+
+  const signNama=penerima.nama||namaPel||'________________';
+  document.getElementById('inv_cust_sign_name').textContent=signNama;
+  const adminNama=p.admin_ttd_nama||p.admin_nama||(p.admin&&p.admin.nama)||'________________';
+  const adminJab=p.admin_ttd_jabatan||p.admin_jabatan||'Authorized';
+  document.getElementById('inv_admin_nama').textContent=adminNama;
+  document.getElementById('inv_admin_jabatan').textContent=adminJab;
+
+  if(p.cap_url){
+    const img=document.createElement('img');
+    img.src=p.cap_url;
+    img.style.maxWidth='60px';
+    img.style.maxHeight='30px';
+    img.style.objectFit='contain';
+    document.getElementById('inv_capBox').appendChild(img);
+  }
+
+  const stampEl=document.getElementById('inv_stamp');
+  if(d.draft||d.from_draft){
+    stampEl.textContent='DRAFT';
+    stampEl.style.display='block';
+    stampEl.style.color='#f97316';
+    stampEl.style.borderColor='#f97316';
+  }else if(bayar>=total && total>0){
+    stampEl.textContent='LUNAS';
+    stampEl.style.display='block';
+  }else if(total>0){
+    stampEl.textContent='PIUTANG';
+    stampEl.style.display='block';
+    stampEl.style.color='#f97316';
+    stampEl.style.borderColor='#f97316';
+  }
+}
+
+/* ====== RENDER STRUK (ringkasan dari struk.html) ====== */
+function renderStruk(p,d){
+  const card=document.getElementById('card_struk');
+  const logoBox=document.getElementById('struk_logoBox');
+  if(p.logo){
+    logoBox.innerHTML='<img src="'+p.logo+'" alt="Logo">';
+  }else{
+    logoBox.innerHTML='<div class="grid"><div class="lg-r">H</div><div class="lg-g">a</div><div class="lg-b">D</div><div class="lg-y">e</div></div>';
+  }
+  document.getElementById('struk_toko_nama').textContent=p.toko_nama||p.nama_toko||p.nama||'PT. Kita Hade Indonesia';
+  document.getElementById('struk_toko_alamat').textContent=p.toko_alamat||p.alamat||'';
+  document.getElementById('struk_toko_wa').textContent=p.toko_telp||p.whatsapp||p.wa||'';
+
+  const inv=d.invoice||d.no_invoice||'INV-000';
+  try{JsBarcode('#barcode_struk_dummy',inv);}catch(e){}
+  const tgl=d.printed_at||d.tanggal||d.tgl||new Date().toISOString();
+  document.getElementById('struk_tgl').textContent=fmtFull(tgl);
+  document.getElementById('struk_kasir').textContent=d.kasir||p.kasir_nama||p.admin_nama||'-';
+  const pel=d.pelanggan||{};
+  document.getElementById('struk_cust').textContent=pel.nama||'Umum';
+  document.getElementById('struk_metode').textContent=(d.metode||d.metode_bayar||'-').toString().toUpperCase();
+
+  const tb=document.getElementById('struk_tbl_body');
+  const items=Array.isArray(d.items)?d.items:[];
+  if(!items.length){
+    tb.innerHTML='<tr><td colspan="4" class="struk-center" style="color:#9ca3af;">Tidak ada item.</td></tr>';
+  }else{
+    tb.innerHTML=items.map(it=>{
+      const q=num(it.qty||it.jumlah);
+      const h=num(it.harga||it.price);
+      const s=q*h;
+      return `<tr>
+        <td>${(it.nama||'').toString()}</td>
+        <td class="struk-right">${q}</td>
+        <td class="struk-right">${Rp(h)}</td>
+        <td class="struk-right">${Rp(s)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  let sub=num(d.subtotal)||items.reduce((a,it)=>a+num(it.qty||it.jumlah)*num(it.harga||it.price),0);
+  const diskon=num(d.diskon);
+  const afterDisc=Math.max(sub-diskon,0);
+  const rate=(p.ppn_rate!=null)?Number(p.ppn_rate):0;
+  let dpp=afterDisc,ppn=0;
+  if(rate>0){
+    dpp=Math.round(afterDisc/(1+rate/100));
+    ppn=afterDisc-dpp;
+  }
+  const ong=(d.shipping&&d.shipping.mode==='bayar')?num(d.shipping.ongkir):0;
+  const total=d.grand?num(d.grand):(dpp+ppn+ong);
+  const bayar=num(d.total_bayar??d.bayar??d.dp);
+  const sisa=Math.max(total-bayar,0);
+
+  document.getElementById('struk_subtotal').textContent=Rp(sub);
+  if(diskon>0){
+    document.getElementById('struk_diskon_row').style.display='block';
+    document.getElementById('struk_diskon').textContent='-'+Rp(diskon);
+  }
+  document.getElementById('struk_dpp').textContent=Rp(dpp);
+  document.getElementById('struk_ppn').textContent=Rp(ppn);
+  if(ong>0){
+    document.getElementById('struk_ongkir_row').style.display='block';
+    document.getElementById('struk_ongkir').textContent=Rp(ong);
+  }
+  document.getElementById('struk_total').textContent=Rp(total);
+  if(bayar>0){
+    document.getElementById('struk_bayar_row').style.display='block';
+    document.getElementById('struk_bayar').textContent=Rp(bayar);
+  }
+  if(sisa>0){
+    document.getElementById('struk_sisa_row').style.display='block';
+    document.getElementById('struk_sisa').textContent=Rp(sisa);
+  }
+
+  const stamp=document.getElementById('struk_stamp');
+  if(bayar>=total && total>0){
+    stamp.style.display='block';
+    stamp.textContent='LUNAS';
+  }else if(total>0 && bayar<total){
+    stamp.style.display='block';
+    stamp.textContent='PIUTANG';
+  }
+
+  document.getElementById('struk_note').textContent=(d.catatan_struk||d.catatan||'Terima kasih 🙏🏼').toString();
+}
+
+/* ====== RENDER PREORDER ====== */
+function renderPO(p,d){
+  const logoBox=document.getElementById('po_logoBox');
+  if(p.logo){
+    logoBox.innerHTML='<img src="'+p.logo+'" alt="Logo">';
+  }
+  document.getElementById('po_toko_nama').textContent=p.toko_nama||p.nama_toko||p.nama||'PT. Kita Hade Indonesia';
+  document.getElementById('po_toko_alamat').textContent=p.toko_alamat||p.alamat||'';
+  document.getElementById('po_toko_wa').textContent=p.toko_telp||p.whatsapp||p.wa||'';
+
+  const preNo=d.no_pre_order||d.pre_order_no||d.preorder_no||('POC-'+new Date().getFullYear()+String(Date.now()).slice(-4));
+  document.getElementById('po_no_head').textContent=preNo;
+  document.getElementById('po_no').textContent=preNo;
+  try{JsBarcode('#po_barcode',preNo,{format:'CODE128',displayValue:false,height:24,margin:0});}catch(e){}
+
+  const pel=d.pelanggan||{};
+  document.getElementById('po_cust_nama').textContent=pel.nama||'—';
+  document.getElementById('po_cust_alamat').textContent=pel.alamat||'';
+  document.getElementById('po_cust_telp').textContent=pel.telp||pel.wa||'-';
+  document.getElementById('po_cust_tipe').textContent=(d.tipe_pelanggan||pel.tipe||'').toString().toUpperCase()||'—';
+  document.getElementById('po_nm_pembeli').textContent=pel.nama||'Pembeli';
+  document.getElementById('po_nm_penjual').textContent=p.toko_nama||p.nama_toko||p.nama||'Penjual';
+
+  const inv=d.invoice||d.no_invoice||'-';
+  document.getElementById('po_inv_no').textContent=inv;
+
+  const tglPesan=d.tanggal_pesan||d.tanggal||d.tgl||d.created_at||new Date().toISOString();
+  document.getElementById('po_tgl_pesan').textContent=fmtFull(tglPesan);
+
+  const hari=Number(
+    d.pre_order_hari ??
+    d.po_hari ??
+    d.preorder_hari ??
+    d.preorder_days ??
+    d.pre_order_days ??
+    0
+  );
+  document.getElementById('po_hari').textContent=(hari>0?hari:'-')+' Hari';
+
+  if(hari>0){
+    const b=new Date(tglPesan); b.setDate(b.getDate()+hari);
+    document.getElementById('po_batas_kirim').textContent=fmtDate(b.toISOString());
+  }else{
+    document.getElementById('po_batas_kirim').textContent='-';
+  }
+
+  const items=Array.isArray(d.items)?d.items:[];
+  const tb=document.getElementById('po_tbl_body');
+  if(!items.length){
+    tb.innerHTML='<tr><td colspan="5" style="text-align:center;color:#9ca3af;">Tidak ada item.</td></tr>';
+  }else{
+    tb.innerHTML=items.map(it=>{
+      const q=num(it.qty||it.jumlah);
+      const h=num(it.harga||it.price);
+      const s=q*h;
+      return `<tr>
+        <td>${(it.nama||it.nama_barang||'').toString()}</td>
+        <td>${(it.sku||'').toString()}</td>
+        <td class="right mono">${q}</td>
+        <td class="right mono">${Rp(h)}</td>
+        <td class="right mono">${Rp(s)}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  const diskon=num(d.diskon);
+  const rate=(p.ppn_rate!=null)?Number(p.ppn_rate):12;
+  const ongkir=num(d.ongkir);
+  const gross=items.reduce((a,it)=>a+num(it.qty||it.jumlah)*num(it.harga||it.price),0);
+  const baseIncl=Math.max(gross-diskon,0);
+  const dpp=Math.round(baseIncl/(1+rate/100));
+  const ppn=baseIncl-dpp;
+  const total=dpp+ppn+ongkir;
+
+  document.getElementById('po_s_subtotal').textContent=Rp(gross);
+  if(diskon>0){
+    document.getElementById('po_s_diskon_row').style.display='flex';
+    document.getElementById('po_s_diskon').textContent='-'+Rp(diskon);
+  }
+  document.getElementById('po_s_dpp').textContent=Rp(dpp);
+  document.getElementById('po_s_ppn_lbl').textContent='PPN ('+rate+'%)';
+  document.getElementById('po_s_ppn').textContent=Rp(ppn);
+  document.getElementById('po_s_ongkir').textContent=Rp(ongkir);
+  document.getElementById('po_s_total').textContent=Rp(total);
+
+  const dp=num(d.bayar||d.dp);
+  const sisa=Math.max(total-dp,0);
+  document.getElementById('po_metode').textContent=(d.metode||d.metode_bayar||'').toString().toUpperCase()||'-';
+  document.getElementById('po_dp').textContent=Rp(dp);
+  document.getElementById('po_sisa').textContent=Rp(sisa);
+  document.getElementById('po_status').textContent=sisa<=0?'Lunas':'Belum Lunas';
+
+  if(d.terms_pay) document.getElementById('po_terms_pay').textContent=d.terms_pay;
+  if(d.terms_ship) document.getElementById('po_terms_ship').textContent=d.terms_ship;
+}
+
+/* ====== RENDER SURAT JALAN (tanpa NPWP, gunakan prefix dari pengaturan jika perlu) ====== */
+function genSJNo(p){
+  const t=new Date();
+  const y=t.getFullYear();
+  const m=String(t.getMonth()+1).padStart(2,'0');
+  const d=String(t.getDate()).padStart(2,'0');
+  const prefix=p.prefix_surat_jalan||p.surat_jalan_prefix||p.prefix_sj||p.sj_prefix||'SJ';
+  return `${prefix}${y}${m}${d}-${String(t.getTime()).slice(-4)}`;
+}
+function renderSJ(p,d){
+  const logo=document.getElementById('sj_logoBox');
+  if(p.logo){
+    logo.innerHTML='<img src="'+p.logo+'" alt="Logo">';
+  }else{
+    logo.innerHTML=`
+      <svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="512" height="512" rx="80" fill="#000000"/>
+        <text x="60" y="190" font-family="Inter" font-weight="800" font-size="190" fill="#ff1d1d">H</text>
+        <text x="270" y="190" font-family="Inter" font-weight="800" font-size="190" fill="#ffcc00">a</text>
+        <text x="60" y="395" font-family="Inter" font-weight="800" font-size="190" fill="#13b10a">D</text>
+        <text x="270" y="395" font-family="Inter" font-weight="800" font-size="190" fill="#1e90ff">e</text>
+      </svg>`;
+  }
+  document.getElementById('sj_toko_nama').textContent=p.nama_toko||p.nama||'Hade Indonesia';
+  document.getElementById('sj_toko_alamat').textContent=p.alamat||'';
+  document.getElementById('sj_toko_wa').textContent=p.wa||'';
+  if(p.email||p.web){
+    document.getElementById('sj_row_email_web').style.display='flex';
+    document.getElementById('sj_toko_email').textContent=p.email||'';
+    document.getElementById('sj_toko_web').textContent=p.web||'';
+  }
+
+  const ship=d.shipping||{};
+  const sjNo=
+    d.no_surat_jalan||
+    d.surat_jalan_no||
+    d.surat_jalan||
+    ship.no_surat_jalan||
+    ship.surat_jalan_no||
+    ship.surat_jalan||
+    genSJNo(p);
+
+  const inv=d.invoice||d.no_invoice||'';
+  document.getElementById('sj_no_head').textContent=sjNo;
+  document.getElementById('sj_no').textContent=sjNo;
+  document.getElementById('sj_inv_no').textContent=inv||'-';
+  document.getElementById('sj_inv_ref').textContent=inv?('Ref: '+inv):'';
+  if(d.po_no||d.no_po){
+    document.getElementById('sj_po_row').style.display='flex';
+    document.getElementById('sj_po_no').textContent=d.po_no||d.no_po;
+  }
+  try{JsBarcode('#sj_barcode',sjNo,{format:'CODE128',displayValue:false,height:26,margin:0});}catch(e){}
+
+  const tglSrc=d.printed_at||d.tanggal||d.tgl||null;
+  document.getElementById('sj_tgl').textContent=fmtFull(tglSrc);
+
+  const pel=d.pelanggan||{};
+  const dropship=d.dropship||null;
+  const penerimaShip=ship.penerima||{};
+
+  let nmPenerima=
+    (dropship && (dropship.nama||dropship.penerima))||
+    penerimaShip.nama||
+    pel.nama||
+    'Penerima';
+  let telpPenerima=
+    (dropship && (dropship.wa||dropship.telp))||
+    penerimaShip.wa||penerimaShip.telp||
+    pel.wa||pel.telp||'';
+  let alamatPenerima=
+    (dropship && dropship.alamat)||
+    penerimaShip.alamat||
+    pel.alamat||'';
+
+  document.getElementById('sj_cust_nama').textContent=nmPenerima;
+  document.getElementById('sj_cust_telp').textContent=telpPenerima||'-';
+  document.getElementById('sj_cust_alamat').textContent=alamatPenerima||'-';
+
+  if(dropship && (dropship.nama||dropship.wa||dropship.alamat)){
+    const from=[pel.nama,pel.wa||pel.telp].filter(Boolean).join(' • ');
+    if(from){
+      document.getElementById('sj_dropship_row').style.display='flex';
+      document.getElementById('sj_dropship_from').textContent=from;
+    }
+  }
+
+  const kurir=ship.kurir||ship.ekspedisi||ship.jasa||'-';
+  document.getElementById('sj_ship_kurir').textContent=kurir;
+  let mode='-';
+  if(ship.mode==='gratis') mode='Gratis';
+  else if(ship.mode==='bayar') mode='Bayar';
+  document.getElementById('sj_ship_mode').textContent=mode;
+  const ong=(ship.mode==='bayar')?num(ship.ongkir):0;
+  document.getElementById('sj_ship_fee').textContent=Rp(ong);
+
+  const items=Array.isArray(d.items)?d.items:[];
+  const tb=document.getElementById('sj_tbl_body');
+  if(!items.length){
+    tb.innerHTML='<tr><td colspan="4" style="text-align:center;color:#9ca3af;">Tidak ada item.</td></tr>';
+  }else{
+    tb.innerHTML=items.map(it=>{
+      const q=num(it.qty||it.jumlah);
+      const sat=it.satuan||it.unit||'pcs';
+      return `<tr>
+        <td>${(it.nama||it.nama_barang||'').toString()}</td>
+        <td class="right">${(it.sku||'')}</td>
+        <td class="right">${q}</td>
+        <td class="right">${sat}</td>
+      </tr>`;
+    }).join('');
+  }
+
+  const note=(d.catatan_sj||d.catatan_kirim||d.catatan||d.note||'').toString().trim();
+  document.getElementById('sj_notes_text').textContent=note||'';
+
+  document.getElementById('sj_nm_penerima').textContent=nmPenerima;
+}
+
+/* ====== MAIN INIT ====== */
+(function(){
+  const p=getPengaturan();
+  const d=getPayload() || {};
+
+  // Tentukan mana yang dicetak berdasarkan centang dari kasir:
+  const showInv =
+    isTrue(d.print_invoice) || isTrue(d.cetak_invoice) || isTrue(d.cetak_inv) ||
+    (!isTrue(d.print_struk) && !isTrue(d.cetak_struk) &&
+     !isTrue(d.print_preorder) && !isTrue(d.cetak_preorder) &&
+     !isTrue(d.print_surat_jalan) && !isTrue(d.cetak_surat_jalan)); // default minimal Invoice
+
+  const showStruk =
+    isTrue(d.print_struk) || isTrue(d.cetak_struk) || isTrue(d.print_receipt);
+
+  const showPO =
+    isTrue(d.print_preorder) || isTrue(d.cetak_preorder) ||
+    isTrue(d.print_po) || isTrue(d.cetak_po);
+
+  const showSJ =
+    isTrue(d.print_surat_jalan) || isTrue(d.cetak_surat_jalan) ||
+    isTrue(d.print_sj);
+
+  if(showInv){ renderInvoice(p,d); }
+  else document.getElementById('card_invoice').style.display='none';
+
+  if(showStruk){ renderStruk(p,d); }
+  else document.getElementById('card_struk').style.display='none';
+
+  if(showPO){ renderPO(p,d); }
+  else document.getElementById('card_preorder').style.display='none';
+
+  if(showSJ){ renderSJ(p,d); }
+  else document.getElementById('card_sj').style.display='none';
+
+  // Jika semua false karena tidak ada flag, minimal tampilkan invoice.
+  if(!showInv && !showStruk && !showPO && !showSJ){
+    document.getElementById('card_invoice').style.display='block';
+    renderInvoice(p,d);
+  }
+
+  // Scale agar keempat kartu (yang aktif) muat 1 halaman.
+  window.addEventListener('load',()=>{ setTimeout(fitAll,50); });
+  window.addEventListener('resize',fitAll);
+
+  document.getElementById('btnPrint').addEventListener('click',()=>window.print());
+})();
+</script>
+</body>
+</html>

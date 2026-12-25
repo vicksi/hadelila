@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RFC Form — Return From Customer</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+  :root{
+    --bg:#f6f7fb; --panel:#ffffff; --muted:#64748b; --txt:#0f172a;
+    --pri:#2563eb; --ok:#10b981; --warn:#f59e0b; --err:#ef4444;
+    --line:#e5e7eb; --shadow:0 6px 26px rgba(15,23,42,.06); --br:14px;
+    --grad:linear-gradient(90deg,#ef4444,#8b5cf6,#2563eb);
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font:14px/1.55 system-ui,-apple-system,Segoe UI,Roboto,Ubuntu,'Helvetica Neue',Arial;
+    color:var(--txt);
+    background:var(--bg)
+  }
+  header{
+    padding:14px 16px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    gap:12px;
+    align-items:center;
+    position:sticky;
+    top:0;
+    background:#ffffffc7;
+    backdrop-filter:blur(6px);
+    z-index:20
+  }
+  header h1{margin:0;font-size:16px;letter-spacing:.3px}
+  .pill{
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+    padding:8px 10px;
+    border:1px solid var(--line);
+    border-radius:999px;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:12px;
+  }
+  .container{max-width:1100px;margin:24px auto;padding:0 16px}
+  .grid{display:grid;gap:16px}
+  .g-2{grid-template-columns:1fr 1fr}
+  .g-3{grid-template-columns:1fr 1fr 1fr}
+  .card{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:var(--br);
+    padding:16px;
+    box-shadow:var(--shadow)
+  }
+  .card h3{margin:0 0 10px;font-size:15px;color:#0f172a}
+  label{
+    display:block;
+    margin:.5rem 0 .25rem;
+    color:#0f172a;
+    font-weight:600;
+    font-size:13px;
+  }
+  input,select,textarea{
+    width:100%;
+    padding:9px 11px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--txt);
+    outline:0;
+    font-size:13px;
+  }
+  input:disabled{opacity:.7}
+  textarea{resize:vertical;min-height:92px}
+  .row{display:flex;gap:10px;align-items:center}
+  .row > *{flex:1}
+  .muted{color:var(--muted)}
+  .btn{
+    display:inline-flex;
+    gap:8px;
+    align-items:center;
+    padding:9px 13px;
+    border-radius:12px;
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--txt);
+    cursor:pointer;
+    font-size:13px;
+  }
+  .btn:hover{filter:brightness(1.03)}
+  .btn.pri{
+    background:linear-gradient(180deg,#3b82f6,#2563eb);
+    color:#fff;
+    border-color:#2563eb
+  }
+  .btn.ok{
+    background:linear-gradient(180deg,#34d399,#10b981);
+    color:#053b2d;
+    border-color:#86efac
+  }
+  .btn.ghost{background:#f8fafc}
+  .table{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:12px}
+  .table thead th{
+    font-weight:700;
+    color:#0f172a;
+    text-align:left;
+    padding:8px 8px;
+    background:#f8fafc;
+    border-top-left-radius:8px;
+    border-top-right-radius:8px;
+  }
+  .table tbody tr{
+    background:#ffffff;
+    border:1px solid var(--line);
+  }
+  .table td{
+    padding:8px;
+    vertical-align:middle;
+  }
+  .qtybox{display:flex;gap:6px;align-items:center}
+  .qtybox input{max-width:96px;text-align:right}
+  .badge{
+    display:inline-block;
+    padding:3px 9px;
+    border-radius:999px;
+    border:1px solid #e2e8f0;
+    background:#f8fafc;
+    color:#0f172a;
+    font-size:11px
+  }
+  .right{text-align:right} .center{text-align:center}
+  .small{font-size:11px}
+  .totals{
+    display:grid;
+    gap:4px;
+    justify-content:end;
+    margin-top:10px;
+    font-size:12px;
+  }
+  .totals .row{justify-content:flex-end}
+  .hint{font-size:11px;color:#64748b}
+  .danger{color:var(--err)}
+  .code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11px}
+  .section-head{
+    margin:0 0 10px;
+    border-radius:16px;
+    background:var(--grad);
+    padding:9px 12px;
+    color:#fff;
+    font-weight:800;
+    letter-spacing:.35px;
+    font-size:11px;
+    text-transform:uppercase;
+  }
+  pre#log{
+    font-size:10px;
+    background:#0f172a;
+    color:#e5e7eb;
+    padding:8px;
+    border-radius:10px;
+    max-height:180px;
+    overflow:auto;
+  }
+  @media (max-width:900px){
+    .g-2{grid-template-columns:1fr}
+    .g-3{grid-template-columns:1fr}
+    .table{font-size:11px}
+  }
+  @media print{
+    header,.btn,pre#log{display:none !important}
+    body{background:#ffffff}
+    .card{box-shadow:none;border-color:#e5e7eb}
+  }
+</style>
+</head>
+<body>
+<header>
+  <button class="btn ghost" onclick="window.history.back()"><i class="fa fa-arrow-left"></i> Kembali</button>
+  <h1>RFC — Return From Customer</h1>
+  <span class="pill"><i class="fa fa-database"></i> <span id="dataBadge">Memuat…</span></span>
+</header>
+
+<div class="container grid g-2">
+  <!-- 1 -->
+  <section class="card">
+    <div class="section-head">1) Cari Invoice</div>
+    <label for="inv">No. Invoice</label>
+    <div class="row">
+      <input list="invList" id="inv" placeholder="Ketik nomor invoice…">
+      <datalist id="invList"></datalist>
+      <button class="btn" onclick="loadInvoice()"><i class="fa fa-search"></i>Cari</button>
+    </div>
+    <div id="invMeta" class="hint" style="margin-top:8px"></div>
+  </section>
+
+  <!-- 2 -->
+  <section class="card">
+    <div class="section-head">2) Info RFC</div>
+    <label>Nomor RFC</label>
+    <input id="rfcNo" readonly>
+    <div class="row">
+      <div>
+        <label>Tanggal</label>
+        <input id="rfcDate" type="date">
+      </div>
+      <div>
+        <label>Referensi (opsional)</label>
+        <input id="ref" placeholder="No. resi / catatan…">
+      </div>
+    </div>
+    <div class="hint">Nomor otomatis mengikuti format <span class="code">rfc_fmt</span> dari Pengaturan.</div>
+  </section>
+
+  <!-- 3 -->
+  <section class="card" style="grid-column:1/-1">
+    <div class="section-head">3) Otorisasi & Pemeriksaan</div>
+    <div class="grid g-3">
+      <div>
+        <label>QC / Pemeriksa <span class="danger">*</span></label>
+        <input id="qc" placeholder="Nama QC / Pemeriksa">
+      </div>
+      <div>
+        <label>PIC Penerima Retur <span class="danger">*</span></label>
+        <input id="pic" placeholder="Nama PIC penerima">
+      </div>
+      <div>
+        <label>Alasan Umum (opsional)</label>
+        <input id="alasan_global" placeholder="Ringkas alasan umum retur">
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 -->
+  <section class="card" style="grid-column:1/-1">
+    <div class="section-head">4) Item yang Direturn</div>
+    <div class="hint" id="returnHint">
+      Isi Qty Return (maksimum = sisa yang belum pernah di-RFC).
+      Tentukan <b>Kondisi</b> & <b>Alasan</b> per item.
+      Integrasi:
+      <b>Etalase</b>, <b>Rework Sablon</b>, dan <b>Rekap (rfc_records)</b> otomatis.
+    </div>
+    <div style="overflow:auto;margin-top:6px">
+      <table class="table" id="tbl">
+        <thead>
+        <tr>
+          <th>Kategori</th>
+          <th>SKU</th>
+          <th>Nama</th>
+          <th class="right">Qty Beli</th>
+          <th class="right">Sudah RFC</th>
+          <th class="right">Sisa</th>
+          <th class="right">Qty Return</th>
+          <th>Gramasi</th>
+          <th>Kondisi</th>
+          <th>Alasan</th>
+          <th class="right">Harga</th>
+          <th class="right">Subtotal</th>
+        </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+    <div class="totals">
+      <div class="row"><span class="muted">Total Qty Return Produk</span><strong id="tQtyProduk">0</strong></div>
+      <div class="row"><span class="muted">Total Qty Return Jasa</span><strong id="tQtyJasa">0</strong></div>
+      <div class="row"><span class="muted">Estimasi Nilai Inklusif</span><strong id="tVal">Rp.0</strong></div>
+    </div>
+  </section>
+
+  <!-- 5 -->
+  <section class="card">
+    <div class="section-head">5) Aksi</div>
+    <div class="row">
+      <button class="btn ok" onclick="simpanRFC()"><i class="fa fa-save"></i> Simpan RFC</button>
+      <button class="btn" onclick="resetForm()"><i class="fa fa-rotate"></i> Reset</button>
+      <button class="btn ghost" onclick="cetakRFC()"><i class="fa fa-print"></i> Cetak RFC</button>
+    </div>
+    <div class="hint" style="margin-top:10px">
+      Saat disimpan:
+      <ul style="margin:6px 0 0 18px">
+        <li>Data masuk ke <span class="code">rfc_records</span> (dibaca rekap & dashboard).</li>
+        <li>Produk dengan <b>Kondisi = Layak jual</b> menambah stok ke <span class="code">stock_etalase</span>.</li>
+        <li>Produk dengan <b>Kondisi mengandung "Rework"</b> dibuatkan tiket ke <span class="code">pesanan_sablon_list</span>.</li>
+        <li>Selain itu dicatat ke <span class="code">retur_log</span> untuk audit.</li>
+      </ul>
+    </div>
+  </section>
+
+  <!-- LOG -->
+  <section class="card">
+    <div class="section-head">Log Sistem</div>
+    <pre id="log"></pre>
+  </section>
+</div>
+
+<script>
+/* ========= Helper umum ========= */
+const $  = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+function L(k,d){ try{return JSON.parse(localStorage.getItem(k)||JSON.stringify(d))}catch{return d} }
+function S(k,v){ localStorage.setItem(k, JSON.stringify(v)); }
+const toInt = v => Number(String(v||'').replace(/[^\d-]/g,''))||0;
+const fmtRp = n => 'Rp.'+(Number(n||0)).toLocaleString('id-ID');
+function todayISO(){ return new Date().toISOString().slice(0,10); }
+function fmtDateTimeID(d=new Date()){
+  return d.toLocaleString('id-ID',{
+    timeZone:'Asia/Jakarta',
+    year:'numeric',month:'2-digit',day:'2-digit',
+    hour:'2-digit',minute:'2-digit',second:'2-digit'
+  }).replace(',', ';');
+}
+
+/* ========= RFC Numbering ========= */
+function genDocNumberByDate(key, fallback, dateISO){
+  const cfg = L('pengaturan', {});
+  const fmt = (cfg && cfg[key]) || fallback || 'RFC-KHI/YYYYMMDD/001';
+  const d = dateISO ? new Date(dateISO+'T00:00:00') : new Date();
+  const y = d.getFullYear();
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const dd = String(d.getDate()).padStart(2,'0');
+  const base = fmt.replace('YYYY',y).replace('MM',mm).replace('DD',dd);
+  const seqKey = 'seq_'+(key||'rfc')+'_'+y+mm+dd;
+  const next = (Number(localStorage.getItem(seqKey)||0)+1);
+  localStorage.setItem(seqKey,String(next));
+  return base.replace(/(\d+)$/, s=> String(next).padStart(s.length,'0'));
+}
+
+/* ========= Stok Etalase & Sablon ========= */
+function normEtalase(){
+  const arr = L('stock_etalase', []);
+  if(!Array.isArray(arr)) return [];
+  return arr.map((r,i)=>{
+    const sku = String(r.sku || r.SKU || '').toUpperCase().trim();
+    const gramasi = (r.gramasi ?? r.gsm ?? r.GSM ?? '').toString().trim();
+    const qty = Number(r.qty ?? r.Qty ?? r.jumlah ?? 0) || 0;
+    return {sku, gramasi, qty, _i:i};
+  });
+}
+function setEtalase(raw){ S('stock_etalase', raw); }
+
+function addEtalaseStock(sku, gramasi, qty){
+  if(!sku || !qty) return;
+  const upSku = String(sku).toUpperCase();
+  const g = (gramasi||'').toString().trim();
+  const src = Array.isArray(L('stock_etalase', [])) ? L('stock_etalase', []) : [];
+  let idx = -1;
+  for(let i=0;i<src.length;i++){
+    const r = src[i]||{};
+    const rSku = String(r.sku || r.SKU || '').toUpperCase();
+    const rG = (r.gramasi ?? r.gsm ?? r.GSM ?? '').toString().trim();
+    if(rSku===upSku && (g ? (rG===g) : (!rG))){
+      idx = i; break;
+    }
+  }
+  if(idx>=0){
+    src[idx].qty = toInt(src[idx].qty || src[idx].Qty || 0) + qty;
+  }else{
+    const rec = {sku:upSku, qty:qty};
+    if(g) rec.gramasi = g;
+    src.push(rec);
+  }
+  setEtalase(src);
+}
+
+function pushReworkToSablon(entry){
+  const list = Array.isArray(L('pesanan_sablon_list', [])) ? L('pesanan_sablon_list', []) : [];
+  const id = 'SPK'+Date.now();
+  const up = {
+    id,
+    sumber:'RFC',
+    rfc_no: entry.rfc_no||'',
+    invoice: entry.invoice||'',
+    sku: String(entry.sku||'').toUpperCase(),
+    gramasi: entry.gramasi||'',
+    desain: entry.alasan ? ('Rework: '+entry.alasan) : 'Rework dari RFC',
+    nama: entry.nama || ('REWORK '+(entry.sku||'')),
+    qty_total: toInt(entry.qty||0),
+    qty_sisa: toInt(entry.qty||0),
+    qty_selesai:0,
+    status:'Baru',
+    created_at:new Date().toISOString()
+  };
+  list.push(up);
+  S('pesanan_sablon_list', list);
+  return up.id;
+}
+
+function logRetur(entry){
+  const lg = Array.isArray(L('retur_log', [])) ? L('retur_log', []) : [];
+  lg.push(Object.assign({ts:Date.now()}, entry));
+  S('retur_log', lg);
+}
+
+/* ========= Util RFC ========= */
+function extractGramasiFromName(name){
+  if(!name) return '';
+  const m = String(name).toLowerCase().match(/(\d{2,3})\s*gsm\b/);
+  return m ? m[1] : '';
+}
+function extractGramasiFromSKU(sku){
+  if(!sku) return '';
+  const m = String(sku).toLowerCase().match(/(\d{2,3})\s*gsm\b/);
+  return m ? m[1] : '';
+}
+function guessGramasiFromEtalase(sku){
+  const rows = normEtalase().filter(x=>x.sku===String(sku).toUpperCase());
+  const uniq = Array.from(new Set(rows.map(x=>x.gramasi).filter(Boolean)));
+  return uniq.length===1 ? uniq[0] : '';
+}
+function getKategoriByName(name){
+  const s = (name||'').toLowerCase();
+  return s.includes('jasa') ? 'Jasa' : 'Produk';
+}
+
+/* ========= Data & State ========= */
+function offlineOrders(){ return Array.isArray(L('offline_orders', [])) ? L('offline_orders', []) : []; }
+
+let INV = null;
+let ITEMS = [];
+let RFC_ITEMS = [];
+let RFC_NO = '';
+
+function mountInvoiceList(){
+  const list = $('#invList'); list.innerHTML='';
+  const off = offlineOrders();
+  const uniq = Array.from(new Set(off.map(o=>o.invoice))).filter(Boolean).sort();
+  uniq.forEach(no=>{
+    const opt=document.createElement('option');
+    opt.value=no;
+    list.appendChild(opt);
+  });
+  $('#dataBadge').textContent = 'Invoice tersimpan: '+uniq.length;
+}
+
+/* Sudah retur per invoice (per SKU+gramasi) */
+function alreadyReturnedMap(invNo){
+  const recs = Array.isArray(L('rfc_records', [])) ? L('rfc_records', []) : [];
+  const m = new Map();
+  recs.filter(r=>r.invoice===invNo).forEach(r=>{
+    (r.items||[]).forEach(it=>{
+      const key = String(it.sku||'').toUpperCase()+'||'+(it.gramasi||'');
+      m.set(key, (m.get(key)||0) + Number(it.qty||0));
+    });
+  });
+  return m;
+}
+
+/* Load invoice dari offline_orders */
+function loadInvoice(){
+  const no = ($('#inv').value||'').trim();
+  if(!no){
+    alert('Masukkan nomor invoice.');
+    return;
+  }
+  const off = offlineOrders();
+  const row = off.find(o=>String(o.invoice).trim()===no);
+  if(!row){
+    alert('Invoice tidak ditemukan di offline_orders.');
+    return;
+  }
+  INV = row;
+
+  $('#invMeta').innerHTML =
+    `<span class="badge">Tanggal: ${(row.tanggal||todayISO())}</span>
+     <span class="badge">Pelanggan: ${(row.nama_pelanggan||row.pelanggan||'-')}</span>
+     <span class="badge">Items: ${(row.items||[]).length}</span>
+     <span class="badge">Total: ${fmtRp(row.total||0)}</span>`;
+
+  const tgl = todayISO();
+  $('#rfcDate').value = tgl;
+  RFC_NO = genDocNumberByDate('rfc_fmt','RFC-KHI/YYYYMMDD/001', tgl);
+  $('#rfcNo').value = RFC_NO;
+
+  const retMap = alreadyReturnedMap(no);
+  const tbody = $('#tbody');
+  tbody.innerHTML='';
+  RFC_ITEMS = [];
+  ITEMS = (row.items||[]).map(it=>{
+    const sku = String(it.sku||'').toUpperCase();
+    const nama = it.nama || sku;
+    const kategori = getKategoriByName(nama);
+    const gAuto = extractGramasiFromName(nama) || extractGramasiFromSKU(sku) || guessGramasiFromEtalase(sku);
+    const qtyBeli = Number(it.qty||0);
+    const key = sku+'||'+(gAuto||'');
+    const qtyReturned = Number(retMap.get(key)||0);
+    const qtySisa = Math.max(qtyBeli - qtyReturned, 0);
+    return {
+      sku,
+      nama,
+      kategori,
+      harga:Number(it.harga||0),
+      qty_beli:qtyBeli,
+      qty_returned:qtyReturned,
+      qty_sisa:qtySisa,
+      gramasi:gAuto
+    };
+  });
+
+  ITEMS.forEach((x,idx)=>{
+    const tr=document.createElement('tr');
+    tr.innerHTML = `
+      <td><span class="badge">${x.kategori}</span></td>
+      <td><span class="code">${x.sku}</span></td>
+      <td>${x.nama}</td>
+      <td class="right">${x.qty_beli}</td>
+      <td class="right">${x.qty_returned}</td>
+      <td class="right">${x.qty_sisa}</td>
+      <td class="right">
+        <div class="qtybox">
+          <input type="number" min="0" max="${x.qty_sisa}" value="0" data-idx="${idx}" class="retinp">
+        </div>
+      </td>
+      <td>
+        <input value="${x.gramasi||''}" placeholder="Gramasi (opsional)" data-gram="${idx}">
+      </td>
+      <td>
+        <select data-kondisi="${idx}">
+          <option value="">- Pilih -</option>
+          <option>Layak jual</option>
+          <option>Rework</option>
+          <option>Scrap</option>
+          <option>Tidak lengkap</option>
+          <option>Cacat minor</option>
+          <option>Cacat mayor</option>
+          <option>Salah barang</option>
+        </select>
+      </td>
+      <td>
+        <input placeholder="Alasan item…" data-alasan="${idx}">
+      </td>
+      <td class="right">${fmtRp(x.harga)}</td>
+      <td class="right"><span id="sub_${idx}">Rp.0</span></td>
+    `;
+    tbody.appendChild(tr);
+  });
+
+  $$('.retinp').forEach(inp => inp.addEventListener('input', onReturnChange));
+  $$('input[data-gram]').forEach(inp => inp.addEventListener('input', onReturnChange));
+  $$('select[data-kondisi]').forEach(sel => sel.addEventListener('change', onReturnChange));
+  $$('input[data-alasan]').forEach(inp => inp.addEventListener('input', onReturnChange));
+
+  calcTotals();
+  log(`Invoice ${no} dimuat. Sisa qty sudah dihitung dengan histori RFC.`);
+}
+
+function onReturnChange(e){
+  const idx = Number(
+    e.target.dataset.idx ??
+    e.target.dataset.gram ??
+    e.target.dataset.kondisi ??
+    e.target.dataset.alasan
+  );
+  const qtyInput = document.querySelector('input.retinp[data-idx="'+idx+'"]');
+  const gramInput = document.querySelector('input[data-gram="'+idx+'"]');
+  const kondisiSel = document.querySelector('select[data-kondisi="'+idx+'"]');
+  const alasanInput = document.querySelector('input[data-alasan="'+idx+'"]');
+
+  const max = ITEMS[idx].qty_sisa;
+  let qty = toInt(qtyInput?.value||0);
+  if(qty > max){
+    qty = max;
+    if(qtyInput) qtyInput.value = max;
+  }
+  const gramasi = (gramInput?.value||'').trim();
+  const kondisi = (kondisiSel?.value||'').trim();
+  const alasan = (alasanInput?.value||'').trim();
+  const sub = qty * (ITEMS[idx].harga||0);
+  $('#sub_'+idx).textContent = fmtRp(sub);
+
+  RFC_ITEMS = ITEMS.map((x,i)=>{
+    const qi = document.querySelector('input.retinp[data-idx="'+i+'"]');
+    const gi = document.querySelector('input[data-gram="'+i+'"]');
+    const ks = document.querySelector('select[data-kondisi="'+i+'"]');
+    const al = document.querySelector('input[data-alasan="'+i+'"]');
+    return {
+      sku:x.sku,
+      nama:x.nama,
+      kategori:x.kategori,
+      gramasi:(gi?.value||'').trim(),
+      qty:toInt(qi?.value||0),
+      harga:x.harga,
+      kondisi:(ks?.value||'').trim(),
+      alasan:(al?.value||'').trim()
+    };
+  });
+
+  calcTotals();
+}
+
+function calcTotals(){
+  let tQProduk=0, tQJasa=0, tVal=0;
+  (RFC_ITEMS||[]).forEach(r=>{
+    const q = Number(r.qty||0);
+    if(!q) return;
+    if((r.kategori||'Produk')==='Jasa') tQJasa += q; else tQProduk += q;
+    tVal += q * Number(r.harga||0);
+  });
+  $('#tQtyProduk').textContent = tQProduk;
+  $('#tQtyJasa').textContent   = tQJasa;
+  $('#tVal').textContent       = fmtRp(tVal);
+}
+
+/* ========= Simpan RFC ========= */
+function simpanRFC(){
+  if(!INV){
+    alert('Pilih invoice terlebih dahulu.');
+    return;
+  }
+  const qc = ($('#qc').value||'').trim();
+  const pic = ($('#pic').value||'').trim();
+  if(!qc || !pic){
+    alert('Isi QC dan PIC terlebih dahulu.');
+    return;
+  }
+  const aktif = (RFC_ITEMS||[]).filter(r=>Number(r.qty||0)>0);
+  if(!aktif.length){
+    alert('Belum ada Qty Return yang diisi.');
+    return;
+  }
+  for(const it of aktif){
+    if(!(it.kondisi||'').trim()){
+      alert('Pilih KONDISI untuk semua item yang direturn.');
+      return;
+    }
+    if(!(it.alasan||'').trim()){
+      alert('Isi ALASAN untuk semua item yang direturn.');
+      return;
+    }
+  }
+
+  const rfcNo = $('#rfcNo').value || genDocNumberByDate('rfc_fmt','RFC-KHI/YYYYMMDD/001',$('#rfcDate').value||todayISO());
+  const tgl = $('#rfcDate').value || todayISO();
+  const ref = ($('#ref').value||'').trim();
+  const alasanGlobal = ($('#alasan_global').value||'').trim();
+
+  // Hitung nilai & qty
+  let nilaiInklusif = 0;
+  let qtyProd = 0;
+  let qtyJasa = 0;
+
+  aktif.forEach(it=>{
+    const q = Number(it.qty||0);
+    const line = q * Number(it.harga||0);
+    nilaiInklusif += line;
+    if((it.kategori||'Produk')==='Jasa') qtyJasa += q;
+    else qtyProd += q;
+  });
+
+  // Aplikasi ke stok & sablon + log
+  aktif.forEach(it=>{
+    const q = Number(it.qty||0);
+    if(!q) return;
+    const kat = (it.kategori||'Produk').toLowerCase();
+    const kd = (it.kondisi||'').toLowerCase();
+    const sku = it.sku;
+    const nama = it.nama;
+    const gram = it.gramasi || extractGramasiFromName(nama) || extractGramasiFromSKU(sku) || guessGramasiFromEtalase(sku) || '';
+
+    if(kat==='produk'){
+      if(kd.includes('layak') || kd.includes('baik') || kd.includes('salah')){
+        addEtalaseStock(sku, gram, q);
+        logRetur({
+          type:'ETALASE',
+          rfc_no:rfcNo,
+          invoice:INV.invoice,
+          sku, gsm:gram, qty:q,
+          kondisi:it.kondisi, alasan:it.alasan,
+          lokasi:'Etalase'
+        });
+      }else if(kd.includes('rework')){
+        const sid = pushReworkToSablon({
+          rfc_no:rfcNo,
+          invoice:INV.invoice,
+          sku, gramasi:gram,
+          qty:q, alasan:it.alasan, nama
+        });
+        logRetur({
+          type:'REWORK->SABLON',
+          rfc_no:rfcNo,
+          invoice:INV.invoice,
+          sku, gsm:gram, qty:q,
+          sablon_id:sid,
+          kondisi:it.kondisi, alasan:it.alasan,
+          lokasi:'WIP Sablon'
+        });
+      }else if(kd.includes('scrap') || kd.includes('cacat') || kd.includes('tidak lengkap')){
+        logRetur({
+          type:'SCRAP',
+          rfc_no:rfcNo,
+          invoice:INV.invoice,
+          sku, gsm:gram, qty:q,
+          kondisi:it.kondisi, alasan:it.alasan,
+          lokasi:'AFKIR / NON-STOK'
+        });
+      }
+    }else{
+      // JASA hanya dicatat
+      logRetur({
+        type:'JASA',
+        rfc_no:rfcNo,
+        invoice:INV.invoice,
+        sku, gsm:gram, qty:q,
+        kondisi:it.kondisi, alasan:it.alasan,
+        lokasi:'N/A'
+      });
+    }
+  });
+
+  // Simpan ke rfc_records (dibaca rekap1 & dashboard)
+  const recs = Array.isArray(L('rfc_records', [])) ? L('rfc_records', []) : [];
+  const payload = {
+    rfc_no:rfcNo,
+    invoice:INV.invoice,
+    tanggal:tgl,
+    referensi:ref,
+    qc, pic,
+    alasan_global:alasanGlobal,
+    channel:INV.channel || 'offline',
+    pelanggan:{
+      nama: INV.nama_pelanggan || INV.pelanggan || '',
+      alamat: INV.alamat || '',
+      telp: INV.telp || INV.wa || '',
+      tipe: (INV.tipe_pelanggan || '').toUpperCase()
+    },
+    qty_produk:qtyProd,
+    qty_jasa:qtyJasa,
+    nilai_total:nilaiInklusif,
+    items: aktif.map(it=>({
+      sku:it.sku,
+      nama:it.nama,
+      kategori:it.kategori,
+      gramasi:it.gramasi || '',
+      qty:Number(it.qty||0),
+      harga:Number(it.harga||0),
+      kondisi:it.kondisi,
+      alasan:it.alasan
+    })),
+    created_at:new Date().toISOString()
+  };
+  recs.push(payload);
+  S('rfc_records', recs);
+
+  log(`RFC ${rfcNo} disimpan. Nilai retur: ${fmtRp(nilaiInklusif)}. Sinkron dengan rekap & stok.`);
+  alert('RFC disimpan.\nData sudah masuk ke rfc_records dan stok/queue sablon sudah diperbarui.');
+
+  // refresh sisa qty
+  loadInvoice();
+}
+
+/* ========= Cetak & Reset ========= */
+function cetakRFC(){
+  const no = ($('#rfcNo').value||'').trim();
+  if(!no){
+    alert('RFC belum dibuat.');
+    return;
+  }
+  window.open('return/rfc_surat.html?no='+encodeURIComponent(no),'_blank');
+}
+
+function resetForm(){
+  INV=null; ITEMS=[]; RFC_ITEMS=[]; RFC_NO='';
+  $('#inv').value='';
+  $('#invMeta').textContent='';
+  $('#tbody').innerHTML='';
+  $('#rfcDate').value=todayISO();
+  $('#rfcNo').value=genDocNumberByDate('rfc_fmt','RFC-KHI/YYYYMMDD/001',$('#rfcDate').value);
+  $('#ref').value='';
+  $('#qc').value='';
+  $('#pic').value='';
+  $('#alasan_global').value='';
+  $('#tQtyProduk').textContent='0';
+  $('#tQtyJasa').textContent='0';
+  $('#tVal').textContent='Rp.0';
+  log('Form direset.');
+}
+
+/* ========= Log helper ========= */
+function log(msg){
+  const el = $('#log');
+  el.textContent = `[${fmtDateTimeID()}] ${msg}\n` + (el.textContent||'');
+}
+
+/* ========= Init ========= */
+document.addEventListener('DOMContentLoaded', ()=>{
+  $('#rfcDate').value = todayISO();
+  $('#rfcNo').value = genDocNumberByDate('rfc_fmt','RFC-KHI/YYYYMMDD/001', $('#rfcDate').value);
+  mountInvoiceList();
+  const peng = L('pengaturan', {});
+  if(peng.qc_nama) $('#qc').value = peng.qc_nama;
+  if(peng.admin_nama) $('#pic').value = peng.admin_nama;
+  log('Siap. Pilih invoice, isi Qty Return + Kondisi + Alasan. Sistem otomatis sinkron ke rekap & stok.');
+});
+</script>
+</body>
+</html>

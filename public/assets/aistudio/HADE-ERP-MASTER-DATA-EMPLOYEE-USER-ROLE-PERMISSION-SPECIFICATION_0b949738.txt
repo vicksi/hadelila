@@ -1,0 +1,4648 @@
+HADE-ERP/docs/master-data/HADE-ERP-MASTER-DATA-EMPLOYEE-USER-ROLE-PERMISSION-SPECIFICATION.txt
+
+================================================================================
+HADE ERP
+MASTER DATA SPECIFICATION
+EMPLOYEE • USER • ROLE • PERMISSION • SECURITY
+================================================================================
+
+DOCUMENT ID      : SPEC-02E
+VERSION          : V1.0
+STATUS           : MASTER SPECIFICATION
+COMPANY          : PT. KITA HADE INDONESIA
+BRAND            : HADE INDONESIA
+CURRENCY         : IDR
+TIMEZONE         : Asia/Jakarta
+LOCALE DEFAULT   : id-ID
+ARCHITECTURE     : API-FIRST / MODULAR MONOLITH
+BACKEND          : PHP / LARAVEL
+DATABASE         : POSTGRESQL
+CLIENT           : VUE 3 / TYPESCRIPT / PWA
+PLATFORM         : WEB / TABLET / MOBILE / ANDROID / IOS / DESKTOP
+SOURCE OF TRUTH  : HADE ERP BACKEND DATABASE
+
+================================================================================
+01. PURPOSE
+================================================================================
+
+Dokumen ini mendefinisikan sistem Employee Master, User Account, Role,
+Permission, Scope, Authentication, Authorization, Session, Device,
+Approval, Separation of Duties, Audit dan hubungan seluruhnya dengan modul
+HADE ERP.
+
+Tujuan utama:
+
+1. Satu Employee Master untuk seluruh ERP.
+2. Satu User Account yang terhubung ke employee.
+3. Role terpusat.
+4. Permission terpusat.
+5. Scope akses terkontrol.
+6. Tidak ada modul membuat sistem user sendiri.
+7. Tidak ada modul membuat role sendiri di localStorage.
+8. Tidak ada permission yang hanya diperiksa di frontend.
+9. Semua akses penting wajib diverifikasi backend.
+10. Data sensitif hanya dapat dilihat oleh pihak berwenang.
+11. Perubahan penting dapat diaudit.
+12. Separation of Duties diterapkan.
+13. Employee dapat bekerja tanpa harus selalu menjadi User.
+14. User dapat dinonaktifkan tanpa menghapus Employee.
+15. Riwayat transaksi tidak boleh rusak ketika employee/user berubah.
+16. Struktur lama HADE harus dipetakan sebelum migrasi.
+17. Tidak boleh ada silent logic change.
+
+================================================================================
+02. GOLDEN PRINCIPLE
+================================================================================
+
+EMPLOYEE ≠ USER ≠ ROLE ≠ PERMISSION
+
+Employee:
+Identitas orang yang bekerja/berhubungan dengan perusahaan.
+
+User:
+Akun yang digunakan untuk login ke sistem.
+
+Role:
+Kelompok tanggung jawab pekerjaan.
+
+Permission:
+Hak melakukan tindakan tertentu.
+
+Scope:
+Wilayah data yang boleh diakses.
+
+Contoh:
+
+Employee:
+Budi
+
+User:
+budi@hade
+
+Role:
+Kasir
+
+Permission:
+SALE.VIEW
+SALE.CREATE
+SALE.PAYMENT
+SALE.PRINT
+
+Scope:
+Store Jakarta
+
+Dengan demikian:
+
+Employee dapat ada tanpa User.
+
+User dapat memiliki satu atau beberapa Role.
+
+Role memiliki banyak Permission.
+
+User memiliki Scope.
+
+Permission menentukan tindakan.
+
+Scope menentukan terhadap data mana tindakan tersebut berlaku.
+
+================================================================================
+03. SINGLE SOURCE OF TRUTH
+================================================================================
+
+Employee Master menjadi sumber utama identitas tenaga kerja.
+
+User Account menjadi sumber utama identitas login.
+
+Role menjadi sumber utama kelompok akses.
+
+Permission menjadi sumber utama hak akses.
+
+Scope menjadi sumber utama batas data.
+
+Tidak diperbolehkan:
+
+- HR membuat employee master kedua.
+- Kasir membuat user master kedua.
+- Warehouse membuat role sendiri.
+- CRM membuat customer-service user sendiri.
+- Payroll menyimpan employee master terpisah.
+- Marketplace menyimpan daftar user lokal.
+- Modul menyimpan permission di localStorage sebagai sumber kebenaran.
+
+================================================================================
+04. EMPLOYEE MASTER
+================================================================================
+
+Employee Master menyimpan identitas dan hubungan kerja.
+
+Minimum field:
+
+employee_id
+employee_code
+full_name
+preferred_name
+gender
+birth_date
+birth_place
+nik
+npwp
+phone
+email
+address
+emergency_contact
+company_id
+branch_id
+department_id
+cost_center_id
+position_id
+employment_status
+employment_type
+join_date
+resign_date
+manager_employee_id
+status
+notes
+created_at
+updated_at
+created_by
+updated_by
+
+Data sensitif harus memiliki kontrol akses khusus.
+
+================================================================================
+05. EMPLOYEE CODE
+================================================================================
+
+employee_code adalah kode bisnis.
+
+employee_id adalah UUID identity.
+
+Contoh:
+
+employee_id:
+UUID
+
+employee_code:
+EMP-00001
+
+Employee code:
+
+- unique dalam company.
+- tidak digunakan sebagai primary key.
+- tidak boleh berubah sembarangan.
+- perubahan harus diaudit.
+- historical transaction menggunakan employee_id.
+
+================================================================================
+06. EMPLOYMENT STATUS
+================================================================================
+
+Status minimum:
+
+ACTIVE
+INACTIVE
+SUSPENDED
+RESIGNED
+TERMINATED
+RETIRED
+
+Status tidak boleh menghapus employee.
+
+Employee lama tetap diperlukan untuk:
+
+- payroll history
+- attendance history
+- transaction history
+- approval history
+- audit
+- commission
+- overtime
+- production
+- sales
+- CRM activity
+- documents.
+
+================================================================================
+07. EMPLOYMENT TYPE
+================================================================================
+
+Minimum:
+
+FULL_TIME
+PART_TIME
+CONTRACT
+INTERN
+FREELANCE
+DAILY_WORKER
+OUTSOURCE
+OTHER
+
+Jenis employment dapat dikembangkan sesuai kebutuhan perusahaan.
+
+================================================================================
+08. POSITION MASTER
+================================================================================
+
+Position Master menyimpan jabatan.
+
+Contoh:
+
+DIREKTUR
+MANAGER
+SUPERVISOR
+SALES
+CRM
+KASIR
+WAREHOUSE
+PACKING
+PRODUKSI
+QC
+FINANCE
+ACCOUNTING
+HR
+MARKETING
+ADMIN
+IT
+
+Position tidak otomatis memberikan permission.
+
+Position adalah struktur organisasi.
+
+Role adalah struktur akses sistem.
+
+================================================================================
+09. DEPARTMENT MASTER
+================================================================================
+
+Employee dapat memiliki:
+
+department_id
+
+Contoh:
+
+SALES
+CRM
+MARKETING
+KASIR
+WAREHOUSE
+PURCHASING
+PRODUCTION
+QC
+PACKING
+SHIPPING
+FINANCE
+ACCOUNTING
+HR
+IT
+MANAGEMENT
+
+Department tidak otomatis sama dengan role.
+
+================================================================================
+10. MANAGER RELATIONSHIP
+================================================================================
+
+Employee dapat memiliki:
+
+manager_employee_id
+
+Digunakan untuk:
+
+- approval hierarchy
+- organizational reporting
+- escalation
+- performance
+- workflow
+- HR reporting.
+
+Manager relationship tidak boleh digunakan sebagai satu-satunya mekanisme authorization.
+
+================================================================================
+11. EMPLOYEE HISTORY
+================================================================================
+
+Perubahan berikut harus dapat memiliki history:
+
+- department
+- position
+- branch
+- manager
+- employment type
+- salary reference
+- status
+- role assignment.
+
+History minimal:
+
+history_id
+employee_id
+field_name
+old_value
+new_value
+effective_from
+effective_to
+reason
+created_by
+created_at
+
+================================================================================
+12. EMPLOYEE CONTRACT
+================================================================================
+
+Kontrak tidak menggantikan Employee Master.
+
+Kontrak terhubung ke:
+
+employee_id
+
+Data:
+
+contract_id
+employee_id
+contract_type
+contract_number
+start_date
+end_date
+position
+department
+branch
+salary_reference
+document_id
+status
+
+Dokumen kontrak disimpan melalui Document/File Engine.
+
+================================================================================
+13. EMPLOYEE DOCUMENT
+================================================================================
+
+Dokumen employee dapat mencakup:
+
+- KTP
+- NPWP
+- kontrak
+- surat kerja
+- surat peringatan
+- sertifikat
+- dokumen BPJS
+- dokumen payroll
+- dokumen lainnya.
+
+Dokumen sensitif membutuhkan permission khusus.
+
+================================================================================
+14. USER ACCOUNT
+================================================================================
+
+User Account digunakan untuk autentikasi.
+
+Minimum:
+
+user_id
+employee_id
+username
+email
+password_hash
+status
+last_login_at
+last_login_ip
+created_at
+updated_at
+created_by
+updated_by
+
+Password tidak pernah disimpan plaintext.
+
+================================================================================
+15. EMPLOYEE TANPA USER
+================================================================================
+
+Employee boleh tidak mempunyai User.
+
+Contoh:
+
+Karyawan packing tidak membutuhkan login.
+
+Employee tetap dapat muncul dalam:
+
+- payroll
+- attendance
+- production
+- task
+- assignment
+- performance.
+
+================================================================================
+16. USER TANPA EMPLOYEE
+================================================================================
+
+Secara default:
+
+USER INTERNAL WAJIB TERHUBUNG EMPLOYEE.
+
+Untuk integrasi tertentu dapat dibuat service account.
+
+Service account harus memiliki:
+
+- account_type
+- owner
+- purpose
+- expiration
+- permission
+- audit.
+
+================================================================================
+17. USER ACCOUNT TYPE
+================================================================================
+
+Minimum:
+
+EMPLOYEE
+ADMIN
+SERVICE
+INTEGRATION
+
+User type tidak boleh otomatis memberikan seluruh permission.
+
+================================================================================
+18. LOGIN
+================================================================================
+
+Login minimal:
+
+username/email
+password
+
+Dapat dikembangkan menjadi:
+
+- OTP
+- authenticator
+- passkey
+- SSO.
+
+================================================================================
+19. PASSWORD POLICY
+================================================================================
+
+Password minimum harus:
+
+- di-hash dengan algoritma aman.
+- tidak disimpan plaintext.
+- memiliki rate limiting.
+- memiliki brute-force protection.
+- dapat di-reset melalui workflow aman.
+
+Password policy configurable.
+
+================================================================================
+20. SESSION
+================================================================================
+
+Setiap login menghasilkan session.
+
+Session minimal:
+
+session_id
+user_id
+device_id
+created_at
+last_activity_at
+expires_at
+ip_address
+user_agent
+status
+
+Session dapat:
+
+ACTIVE
+EXPIRED
+REVOKED
+
+================================================================================
+21. DEVICE
+================================================================================
+
+Device Master mencatat perangkat yang digunakan.
+
+Minimum:
+
+device_id
+user_id
+device_name
+platform
+app_version
+device_identifier_hash
+last_seen_at
+status
+
+Contoh platform:
+
+WEB
+ANDROID
+IOS
+TABLET
+DESKTOP
+
+================================================================================
+22. DEVICE SECURITY
+================================================================================
+
+Perusahaan dapat:
+
+- melihat device aktif.
+- revoke device.
+- membatasi device.
+- memaksa logout.
+- memutus session.
+
+Device identifier tidak boleh menyimpan informasi sensitif secara berlebihan.
+
+================================================================================
+23. ROLE
+================================================================================
+
+Role adalah kelompok permission.
+
+Contoh:
+
+SUPER_ADMIN
+OWNER
+DIRECTOR
+MANAGER
+SALES
+CRM
+CASHIER
+WAREHOUSE
+PURCHASING
+PRODUCTION
+QC
+PACKING
+SHIPPING
+FINANCE
+ACCOUNTING
+HR
+MARKETING
+IT
+AUDITOR
+
+================================================================================
+24. ROLE TIDAK SAMA DENGAN JABATAN
+================================================================================
+
+Contoh:
+
+Employee:
+Andi
+
+Position:
+Supervisor Warehouse
+
+Role:
+WAREHOUSE_SUPERVISOR
+
+Employee lain:
+
+Position:
+Supervisor Warehouse
+
+Role:
+WAREHOUSE_SUPERVISOR
+
+Tetapi satu employee dapat memiliki role tambahan apabila disetujui.
+
+================================================================================
+25. MULTIPLE ROLE
+================================================================================
+
+User dapat memiliki lebih dari satu role.
+
+Contoh:
+
+Budi:
+
+ROLE:
+SALES
+
+ROLE:
+CRM
+
+Namun multiple role harus dikontrol agar tidak menyebabkan privilege escalation.
+
+================================================================================
+26. ROLE ASSIGNMENT
+================================================================================
+
+Role assignment minimum:
+
+user_role_id
+user_id
+role_id
+scope_id
+effective_from
+effective_to
+status
+assigned_by
+approved_by
+created_at
+
+Role assignment memiliki masa berlaku opsional.
+
+================================================================================
+27. PERMISSION
+================================================================================
+
+Permission menggunakan pola:
+
+MODULE.ACTION
+
+Contoh:
+
+PRODUCT.VIEW
+PRODUCT.CREATE
+PRODUCT.EDIT
+PRODUCT.ARCHIVE
+
+SALES.VIEW
+SALES.CREATE
+SALES.EDIT
+SALES.CANCEL
+
+INVENTORY.VIEW
+INVENTORY.ADJUST
+INVENTORY.TRANSFER
+INVENTORY.OPNAME
+
+================================================================================
+28. PERMISSION ACTION
+================================================================================
+
+Minimum action:
+
+VIEW
+CREATE
+EDIT
+DELETE
+APPROVE
+REJECT
+POST
+CANCEL
+VOID
+EXPORT
+IMPORT
+PRINT
+PAY
+RECEIVE
+TRANSFER
+ADJUST
+RECONCILE
+
+Tidak semua modul harus memiliki seluruh action.
+
+================================================================================
+29. PERMISSION RESOURCE
+================================================================================
+
+Permission sebaiknya menggunakan:
+
+resource
+action
+
+Contoh:
+
+sales_order + create
+
+invoice + post
+
+inventory_transfer + approve
+
+purchase_order + approve
+
+payroll + post
+
+payment + approve
+
+================================================================================
+30. PERMISSION LEVEL
+================================================================================
+
+Permission dapat dibedakan:
+
+VIEW
+CREATE
+EDIT
+DELETE
+APPROVE
+POST
+CANCEL
+EXPORT
+PRINT
+
+Hak sensitif tidak boleh hanya bergantung kepada VIEW.
+
+================================================================================
+31. DATA SCOPE
+================================================================================
+
+Scope membatasi data.
+
+Contoh:
+
+GLOBAL
+COMPANY
+BRANCH
+STORE
+WAREHOUSE
+DEPARTMENT
+OWN
+
+Contoh:
+
+Kasir Store Bogor:
+
+SALE.VIEW
+Scope:
+STORE-BOGOR
+
+Warehouse Bogor:
+
+INVENTORY.VIEW
+Scope:
+WAREHOUSE-BOGOR
+
+================================================================================
+32. SCOPE HIERARCHY
+================================================================================
+
+GLOBAL
+    ↓
+COMPANY
+    ↓
+BRANCH
+    ↓
+STORE
+    ↓
+WAREHOUSE
+    ↓
+LOCATION
+
+Permission dan Scope harus dievaluasi bersama.
+
+================================================================================
+33. OWN SCOPE
+================================================================================
+
+OWN berarti user hanya boleh melihat/mengelola data yang menjadi tanggung jawabnya.
+
+Contoh:
+
+Sales hanya dapat melihat quotation miliknya.
+
+Namun manager dapat melihat quotation seluruh team.
+
+================================================================================
+34. CROSS BRANCH
+================================================================================
+
+Cross branch tidak boleh otomatis diberikan.
+
+Permission:
+
+CROSS_BRANCH.VIEW
+CROSS_BRANCH.CREATE
+CROSS_BRANCH.TRANSFER
+CROSS_BRANCH.APPROVE
+
+dapat digunakan bila diperlukan.
+
+================================================================================
+35. SUPER ADMIN
+================================================================================
+
+SUPER_ADMIN adalah role sangat sensitif.
+
+Tidak boleh digunakan sehari-hari tanpa kebutuhan.
+
+Super admin dapat memiliki akses:
+
+- system configuration
+- users
+- roles
+- permissions
+- integrations
+- audit
+- system health.
+
+================================================================================
+36. OWNER / DIRECTOR
+================================================================================
+
+OWNER/DIRECTOR dapat memiliki akses management luas.
+
+Namun akses tidak berarti bypass audit.
+
+Setiap tindakan tetap dicatat.
+
+================================================================================
+37. SEPARATION OF DUTIES
+================================================================================
+
+Satu orang tidak boleh mengendalikan seluruh lifecycle transaksi sensitif.
+
+Contoh Purchase:
+
+REQUEST
+→ CREATE PO
+→ APPROVE PO
+→ RECEIVE
+→ SUPPLIER INVOICE
+→ PAYMENT
+
+Role dapat dipisahkan.
+
+================================================================================
+38. SALES DAN CASHIER
+================================================================================
+
+Sesuai aturan HADE:
+
+SALES:
+
+- mencari customer
+- membuat quotation
+- membuat opportunity
+- follow up
+- menjaga relationship.
+
+CASHIER:
+
+- memproses transaksi final
+- pembayaran
+- invoice
+- struk
+- settlement.
+
+Sales tidak boleh memfinalisasi transaksi penjualan jika workflow mengharuskan cashier.
+
+================================================================================
+39. INVENTORY SEPARATION
+================================================================================
+
+Warehouse dapat:
+
+- receive
+- picking
+- transfer
+- opname.
+
+Tetapi adjustment besar dapat membutuhkan approval.
+
+================================================================================
+40. PAYMENT SEPARATION
+================================================================================
+
+User yang membuat payment tidak selalu boleh menjadi approver payment.
+
+Contoh:
+
+FINANCE:
+CREATE PAYMENT
+
+FINANCE MANAGER:
+APPROVE PAYMENT
+
+================================================================================
+41. PAYROLL SEPARATION
+================================================================================
+
+HR:
+
+prepare payroll
+
+Finance:
+
+review
+
+Management:
+
+approve/post
+
+Pembayaran:
+
+Finance/Treasury
+
+Role dapat dikonfigurasi.
+
+================================================================================
+42. PERMISSION DENY
+================================================================================
+
+Deny harus menang ketika terdapat explicit deny.
+
+Urutan evaluasi:
+
+1. Authentication
+2. User status
+3. Role
+4. Permission
+5. Scope
+6. Workflow
+7. Approval
+8. Transaction state.
+
+================================================================================
+43. AUTHENTICATION VS AUTHORIZATION
+================================================================================
+
+Authentication:
+
+"Siapa kamu?"
+
+Authorization:
+
+"Apa yang boleh kamu lakukan?"
+
+Keduanya harus dipisahkan.
+
+================================================================================
+44. BACKEND AUTHORIZATION
+================================================================================
+
+Frontend permission hanya untuk UX.
+
+Backend adalah sumber keputusan authorization.
+
+User tidak boleh dapat bypass permission melalui:
+
+- API manual
+- browser developer tools
+- modifikasi JavaScript
+- request langsung
+- offline database
+- endpoint tersembunyi.
+
+================================================================================
+45. API AUTHORIZATION
+================================================================================
+
+Setiap endpoint sensitif wajib memeriksa:
+
+authenticated user
+permission
+scope
+resource ownership
+workflow state
+approval requirement.
+
+================================================================================
+46. FRONTEND GUARD
+================================================================================
+
+Frontend dapat menyembunyikan:
+
+- menu
+- tombol
+- action.
+
+Namun frontend bukan security boundary.
+
+================================================================================
+47. ROUTE GUARD
+================================================================================
+
+Route harus memeriksa permission sebelum membuka halaman.
+
+Contoh:
+
+/sales/orders
+
+requires:
+
+SALES.VIEW
+
+================================================================================
+48. ACTION GUARD
+================================================================================
+
+Tombol:
+
+POST INVOICE
+
+requires:
+
+INVOICE.POST
+
+Tombol:
+
+CANCEL INVOICE
+
+requires:
+
+INVOICE.CANCEL
+
+Tombol:
+
+APPROVE PAYMENT
+
+requires:
+
+PAYMENT.APPROVE
+
+================================================================================
+49. RESOURCE LEVEL AUTHORIZATION
+================================================================================
+
+Permission saja tidak cukup.
+
+Contoh:
+
+User memiliki:
+
+INVOICE.EDIT
+
+Tetapi invoice berada di branch lain.
+
+Maka:
+
+INVOICE.EDIT = ALLOW
+Scope = DENY
+
+Hasil:
+
+DENY.
+
+================================================================================
+50. WORKFLOW AUTHORIZATION
+================================================================================
+
+Status transaksi ikut menentukan izin.
+
+Contoh:
+
+INVOICE DRAFT:
+EDIT = allowed
+
+INVOICE POSTED:
+EDIT = denied
+
+Perubahan membutuhkan:
+
+CANCEL / REVERSE / ADJUSTMENT workflow.
+
+================================================================================
+51. HISTORICAL IMMUTABILITY
+================================================================================
+
+Transaksi yang sudah posted tidak boleh diedit bebas.
+
+Employee/user perubahan tidak boleh mengubah:
+
+created_by
+approved_by
+posted_by
+
+pada transaksi lama.
+
+================================================================================
+52. AUDIT
+================================================================================
+
+Perubahan sensitif dicatat.
+
+Minimal:
+
+audit_id
+user_id
+employee_id
+action
+resource_type
+resource_id
+timestamp
+ip_address
+device_id
+before
+after
+reason
+
+================================================================================
+53. AUDIT ACTION
+================================================================================
+
+Contoh:
+
+LOGIN
+LOGOUT
+LOGIN_FAILED
+CREATE
+EDIT
+DELETE
+APPROVE
+REJECT
+POST
+CANCEL
+VOID
+EXPORT
+IMPORT
+ROLE_ASSIGNED
+ROLE_REVOKED
+PERMISSION_CHANGED
+PASSWORD_RESET
+USER_DISABLED
+DEVICE_REVOKED
+
+================================================================================
+54. ROLE CHANGE AUDIT
+================================================================================
+
+Setiap:
+
+assign role
+remove role
+change scope
+change permission
+
+wajib audit.
+
+================================================================================
+55. SENSITIVE DATA
+================================================================================
+
+Data sensitif:
+
+- NIK
+- NPWP
+- salary
+- payroll
+- bank account
+- BPJS
+- contract
+- disciplinary records.
+
+Tidak boleh terlihat oleh seluruh user.
+
+================================================================================
+56. FIELD LEVEL ACCESS
+================================================================================
+
+Jika diperlukan, akses dapat diterapkan per field.
+
+Contoh:
+
+HR dapat melihat salary.
+
+Manager mungkin hanya melihat payroll summary.
+
+Kasir tidak dapat melihat salary.
+
+================================================================================
+57. PAYROLL ACCESS
+================================================================================
+
+Payroll permission dipisahkan dari Employee basic profile.
+
+Contoh:
+
+EMPLOYEE.VIEW
+
+tidak otomatis berarti:
+
+PAYROLL.VIEW
+
+================================================================================
+58. BANK ACCOUNT ACCESS
+================================================================================
+
+Bank account employee/supplier/customer adalah data sensitif.
+
+Akses:
+
+BANK_ACCOUNT.VIEW
+BANK_ACCOUNT.EDIT
+
+harus terpisah.
+
+================================================================================
+59. USER ADMINISTRATION
+================================================================================
+
+User admin dapat:
+
+- create user
+- disable user
+- reset password workflow
+- assign role
+- revoke role
+- manage scope
+- revoke device.
+
+Tetapi tidak otomatis boleh mengakses payroll.
+
+================================================================================
+60. ROLE ADMINISTRATION
+================================================================================
+
+Role administrator dapat:
+
+- create role
+- edit role
+- assign permission
+- archive role.
+
+Perubahan permission harus diaudit.
+
+================================================================================
+61. PERMISSION ADMINISTRATION
+================================================================================
+
+Permission system sebaiknya predefined.
+
+Tidak semua administrator dapat membuat permission baru.
+
+Permission baru membutuhkan system-level governance.
+
+================================================================================
+62. CUSTOM ROLE
+================================================================================
+
+HADE ERP mendukung custom role.
+
+Contoh:
+
+KASIR SENIOR
+KASIR JUNIOR
+WAREHOUSE LEADER
+MARKETING MANAGER
+
+Custom role tetap menggunakan permission canonical.
+
+================================================================================
+63. ROLE TEMPLATE
+================================================================================
+
+Role template dapat disediakan:
+
+CASHIER
+SALES
+WAREHOUSE
+FINANCE
+HR
+MANAGER
+
+Template hanya baseline.
+
+Permission dapat disesuaikan sesuai governance.
+
+================================================================================
+64. TEMPORARY ACCESS
+================================================================================
+
+User dapat memperoleh akses sementara.
+
+Field:
+
+effective_from
+effective_to
+reason
+approved_by
+
+Setelah masa berlaku:
+
+otomatis expired.
+
+================================================================================
+65. EMERGENCY ACCESS
+================================================================================
+
+Emergency access dapat digunakan untuk keadaan kritis.
+
+Harus:
+
+- memiliki alasan.
+- memiliki waktu mulai.
+- memiliki expiry.
+- dicatat audit.
+- dapat direview.
+
+================================================================================
+66. BREAK GLASS
+================================================================================
+
+Break-glass access sangat terbatas.
+
+Tidak boleh menjadi akses rutin.
+
+Semua tindakan selama break-glass harus ditandai:
+
+emergency_access = true
+
+================================================================================
+67. USER DISABLE
+================================================================================
+
+Ketika user disabled:
+
+- login ditolak.
+- active session dapat direvoke.
+- device dapat direvoke.
+- role assignment tidak harus dihapus.
+- historical transaction tetap utuh.
+
+================================================================================
+68. EMPLOYEE RESIGN
+================================================================================
+
+Ketika employee resign:
+
+employee.status = RESIGNED
+
+User account:
+
+DISABLED
+
+Historical transactions:
+
+RETAINED
+
+Approval history:
+
+RETAINED
+
+Audit:
+
+RETAINED
+
+================================================================================
+69. EMPLOYEE TERMINATION
+================================================================================
+
+Termination tidak menghapus employee.
+
+User access harus segera dicabut sesuai kebijakan perusahaan.
+
+================================================================================
+70. REHIRE
+================================================================================
+
+Jika employee kembali bekerja:
+
+Employee identity sebaiknya dipertahankan bila kebijakan perusahaan mengizinkan.
+
+Employment history baru dibuat.
+
+User dapat diaktifkan kembali atau dibuat sesuai kebijakan.
+
+================================================================================
+71. DELETION POLICY
+================================================================================
+
+Employee tidak boleh hard delete jika telah memiliki:
+
+- transaction
+- payroll
+- attendance
+- approval
+- audit
+- production
+- sales
+- CRM activity.
+
+Gunakan:
+
+archive / inactive / resigned / terminated.
+
+================================================================================
+72. USER DELETE
+================================================================================
+
+User yang memiliki audit history tidak boleh hard delete.
+
+Gunakan:
+
+DISABLED
+REVOKED
+ARCHIVED
+
+================================================================================
+73. ROLE DELETE
+================================================================================
+
+Role yang pernah digunakan transaksi tidak boleh dihapus secara destruktif.
+
+Gunakan archive.
+
+================================================================================
+74. PERMISSION DELETE
+================================================================================
+
+Canonical permission tidak boleh dihapus tanpa migration impact analysis.
+
+================================================================================
+75. ROLE PERMISSION RELATION
+================================================================================
+
+Relasi:
+
+ROLE
+  ↓
+ROLE_PERMISSION
+  ↓
+PERMISSION
+
+Satu role:
+
+many permissions.
+
+Satu permission:
+
+many roles.
+
+================================================================================
+76. USER ROLE RELATION
+================================================================================
+
+Relasi:
+
+USER
+  ↓
+USER_ROLE
+  ↓
+ROLE
+
+User dapat memiliki multiple role.
+
+================================================================================
+77. USER SCOPE RELATION
+================================================================================
+
+Relasi:
+
+USER
+  ↓
+USER_SCOPE
+  ↓
+ORGANIZATION RESOURCE
+
+Scope dapat mengarah ke:
+
+company
+branch
+store
+warehouse
+department.
+
+================================================================================
+78. EMPLOYEE USER RELATION
+================================================================================
+
+Default:
+
+EMPLOYEE 1 ─── 0..1 USER
+
+Namun sistem dapat mendukung:
+
+EMPLOYEE 1 ─── N USER
+
+jika diperlukan untuk kebutuhan tertentu.
+
+Tetapi default operational model:
+
+satu employee satu user.
+
+================================================================================
+79. ROLE HIERARCHY
+================================================================================
+
+Role dapat memiliki parent role.
+
+Contoh:
+
+CASHIER
+    ↓
+CASHIER_SENIOR
+
+WAREHOUSE
+    ↓
+WAREHOUSE_SUPERVISOR
+
+Namun inheritance harus eksplisit.
+
+Jangan membuat privilege inheritance otomatis tanpa dokumentasi.
+
+================================================================================
+80. PERMISSION INHERITANCE
+================================================================================
+
+Jika role inheritance digunakan:
+
+Child Role memperoleh permission Parent Role.
+
+Permission tambahan dapat diberikan.
+
+Explicit deny tetap dapat mengalahkan inherited allow.
+
+================================================================================
+81. PRIVILEGE ESCALATION PROTECTION
+================================================================================
+
+User tidak boleh:
+
+- memberi dirinya role.
+- memberi dirinya permission.
+- mengubah scope dirinya menjadi GLOBAL.
+- menyetujui perubahan yang dibuat dirinya sendiri jika SoD melarang.
+- mengubah audit.
+- menghapus log.
+
+================================================================================
+82. SELF APPROVAL
+================================================================================
+
+Default:
+
+CREATE + APPROVE oleh user yang sama = DENY
+
+kecuali transaksi tertentu secara eksplisit mengizinkan self approval.
+
+================================================================================
+83. APPROVAL MATRIX
+================================================================================
+
+Approval dapat berdasarkan:
+
+- amount
+- branch
+- department
+- transaction type
+- risk
+- customer
+- supplier.
+
+Contoh:
+
+PO < Rp5 juta:
+Supervisor
+
+PO Rp5–50 juta:
+Manager
+
+PO > Rp50 juta:
+Director
+
+Nilai tersebut adalah konfigurasi, bukan hard-coded.
+
+================================================================================
+84. APPROVAL DELEGATION
+================================================================================
+
+User dapat didelegasikan approval.
+
+Data:
+
+delegation_id
+from_user_id
+to_user_id
+start_date
+end_date
+reason
+approved_by
+status
+
+================================================================================
+85. ABSENCE DELEGATION
+================================================================================
+
+Jika approver tidak aktif:
+
+workflow dapat menggunakan delegated approver.
+
+Semua delegation diaudit.
+
+================================================================================
+86. MULTI APPROVAL
+================================================================================
+
+Transaksi tertentu dapat membutuhkan:
+
+ANY
+ALL
+SEQUENTIAL
+
+approval.
+
+Contoh:
+
+Finance + Director:
+
+ALL.
+
+================================================================================
+87. APPROVAL HISTORY
+================================================================================
+
+Approval history immutable.
+
+Menyimpan:
+
+approval_id
+transaction_type
+transaction_id
+step
+approver_id
+action
+timestamp
+reason.
+
+================================================================================
+88. LOGIN SECURITY
+================================================================================
+
+Login protection:
+
+- rate limiting
+- failed attempt tracking
+- lockout policy
+- session expiry
+- password hashing
+- secure cookie/token
+- CSRF protection sesuai arsitektur
+- HTTPS production.
+
+================================================================================
+89. MFA
+================================================================================
+
+MFA dapat digunakan untuk role sensitif.
+
+Contoh:
+
+SUPER_ADMIN
+FINANCE
+ACCOUNTING
+OWNER
+DIRECTOR
+
+================================================================================
+90. HIGH RISK ACTION
+================================================================================
+
+High risk action dapat membutuhkan re-authentication.
+
+Contoh:
+
+- changing bank account
+- changing tax configuration
+- changing permissions
+- posting accounting period
+- deleting integration credentials
+- changing payroll settings.
+
+================================================================================
+91. API TOKEN
+================================================================================
+
+API token tidak boleh disamakan dengan user password.
+
+Token:
+
+- scoped
+- revocable
+- expirable
+- audited.
+
+================================================================================
+92. SERVICE ACCOUNT
+================================================================================
+
+Service account digunakan untuk:
+
+- marketplace
+- courier
+- payment gateway
+- automation.
+
+Service account harus memiliki minimum privilege.
+
+================================================================================
+93. INTEGRATION PERMISSION
+================================================================================
+
+Contoh:
+
+MARKETPLACE.ORDER.READ
+MARKETPLACE.ORDER.UPDATE
+MARKETPLACE.STOCK.UPDATE
+
+Tidak otomatis mendapatkan:
+
+FINANCE.PAYMENT.POST
+
+================================================================================
+94. API KEY STORAGE
+================================================================================
+
+API credentials harus:
+
+- encrypted at rest.
+- masked pada UI.
+- tidak masuk log plaintext.
+- dapat dirotasi.
+- dapat direvoke.
+
+================================================================================
+95. SESSION REVOCATION
+================================================================================
+
+Admin dapat revoke:
+
+- current session
+- specific device
+- all sessions.
+
+================================================================================
+96. PASSWORD RESET
+================================================================================
+
+Password reset harus melalui token/workflow yang aman.
+
+Reset tidak boleh:
+
+- menampilkan password lama.
+- menyimpan plaintext.
+- dicatat dalam audit sebagai plaintext.
+
+================================================================================
+97. AUDIT IP
+================================================================================
+
+IP dapat dicatat untuk keamanan.
+
+Jika privacy policy mengharuskan pembatasan:
+
+retention dan akses IP diatur configuration.
+
+================================================================================
+98. TIMEZONE
+================================================================================
+
+Timestamp disimpan konsisten di backend.
+
+Default company:
+
+Asia/Jakarta
+
+Display mengikuti timezone user/company/branch sesuai konfigurasi.
+
+================================================================================
+99. LANGUAGE
+================================================================================
+
+User dapat memiliki:
+
+language preference
+
+Contoh:
+
+id-ID
+en-US
+
+Business data tetap canonical.
+
+================================================================================
+100. USER PREFERENCE
+================================================================================
+
+User preference dapat mencakup:
+
+- language
+- theme
+- dashboard layout
+- notification preference
+- table density
+- default branch
+- default store.
+
+Preference bukan business rule.
+
+================================================================================
+101. DEFAULT BRANCH
+================================================================================
+
+User dapat memiliki default branch.
+
+Namun default branch tidak berarti user otomatis memiliki akses branch tersebut.
+
+Permission + Scope tetap berlaku.
+
+================================================================================
+102. DEFAULT WAREHOUSE
+================================================================================
+
+User dapat memiliki default warehouse.
+
+Contoh:
+
+Warehouse staff:
+
+default_warehouse_id
+
+Tetap diverifikasi oleh scope.
+
+================================================================================
+103. EMPLOYEE COMMISSION
+================================================================================
+
+Employee dapat dihubungkan ke commission configuration.
+
+Commission tidak disimpan sebagai bagian dari basic Employee Master.
+
+Hubungan:
+
+Employee
+→ Commission Plan
+→ Commission Ledger
+
+================================================================================
+104. SALES OWNER
+================================================================================
+
+Sales transaction dapat memiliki:
+
+salesperson_employee_id
+
+Historical transaction tetap menggunakan employee_id.
+
+Jika employee resign:
+
+salesperson lama tetap tercatat.
+
+================================================================================
+105. CRM OWNER
+================================================================================
+
+CRM opportunity/activity dapat memiliki:
+
+owner_employee_id
+
+Assignment dapat berubah.
+
+History assignment harus tersedia.
+
+================================================================================
+106. PRODUCTION OPERATOR
+================================================================================
+
+Production job dapat memiliki:
+
+operator_employee_id
+
+Supervisor:
+
+supervisor_employee_id
+
+QC:
+
+qc_employee_id
+
+Packing:
+
+packer_employee_id
+
+Shipping:
+
+shipper_employee_id
+
+Semua menggunakan Employee Master.
+
+================================================================================
+107. ATTENDANCE RELATION
+================================================================================
+
+Attendance:
+
+employee_id
+
+Bukan:
+
+employee_name
+
+Nama dapat berubah.
+
+Employee ID tetap.
+
+================================================================================
+108. PAYROLL RELATION
+================================================================================
+
+Payroll:
+
+employee_id
+
+Payroll snapshot menyimpan informasi historis yang diperlukan.
+
+Perubahan employee master tidak boleh mengubah payroll lama.
+
+================================================================================
+109. HR ACCESS
+================================================================================
+
+HR dapat mengelola:
+
+employee
+contract
+attendance
+leave
+payroll preparation
+
+sesuai permission.
+
+================================================================================
+110. MANAGER ACCESS
+================================================================================
+
+Manager dapat melihat data bawahannya sesuai scope.
+
+Contoh:
+
+TEAM.VIEW
+
+Namun salary detail tetap membutuhkan:
+
+PAYROLL.VIEW
+
+================================================================================
+111. EMPLOYEE SELF SERVICE
+================================================================================
+
+Employee dapat diberikan akses:
+
+PROFILE.VIEW
+PROFILE.EDIT_LIMITED
+ATTENDANCE.VIEW
+LEAVE.REQUEST
+PAYSLIP.VIEW
+
+Field sensitif tidak otomatis dapat diedit.
+
+================================================================================
+112. SELF SERVICE PROFILE
+================================================================================
+
+Employee dapat mengubah field tertentu:
+
+phone
+email
+address
+
+Perubahan dapat:
+
+langsung update
+
+atau:
+
+requires HR approval
+
+sesuai konfigurasi.
+
+================================================================================
+113. BANK DATA CHANGE
+================================================================================
+
+Perubahan rekening bank employee sebaiknya membutuhkan:
+
+request
+verification
+approval
+audit.
+
+================================================================================
+114. ROLE REQUEST
+================================================================================
+
+User dapat meminta akses.
+
+Workflow:
+
+REQUEST
+→ REVIEW
+→ APPROVE
+→ ASSIGN
+→ AUDIT
+
+================================================================================
+115. ACCESS REVIEW
+================================================================================
+
+Sistem harus mendukung periodic access review.
+
+Review:
+
+- inactive users
+- unused roles
+- excessive permissions
+- expired roles
+- cross branch access
+- global access
+- temporary access.
+
+================================================================================
+116. ACCESS CERTIFICATION
+================================================================================
+
+Manager/HR/IT dapat melakukan certification:
+
+ACTIVE
+REMOVE
+MODIFY
+
+Setiap certification diaudit.
+
+================================================================================
+117. INACTIVE USER DETECTION
+================================================================================
+
+Sistem dapat mendeteksi user tidak aktif selama periode tertentu.
+
+Contoh:
+
+30 hari
+60 hari
+90 hari
+
+Nilai configurable.
+
+================================================================================
+118. LOGIN ANALYTICS
+================================================================================
+
+Management/security dapat melihat:
+
+- login count
+- failed login
+- active sessions
+- devices
+- unusual activity.
+
+================================================================================
+119. SECURITY ALERT
+================================================================================
+
+Event tertentu dapat menghasilkan alert:
+
+- repeated failed login
+- privilege escalation attempt
+- role change
+- global scope assignment
+- unusual login
+- API credential change.
+
+================================================================================
+120. NOTIFICATION
+================================================================================
+
+Notification dapat dikirim melalui:
+
+- in-app
+- email
+- push
+
+sesuai konfigurasi.
+
+Notification bukan sumber audit.
+
+================================================================================
+121. TASK
+================================================================================
+
+Approval/request dapat menghasilkan task.
+
+Contoh:
+
+"Approve Purchase Order"
+
+Task memiliki:
+
+task_id
+assignee
+reference_type
+reference_id
+status
+due_at.
+
+================================================================================
+122. EMPLOYEE MASTER API
+================================================================================
+
+Endpoint konseptual:
+
+GET    /api/v1/employees
+POST   /api/v1/employees
+GET    /api/v1/employees/{id}
+PATCH  /api/v1/employees/{id}
+POST   /api/v1/employees/{id}/archive
+
+Semua endpoint memakai authorization.
+
+================================================================================
+123. USER API
+================================================================================
+
+GET    /api/v1/users
+POST   /api/v1/users
+GET    /api/v1/users/{id}
+PATCH  /api/v1/users/{id}
+POST   /api/v1/users/{id}/disable
+POST   /api/v1/users/{id}/revoke-sessions
+
+================================================================================
+124. ROLE API
+================================================================================
+
+GET    /api/v1/roles
+POST   /api/v1/roles
+PATCH  /api/v1/roles/{id}
+POST   /api/v1/roles/{id}/archive
+
+================================================================================
+125. PERMISSION API
+================================================================================
+
+GET /api/v1/permissions
+
+Permission list sebaiknya read-only untuk administrator biasa.
+
+================================================================================
+126. USER ROLE API
+================================================================================
+
+POST /api/v1/users/{id}/roles
+DELETE /api/v1/users/{id}/roles/{roleId}
+
+Assignment membutuhkan authorization.
+
+================================================================================
+127. SCOPE API
+================================================================================
+
+GET /api/v1/users/{id}/scopes
+POST /api/v1/users/{id}/scopes
+DELETE /api/v1/users/{id}/scopes/{scopeId}
+
+================================================================================
+128. APPROVAL API
+================================================================================
+
+GET  /api/v1/approvals
+POST /api/v1/approvals/{id}/approve
+POST /api/v1/approvals/{id}/reject
+
+Backend memvalidasi:
+
+permission
+scope
+workflow
+SoD.
+
+================================================================================
+129. AUTH API
+================================================================================
+
+POST /api/v1/auth/login
+POST /api/v1/auth/logout
+POST /api/v1/auth/refresh
+POST /api/v1/auth/password-reset
+POST /api/v1/auth/mfa/verify
+
+================================================================================
+130. CURRENT USER
+================================================================================
+
+GET:
+
+/api/v1/me
+
+Mengembalikan:
+
+user
+employee
+roles
+permissions
+scopes
+preferences
+devices
+session.
+
+Frontend menggunakan endpoint ini untuk bootstrap application context.
+
+================================================================================
+131. OFFLINE LOGIN
+================================================================================
+
+Offline login harus dibatasi.
+
+Sistem tidak boleh membuat offline authentication menjadi bypass keamanan.
+
+Jika offline authentication didukung:
+
+- encrypted local credential/token.
+- device binding.
+- expiry.
+- limited action.
+- sync requirement.
+
+================================================================================
+132. OFFLINE PERMISSION
+================================================================================
+
+Permission snapshot dapat disimpan lokal untuk UX/offline.
+
+Namun:
+
+offline snapshot bukan pengganti server authorization.
+
+Transaksi offline diberi status:
+
+PENDING_SYNC
+
+Saat sync:
+
+server melakukan validation ulang.
+
+================================================================================
+133. OFFLINE ROLE CHANGE
+================================================================================
+
+Jika role dicabut ketika device offline:
+
+device mungkin belum mengetahui perubahan.
+
+Saat reconnect:
+
+server harus menjadi authority.
+
+Sensitive action harus gagal jika permission sudah dicabut.
+
+================================================================================
+134. SYNC SECURITY
+================================================================================
+
+Sync request harus memiliki:
+
+device_id
+user_id
+transaction_id
+idempotency_key
+client_timestamp
+server_received_at.
+
+================================================================================
+135. EMPLOYEE DATA SYNC
+================================================================================
+
+Tidak semua data employee boleh disimpan ke seluruh device.
+
+Device hanya menerima data sesuai:
+
+user scope
+role
+permission
+purpose.
+
+================================================================================
+136. SENSITIVE DATA OFFLINE
+================================================================================
+
+Payroll, bank account, NPWP dan data sensitif lainnya sebaiknya:
+
+tidak dicache offline kecuali benar-benar diperlukan.
+
+Jika diperlukan:
+
+encrypted storage
+limited retention
+device security.
+
+================================================================================
+137. DATABASE RELATION
+================================================================================
+
+Core relation:
+
+COMPANY
+  ↓
+BRANCH
+  ↓
+DEPARTMENT
+
+EMPLOYEE
+  ↓
+USER
+  ↓
+USER_ROLE
+  ↓
+ROLE
+  ↓
+ROLE_PERMISSION
+  ↓
+PERMISSION
+
+USER
+  ↓
+USER_SCOPE
+  ↓
+BRANCH / STORE / WAREHOUSE
+
+================================================================================
+138. EMPLOYEE RELATION
+================================================================================
+
+EMPLOYEE:
+
+company_id
+branch_id
+department_id
+position_id
+manager_employee_id
+
+USER:
+
+employee_id
+
+USER_ROLE:
+
+user_id
+role_id
+
+ROLE_PERMISSION:
+
+role_id
+permission_id
+
+USER_SCOPE:
+
+user_id
+scope_type
+scope_id
+
+================================================================================
+139. PRIMARY KEY
+================================================================================
+
+Semua entity menggunakan UUID.
+
+Contoh:
+
+employee_id UUID
+user_id UUID
+role_id UUID
+permission_id UUID
+session_id UUID
+
+================================================================================
+140. FOREIGN KEY
+================================================================================
+
+Foreign key wajib digunakan untuk:
+
+employee → company
+employee → branch
+employee → department
+employee → position
+user → employee
+user_role → user
+user_role → role
+role_permission → role
+role_permission → permission.
+
+================================================================================
+141. DELETE RULE
+================================================================================
+
+Historical employee:
+
+RESTRICT DELETE
+
+User:
+
+RESTRICT DELETE jika memiliki audit.
+
+Role:
+
+RESTRICT DELETE jika pernah digunakan.
+
+Permission:
+
+RESTRICT DELETE jika masih digunakan.
+
+================================================================================
+142. UNIQUE RULE
+================================================================================
+
+Unique minimum:
+
+company_id + employee_code
+
+username
+
+email bila kebijakan mensyaratkan unique
+
+role code
+
+permission code
+
+================================================================================
+143. EMPLOYEE EMAIL
+================================================================================
+
+Email dapat kosong jika employee tidak membutuhkan email.
+
+Namun jika digunakan sebagai login:
+
+harus unique.
+
+================================================================================
+144. USERNAME
+================================================================================
+
+Username wajib unique.
+
+Case sensitivity harus ditentukan.
+
+Default:
+
+case-insensitive.
+
+================================================================================
+145. ROLE CODE
+================================================================================
+
+Role code:
+
+uppercase
+stable
+unique.
+
+Contoh:
+
+CASHIER
+WAREHOUSE
+FINANCE_MANAGER
+
+================================================================================
+146. PERMISSION CODE
+================================================================================
+
+Permission code:
+
+MODULE.ACTION
+
+Contoh:
+
+SALES.VIEW
+SALES.CREATE
+SALES.POST
+
+================================================================================
+147. SCOPE VALIDATION
+================================================================================
+
+User tidak boleh memiliki scope terhadap resource yang:
+
+- tidak aktif
+- tidak berada dalam company user
+- tidak diizinkan oleh organization policy.
+
+================================================================================
+148. MULTI COMPANY
+================================================================================
+
+Arsitektur mendukung multi-company.
+
+Employee dapat terhubung ke company.
+
+Jika employee bekerja di beberapa company:
+
+gunakan employment/company relation.
+
+Jangan menyalin employee master tanpa alasan.
+
+================================================================================
+149. MULTI BRANCH
+================================================================================
+
+Employee dapat memiliki primary branch.
+
+User dapat memiliki beberapa branch scope.
+
+================================================================================
+150. MULTI STORE
+================================================================================
+
+Kasir dapat memiliki:
+
+Store A
+Store B
+
+sesuai assignment.
+
+================================================================================
+151. MULTI WAREHOUSE
+================================================================================
+
+Warehouse staff dapat memiliki beberapa warehouse scope.
+
+================================================================================
+152. CROSS COMPANY
+================================================================================
+
+Cross-company access sangat sensitif.
+
+Default:
+
+DENY.
+
+Jika diperlukan:
+
+explicit permission
+explicit scope
+audit.
+
+================================================================================
+153. HR MASTER DATA
+================================================================================
+
+HR menjadi owner Employee Master.
+
+IT/Security menjadi owner User/Role/Permission.
+
+Management menjadi owner organizational approval.
+
+================================================================================
+154. DATA OWNERSHIP
+================================================================================
+
+Ownership:
+
+Employee:
+HR
+
+User:
+IT/Admin
+
+Role:
+IT/Security
+
+Permission:
+System Governance
+
+Organization:
+Management/Admin
+
+================================================================================
+155. CHANGE GOVERNANCE
+================================================================================
+
+Perubahan struktur permission harus:
+
+documented
+tested
+audited.
+
+================================================================================
+156. LEGACY EMPLOYEE MASTER
+================================================================================
+
+Legacy HADE memiliki beberapa struktur employee/HR:
+
+- Karyawan/daftar_karyawan.html
+- Karyawan/dashboard.html
+- Karyawan/Lainnya/pengaturan.html
+- Karyawan/Lainnya/struktur_perusahaan.html
+- Karyawan/pengaturan/pengaturan.html
+- Karyawan/absensi.html
+- Karyawan/analisa.html
+- Karyawan/gaji/*
+- Karyawan/kontrak/*
+- Karyawan/potongan/*
+- Karyawan/rekap/*
+- Karyawan/tunjangan/*
+- Karyawan/roadmap/*
+
+Semua harus dipetakan ke canonical Employee/HR engine.
+
+================================================================================
+157. LEGACY EMPLOYEE DUPLICATION
+================================================================================
+
+Legacy memiliki indikasi duplicate employee masters dan fragmented storage keys.
+
+Migrasi wajib melakukan:
+
+- source mapping
+- deduplication
+- identity matching
+- conflict review.
+
+================================================================================
+158. LEGACY ROLE MAPPING
+================================================================================
+
+Role lama yang tidak eksplisit harus dipetakan dari:
+
+- jabatan
+- menu
+- modul
+- akses tombol
+- workflow.
+
+Tidak boleh diasumsikan bahwa menu visibility = permission.
+
+================================================================================
+159. LEGACY STORAGE
+================================================================================
+
+Legacy localStorage employee keys tidak boleh menjadi source of truth baru.
+
+Data dipindahkan melalui migration pipeline.
+
+================================================================================
+160. LEGACY PAYROLL
+================================================================================
+
+Payroll lama harus dipetakan ke:
+
+Employee
+Payroll Component
+Payroll Period
+Payroll Ledger.
+
+Employee ID baru harus memiliki legacy mapping.
+
+================================================================================
+161. LEGACY ATTENDANCE
+================================================================================
+
+Attendance lama dipetakan:
+
+legacy employee reference
+→ employee_id baru
+
+Data historis dipertahankan.
+
+================================================================================
+162. LEGACY CONTRACT
+================================================================================
+
+Kontrak:
+
+PKWT
+PKWTT
+PKL
+PHL
+FRL
+PKB
+dan struktur terkait
+
+dipetakan ke Contract Engine.
+
+Jangan membuat master employee baru untuk setiap kontrak.
+
+================================================================================
+163. LEGACY OVERTIME
+================================================================================
+
+Overtime menjadi:
+
+Employee
+→ Overtime Record
+→ Approval
+→ Payroll Ledger.
+
+Auto overtime tetap harus melalui policy dan approval.
+
+================================================================================
+164. LEGACY PPH21
+================================================================================
+
+PPh21 berhubungan dengan:
+
+Employee
+Payroll
+Tax Configuration
+Payroll Ledger.
+
+Employee Master tidak menyimpan hasil pajak sebagai static value.
+
+================================================================================
+165. LEGACY BPJS
+================================================================================
+
+BPJS menjadi payroll component/configuration.
+
+Employee menyimpan identity/participation data.
+
+Perhitungan berada di Payroll/Tax engine.
+
+================================================================================
+166. LEGACY COMMISSION
+================================================================================
+
+Commission:
+
+Employee
+→ Commission Plan
+→ Commission Rule
+→ Commission Ledger.
+
+Jangan menyimpan commission sebagai angka manual di Employee Master.
+
+================================================================================
+167. LEGACY KASBON
+================================================================================
+
+Kasbon:
+
+Employee
+→ Employee Advance
+→ Repayment
+→ Payroll Deduction
+
+Tidak menjadi field sederhana di Employee Master.
+
+================================================================================
+168. MIGRATION IDENTITY
+================================================================================
+
+Setiap employee hasil migrasi memiliki:
+
+employee_id baru
+legacy_employee_id
+legacy_source
+migration_batch_id.
+
+================================================================================
+169. DUPLICATE EMPLOYEE DETECTION
+================================================================================
+
+Matching dapat menggunakan:
+
+employee code
+NIK
+NPWP
+email
+phone
+name
+birth date
+
+Matching tidak boleh hanya menggunakan nama.
+
+================================================================================
+170. DUPLICATE REVIEW
+================================================================================
+
+Jika dua record mungkin employee yang sama:
+
+MATCH_CONFIRMED
+MATCH_POSSIBLE
+MATCH_REJECTED
+
+Record ambiguous masuk review queue.
+
+================================================================================
+171. MERGE EMPLOYEE
+================================================================================
+
+Merge employee hanya boleh dilakukan dengan workflow khusus.
+
+Merge harus:
+
+- memilih master survivor.
+- memindahkan reference.
+- mempertahankan legacy IDs.
+- mencatat audit.
+- tidak mengubah historical meaning.
+
+================================================================================
+172. USER MIGRATION
+================================================================================
+
+Legacy user/login jika ada harus dimigrasikan dengan aman.
+
+Password plaintext tidak boleh dimigrasikan ke database baru.
+
+User dapat diwajibkan reset password.
+
+================================================================================
+173. ROLE MIGRATION
+================================================================================
+
+Legacy menu access dipetakan ke:
+
+role
+permission
+scope.
+
+Mapping harus direview.
+
+================================================================================
+174. MIGRATION VALIDATION
+================================================================================
+
+Setelah migration:
+
+employee count
+active employee count
+resigned employee count
+contract count
+attendance count
+payroll count
+role count
+user count
+
+harus direkonsiliasi.
+
+================================================================================
+175. TRANSACTION TRACE
+================================================================================
+
+Semua historical transaction harus tetap dapat menunjukkan:
+
+created_by
+approved_by
+posted_by
+employee_id
+
+meskipun employee/user kemudian inactive.
+
+================================================================================
+176. USER AUDIT TRACE
+================================================================================
+
+Audit harus tetap menyimpan referensi user meskipun user disabled.
+
+================================================================================
+177. AUDIT ACTOR SNAPSHOT
+================================================================================
+
+Untuk audit sensitif, dapat disimpan snapshot:
+
+actor_user_id
+actor_employee_id
+actor_name_snapshot.
+
+Tujuannya agar audit tetap terbaca jika master berubah.
+
+================================================================================
+178. EMPLOYEE NAME SNAPSHOT
+================================================================================
+
+Transaction yang membutuhkan historical display dapat menyimpan:
+
+employee_name_snapshot
+
+namun employee_id tetap canonical reference.
+
+================================================================================
+179. ROLE SNAPSHOT
+================================================================================
+
+Approval/audit dapat menyimpan:
+
+role_id
+role_code_snapshot
+
+agar historical event tetap dapat dipahami.
+
+================================================================================
+180. PERMISSION SNAPSHOT
+================================================================================
+
+Authorization decision untuk high-risk action dapat menyimpan:
+
+permission_code
+decision
+scope
+policy_version.
+
+================================================================================
+181. POLICY VERSION
+================================================================================
+
+Security policy dapat memiliki:
+
+policy_version.
+
+High-risk transaction menyimpan policy version yang digunakan.
+
+================================================================================
+182. CONFIGURATION
+================================================================================
+
+Security configuration dapat meliputi:
+
+password policy
+session timeout
+MFA
+failed login limit
+temporary access
+approval thresholds
+access review interval.
+
+Semua configuration terpusat.
+
+================================================================================
+183. NO HARDCODE SECURITY
+================================================================================
+
+Jangan hard-code:
+
+admin email
+admin password
+branch ID
+role ID
+permission list
+approval amount.
+
+Semua harus berasal dari configuration/master.
+
+================================================================================
+184. NOTIFICATION SECURITY
+================================================================================
+
+Notification tidak boleh menampilkan:
+
+password
+API key
+full bank account
+sensitive payroll
+secret token.
+
+================================================================================
+185. EXPORT SECURITY
+================================================================================
+
+Export adalah permission terpisah.
+
+Contoh:
+
+CUSTOMER.VIEW
+
+tidak otomatis:
+
+CUSTOMER.EXPORT
+
+================================================================================
+186. IMPORT SECURITY
+================================================================================
+
+Import juga permission terpisah.
+
+Contoh:
+
+PRODUCT.IMPORT
+CUSTOMER.IMPORT
+EMPLOYEE.IMPORT
+
+Import harus memiliki:
+
+validation
+preview
+batch
+audit
+rollback strategy.
+
+================================================================================
+187. PRINT SECURITY
+================================================================================
+
+Print dapat membutuhkan permission.
+
+Contoh:
+
+PAYROLL.SLIP_PRINT
+
+================================================================================
+188. DOCUMENT ACCESS
+================================================================================
+
+File/document permission harus mengikuti resource permission.
+
+Employee contract tidak boleh dapat dibuka hanya karena user mengetahui URL file.
+
+================================================================================
+189. FILE AUTHORIZATION
+================================================================================
+
+File access:
+
+authenticate
+authorize
+scope
+resource ownership.
+
+Direct public storage URL tidak boleh digunakan untuk file sensitif.
+
+================================================================================
+190. LOG SECURITY
+================================================================================
+
+Application log tidak boleh mencatat:
+
+password
+token
+API secret
+full card number
+sensitive credential.
+
+================================================================================
+191. ERROR SECURITY
+================================================================================
+
+Error API tidak boleh membocorkan:
+
+database structure
+secret
+stack trace production
+password
+internal credentials.
+
+================================================================================
+192. RATE LIMITING
+================================================================================
+
+Rate limit untuk:
+
+login
+password reset
+MFA
+sensitive API
+export
+bulk import
+permission administration.
+
+================================================================================
+193. BULK ACTION
+================================================================================
+
+Bulk:
+
+role assignment
+user disable
+employee update
+
+harus:
+
+- permission checked.
+- validation.
+- preview bila perlu.
+- audit.
+- transaction/batch ID.
+
+================================================================================
+194. CONCURRENCY
+================================================================================
+
+Perubahan role/user secara bersamaan harus aman.
+
+Database transaction dan locking digunakan jika diperlukan.
+
+================================================================================
+195. IDEMPOTENCY
+================================================================================
+
+API sensitif dapat menggunakan idempotency key.
+
+Contoh:
+
+role assignment
+bulk update
+user creation
+permission update.
+
+================================================================================
+196. EVENT
+================================================================================
+
+Event contoh:
+
+EMPLOYEE_CREATED
+EMPLOYEE_UPDATED
+EMPLOYEE_STATUS_CHANGED
+
+USER_CREATED
+USER_DISABLED
+USER_LOGIN
+USER_LOGOUT
+
+ROLE_ASSIGNED
+ROLE_REVOKED
+
+PERMISSION_CHANGED
+
+ACCESS_APPROVED
+ACCESS_REJECTED
+
+DEVICE_REVOKED
+
+================================================================================
+197. EVENT OUTBOX
+================================================================================
+
+Event penting dapat menggunakan outbox pattern.
+
+Tujuannya:
+
+database transaction berhasil
+→ event tersimpan
+→ queue memproses.
+
+Tidak boleh ada event penting hilang karena request selesai sebelum event tersimpan.
+
+================================================================================
+198. CACHE
+================================================================================
+
+Permission cache boleh digunakan untuk performance.
+
+Namun harus memiliki:
+
+- versioning
+- invalidation
+- TTL.
+
+Perubahan permission harus dapat segera invalidate cache.
+
+================================================================================
+199. REDIS / CACHE
+================================================================================
+
+Jika digunakan:
+
+user permission cache
+
+dapat disimpan di cache.
+
+Database tetap source of truth.
+
+================================================================================
+200. PERFORMANCE
+================================================================================
+
+Index penting:
+
+users.username
+users.email
+users.employee_id
+employees.employee_code
+employees.nik
+user_roles.user_id
+user_roles.role_id
+role_permissions.role_id
+role_permissions.permission_id
+user_scopes.user_id
+audit_logs.user_id
+audit_logs.resource_id.
+
+================================================================================
+201. SECURITY TEST
+================================================================================
+
+Wajib test:
+
+unauthenticated request
+wrong password
+disabled user
+expired session
+missing permission
+wrong scope
+cross branch access
+cross company access
+self approval
+role escalation
+permission escalation
+expired temporary role
+revoked session
+revoked device.
+
+================================================================================
+202. EMPLOYEE TEST
+================================================================================
+
+Test:
+
+create employee
+edit employee
+archive employee
+resign employee
+rehire employee
+duplicate detection
+employee history
+branch change
+department change
+manager change.
+
+================================================================================
+203. USER TEST
+================================================================================
+
+Test:
+
+create user
+disable user
+enable user
+login
+logout
+password reset
+session expiry
+device revoke
+multiple session
+MFA.
+
+================================================================================
+204. ROLE TEST
+================================================================================
+
+Test:
+
+create role
+assign permission
+remove permission
+assign user
+remove user
+role archive
+role inheritance
+custom role.
+
+================================================================================
+205. SCOPE TEST
+================================================================================
+
+Test:
+
+global scope
+company scope
+branch scope
+store scope
+warehouse scope
+own scope
+cross branch denial
+cross company denial.
+
+================================================================================
+206. APPROVAL TEST
+================================================================================
+
+Test:
+
+create
+approve
+reject
+delegate
+expiry
+self approval
+multi approval
+approval sequence
+amount threshold.
+
+================================================================================
+207. AUDIT TEST
+================================================================================
+
+Ensure audit exists for:
+
+role assignment
+role removal
+permission change
+user disable
+employee status change
+bank change
+high-risk action
+approval.
+
+================================================================================
+208. OFFLINE TEST
+================================================================================
+
+Test:
+
+offline login
+offline permission snapshot
+offline transaction
+sync
+revoked permission during offline
+conflict
+duplicate sync
+device revoke.
+
+================================================================================
+209. SECURITY REGRESSION
+================================================================================
+
+Setiap perubahan authorization harus menjalankan regression test.
+
+Tidak boleh ada perubahan permission yang:
+
+- membuka branch lain.
+- membuka payroll.
+- membuka financial data.
+- membuka global settings
+- membuka audit manipulation.
+
+================================================================================
+210. GOLDEN FLOW — NEW EMPLOYEE
+================================================================================
+
+HR:
+
+Create Employee
+
+→ Assign Branch
+
+→ Assign Department
+
+→ Assign Position
+
+→ Create Contract
+
+→ Save
+
+→ Audit
+
+Jika membutuhkan login:
+
+Create User
+
+→ Assign Role
+
+→ Assign Scope
+
+→ Approval bila diperlukan
+
+→ User Active.
+
+================================================================================
+211. GOLDEN FLOW — RESIGN
+================================================================================
+
+HR:
+
+Change Employee Status
+
+→ RESIGNED
+
+→ Close Employment
+
+→ Disable User
+
+→ Revoke Sessions
+
+→ Revoke Devices
+
+→ Preserve Historical Data
+
+→ Audit.
+
+================================================================================
+212. GOLDEN FLOW — ROLE REQUEST
+================================================================================
+
+User/Manager:
+
+Request Access
+
+→ Review
+
+→ Approval
+
+→ Assign Role
+
+→ Assign Scope
+
+→ Invalidate Permission Cache
+
+→ Audit.
+
+================================================================================
+213. GOLDEN FLOW — ROLE REVOCATION
+================================================================================
+
+Admin:
+
+Revoke Role
+
+→ Update User Role
+
+→ Invalidate Cache
+
+→ Revoke sensitive session if policy requires
+
+→ Audit.
+
+================================================================================
+214. GOLDEN FLOW — HIGH RISK ACTION
+================================================================================
+
+User:
+
+Request Action
+
+→ Authentication
+
+→ Permission Check
+
+→ Scope Check
+
+→ Workflow Check
+
+→ SoD Check
+
+→ Approval Check
+
+→ Execute
+
+→ Audit
+
+→ Event.
+
+================================================================================
+215. GOLDEN FLOW — PAYROLL
+================================================================================
+
+Employee Master
+
+→ Attendance
+
+→ Overtime
+
+→ Payroll Calculation
+
+→ Deduction
+
+→ Tax
+
+→ Review
+
+→ Approval
+
+→ Post
+
+→ Payment
+
+→ Payroll Ledger.
+
+Employee Master hanya menjadi identity source.
+
+================================================================================
+216. GOLDEN FLOW — SALES
+================================================================================
+
+Sales:
+
+Quotation
+
+→ Customer Relationship
+
+→ Sales Order
+
+→ Cashier
+
+→ Invoice
+
+→ Payment
+
+→ Inventory
+
+→ Accounting.
+
+Sales employee tetap tercatat sebagai salesperson.
+
+Cashier tetap tercatat sebagai transaction actor.
+
+================================================================================
+217. GOLDEN FLOW — PRODUCTION
+================================================================================
+
+Sales Order
+
+→ Production Order
+
+→ Job
+
+→ Operator Employee
+
+→ Supervisor
+
+→ QC
+
+→ Packing
+
+→ Shipping.
+
+Semua employee reference canonical.
+
+================================================================================
+218. REPORTING
+================================================================================
+
+Report HR:
+
+employee count
+active employee
+resigned employee
+department
+position
+branch.
+
+Report security:
+
+active users
+inactive users
+sessions
+devices
+failed login
+role assignment
+high-risk access.
+
+Report access:
+
+user
+role
+permission
+scope.
+
+================================================================================
+219. MANAGEMENT DASHBOARD
+================================================================================
+
+Management dapat melihat:
+
+Total Employee
+Active Employee
+Active User
+Inactive User
+Branch Coverage
+Department Coverage
+Pending Approval
+Expired Access
+Security Alerts
+
+sesuai permission.
+
+================================================================================
+220. AI ACCESS
+================================================================================
+
+AI dapat membantu:
+
+- mencari employee.
+- membuat ringkasan HR.
+- mendeteksi duplicate.
+- menganalisis access anomaly.
+- menyarankan role.
+- mendeteksi excessive privilege.
+
+AI tidak boleh:
+
+- memberikan dirinya permission.
+- bypass authorization.
+- mengubah payroll tanpa workflow.
+- mengubah role tanpa approval.
+- membuka data sensitif tanpa permission.
+
+================================================================================
+221. AI ROLE RECOMMENDATION
+================================================================================
+
+AI dapat mengatakan:
+
+"User X memiliki pola pekerjaan seperti Warehouse Supervisor."
+
+Namun keputusan assignment tetap melalui:
+
+request
+review
+approval
+assignment.
+
+================================================================================
+222. AI SECURITY ANALYSIS
+================================================================================
+
+AI dapat mendeteksi:
+
+- user dengan terlalu banyak role.
+- user memiliki global scope tanpa alasan.
+- inactive employee masih memiliki active user.
+- role tidak digunakan.
+- unusual login.
+- permission berlebihan.
+
+================================================================================
+223. PLUGIN ARCHITECTURE
+================================================================================
+
+Plugin dapat menggunakan:
+
+Employee API
+User API
+Role API
+Permission API
+
+Plugin tidak boleh langsung memodifikasi database tanpa contract.
+
+================================================================================
+224. MARKETPLACE USER
+================================================================================
+
+Marketplace integration tidak boleh membuat employee.
+
+Marketplace account adalah integration identity.
+
+Jika marketplace order dibuat oleh system:
+
+actor:
+
+SERVICE ACCOUNT / INTEGRATION
+
+bukan employee palsu.
+
+================================================================================
+225. SYSTEM ACTOR
+================================================================================
+
+Automated action menggunakan:
+
+SYSTEM
+atau
+SERVICE ACCOUNT
+
+Historical transaction harus dapat membedakan:
+
+human actor
+system actor
+integration actor.
+
+================================================================================
+226. DOCUMENT NUMBERING
+================================================================================
+
+Employee code:
+
+EMP-xxxxx
+
+User tidak wajib memiliki document number.
+
+Role:
+
+ROLE-xxxxx bila diperlukan.
+
+Permission:
+
+canonical code.
+
+================================================================================
+227. STATUS MACHINE
+================================================================================
+
+Employee:
+
+ACTIVE
+INACTIVE
+SUSPENDED
+RESIGNED
+TERMINATED
+RETIRED
+
+User:
+
+ACTIVE
+DISABLED
+LOCKED
+SUSPENDED
+
+Role:
+
+ACTIVE
+ARCHIVED
+
+Assignment:
+
+ACTIVE
+EXPIRED
+REVOKED
+
+================================================================================
+228. DATA VALIDATION
+================================================================================
+
+Employee:
+
+name required
+company required
+status valid
+date valid.
+
+User:
+
+username required
+password policy
+employee relation valid.
+
+Role:
+
+code unique.
+
+Permission:
+
+code unique.
+
+Scope:
+
+resource valid.
+
+================================================================================
+229. TRANSACTION ATOMICITY
+================================================================================
+
+Role assignment:
+
+user_role insert
+audit insert
+event/outbox insert
+
+harus konsisten.
+
+Jika gagal:
+
+rollback.
+
+================================================================================
+230. AUDIT IMMUTABILITY
+================================================================================
+
+Audit tidak boleh diedit melalui UI biasa.
+
+Audit deletion sangat dibatasi.
+
+================================================================================
+231. BACKUP
+================================================================================
+
+Backup mencakup:
+
+employees
+users
+roles
+permissions
+assignments
+scopes
+sessions bila policy
+audit
+approval
+documents metadata.
+
+================================================================================
+232. RESTORE
+================================================================================
+
+Restore harus diuji.
+
+Setelah restore:
+
+- UUID tetap.
+- historical references tetap.
+- audit tetap.
+- role mapping tetap.
+
+================================================================================
+233. DISASTER RECOVERY
+================================================================================
+
+Security master harus dapat dipulihkan.
+
+Priority:
+
+users
+roles
+permissions
+employee identity
+organization
+audit.
+
+================================================================================
+234. DATA RETENTION
+================================================================================
+
+Retention policy configurable untuk:
+
+sessions
+login attempts
+audit
+employee documents
+inactive users.
+
+Historical transaction retention mengikuti accounting/legal policy.
+
+================================================================================
+235. PRIVACY
+================================================================================
+
+Employee personal data harus mengikuti:
+
+- minimum access
+- purpose limitation
+- secure storage
+- controlled export
+- retention policy.
+
+================================================================================
+236. CONSENT
+================================================================================
+
+Jika diperlukan untuk employee data tertentu:
+
+consent dapat disimpan sebagai separate record.
+
+Consent bukan pengganti authorization.
+
+================================================================================
+237. COMPLIANCE
+================================================================================
+
+Sistem harus dapat dikonfigurasi mengikuti:
+
+peraturan ketenagakerjaan
+perpajakan
+perlindungan data
+kebijakan internal perusahaan.
+
+Detail legal tidak boleh hard-coded di Employee Master.
+
+================================================================================
+238. DATABASE HEALTH CHECK
+================================================================================
+
+Check:
+
+employee without company
+employee without valid branch
+user without employee
+active user without role
+role without permission
+user with invalid scope
+expired assignment still active
+resigned employee with active user
+duplicate employee code
+duplicate username.
+
+================================================================================
+239. SECURITY HEALTH CHECK
+================================================================================
+
+Check:
+
+global scope users
+super admin users
+inactive users
+unused users
+stale sessions
+failed login spikes
+temporary access expired
+service account excessive permission.
+
+================================================================================
+240. ACCESS REVIEW REPORT
+================================================================================
+
+Report:
+
+USER
+→ ROLE
+→ PERMISSION
+→ SCOPE
+
+Contoh:
+
+Budi
+CASHIER
+SALES.VIEW
+SALES.CREATE
+PAYMENT.CREATE
+STORE-BOGOR
+
+================================================================================
+241. EMPLOYEE ACCESS REPORT
+================================================================================
+
+Report:
+
+Employee
+Position
+Department
+Branch
+User
+Role
+Scope
+Status
+
+================================================================================
+242. ROLE MATRIX
+================================================================================
+
+System harus dapat menampilkan matrix:
+
+ROLE × PERMISSION
+
+Contoh:
+
+CASHIER:
+
+SALES.VIEW       YES
+SALES.CREATE     YES
+SALES.POST       YES/CONFIG
+PURCHASE.CREATE  NO
+PAYROLL.VIEW     NO
+
+================================================================================
+243. USER MATRIX
+================================================================================
+
+System dapat menampilkan:
+
+USER × ROLE × SCOPE
+
+Untuk audit akses.
+
+================================================================================
+244. PERMISSION MATRIX
+================================================================================
+
+Permission matrix harus menjadi referensi canonical.
+
+Tidak boleh ada permission yang hanya dikenal frontend.
+
+================================================================================
+245. UI — EMPLOYEE LIST
+================================================================================
+
+Employee List:
+
+Search
+Filter
+Branch
+Department
+Position
+Status
+Employment Type
+
+Column:
+
+Code
+Name
+Position
+Department
+Branch
+Status
+User
+Actions
+
+================================================================================
+246. UI — EMPLOYEE DETAIL
+================================================================================
+
+Tabs:
+
+Overview
+Employment
+Organization
+Contract
+Attendance
+Payroll
+Documents
+Access
+Activity
+
+Data sensitif hanya muncul jika permission tersedia.
+
+================================================================================
+247. UI — USER MANAGEMENT
+================================================================================
+
+User list:
+
+Username
+Employee
+Status
+Last Login
+Role
+Scope
+Device
+Actions
+
+================================================================================
+248. UI — ROLE MANAGEMENT
+================================================================================
+
+Role list:
+
+Role
+Description
+User Count
+Permission Count
+Status
+Actions
+
+================================================================================
+249. UI — PERMISSION MATRIX
+================================================================================
+
+UI matrix:
+
+Module
+Resource
+Action
+Role assignment.
+
+Bulk assignment harus membutuhkan confirmation.
+
+================================================================================
+250. UI — ACCESS REVIEW
+================================================================================
+
+Tampilan:
+
+User
+Employee
+Role
+Scope
+Last Login
+Status
+Risk
+Review
+
+================================================================================
+251. UI — SECURITY DASHBOARD
+================================================================================
+
+KPI:
+
+Active Users
+Failed Login
+Locked Users
+Global Scope Users
+Super Admin Count
+Expired Access
+Active Sessions
+Security Alerts.
+
+================================================================================
+252. UX PRINCIPLE
+================================================================================
+
+UI mengikuti prinsip HADE:
+
+- sederhana.
+- cepat.
+- bersih.
+- Seller Center inspired.
+- responsive.
+- mobile friendly.
+- tablet friendly.
+- desktop friendly.
+
+================================================================================
+253. MOBILE
+================================================================================
+
+Mobile fokus:
+
+- attendance
+- approval
+- task
+- notification
+- sales/CRM
+- warehouse task
+- profile.
+
+================================================================================
+254. TABLET
+================================================================================
+
+Tablet fokus:
+
+- cashier
+- warehouse
+- production
+- QC
+- packing.
+
+================================================================================
+255. DESKTOP
+================================================================================
+
+Desktop fokus:
+
+- HR
+- Finance
+- Accounting
+- Management
+- configuration
+- reporting.
+
+================================================================================
+256. RESPONSIVE PERMISSION
+================================================================================
+
+Permission tidak berubah berdasarkan device.
+
+UI berubah berdasarkan device.
+
+================================================================================
+257. PERFORMANCE TARGET
+================================================================================
+
+Employee list harus tetap responsif ketika jumlah employee meningkat.
+
+Pagination server-side digunakan untuk dataset besar.
+
+================================================================================
+258. SEARCH
+================================================================================
+
+Search employee dapat menggunakan:
+
+employee_code
+name
+phone
+email
+NIK sesuai permission.
+
+================================================================================
+259. IMPORT EMPLOYEE
+================================================================================
+
+Import flow:
+
+Upload
+→ Parse
+→ Validate
+→ Preview
+→ Duplicate Detection
+→ Review
+→ Commit
+→ Audit.
+
+================================================================================
+260. EXPORT EMPLOYEE
+================================================================================
+
+Export membutuhkan:
+
+EMPLOYEE.EXPORT
+
+Sensitive fields hanya jika:
+
+EMPLOYEE.SENSITIVE_EXPORT
+
+================================================================================
+261. IMPORT ROLE
+================================================================================
+
+Role import harus divalidasi.
+
+Tidak boleh membuat permission arbitrary tanpa governance.
+
+================================================================================
+262. SEED DATA
+================================================================================
+
+Initial roles:
+
+OWNER
+DIRECTOR
+MANAGER
+SALES
+CRM
+CASHIER
+WAREHOUSE
+PURCHASING
+PRODUCTION
+QC
+PACKING
+SHIPPING
+FINANCE
+ACCOUNTING
+HR
+MARKETING
+IT
+AUDITOR
+
+Permission seed mengikuti module registry.
+
+================================================================================
+263. SEED ADMIN
+================================================================================
+
+Initial administrator harus:
+
+- menggunakan setup wizard.
+- password wajib diganti.
+- audit.
+- MFA bila tersedia.
+
+Jangan hard-code credential.
+
+================================================================================
+264. SYSTEM INITIALIZATION
+================================================================================
+
+Urutan:
+
+Company
+→ Branch
+→ Department
+→ Position
+→ Employee
+→ User
+→ Permission
+→ Role
+→ Role Permission
+→ User Role
+→ Scope.
+
+================================================================================
+265. TEST ENVIRONMENT
+================================================================================
+
+Test environment harus memiliki:
+
+test employees
+test users
+test roles
+test permissions
+test branches
+test scopes.
+
+Tidak menggunakan data production.
+
+================================================================================
+266. SECURITY TEST DATA
+================================================================================
+
+Test cases:
+
+Admin
+Manager
+Cashier
+Sales
+Warehouse
+Finance
+HR
+Auditor
+No Permission User
+Disabled User
+Expired Role User
+Cross Branch User.
+
+================================================================================
+267. MIGRATION GOLDEN DATASET
+================================================================================
+
+Golden dataset harus mengandung:
+
+- employee duplicate
+- employee resigned
+- employee without login
+- employee with multiple roles
+- role with missing permission
+- legacy attendance
+- legacy payroll
+- legacy contract.
+
+================================================================================
+268. REGRESSION REQUIREMENT
+================================================================================
+
+Sebelum production:
+
+Employee regression
+User regression
+Role regression
+Permission regression
+Scope regression
+Approval regression
+Audit regression
+Security regression.
+
+================================================================================
+269. NO SILENT LOGIC CHANGE
+================================================================================
+
+Jika legacy behavior berbeda dengan new system:
+
+harus diberi status:
+
+PRESERVE
+REFACTOR
+EXTEND
+BUG_FIX
+MERGE
+DEPRECATE
+REVIEW_REQUIRED
+
+Perubahan harus didokumentasikan.
+
+================================================================================
+270. LEGACY LOGIC PRESERVATION
+================================================================================
+
+Seluruh:
+
+- employee parser
+- formatter
+- validator
+- localStorage mapping
+- status
+- payroll component
+- overtime rule
+- PPh21 configuration
+- BPJS
+- commission
+- contract
+- attendance
+
+harus ditelusuri sebelum diganti.
+
+================================================================================
+271. SOURCE PRIORITY
+================================================================================
+
+Jika terjadi konflik:
+
+1. Existing documented business rule
+2. Verified legacy logic
+3. Current company policy
+4. Approved ERP specification
+5. Technical implementation.
+
+Tidak boleh memilih implementasi hanya karena lebih mudah.
+
+================================================================================
+272. CHANGE CONTROL
+================================================================================
+
+Perubahan permission harus memiliki:
+
+change_id
+reason
+requester
+reviewer
+approver
+old configuration
+new configuration
+effective date.
+
+================================================================================
+273. VERSIONING
+================================================================================
+
+Employee Master Specification:
+
+SPEC-02E-V1.0
+
+Setiap perubahan besar:
+
+V1.1
+V1.2
+V2.0
+
+================================================================================
+274. DEFINITION OF DONE — EMPLOYEE
+================================================================================
+
+Employee module dianggap selesai jika:
+
+[ ] Canonical Employee Master
+[ ] UUID
+[ ] Employee code
+[ ] Organization relation
+[ ] Department
+[ ] Position
+[ ] Manager
+[ ] Employment status
+[ ] Contract relation
+[ ] History
+[ ] Audit
+[ ] Import
+[ ] Export
+[ ] API
+[ ] RBAC
+[ ] Scope
+[ ] Tests
+[ ] Migration mapping.
+
+================================================================================
+275. DEFINITION OF DONE — USER
+================================================================================
+
+[ ] Login
+[ ] Password security
+[ ] Session
+[ ] Device
+[ ] User status
+[ ] Employee relation
+[ ] MFA architecture
+[ ] Password reset
+[ ] Session revoke
+[ ] Audit
+[ ] API
+[ ] Security test.
+
+================================================================================
+276. DEFINITION OF DONE — ROLE
+================================================================================
+
+[ ] Role Master
+[ ] Role assignment
+[ ] Permission relation
+[ ] Scope
+[ ] Temporary access
+[ ] Delegation
+[ ] Audit
+[ ] Version/change control.
+
+================================================================================
+277. DEFINITION OF DONE — PERMISSION
+================================================================================
+
+[ ] Canonical permission registry
+[ ] Module
+[ ] Resource
+[ ] Action
+[ ] Backend enforcement
+[ ] Frontend guard
+[ ] Scope enforcement
+[ ] Tests.
+
+================================================================================
+278. DEFINITION OF DONE — SECURITY
+================================================================================
+
+[ ] Authentication
+[ ] Authorization
+[ ] RBAC
+[ ] Scope
+[ ] SoD
+[ ] Approval
+[ ] Audit
+[ ] Session security
+[ ] Device security
+[ ] Rate limiting
+[ ] Sensitive data protection
+[ ] File security
+[ ] API security.
+
+================================================================================
+279. FINAL CANONICAL RELATION
+================================================================================
+
+EMPLOYEE
+    ↓
+USER
+    ↓
+ROLE
+    ↓
+PERMISSION
+
+USER
+    ↓
+SCOPE
+    ↓
+ORGANIZATION
+
+TRANSACTION
+    ↓
+ACTOR USER
+    ↓
+ACTOR EMPLOYEE
+
+APPROVAL
+    ↓
+APPROVER USER
+    ↓
+APPROVER EMPLOYEE
+
+AUDIT
+    ↓
+ACTOR
+    ↓
+RESOURCE
+    ↓
+ACTION
+
+================================================================================
+280. FINAL HADE ERP EMPLOYEE CONSTITUTION
+================================================================================
+
+1. Satu Employee Master untuk seluruh ERP.
+
+2. Employee tidak sama dengan User.
+
+3. User tidak sama dengan Role.
+
+4. Role tidak sama dengan Permission.
+
+5. Permission tidak sama dengan Scope.
+
+6. Employee dapat ada tanpa User.
+
+7. Historical transaction tidak boleh rusak karena employee berubah.
+
+8. User yang resign/disabled tidak boleh menghapus historical actor.
+
+9. Permission wajib ditegakkan backend.
+
+10. Frontend hanya membantu UX.
+
+11. Scope wajib diperiksa.
+
+12. Cross branch default DENY.
+
+13. Cross company default DENY.
+
+14. Self approval default DENY untuk transaksi sensitif.
+
+15. High-risk action dapat membutuhkan re-authentication.
+
+16. Role assignment wajib dapat diaudit.
+
+17. Permission change wajib dapat diaudit.
+
+18. Audit tidak boleh dimanipulasi melalui UI biasa.
+
+19. Sensitive HR data tidak boleh terbuka kepada semua user.
+
+20. Payroll permission dipisahkan dari employee profile permission.
+
+21. Employee data tidak boleh diduplikasi oleh modul.
+
+22. HR memiliki Employee Master.
+
+23. IT/Security memiliki User/Role/Permission governance.
+
+24. Management memiliki approval governance.
+
+25. Automated integration menggunakan Service Account.
+
+26. AI tidak boleh bypass authorization.
+
+27. Offline mode tidak boleh menjadi security bypass.
+
+28. Server tetap menjadi authority.
+
+29. Cache permission bukan source of truth.
+
+30. Historical actor harus tetap dapat ditelusuri.
+
+31. Legacy employee/HR logic wajib direview sebelum migrasi.
+
+32. Tidak boleh ada silent logic change.
+
+33. Setiap perubahan security harus memiliki change control.
+
+34. Setiap module menggunakan Employee/User canonical ID.
+
+35. Tidak boleh menggunakan nama employee sebagai foreign key.
+
+36. Tidak boleh hard delete employee yang telah memiliki historical reference.
+
+37. Tidak boleh hard delete user yang memiliki audit history.
+
+38. Tidak boleh menghapus role yang masih memiliki historical impact.
+
+39. Semua high-risk action harus dapat ditelusuri.
+
+40. SECURITY > CONVENIENCE.
+
+41. DATA INTEGRITY > UI CONVENIENCE.
+
+42. AUDITABILITY > SHORTCUT.
+
+43. LEAST PRIVILEGE > BROAD ACCESS.
+
+44. ONE EMPLOYEE MASTER > DUPLICATE MASTER.
+
+45. ONE AUTHORIZATION ENGINE > MODULE-SPECIFIC PERMISSION.
+
+46. ONE AUDIT ENGINE > FRAGMENTED LOG.
+
+47. ONE SCOPE ENGINE > HARDCODED BRANCH ACCESS.
+
+48. ONE SOURCE OF TRUTH > LOCAL STORAGE.
+
+49. SYSTEM MUST BE STRONGER THAN INDIVIDUAL.
+
+50. HADE ERP ACCESS MUST BE CONTROLLED, TRACEABLE, REVERSIBLE,
+    AND AUDITABLE.
+
+================================================================================
+END OF SPEC-02E
+================================================================================

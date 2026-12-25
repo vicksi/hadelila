@@ -1,0 +1,721 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>HaDe Panel - Dashboard</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+
+<style>
+:root{
+  /* LIGHT THEME DEFAULT */
+  --bg: #e8f5ff;
+  --bg-soft: #fdfefe;
+  --fg: #0f172a;
+  --muted: #6b7280;
+  --line: #e5e7eb;
+  --card: #ffffff;
+
+  --brand-red: #ef4444;
+  --brand-yellow: #facc15;
+  --brand-green: #22c55e;
+  --brand-blue: #3b82f6;
+
+  --brand1: #2563eb;
+  --brand2: #8b5cf6;
+
+  --accent-ok: #22c55e;
+  --accent-warn: #f97316;
+  --accent-bad: #e11d48;
+
+  --radius-xl: 22px;
+  --radius-md: 16px;
+  --shadow-soft: 0 14px 40px rgba(15,23,42,.10);
+  --shadow-card: 0 10px 24px rgba(15,23,42,.08);
+
+  --font-main: system-ui,-apple-system,"SF Pro Text","Segoe UI",Inter,Roboto,Ubuntu,sans-serif;
+  --font-mono: ui-monospace,Menlo,Consolas,monospace;
+
+  --transition-fast: all .18s ease-out;
+  --sidebar-width: 220px;
+}
+
+/* DARK THEME OVERRIDE */
+body.dark{
+  --bg: #020817;
+  --bg-soft: #020817;
+  --fg: #e5e7eb;
+  --muted: #9ca3af;
+  --line: #111827;
+  --card: #020817;
+  --shadow-soft: 0 18px 60px rgba(0,0,0,.7);
+  --shadow-card: 0 12px 40px rgba(0,0,0,.65);
+}
+
+/* RESET */
+*{box-sizing:border-box;margin:0;padding:0;}
+html,body{
+  height:100%;
+}
+body{
+  font:14px/1.5 var(--font-main);
+  background: radial-gradient(circle at top left,rgba(148,163,253,.22),rgba(56,189,248,.06)) , var(--bg);
+  color:var(--fg);
+  transition:var(--transition-fast);
+}
+
+/* LAYOUT */
+.app-shell{
+  display:flex;
+  min-height:100vh;
+}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar-width);
+  padding:14px 10px 10px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  background:rgba(255,255,255,0.98);
+  border-right:1px solid rgba(148,163,253,.22);
+  box-shadow:var(--shadow-soft);
+  position:sticky;
+  top:0;
+  align-self:flex-start;
+}
+body.dark .sidebar{
+  background:linear-gradient(180deg,#020817,#020817);
+  border-right:1px solid #111827;
+  box-shadow:var(--shadow-soft);
+}
+.brand-mini{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:4px 6px;
+}
+.brand-logo{
+  width:30px;
+  height:30px;
+  position:relative;
+}
+.brand-logo span{
+  position:absolute;
+  font-weight:900;
+  font-size:15px;
+  line-height:1;
+}
+.brand-logo .ha span:first-child{color:var(--brand-red);}
+.brand-logo .ha span:last-child{margin-left:9px;color:var(--brand-yellow);}
+.brand-logo .de{
+  bottom:0;left:0;
+}
+.brand-logo .de span:first-child{color:var(--brand-green);}
+.brand-logo .de span:last-child{margin-left:9px;color:var(--brand-blue);}
+
+.brand-text{
+  display:flex;
+  flex-direction:column;
+}
+.brand-text strong{
+  font-size:14px;
+}
+.brand-text small{
+  font-size:10px;
+  color:var(--muted);
+}
+
+.nav-group-label{
+  font-size:9px;
+  text-transform:uppercase;
+  color:var(--muted);
+  margin:4px 6px 2px;
+  letter-spacing:.06em;
+}
+
+.nav-item{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  padding:7px 9px;
+  margin:1px 2px;
+  border-radius:999px;
+  font-size:11px;
+  color:var(--muted);
+  cursor:pointer;
+  transition:var(--transition-fast);
+}
+.nav-item span.icon{
+  width:16px;
+  text-align:center;
+  font-size:13px;
+}
+.nav-item:hover{
+  color:var(--fg);
+  background:rgba(129,140,248,.12);
+  transform:translateX(2px);
+}
+.nav-item.active{
+  background:linear-gradient(90deg,var(--brand1),var(--brand2));
+  color:#ffffff;
+  box-shadow:0 8px 18px rgba(79,70,229,.45);
+}
+.nav-item.active span.icon{
+  color:#ffffff;
+}
+.nav-spacer{
+  flex:1;
+}
+.nav-foot{
+  font-size:8px;
+  text-align:center;
+  color:var(--muted);
+}
+
+/* TOPBAR + CONTENT */
+.main{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  padding:10px 14px 12px;
+  gap:10px;
+}
+.topbar{
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:10px;
+}
+.top-left{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+.top-title{
+  font-size:17px;
+  font-weight:600;
+}
+.top-sub{
+  font-size:10px;
+  color:var(--muted);
+}
+.top-right{
+  display:flex;
+  align-items:center;
+  gap:6px;
+}
+.chip{
+  padding:4px 8px;
+  border-radius:999px;
+  font-size:9px;
+  border:1px solid rgba(148,163,253,.4);
+  background:rgba(255,255,255,.96);
+  display:flex;
+  align-items:center;
+  gap:4px;
+  color:var(--muted);
+}
+body.dark .chip{
+  background:#020817;
+  border-color:#111827;
+  color:#9ca3af;
+}
+.btn-icon{
+  width:26px;
+  height:26px;
+  border-radius:999px;
+  border:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  font-size:13px;
+  cursor:pointer;
+  background:rgba(255,255,255,.98);
+  box-shadow:var(--shadow-card);
+  transition:var(--transition-fast);
+}
+.btn-icon:hover{
+  transform:translateY(-1px);
+  box-shadow:0 6px 14px rgba(15,23,42,.22);
+}
+body.dark .btn-icon{
+  background:#020817;
+  color:#e5e7eb;
+  box-shadow:var(--shadow-card);
+}
+
+/* THEME TOGGLE */
+#themeToggle span{
+  display:none;
+}
+body:not(.dark) #sunIcon{display:inline;}
+body.dark #moonIcon{display:inline;}
+
+/* GRID CONTENT */
+.dashboard-grid{
+  display:grid;
+  grid-template-columns:2.2fr 1.4fr;
+  gap:10px;
+}
+.cards-row{
+  display:grid;
+  grid-template-columns:repeat(4,minmax(0,1fr));
+  gap:8px;
+  margin-bottom:8px;
+}
+.card{
+  background:var(--card);
+  border-radius:var(--radius-md);
+  padding:8px;
+  box-shadow:var(--shadow-card);
+  border:1px solid rgba(226,232,240,.9);
+  transition:var(--transition-fast);
+}
+.card:hover{
+  transform:translateY(-1px);
+  box-shadow:0 14px 36px rgba(15,23,42,.14);
+}
+body.dark .card{
+  background:#020817;
+  border-color:#111827;
+}
+
+.card-label{
+  font-size:9px;
+  color:var(--muted);
+  display:flex;
+  align-items:center;
+  gap:4px;
+}
+.card-value{
+  font-size:16px;
+  font-weight:600;
+  margin-top:2px;
+}
+.card-sub{
+  font-size:9px;
+  color:var(--muted);
+}
+.badge-soft{
+  display:inline-flex;
+  align-items:center;
+  padding:2px 6px;
+  gap:3px;
+  border-radius:999px;
+  font-size:8px;
+  background:rgba(129,140,248,.10);
+  color:#4b5563;
+}
+
+/* TABLE PANEL */
+.panel-title{
+  font-size:11px;
+  font-weight:600;
+  margin-bottom:4px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.table-wrap{
+  margin-top:2px;
+  border-radius:12px;
+  overflow:auto;
+  border:1px solid rgba(226,232,240,.9);
+}
+table{
+  width:100%;
+  border-collapse:collapse;
+  font-size:9px;
+}
+th,td{
+  padding:4px 6px;
+  border-bottom:1px solid rgba(229,231,235,.9);
+  white-space:nowrap;
+}
+th{
+  background:rgba(248,250,252,1);
+  text-align:left;
+  font-weight:600;
+  color:#6b7280;
+}
+tr:nth-child(even) td{
+  background:rgba(249,250,251,.96);
+}
+body.dark th{
+  background:#020817;
+  color:#9ca3af;
+}
+body.dark td{
+  border-bottom:1px solid #111827;
+  background:#020817;
+}
+
+/* RIGHT COLUMN MINI PANELS */
+.mini-card{
+  background:var(--card);
+  border-radius:var(--radius-md);
+  padding:7px;
+  margin-bottom:8px;
+  box-shadow:var(--shadow-card);
+  border:1px solid rgba(226,232,240,.9);
+  font-size:9px;
+}
+.mini-title{
+  font-weight:600;
+  margin-bottom:2px;
+  display:flex;
+  justify-content:space-between;
+  gap:4px;
+}
+.mini-body{
+  display:flex;
+  flex-direction:column;
+  gap:2px;
+}
+
+/* PRINT: hanya area utama, tanpa sidebar, tanpa tombol */
+@media print{
+  .sidebar,
+  .top-right,
+  .btn-icon,
+  .nav-foot {display:none!important;}
+  body{
+    background:#ffffff;
+  }
+  .app-shell{
+    display:block;
+    padding:0;
+  }
+  .main{
+    padding:10mm;
+  }
+  .card,
+  .mini-card{
+    box-shadow:none;
+    border-color:#e5e7eb;
+  }
+}
+@media (max-width:960px){
+  .sidebar{
+    display:none;
+  }
+  .main{
+    padding:8px;
+  }
+  .cards-row{
+    grid-template-columns:repeat(2,minmax(0,1fr));
+  }
+  .dashboard-grid{
+    grid-template-columns:1fr;
+  }
+}
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand-mini">
+      <div class="brand-logo" id="brandLogoBox">
+        <div class="ha">
+          <span>H</span><span>a</span>
+        </div>
+        <div class="de">
+          <span>D</span><span>e</span>
+        </div>
+      </div>
+      <img id="brandLogoImg" alt="Logo" style="display:none;width:30px;height:30px;border-radius:10px;object-fit:cover;">
+      <div class="brand-text">
+        <strong id="brandNameSide">HaDe Panel</strong>
+        <small id="brandSubSide">Dashboard & HRIS</small>
+      </div>
+    </div>
+
+    <div class="nav-group">
+      <div class="nav-group-label">Menu</div>
+      <div class="nav-item active"><span class="icon">📊</span><span>Dashboard</span></div>
+      <div class="nav-item"><span class="icon">👤</span><span>Form Karyawan</span></div>
+      <div class="nav-item"><span class="icon">📋</span><span>Daftar Karyawan</span></div>
+      <div class="nav-item"><span class="icon">📝</span><span>Kontrak</span></div>
+      <div class="nav-item"><span class="icon">⏱️</span><span>Absensi</span></div>
+      <div class="nav-item"><span class="icon">💰</span><span>Gaji & Slip</span></div>
+      <div class="nav-item"><span class="icon">📦</span><span>Produksi & Kasir</span></div>
+    </div>
+
+    <div class="nav-spacer"></div>
+    <div class="nav-foot">Made with ♡ by Vicksi</div>
+  </aside>
+
+  <!-- MAIN -->
+  <main class="main">
+    <header class="topbar">
+      <div class="top-left">
+        <div class="top-title">Dashboard HaDe</div>
+        <div class="top-sub" id="companyCaption">Ringkasan karyawan, kontrak, absensi, dan gaji.</div>
+      </div>
+      <div class="top-right">
+        <div class="chip">
+          <span>📅</span>
+          <span id="todayLabel">-</span>
+        </div>
+        <div class="chip">
+          <span>🌏</span>
+          <span>WIB (GMT+7)</span>
+        </div>
+        <button class="btn-icon" id="themeToggle" title="Light/Dark">
+          <span id="sunIcon">🔆</span>
+          <span id="moonIcon">🌙</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SUMMARY CARDS -->
+    <section class="cards-row">
+      <div class="card">
+        <div class="card-label">Total Karyawan Aktif</div>
+        <div class="card-value" id="sumKaryawan">0</div>
+        <div class="card-sub">Termasuk tetap & kontrak</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Kontrak Akan Berakhir</div>
+        <div class="card-value" id="sumAkanBerakhir">0</div>
+        <div class="card-sub"><span class="badge-soft">≤30 hari</span></div>
+      </div>
+      <div class="card">
+        <div class="card-label">Slip Gaji Final Bulan Ini</div>
+        <div class="card-value" id="sumSlipFinal">0</div>
+        <div class="card-sub">Status: Final / SG-KHI/...</div>
+      </div>
+      <div class="card">
+        <div class="card-label">Total Payroll Perkiraan</div>
+        <div class="card-value" id="sumPayroll">Rp 0</div>
+        <div class="card-sub">Gaji + tunjangan - potongan</div>
+      </div>
+    </section>
+
+    <!-- MAIN GRID -->
+    <section class="dashboard-grid">
+      <!-- LEFT: TABLES -->
+      <div>
+        <div class="card">
+          <div class="panel-title">
+            <span>Kontrak Aktif & Akan Berakhir</span>
+            <span style="font-size:8px;color:var(--muted);">Sumber: karyawan_kontrak</span>
+          </div>
+          <div class="table-wrap" style="max-height:190px;">
+            <table id="tblKontrak">
+              <thead>
+                <tr>
+                  <th>No. Kontrak</th>
+                  <th>NIK</th>
+                  <th>Nama</th>
+                  <th>Jabatan</th>
+                  <th>Berakhir</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <!-- akan diisi JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:8px;">
+          <div class="panel-title">
+            <span>Absensi Hari Ini</span>
+            <span style="font-size:8px;color:var(--muted);">Sumber: data_absensi</span>
+          </div>
+          <div class="table-wrap" style="max-height:150px;">
+            <table id="tblAbsensi">
+              <thead>
+              <tr>
+                <th>NIK</th>
+                <th>Nama</th>
+                <th>Status</th>
+                <th>Jam Masuk</th>
+                <th>Jam Pulang</th>
+              </tr>
+              </thead>
+              <tbody></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- RIGHT: MINI PANELS -->
+      <div>
+        <div class="mini-card">
+          <div class="mini-title">
+            <span>Snapshot Gaji Bulan Ini</span>
+            <span id="bulanLabel">-</span>
+          </div>
+          <div class="mini-body" id="payrollSummary">
+            <!-- JS isi ringkasan -->
+          </div>
+        </div>
+
+        <div class="mini-card">
+          <div class="mini-title">
+            <span>Notifikasi HR</span>
+            <span style="font-size:8px;color:var(--muted);">Auto dari data</span>
+          </div>
+          <div class="mini-body" id="notifList">
+            <!-- JS: kontrak habis, slip belum final, dsb -->
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+function J(k,d){try{const r=localStorage.getItem(k);return r?JSON.parse(r):d;}catch(e){return d}}
+function fmtRupiah(v){v=Number(String(v).replace(/[^0-9\-]/g,''))||0;return 'Rp '+v.toLocaleString('id-ID')}
+function fmtDate(iso){
+  if(!iso) return '-';
+  return new Date(iso+'T00:00:00').toLocaleDateString('id-ID',{day:'2-digit',month:'2-digit',year:'numeric'});
+}
+function todayISO(){
+  const d=new Date();
+  return d.toISOString().slice(0,10);
+}
+
+/* BRAND FROM PENGATURAN */
+(function(){
+  const p = J('pengaturan',{}) || {};
+  const hr= J('pengaturanKaryawan',{}) || {};
+  const nama = p.toko_nama||p.namaPerusahaan||p.nama||hr.namaPerusahaan||'Hade Indonesia';
+  const sub  = hr.deskripsi||'Panel SDM, Payroll & Operasional';
+  const logo = hr.logo||p.logo||p.logo_toko||'';
+
+  document.getElementById('brandNameSide').textContent = nama;
+  document.getElementById('brandSubSide').textContent  = sub;
+  document.getElementById('companyCaption').textContent = sub;
+
+  if(logo){
+    const img = document.getElementById('brandLogoImg');
+    img.src = logo;
+    img.style.display='block';
+    document.getElementById('brandLogoBox').style.display='none';
+  }
+})();
+
+/* DATE LABEL */
+(function(){
+  const d = new Date();
+  document.getElementById('todayLabel').textContent =
+    d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+  document.getElementById('bulanLabel').textContent =
+    d.toLocaleDateString('id-ID',{month:'long',year:'numeric'});
+})();
+
+/* THEME TOGGLE */
+(function(){
+  const saved = localStorage.getItem('hadeTheme');
+  if(saved === 'dark'){document.body.classList.add('dark');}
+  const btn = document.getElementById('themeToggle');
+  btn.onclick = function(){
+    document.body.classList.toggle('dark');
+    localStorage.setItem('hadeTheme', document.body.classList.contains('dark') ? 'dark':'light');
+  };
+})();
+
+/* DASHBOARD DATA (minimal sinkron dengan struktur kita) */
+(function(){
+  const karyawan = J('karyawan',[]) || [];
+  const kontrak  = J('karyawan_kontrak',[]) || [];
+  const slip     = J('karyawan_slip_gaji',[]) || [];
+  const absensi  = J('data_absensi',[]) || [];
+
+  // Hitung total karyawan aktif
+  const aktif = karyawan.filter(k=>{
+    const st = (k.status_karyawan||k.status||'').toLowerCase();
+    return st.includes('aktif');
+  }).length;
+  document.getElementById('sumKaryawan').textContent = aktif;
+
+  // Kontrak akan berakhir ≤30 hari
+  const today = new Date(todayISO()+'T00:00:00');
+  let akan = 0;
+  const tbodyKontrak = document.querySelector('#tblKontrak tbody');
+  tbodyKontrak.innerHTML='';
+  kontrak.forEach(k=>{
+    const end = k.tgl_selesai ? new Date(k.tgl_selesai+'T00:00:00') : null;
+    let status = k.status_manual || 'Aktif';
+    if(end){
+      if(today > end) status = 'Berakhir';
+      else{
+        const diff = (end-today)/(1000*60*60*24);
+        if(diff <= 30) status = 'Akan Berakhir';
+      }
+    }
+    if(status === 'Akan Berakhir') akan++;
+    if(status === 'Aktif' || status === 'Akan Berakhir'){
+      const tr = document.createElement('tr');
+      tr.innerHTML =
+        `<td>${k.nomor||k.nomor_kontrak||'-'}</td>`+
+        `<td>${k.nik||''}</td>`+
+        `<td>${k.nama||''}</td>`+
+        `<td>${k.jabatan||''}</td>`+
+        `<td>${k.tgl_selesai?fmtDate(k.tgl_selesai):'-'}</td>`+
+        `<td>${status}</td>`;
+      tbodyKontrak.appendChild(tr);
+    }
+  });
+  document.getElementById('sumAkanBerakhir').textContent = akan;
+
+  // Slip gaji final bulan ini
+  const d = new Date();
+  const ym = d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+  let slipFinal=0,totalPayroll=0;
+  slip.forEach(s=>{
+    if(!s || !s.periode_awal) return;
+    const key = (s.periode_awal||'').slice(0,7);
+    if(key===ym && (s.status||'').toLowerCase()==='final'){
+      slipFinal++;
+      totalPayroll += Number(s.total_bersih || s.total || 0);
+    }
+  });
+  document.getElementById('sumSlipFinal').textContent = slipFinal;
+  document.getElementById('sumPayroll').textContent = fmtRupiah(totalPayroll);
+
+  // Payroll summary teks
+  const ps = document.getElementById('payrollSummary');
+  ps.innerHTML =
+    `<div>Total slip final: <strong>${slipFinal}</strong></div>`+
+    `<div>Perkiraan total payroll: <strong>${fmtRupiah(totalPayroll)}</strong></div>`+
+    `<div style="color:var(--muted);">Detail lengkap di modul Rekap Gaji.</div>`;
+
+  // Absensi hari ini (contoh sederhana)
+  const tbodyAbs = document.querySelector('#tblAbsensi tbody');
+  tbodyAbs.innerHTML='';
+  const hariIni = todayISO();
+  (absensi||[]).filter(a=>a.tanggal===hariIni).slice(0,40).forEach(a=>{
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      `<td>${a.nik||''}</td>`+
+      `<td>${a.nama||''}</td>`+
+      `<td>${a.status||'Hadir'}</td>`+
+      `<td>${a.jam_masuk||'-'}</td>`+
+      `<td>${a.jam_pulang||'-'}</td>`;
+    tbodyAbs.appendChild(tr);
+  });
+
+  // Notifikasi sederhana
+  const notif = [];
+  if(akan>0) notif.push(`🔔 ${akan} kontrak akan berakhir ≤30 hari.`);
+  if(slipFinal===0 && totalPayroll>0) notif.push('⚠️ Slip bulan ini belum difinalkan.');
+  if(!notif.length) notif.push('✅ Tidak ada alert kritis. Sistem berjalan normal.');
+  const nl = document.getElementById('notifList');
+  nl.innerHTML='';
+  notif.forEach(t=>{
+    const div=document.createElement('div');
+    div.textContent=t;
+    nl.appendChild(div);
+  });
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,544 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PERJANJIAN KERJA WAKTU TERTENTU (PKWT)</title>
+<style>
+  /* ——— A4 1 halaman (print) ——— */
+  @page{ size:A4; margin:16mm }
+  html,body{ background:#fff; color:#111; font:12.2px/1.45 "Times New Roman", Times, serif; margin:0 }
+  .wrap{ max-width:760px; margin:0 auto; padding:10px 12px }
+
+  /* Header tengah */
+  .header{ text-align:center; margin-bottom:6px }
+  .logo{ width:84px; height:84px; object-fit:contain; display:block; margin:0 auto 6px }
+  .comp{ font-weight:800; font-size:21px; letter-spacing:.2px }
+  .addr,.contact{ margin-top:1px }
+  hr.rule{ border:0; height:1px; background:#222; opacity:.25; margin:6px auto 8px }
+
+  .judul{ font-weight:800; text-decoration:underline; text-align:center; margin:6px 0 }
+  .nomor{ text-align:center; margin-bottom:6px }
+
+  /* Isi */
+  p{ margin:5px 0; text-align:justify }
+  .kv{ display:grid; grid-template-columns:155px 1fr; gap:4px 10px; margin:4px 0 }
+  .kv b{ display:inline-block }
+
+  /* Tanggal & tanda tangan */
+  .date{ text-align:right; margin-top:8px }
+  .signs{ display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:8px }
+  .sign{ text-align:center }
+  .sign .jab{ font-weight:700; margin-bottom:10px }
+  .pad{ height:64px; display:flex; align-items:center; justify-content:center; cursor:pointer }
+  .pad img{ max-height:64px; max-width:100% }
+  .nm{ font-weight:700; margin-top:6px }
+  .nik{ margin-top:2px; cursor:pointer; text-decoration:underline }
+
+  /* Kontrol layar (disembunyikan saat print) */
+  @media print{ .ctrl, .modal{ display:none!important } }
+  .ctrl{ font-family:system-ui,Segoe UI,Arial,sans-serif; font-size:12px; margin-bottom:8px; display:flex; gap:8px; flex-wrap:wrap; align-items:center }
+  .ctrl input,.ctrl select{ padding:6px 8px; border:1px solid #ddd; border-radius:8px }
+  .ctrl button{ padding:6px 10px; border:1px solid #ddd; border-radius:8px; background:#111; color:#fff; cursor:pointer }
+
+  /* Modal */
+  .modal{ position:fixed; inset:0; background:rgba(0,0,0,.5); display:none; align-items:center; justify-content:center; z-index:1000 }
+  .box{ background:#fff; color:#111; border-radius:10px; padding:12px; width:min(92vw,700px); box-shadow:0 10px 30px rgba(0,0,0,.25) }
+  .row{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; justify-content:space-between }
+  .box h3{ margin:0 0 8px }
+  .search{ width:100%; padding:8px; border:1px solid #ddd; border-radius:8px; margin-bottom:8px }
+  .list{ max-height:55vh; overflow:auto; border:1px solid #eee; border-radius:8px }
+  .item{ padding:8px; border-bottom:1px dashed #eee; cursor:pointer }
+  .item:hover{ background:#fafafa }
+  .close{ background:transparent; color:#111; border:1px solid #ddd; padding:6px 10px; border-radius:8px; cursor:pointer }
+  .primary{ background:#111; color:#fff; border:1px solid #111; padding:6px 10px; border-radius:8px; cursor:pointer }
+  .hint{ font-size:12px; color:#666 }
+  .file{ padding:6px 8px; border:1px solid #ddd; border-radius:8px }
+  canvas{ background:#fff; border:1px dashed #bbb; border-radius:8px; display:block; width:100%; max-width:520px; height:auto }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- Kontrol (hanya layar) -->
+  <div class="ctrl">
+    <label>Pilih NIK:</label><select id="pickNik"></select>
+    <label>Mulai:</label><input id="mulai" type="date">
+    <label>Selesai:</label><input id="selesai" type="date">
+    <label>Kota:</label><input id="lokasi" placeholder="Bogor">
+    <label>SPK:</label><input id="spk" style="min-width:260px" placeholder="SPK/KHI/PKWT/YYYYMMDD/001">
+    <button id="apply">Terapkan</button>
+    <button onclick="print()">Cetak</button>
+  </div>
+
+  <!-- HEADER -->
+  <div class="header">
+    <img id="logo" class="logo" alt="Logo Perusahaan">
+    <div class="comp" id="tokoNama">PT. Kita Hade Indonesia</div>
+    <div class="addr" id="tokoAlamat">Jl.HM.Syarifudin (SBJ) No.171 Kp.Pilar 2 Kelurahan Bubulak, Kota Bogor - Indonesia, Kode Pos 16115</div>
+    <div class="contact" id="tokoKontak">Email: kitahadeindonesia@gmail.com • WA/Tlp: 081296868287</div>
+    <hr class="rule">
+    <div class="judul">PERJANJIAN KERJA WAKTU TERTENTU (PKWT)</div>
+    <div class="nomor">Nomor: <span id="spkText">SPK/KHI/PKWT/—</span></div>
+  </div>
+
+  <!-- PEMBUKA -->
+  <p>Yang bertandatangan di bawah ini:</p>
+
+  <!-- PIHAK PERTAMA -->
+  <div class="kv" id="pihak1"></div>
+  <p>Selanjutnya disebut <b>PIHAK PERTAMA</b>.</p>
+
+  <!-- PIHAK KEDUA -->
+  <div class="kv" id="pihak2"></div>
+  <p>Selanjutnya disebut <b>PIHAK KEDUA</b>.</p>
+
+  <p>PIHAK PERTAMA dan PIHAK KEDUA secara bersama-sama disebut “Para Pihak”, dengan ini sepakat untuk mengikatkan diri dalam Perjanjian Kerja Waktu Tertentu, dengan ketentuan-ketentuan sebagai berikut:</p>
+
+  <!-- PASAL 1 -->
+  <p class="judul">PASAL 1<br>STATUS DAN PENEMPATAN</p>
+  <p>PIHAK KEDUA diangkat oleh PIHAK PERTAMA sebagai <b>Karyawan Kontrak (PKWT)</b> untuk melaksanakan pekerjaan pada jabatan <b id="jabatanTxt">—</b> di lingkungan <b id="tokoNamaInline"></b>, dengan penempatan kerja sesuai kebutuhan perusahaan.</p>
+
+  <!-- PASAL 2 -->
+  <p class="judul">PASAL 2<br>JANGKA WAKTU PERJANJIAN</p>
+  <p>Perjanjian kerja ini berlaku sejak tanggal <b id="tglMulaiTxt">—</b> sampai dengan tanggal <b id="tglSelesaiTxt">—</b>, selama <b id="durasiTxt">—</b>. Setelah jangka waktu tersebut berakhir, hubungan kerja ini berakhir dengan sendirinya tanpa perlu adanya surat pemutusan hubungan kerja, kecuali diperpanjang atau diperbaharui atas kesepakatan kedua belah pihak.</p>
+
+  <!-- PASAL 3 -->
+  <p class="judul">PASAL 3<br>WAKTU KERJA</p>
+  <p>PIHAK KEDUA wajib mematuhi waktu kerja yang ditetapkan oleh PIHAK PERTAMA sesuai peraturan perusahaan dan ketentuan perundang-undangan yang berlaku, dengan tetap memperhatikan keselamatan dan kesehatan kerja (K3). Lokasi utama kerja berada di <b id="lokasiTxt">—</b>.</p>
+
+  <!-- PASAL 4 -->
+  <p class="judul">PASAL 4<br>TUGAS, SOP, DAN KERAHASIAAN</p>
+  <p>PIHAK KEDUA berkewajiban melaksanakan tugas dan tanggung jawab sesuai uraian jabatan serta mematuhi Standar Operasional Prosedur (SOP) yang ditetapkan oleh PIHAK PERTAMA. PIHAK KEDUA juga wajib menjaga kerahasiaan seluruh informasi dan data yang diperoleh selama masa kerja.</p>
+
+  <!-- PASAL 5 -->
+  <p class="judul">PASAL 5<br>UPAH DAN PEMBAYARAN</p>
+  <p>Besaran upah pokok ditetapkan sebesar <b id="upahTxt">—</b> dan dibayarkan sesuai ketentuan jenis penggajian yang berlaku pada karyawan bersangkutan (bulanan/mingguan/harian) berdasarkan data perusahaan. Ketentuan penyesuaian (misalnya pro-rata kehadiran, lembur, potongan) mengikuti peraturan perusahaan dan perundang-undangan yang berlaku.</p>
+
+  <!-- PASAL 5A: KOMPENSASI PKWT -->
+  <p class="judul">PASAL 5A<br>KOMPENSASI PKWT (PP No. 35 Tahun 2021)</p>
+  <p>
+    Apabila hubungan kerja berdasarkan PKWT berakhir sesuai ketentuan, PIHAK PERTAMA memberikan
+    <b>uang kompensasi</b> kepada PIHAK KEDUA sesuai Pasal 15–17 PP No.35 Tahun 2021 sebesar
+    <b id="kompNilai">—</b>
+    (berdasarkan masa kerja yang dihitung untuk kompensasi: <b id="kompBulan">— bulan</b>,
+    faktor <b id="kompFaktor">—</b> × upah dasar <b id="kompUpahDasar">—</b>).
+  </p>
+  <p class="hint" style="font-size:11px;color:#666">
+    Catatan perhitungan: jika PKWT dimulai sebelum 2 Nov 2020 dan belum berakhir pada 2 Feb 2021,
+    masa kerja untuk kompensasi dihitung sejak 2 Nov 2020. PKWT yang berakhir sebelum 2 Feb 2021
+    tidak berhak kompensasi.
+  </p>
+
+  <!-- PASAL 6: BPJS & PAJAK -->
+  <p class="judul">PASAL 6<br>JAMINAN SOSIAL DAN KEWAJIBAN PERPAJAKAN</p>
+  <p>PIHAK PERTAMA berkewajiban mendaftarkan PIHAK KEDUA dalam program jaminan sosial tenaga kerja dan kesehatan sesuai peraturan yang berlaku. Pemotongan iuran jaminan sosial serta Pajak Penghasilan (PPh Pasal 21) atas penghasilan PIHAK KEDUA dilakukan oleh PIHAK PERTAMA sesuai ketentuan perpajakan. Seluruh potongan dicantumkan secara transparan dalam slip gaji setiap periode pembayaran.</p>
+
+  <!-- PASAL 7 -->
+  <p class="judul">PASAL 7<br>PENILAIAN, DISIPLIN, DAN PENGAKHIRAN PERJANJIAN</p>
+  <p>1. Kinerja PIHAK KEDUA dievaluasi secara berkala berdasarkan hasil kerja, kedisiplinan, dan kepatuhan terhadap peraturan perusahaan serta SOP yang berlaku.</p>
+  <p>2. Pelanggaran disiplin oleh PIHAK KEDUA dapat dikenakan sanksi sesuai tingkat pelanggaran, mulai dari teguran hingga pemutusan hubungan kerja (PHK) sebelum masa perjanjian berakhir apabila termasuk kategori pelanggaran berat sebagaimana diatur dalam peraturan perusahaan.</p>
+  <p>3. Apabila <b>PIHAK PERTAMA</b> memutus perjanjian ini sebelum jangka waktu berakhir tanpa alasan yang sah, maka PIHAK PERTAMA wajib membayar ganti rugi kepada <b>PIHAK KEDUA</b> sebesar upah sampai dengan berakhirnya jangka waktu perjanjian.</p>
+  <p>4. Apabila <b>PIHAK KEDUA</b> mengundurkan diri sebelum jangka waktu berakhir tanpa alasan yang sah, maka PIHAK KEDUA wajib membayar ganti rugi kepada <b>PIHAK PERTAMA</b> sebesar upah sampai dengan berakhirnya jangka waktu perjanjian.</p>
+
+  <!-- PASAL 8: FORCE MAJEURE -->
+  <p class="judul">PASAL 8<br>KEADAAN KAHAR (FORCE MAJEURE)</p>
+  <p>Apabila terjadi keadaan kahar yang berada di luar kendali Para Pihak dan secara langsung menghalangi pelaksanaan perjanjian, Para Pihak akan bermusyawarah untuk melakukan penyesuaian pelaksanaan perjanjian secara wajar hingga keadaan tersebut berakhir.</p>
+
+  <!-- PASAL 9: SENGKETA -->
+  <p class="judul">PASAL 9<br>PENYELESAIAN PERSELISIHAN</p>
+  <p>Setiap perselisihan yang timbul dari perjanjian ini diselesaikan terlebih dahulu secara musyawarah. Apabila tidak tercapai mufakat, diselesaikan melalui mekanisme penyelesaian perselisihan hubungan industrial sesuai peraturan perundang-undangan yang berlaku.</p>
+
+  <!-- PASAL 10 -->
+  <p class="judul">PASAL 10<br>PENUTUP</p>
+  <p>Hal-hal yang belum diatur dalam perjanjian ini akan disesuaikan dengan ketentuan hukum dan peraturan perusahaan yang berlaku. Perjanjian ini dibuat dalam dua rangkap asli yang mempunyai kekuatan hukum yang sama, masing-masing untuk PIHAK PERTAMA dan PIHAK KEDUA.</p>
+
+  <!-- TANGGAL -->
+  <p class="date"><span id="lokTanggal">Bogor, —</span></p>
+
+  <!-- TANDA TANGAN — Jabatan → TTD → (Nama) → angka NIK -->
+  <div class="signs">
+    <div class="sign">
+      <div class="jab" id="tt1Jabatan">Direktur Utama</div>
+      <div class="pad" id="sig1Box" title="Klik untuk tanda tangan">
+        <img id="sig1Img" alt="">
+      </div>
+      <div class="nm" id="sig1Nama">( — )</div>
+      <div class="nik" id="sig1NIK" title="Klik untuk pilih dari karyawan/admin">—</div>
+    </div>
+    <div class="sign">
+      <div class="jab" id="tt2Jabatan">Pekerja</div>
+      <div class="pad" id="sig2Box" title="Klik untuk tanda tangan">
+        <img id="sig2Img" alt="">
+      </div>
+      <div class="nm" id="sig2Nama">( — )</div>
+      <div class="nik" id="sig2NIK" title="Klik untuk ganti NIK karyawan">—</div>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: Pilih Karyawan -->
+<div class="modal" id="pickModal">
+  <div class="box">
+    <div class="row">
+      <h3>Pilih Karyawan</h3>
+      <button class="close" id="pickClose">Tutup</button>
+    </div>
+    <input id="pickSearch" class="search" placeholder="Cari NIK / nama / jabatan…">
+    <div class="list" id="pickList"></div>
+  </div>
+</div>
+
+<!-- MODAL: Tanda Tangan -->
+<div class="modal" id="sigModal">
+  <div class="box">
+    <div class="row">
+      <h3>Tanda Tangan Digital</h3>
+      <button class="close" id="sigClose">Tutup</button>
+    </div>
+    <div class="row" style="justify-content:flex-start;margin-bottom:6px">
+      <input id="sigFile" class="file" type="file" accept="image/*">
+      <span class="hint">Atau gambar di kanvas di bawah</span>
+    </div>
+    <canvas id="sigCanvas" width="520" height="180"></canvas>
+    <div class="row" style="margin-top:6px">
+      <button class="close" id="sigClear">Bersihkan</button>
+      <button class="primary" id="sigSave">Simpan</button>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ===== Helpers ===== */
+const $=s=>document.querySelector(s);
+const J=(k,d=null)=>{ try{const v=localStorage.getItem(k); return v?JSON.parse(v):d }catch{return d} };
+const allK = ()=> J('karyawan',[]) || [];
+const byNik = n => allK().find(x=>String(x.nik)===String(n));
+const tglID = d => d.toLocaleDateString('id-ID',{weekday:'long',day:'2-digit',month:'long',year:'numeric'});
+
+/* ===== Brand resolver: prioritas pengaturanKaryawan -> fallback pengaturan (lama) ===== */
+function peng(){
+  const pk = J('pengaturanKaryawan');
+  if (pk && pk.perusahaan) {
+    return {
+      toko_nama:        pk.perusahaan.nama        || '',
+      toko_alamat:      pk.perusahaan.alamat      || '',
+      toko_telp:        pk.perusahaan.telp        || '',
+      toko_email:       pk.perusahaan.email       || '',
+      toko_logo_base64: pk.perusahaan.logoDataUrl || '',
+      admin: pk.admin || null
+    };
+  }
+  return J('pengaturan', {}) || {};
+}
+
+/* ===== Durasi kontrak (kasar) ===== */
+function durasiLabel(isoStart, isoEnd){
+  if(!isoStart || !isoEnd) return '—';
+  const s = new Date(isoStart), e = new Date(isoEnd);
+  if(isNaN(s) || isNaN(e) || e < s) return '—';
+  let y = e.getFullYear() - s.getFullYear();
+  let m = e.getMonth() - s.getMonth();
+  let d = e.getDate() - s.getDate();
+  if(d < 0){ m--; d += 30; }
+  if(m < 0){ y--; m += 12; }
+  const parts = [];
+  if(y > 0) parts.push(y+' tahun');
+  if(m > 0) parts.push(m+' bulan');
+  if(d > 0) parts.push(d+' hari');
+  return parts.length ? parts.join(' ') : '0 hari';
+}
+function setTanggalDanDurasi(){
+  const mulai   = $('#mulai').value;
+  const selesai = $('#selesai').value;
+  $('#tglMulaiTxt').textContent   = mulai   ? new Date(mulai).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) : '—';
+  $('#tglSelesaiTxt').textContent = selesai ? new Date(selesai).toLocaleDateString('id-ID',{day:'2-digit',month:'long',year:'numeric'}) : '—';
+  $('#durasiTxt').textContent     = durasiLabel(mulai, selesai);
+}
+
+/* ===== SPK format: SPK/KHI/PKWT/YYYYMMDD/001 ===== */
+const ymdStr = d => d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0');
+function nextSPK(prefix){
+  const today=ymdStr(new Date());
+  const key='spk_seq_'+prefix.replace(/[^\w]/g,'_')+'_'+today;
+  let n=(+localStorage.getItem(key)||0)+1;
+  localStorage.setItem(key,String(n));
+  return `${prefix}/${today}/${String(n).padStart(3,'0')}`;
+}
+
+/* ===== Upah & format ===== */
+function numberIDR(n){ return 'Rp ' + (Number(n||0)).toLocaleString('id-ID'); }
+function salaryFromKaryawan(k){
+  const tipe = (k.tipeGaji||'Bulanan').toLowerCase(); // 'bulanan' | 'mingguan' | 'harian'
+  const gBul = Number(k.gajiBulanan||0);
+  const gMin = Number(k.gajiMingguan||0);
+  const gHar = Number(k.gajiHarian||0);
+
+  if (tipe==='mingguan') return {tipe:'Mingguan', nilai:gMin, label: numberIDR(gMin)+'/minggu', basisBulanan:gMin*4};
+  if (tipe==='harian')   return {tipe:'Harian',   nilai:gHar, label: numberIDR(gHar)+'/hari',   basisBulanan:gHar*30};
+  return {tipe:'Bulanan', nilai:gBul, label: numberIDR(gBul)+'/bulan', basisBulanan:gBul};
+}
+
+/* ===== Kompensasi PKWT (PP 35/2021) ===== */
+const CUT_UUCK = '2020-11-02';
+const CUT_PP35 = '2021-02-02';
+const dISO  = s => new Date(s);
+function monthsBetween(aISO, bISO){
+  const a=dISO(aISO), b=dISO(bISO);
+  if(isNaN(a)||isNaN(b) || b<a) return 0;
+  return (b.getFullYear()-a.getFullYear())*12 + (b.getMonth()-a.getMonth())
+       + (b.getDate()>=a.getDate() ? 0 : -1);
+}
+function kompPKWT({mulaiISO, akhirISO, upahDasar}){
+  const mulai = dISO(mulaiISO), akhir = dISO(akhirISO);
+  if(isNaN(mulai)||isNaN(akhir)||akhir<=mulai) return {bulanKomp:0, faktor:0, kompensasi:0};
+  if(akhir < dISO(CUT_PP35)) return {bulanKomp:0, faktor:0, kompensasi:0}; // berakhir sebelum 2 Feb 2021 → tidak berhak
+  const startCalcISO = (mulai < dISO(CUT_UUCK)) ? CUT_UUCK : mulaiISO;
+  const bulan = monthsBetween(startCalcISO, akhirISO);
+  const faktor = +(bulan/12).toFixed(2);
+  const komp = faktor * Number(upahDasar||0);
+  return {bulanKomp: bulan, faktor, kompensasi: Math.max(0, Math.round(komp))};
+}
+
+/* ===== Branding/header (pakai peng() baru) ===== */
+(function applyHeaderStatic(){
+  const p=peng();
+  $('#tokoNama').textContent = p.toko_nama || 'PT. Kita Hade Indonesia';
+  $('#tokoNamaInline').textContent = p.toko_nama || 'PT. Kita Hade Indonesia';
+  $('#tokoAlamat').textContent = (p.toko_alamat || '—').replace(/\n/g,' ');
+  $('#tokoKontak').textContent = `Email: ${p.toko_email||'kitahadeindonesia@gmail.com'} • WA/Tlp: ${p.toko_telp||'081296868287'}`;
+  if(p.toko_logo_base64){ $('#logo').src=p.toko_logo_base64 } else { $('#logo').style.display='none' }
+})();
+
+/* ===== Prioritas jabatan untuk fallback pihak pertama ===== */
+const SIGNER_PRIORITY = ['CEO','Direktur Utama','HRD','Personalia','Sekretaris','Manager'];
+function pickSignerFromKaryawan(){
+  const data = allK();
+  for(const title of SIGNER_PRIORITY){
+    const cand = data.find(k => (k.jabatan||'').toLowerCase() === title.toLowerCase());
+    if(cand) return cand;
+  }
+  const managerLoose = data.find(k => /manager/i.test(k.jabatan||''));
+  return managerLoose || null;
+}
+
+/* ===== Default penanda tangan dari pengaturanKaryawan (ttd.kontrak_nik -> hrd.nik) ===== */
+function getSignerFromSettings(){
+  const pk = J('pengaturanKaryawan') || {};
+  const nikPref = pk?.ttd?.kontrak_nik || pk?.hrd?.nik || '';
+  if(nikPref){
+    const k = byNik(nikPref);
+    if(k) return k;
+  }
+  return null;
+}
+
+/* ===== Apply Pihak PERTAMA ===== */
+function applyPihakPertama(nikOpt){
+  const p = peng();
+  let src = null;
+
+  if(nikOpt) src = byNik(nikOpt);                // 1) eksplisit
+  if(!src) src = getSignerFromSettings();        // 2) default dari pengaturanKaryawan
+  if(!src && p.admin && (p.admin.nama || p.admin.nik)){ // 3) legacy admin
+    src = { nik: p.admin.nik || '', nama: p.admin.nama || '',
+            jabatan: p.admin.jabatan || 'Direktur Utama', ttd_base64: p.admin.ttd_base64 || '' };
+  }
+  if(!src) src = pickSignerFromKaryawan();       // 4) prioritas jabatan
+  if(!src) src = { nik:'', nama:'', jabatan:'Direktur Utama' }; // 5) hard fallback
+
+  $('#pihak1').innerHTML = `
+    <b>Nama</b><div>: ${src.nama||'—'}</div>
+    <b>Jabatan</b><div>: ${src.jabatan||'Direktur Utama'}</div>
+    <b>NIK</b><div>: ${src.nik||'-'}</div>
+    <b>Alamat</b><div>: ${(peng().toko_alamat||'—').replace(/\n/g,' ')}</div>
+  `;
+  $('#tt1Jabatan').textContent = src.jabatan || 'Direktur Utama';
+  $('#sig1Nama').textContent   = `(${src.nama||'—'})`;
+  $('#sig1NIK').textContent    = (src.nik || '—');
+  if(src.ttd_base64){ $('#sig1Img').src = src.ttd_base64; }
+}
+
+/* ===== Apply Pihak KEDUA ===== */
+function applyPihakKedua(nik){
+  const k = byNik(nik); if(!k) return;
+
+  $('#pihak2').innerHTML = `
+    <b>NIK</b><div>: ${k.nik||'-'}</div>
+    <b>Nama</b><div>: ${k.nama||'-'}</div>
+    <b>Jenis Kelamin</b><div>: ${k.jenisKelamin||'-'}</div>
+    <b>Tempat/Tgl Lahir</b><div>: ${k.tempatLahir||'-'}, ${k.tanggalLahir||'-'}</div>
+    <b>Pendidikan Terakhir</b><div>: ${k.tamatan||'-'}</div>
+    <b>Asal Sekolah/Universitas</b><div>: ${k.asalSekolah||'-'}</div>
+    <b>Jabatan</b><div>: ${k.jabatan||'-'}</div>
+    <b>Alamat</b><div>: ${(k.alamat||'-').replace(/\n/g,' ')}</div>
+  `;
+
+  $('#jabatanTxt').textContent = k.jabatan || '-';
+
+  $('#tt2Jabatan').textContent = k.jabatan || 'Pekerja';
+  $('#sig2Nama').textContent   = `(${k.nama||'-'})`;
+  $('#sig2NIK').textContent    = (k.nik||'-');
+  if(k.ttd_base64) $('#sig2Img').src = k.ttd_base64;
+
+  // ===== Upah dari data karyawan =====
+  const s = salaryFromKaryawan(k);
+  const upahEl = document.getElementById('upahTxt');
+  if (upahEl) upahEl.textContent = s.label;
+
+  // ===== Hitung kompensasi =====
+  hitungKompensasi(s.basisBulanan);
+}
+
+/* ===== Kompensasi – update tampilan ===== */
+function hitungKompensasi(upahBulananDasar){
+  const mulaiISO   = $('#mulai').value;
+  const selesaiISO = $('#selesai').value;
+  const r = kompPKWT({mulaiISO, akhirISO: selesaiISO, upahDasar: upahBulananDasar});
+
+  // isi label
+  $('#kompUpahDasar').textContent = upahBulananDasar ? (numberIDR(upahBulananDasar) + '/bulan') : '—';
+  $('#kompBulan').textContent     = r.bulanKomp ? `${r.bulanKomp} bulan` : '0 bulan';
+  $('#kompFaktor').textContent    = r.faktor.toFixed(2);
+  $('#kompNilai').textContent     = numberIDR(r.kompensasi);
+}
+
+/* ===== Inisialisasi ===== */
+(function initPage(){
+  const loc = 'Bogor';
+  $('#lokasi').value = loc;
+  $('#lokTanggal').textContent = `${loc}, ${tglID(new Date())}`;
+
+  // SPK otomatis
+  const spk = nextSPK('SPK/KHI/PKWT');
+  $('#spk').value = spk; $('#spkText').textContent = spk;
+
+  // Dropdown NIK
+  const u = new URL(location.href);
+  const nikQ = u.searchParams.get('nik') || (localStorage.getItem('kontrak_nik')||'').replace(/"/g,'');
+  $('#pickNik').innerHTML = allK().map(k=>`<option value="${k.nik}">${k.nik} — ${k.nama} (${k.jabatan||'-'})</option>`).join('');
+  if(nikQ) $('#pickNik').value = nikQ;
+
+  // Tanggal default dari data karyawan
+  const k0 = byNik($('#pickNik').value);
+  const today=new Date(), y=today.getFullYear(), m=String(today.getMonth()+1).padStart(2,'0'), d=String(today.getDate()).padStart(2,'0');
+  $('#mulai').value   = k0?.kontrakMulai || k0?.tanggalMasuk || `${y}-${m}-${d}`;
+  $('#selesai').value = k0?.kontrakSelesai || '';
+
+  // Sinkron tampilan
+  $('#tokoNamaInline').textContent = peng().toko_nama || 'PT. Kita Hade Indonesia';
+  $('#lokasiTxt').textContent = $('#lokasi').value || loc;
+  setTanggalDanDurasi();
+
+  // Terapkan pihak + upah + kompensasi
+  applyPihakPertama();
+  applyPihakKedua($('#pickNik').value);
+
+  // Tombol Terapkan
+  $('#apply').addEventListener('click', ()=>{
+    $('#spkText').textContent = $('#spk').value;
+    setTanggalDanDurasi();
+    const kota = $('#lokasi').value || loc;
+    $('#lokasiTxt').textContent  = kota;
+    $('#lokTanggal').textContent = `${kota}, ${tglID(new Date())}`;
+    applyPihakKedua($('#pickNik').value); // sekaligus hitung kompensasi
+  });
+
+  // Ganti NIK → rebuild pihak 2 + upah + kompensasi
+  $('#pickNik').addEventListener('change', e=>applyPihakKedua(e.target.value));
+
+  // Perubahan tanggal → update durasi & kompensasi
+  ['mulai','selesai'].forEach(id=>{
+    document.getElementById(id).addEventListener('change', ()=>{
+      setTanggalDanDurasi();
+      // Ambil basis upah dari karyawan terpilih
+      const k = byNik($('#pickNik').value);
+      const s = k ? salaryFromKaryawan(k) : {basisBulanan:0};
+      hitungKompensasi(s.basisBulanan);
+    });
+  });
+})();
+
+/* ======= Modal Picker Karyawan ======= */
+function openPick(side){
+  pickingSide = side; // 1 = Pihak 1, 2 = Pihak 2
+  $('#pickModal').style.display='flex';
+  $('#pickSearch').value='';
+  renderPick('');
+}
+function closePick(){ $('#pickModal').style.display='none' }
+function renderPick(q){
+  const box=$('#pickList'); box.innerHTML='';
+  const rows = allK().filter(k=>{
+    const s=[k.nik,k.nama,k.jabatan,k.noKtp,k.tamatan,k.asalSekolah,(k.alamat||'')].join(' ').toLowerCase();
+    return !q || s.includes(q.toLowerCase());
+  });
+  rows.forEach(k=>{
+    const div=document.createElement('div');
+    div.className='item';
+    div.innerHTML=`<b>${k.nik}</b> — ${k.nama} <span class="hint">(${k.jabatan||'-'})</span><br><span class="hint">${(k.alamat||'').replace(/\n/g,' • ')}</span>`;
+    div.onclick=()=>{
+      if(pickingSide===1){
+        applyPihakPertama(k.nik);
+      }else{
+        $('#pickNik').value = k.nik;
+        applyPihakKedua(k.nik);
+      }
+      closePick();
+    };
+    box.appendChild(div);
+  });
+}
+let pickingSide = 2;
+$('#pickClose').addEventListener('click', closePick);
+$('#pickSearch').addEventListener('input', e=>renderPick(e.target.value));
+$('#sig1NIK').addEventListener('click', ()=>openPick(1));
+$('#sig2NIK').addEventListener('click', ()=>openPick(2));
+
+/* ======= Modal Tanda Tangan ======= */
+let activeSig = 1;
+function openSig(which){
+  activeSig = which;
+  $('#sigModal').style.display='flex';
+  const c=$('#sigCanvas'), ctx=c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+}
+function closeSig(){ $('#sigModal').style.display='none' }
+$('#sigClose').addEventListener('click', closeSig);
+$('#sig1Box').addEventListener('click', ()=>openSig(1));
+$('#sig2Box').addEventListener('click', ()=>openSig(2));
+
+// Kanvas gambar
+(function(){
+  const c=$('#sigCanvas'), ctx=c.getContext('2d');
+  let drawing=false, last=null;
+  function pos(e){ const r=c.getBoundingClientRect(); const t=e.touches?e.touches[0]:e; return {x:t.clientX-r.left,y:t.clientY-r.top}; }
+  function start(e){ drawing=true; last=pos(e); }
+  function move(e){ if(!drawing) return; const p=pos(e); ctx.strokeStyle='#111'; ctx.lineWidth=2.2; ctx.lineCap='round'; ctx.beginPath(); ctx.moveTo(last.x,last.y); ctx.lineTo(p.x,p.y); ctx.stroke(); last=p; }
+  function end(){ drawing=false; }
+  c.addEventListener('mousedown',start); window.addEventListener('mousemove',move); window.addEventListener('mouseup',end);
+  c.addEventListener('touchstart',start,{passive:false});
+  c.addEventListener('touchmove',e=>{e.preventDefault();move(e)},{passive:false});
+  window.addEventListener('touchend',end);
+  $('#sigClear').addEventListener('click', ()=>ctx.clearRect(0,0,c.width,c.height));
+})();
+
+// Simpan TTD (unggah/kanvas)
+$('#sigSave').addEventListener('click', ()=>{
+  const f=$('#sigFile').files?.[0];
+  if(f){
+    const rd=new FileReader();
+    rd.onload=()=>{ setSig(rd.result); closeSig(); };
+    rd.readAsDataURL(f);
+  }else{
+    const data=$('#sigCanvas').toDataURL('image/png');
+    setSig(data); closeSig();
+  }
+});
+function setSig(dataUrl){
+  if(activeSig===1) $('#sig1Img').src=dataUrl;
+  else $('#sig2Img').src=dataUrl;
+}
+</script>
+</body>
+</html>

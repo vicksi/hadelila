@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Stock Etalase</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css"/>
+
+  <style>
+    :root{
+      --bg:#0f172a;
+      --bg-soft:#020617;
+      --bg-card:#020617;
+      --tx:#e5e7eb;
+      --tx-soft:#9ca3af;
+      --line:#1f2933;
+      --accent:#38bdf8;
+      --accent-soft:rgba(56,189,248,.16);
+      --accent-2:#a855f7;
+      --accent-3:#f97316;
+      --ok:#22c55e;
+      --warn:#eab308;
+      --danger:#ef4444;
+      --chip1:linear-gradient(135deg,#22c55e,#16a34a);
+      --chip2:linear-gradient(135deg,#f97316,#ea580c);
+      --chip3:linear-gradient(135deg,#38bdf8,#0ea5e9);
+      --chip4:linear-gradient(135deg,#a855f7,#7c3aed);
+      --radius-lg:18px;
+      --radius-md:12px;
+      --radius-pill:999px;
+      --shadow-soft:0 18px 35px rgba(15,23,42,.65);
+    }
+
+    html[data-theme="light"]{
+      --bg:#f4f4fb;
+      --bg-soft:#e5e7fb;
+      --bg-card:#ffffff;
+      --tx:#020617;
+      --tx-soft:#6b7280;
+      --line:#d1d5db;
+      --accent:#0ea5e9;
+      --accent-soft:rgba(14,165,233,.10);
+      --accent-2:#a855f7;
+      --accent-3:#f97316;
+      --ok:#16a34a;
+      --warn:#eab308;
+      --danger:#dc2626;
+      --chip1:linear-gradient(135deg,#4ade80,#22c55e);
+      --chip2:linear-gradient(135deg,#fdba74,#fb923c);
+      --chip3:linear-gradient(135deg,#7dd3fc,#38bdf8);
+      --chip4:linear-gradient(135deg,#c4b5fd,#a855f7);
+      --shadow-soft:0 16px 30px rgba(15,23,42,.12);
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+      background:
+        radial-gradient(circle at 0 0, rgba(56,189,248,.18), transparent 60%),
+        radial-gradient(circle at 100% 0, rgba(244,114,182,.18), transparent 55%),
+        radial-gradient(circle at 0 100%, rgba(96,165,250,.18), transparent 55%),
+        var(--bg);
+      color:var(--tx);
+    }
+
+    header{
+      position:sticky;
+      top:0;
+      z-index:20;
+      backdrop-filter:blur(18px);
+      background:linear-gradient(120deg,rgba(15,23,42,.96),rgba(24,24,39,.96));
+      border-bottom:1px solid rgba(148,163,184,.4);
+    }
+    .head-inner{
+      max-width:1240px;
+      margin:0 auto;
+      padding:10px 16px;
+      display:flex;
+      gap:12px;
+      align-items:center;
+      justify-content:space-between;
+    }
+    .head-title{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+    .head-badge{
+      width:38px;
+      height:38px;
+      border-radius:14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:conic-gradient(from 220deg,#38bdf8,#a855f7,#f97316,#22c55e,#38bdf8);
+      box-shadow:0 12px 25px rgba(15,23,42,.65);
+    }
+    .head-badge-inner{
+      width:30px;
+      height:30px;
+      border-radius:11px;
+      background:#020617;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      color:#e5e7eb;
+      font-size:16px;
+    }
+    .head-text-title{
+      font-size:17px;
+      font-weight:650;
+      letter-spacing:.03em;
+      color:#e5e7eb;
+    }
+    .head-text-sub{
+      font-size:12px;
+      color:#9ca3af;
+    }
+
+    .theme-toggle{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.55);
+      background:radial-gradient(circle at 0 0,rgba(56,189,248,.15),transparent 55%),#020617;
+      color:#e5e7eb;
+      cursor:pointer;
+      font-size:12px;
+      box-shadow:0 10px 25px rgba(15,23,42,.7);
+    }
+    .theme-toggle i{font-size:13px}
+    html[data-theme="light"] .theme-toggle{
+      background:radial-gradient(circle at 100% 0,rgba(252,211,77,.40),transparent 55%),#fff;
+      color:#0f172a;
+      border-color:rgba(148,163,184,.55);
+      box-shadow:0 10px 24px rgba(15,23,42,.12);
+    }
+
+    .wrap{
+      max-width:1240px;
+      margin:14px auto 26px;
+      padding:0 16px 26px;
+    }
+
+    .grid-main{
+      display:grid;
+      grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);
+      gap:14px;
+      align-items:flex-start;
+    }
+    @media(max-width:980px){
+      .grid-main{grid-template-columns:1fr}
+    }
+
+    .card{
+      background:
+        radial-gradient(circle at 0 0,rgba(56,189,248,.16),transparent 55%),
+        radial-gradient(circle at 100% 100%,rgba(248,250,252,.02),transparent 70%),
+        var(--bg-card);
+      border-radius:var(--radius-lg);
+      border:1px solid rgba(148,163,184,.35);
+      box-shadow:var(--shadow-soft);
+      padding:14px 14px 10px;
+      position:relative;
+      overflow:hidden;
+    }
+    .card.simple{
+      background:var(--bg-card);
+    }
+
+    .card-header{
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+      margin-bottom:8px;
+    }
+    .card-title{
+      font-size:14px;
+      font-weight:600;
+      display:flex;
+      align-items:center;
+      gap:8px;
+    }
+    .card-title span.icon{
+      width:26px;
+      height:26px;
+      border-radius:999px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background:var(--accent-soft);
+      color:var(--accent);
+      font-size:13px;
+    }
+    .card-sub{
+      font-size:11px;
+      color:var(--tx-soft);
+    }
+
+    .chips{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:4px;
+    }
+    .chip{
+      min-width:120px;
+      border-radius:18px;
+      padding:7px 10px;
+      color:#fff;
+      font-size:11px;
+      display:flex;
+      flex-direction:column;
+      gap:2px;
+      box-shadow:0 14px 28px rgba(15,23,42,.55);
+    }
+    .chip-label{opacity:.9}
+    .chip-value{font-size:13px;font-weight:650}
+    .chip-1{background:var(--chip1)}
+    .chip-2{background:var(--chip2)}
+    .chip-3{background:var(--chip3)}
+    .chip-4{background:var(--chip4)}
+
+    label{
+      display:inline-block;
+      font-size:10px;
+      font-weight:500;
+      color:var(--tx-soft);
+      margin-bottom:3px;
+      letter-spacing:.06em;
+      text-transform:uppercase;
+    }
+    input,select{
+      width:100%;
+      padding:8px 10px;
+      border-radius:12px;
+      border:1px solid rgba(148,163,184,.55);
+      background:rgba(15,23,42,.40);
+      color:var(--tx);
+      font-size:12px;
+      outline:none;
+      transition:border-color .15s, box-shadow .15s, background .15s;
+      font-family:inherit;
+    }
+    input::placeholder{
+      color:rgba(148,163,184,.8);
+      font-size:11px;
+    }
+    input:focus,select:focus{
+      border-color:var(--accent);
+      box-shadow:0 0 0 1px rgba(56,189,248,.6);
+      background:rgba(15,23,42,.9);
+    }
+    html[data-theme="light"] input,
+    html[data-theme="light"] select{
+      background:#f9fafb;
+    }
+
+    .row{
+      display:flex;
+      gap:8px;
+      flex-wrap:wrap;
+      align-items:flex-end;
+    }
+    .row>*{flex:1 1 0}
+    .row.tight>*{flex:0 0 auto}
+
+    .btn{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      padding:7px 11px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(15,23,42,.85);
+      color:#e5e7eb;
+      font-size:11px;
+      cursor:pointer;
+      white-space:nowrap;
+      transition:all .13s ease;
+    }
+    .btn i{font-size:11px}
+    .btn:hover{
+      transform:translateY(-1px);
+      box-shadow:0 10px 20px rgba(15,23,42,.6);
+      background:#020617;
+    }
+    .btn-primary{
+      background:linear-gradient(135deg,#38bdf8,#0ea5e9);
+      border-color:transparent;
+      color:#0b1120;
+      font-weight:600;
+    }
+    .btn-primary:hover{
+      background:linear-gradient(135deg,#0ea5e9,#0369a1);
+      color:#e5e7eb;
+    }
+    .btn-ok{
+      background:linear-gradient(135deg,#22c55e,#16a34a);
+      border-color:transparent;
+      color:#0b1120;
+      font-weight:600;
+    }
+    .btn-warn{
+      background:linear-gradient(135deg,#f97316,#ea580c);
+      border-color:transparent;
+      color:#111827;
+      font-weight:600;
+    }
+    .btn-danger{
+      background:linear-gradient(135deg,#ef4444,#b91c1c);
+      border-color:transparent;
+      color:#f9fafb;
+      font-weight:600;
+    }
+    .btn-soft{
+      background:rgba(15,23,42,.65);
+    }
+    html[data-theme="light"] .btn-soft{
+      background:#ffffff;
+      color:#111827;
+    }
+
+    .pill{
+      border-radius:var(--radius-pill);
+      border:1px solid rgba(148,163,184,.55);
+      background:rgba(15,23,42,.75);
+      padding:4px 9px;
+      font-size:10px;
+      display:inline-flex;
+      align-items:center;
+      gap:5px;
+      color:var(--tx-soft);
+    }
+    .pill b{color:var(--tx);font-size:11px}
+    html[data-theme="light"] .pill{
+      background:#f9fafb;
+    }
+    .pill-toggle{
+      cursor:pointer;
+    }
+    .pill-toggle input{
+      width:auto;
+      margin-right:4px;
+      accent-color:var(--accent);
+    }
+
+    .tblwrap{
+      margin-top:10px;
+      border-radius:var(--radius-md);
+      border:1px solid rgba(148,163,184,.38);
+      background:rgba(15,23,42,.96);
+      padding:6px;
+      box-shadow:0 14px 30px rgba(15,23,42,.8);
+    }
+    html[data-theme="light"] .tblwrap{
+      background:#ffffff;
+      box-shadow:0 10px 22px rgba(15,23,42,.14);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:11px;
+    }
+    thead{
+      background:linear-gradient(90deg,rgba(56,189,248,.22),rgba(129,140,248,.20));
+      position:sticky;
+      top:0;
+      z-index:5;
+    }
+    th,td{
+      padding:6px 7px;
+      border-bottom:1px solid rgba(31,41,55,.7);
+      vertical-align:middle;
+    }
+    th{
+      text-align:left;
+      font-size:10px;
+      font-weight:600;
+      color:#e5e7eb;
+      white-space:nowrap;
+    }
+    td{color:var(--tx)}
+    .num{text-align:right;font-variant-numeric:tabular-nums}
+    .center{text-align:center}
+    tbody tr:nth-child(even){
+      background:rgba(15,23,42,.9);
+    }
+    tbody tr:nth-child(odd){
+      background:rgba(15,23,42,.98);
+    }
+    html[data-theme="light"] tbody tr:nth-child(even){
+      background:#f9fafb;
+    }
+    html[data-theme="light"] tbody tr:nth-child(odd){
+      background:#ffffff;
+    }
+    tr.low td{
+      opacity:.78;
+    }
+
+    .mini{
+      width:78px;
+      text-align:right;
+      font-size:10px;
+      padding:4px 6px;
+      border-radius:10px;
+    }
+    .chk{
+      width:auto;
+      transform:scale(1.05);
+      cursor:pointer;
+    }
+
+    .badge-loc{
+      display:inline-flex;
+      align-items:center;
+      gap:4px;
+      padding:2px 7px;
+      border-radius:999px;
+      font-size:9px;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(15,23,42,.9);
+      color:#e5e7eb;
+    }
+    html[data-theme="light"] .badge-loc{
+      background:#eff6ff;
+      color:#111827;
+    }
+
+    .hint{font-size:9px;color:var(--tx-soft);margin-top:4px}
+
+    @media print{
+      header,.theme-toggle,.card-sub,.chips,.btn,.pill-toggle,.hint{display:none!important}
+      body{background:#ffffff}
+      .wrap{margin:0;padding:8px}
+      .grid-main{grid-template-columns:1fr}
+      .card{border:none;box-shadow:none;background:#fff;padding:0}
+      .tblwrap{border:none;box-shadow:none;padding:0;margin-top:4px}
+      thead{position:static}
+      table{font-size:9px}
+      th,td{padding:3px 4px;border-color:#e5e7eb}
+    }
+  </style>
+</head>
+<body>
+<header>
+  <div class="head-inner">
+    <div class="head-title">
+      <div class="head-badge">
+        <div class="head-badge-inner"><i class="fa fa-store"></i></div>
+      </div>
+      <div>
+        <div class="head-text-title">Stock Etalase — Display & Keluar</div>
+        <div class="head-text-sub">Kelola perpindahan dari Gudang ke Etalase dan keluar, tanpa harga.</div>
+      </div>
+    </div>
+    <button id="btnTheme" class="theme-toggle" type="button">
+      <i class="fa fa-moon"></i><span>Dark</span>
+    </button>
+  </div>
+</header>
+
+<div class="wrap">
+
+  <div class="grid-main">
+
+    <!-- PANEL KIRI: FILTER + GUDANG (SUMBER) -->
+    <section class="card simple">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <span class="icon"><i class="fa fa-filter"></i></span>
+            <span>Filter & Ringkasan</span>
+          </div>
+          <div class="card-sub">Cari SKU, atur tampilan, dan lihat total stok singkat.</div>
+        </div>
+      </div>
+
+      <div class="row">
+        <div style="flex:2 1 200px">
+          <label>Cari SKU / Model / Ukuran / Warna</label>
+          <input id="q" class="upper" placeholder="Filter cepat gudang & etalase">
+        </div>
+        <div style="flex:1 1 140px">
+          <label>Sortir Gudang</label>
+          <select id="sortBy">
+            <option value="sku_asc">SKU A → Z</option>
+            <option value="stok_desc">Stok Gudang terbanyak</option>
+            <option value="sku_desc">SKU Z → A</option>
+          </select>
+        </div>
+        <div class="row tight" style="flex:0 0 auto">
+          <label>&nbsp;</label>
+          <button id="btnRefresh" class="btn btn-soft" type="button">
+            <i class="fa fa-rotate-right"></i> Refresh
+          </button>
+        </div>
+      </div>
+
+      <div class="chips" style="margin-top:8px">
+        <div class="chip chip-3">
+          <div class="chip-label">SKU Gudang Aktif</div>
+          <div class="chip-value" id="sumSkuGudang">0</div>
+        </div>
+        <div class="chip chip-1">
+          <div class="chip-label">Total Gudang (tersedia)</div>
+          <div class="chip-value" id="sumGudang">0 pcs</div>
+        </div>
+        <div class="chip chip-2">
+          <div class="chip-label">Total Etalase</div>
+          <div class="chip-value" id="sumEta">0 pcs</div>
+        </div>
+        <div class="chip chip-4">
+          <div class="chip-label">Baris Etalase</div>
+          <div class="chip-value" id="sumEtaRow">0</div>
+        </div>
+      </div>
+
+      <div class="hint">
+        Data gudang dibaca dari <code>localStorage.stock / stok_gudang / stock_gudang / gudang_stock</code>.
+        Data etalase dari <code>localStorage.stock_etalase</code>. Tidak ada harga disimpan di sini.
+      </div>
+
+      <div class="tblwrap" style="margin-top:10px">
+        <div class="row" style="margin-bottom:6px">
+          <div class="pill pill-toggle">
+            <input id="chkAllGudang" class="chk" type="checkbox">
+            <span>Pilih semua baris gudang</span>
+          </div>
+          <div class="pill">
+            Qty massal ke etalase
+            <input id="qtyAllGudang" class="mini" type="number" min="0" placeholder="pcs">
+          </div>
+          <button id="btnMassPindah" class="btn btn-primary" type="button">
+            <i class="fa fa-arrow-right-arrow-left"></i> Pindah Massal ke Etalase
+          </button>
+        </div>
+        <div style="max-height:42vh;overflow:auto">
+          <table id="tblGudang">
+            <thead>
+            <tr>
+              <th class="center">
+                <input id="headChkGudang" class="chk" type="checkbox" title="Pilih semua">
+              </th>
+              <th>SKU</th>
+              <th>Model</th>
+              <th>Ukuran</th>
+              <th>Warna</th>
+              <th>GSM</th>
+              <th class="num">Stok Gudang</th>
+              <th class="num">Qty Pindah</th>
+              <th class="center">Aksi</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="hint">
+        Stok gudang yang tampil adalah stok sistem dikurangi yang sudah berada di etalase.
+      </div>
+    </section>
+
+    <!-- PANEL KANAN: SINGLE MOVE + ETALASE -->
+    <section class="card">
+      <div class="card-header">
+        <div>
+          <div class="card-title">
+            <span class="icon"><i class="fa fa-arrow-right-arrow-left"></i></span>
+            <span>Perpindahan & Kontrol Etalase</span>
+          </div>
+          <div class="card-sub">Pindah cepat single SKU, lalu kelola stok etalase.</div>
+        </div>
+      </div>
+
+      <!-- Single move -->
+      <div class="row">
+        <div>
+          <label>SKU dari Gudang</label>
+          <input id="m_sku" class="upper" placeholder="Klik Pilih di tabel Gudang untuk auto isi">
+        </div>
+        <div>
+          <label>Qty ke Etalase</label>
+          <input id="m_qty" type="number" min="1" placeholder="pcs">
+        </div>
+        <div class="row tight">
+          <label>&nbsp;</label>
+          <button id="btnPindah" class="btn btn-primary" type="button">
+            <i class="fa fa-right-long"></i> Kirim ke Etalase
+          </button>
+        </div>
+      </div>
+
+      <div class="tblwrap" style="margin-top:12px">
+        <div class="row" style="margin-bottom:6px">
+          <div class="pill pill-toggle">
+            <input id="chkAllEta" class="chk" type="checkbox">
+            <span>Pilih semua baris etalase</span>
+          </div>
+          <div class="pill">
+            Qty massal
+            <input id="qtyAllEta" class="mini" type="number" min="0" placeholder="pcs">
+          </div>
+          <button id="btnMassBack" class="btn btn-ok" type="button">
+            <i class="fa fa-rotate-left"></i> Kembali Massal ke Gudang
+          </button>
+          <button id="btnMassOut" class="btn btn-danger" type="button">
+            <i class="fa fa-box-archive"></i> Keluar Massal
+          </button>
+        </div>
+
+        <div style="max-height:42vh;overflow:auto">
+          <table id="tblEtalase">
+            <thead>
+            <tr>
+              <th class="center">
+                <input id="headChkEta" class="chk" type="checkbox" title="Pilih semua">
+              </th>
+              <th>SKU</th>
+              <th>Model</th>
+              <th>Ukuran</th>
+              <th>Warna</th>
+              <th>GSM</th>
+              <th class="num">Qty Etalase</th>
+              <th class="num">Qty Aksi</th>
+              <th class="center">Aksi</th>
+            </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="row" style="margin-top:6px">
+        <button id="btnExportEta" class="btn btn-soft" type="button">
+          <i class="fa fa-file-export"></i> Export CSV Etalase
+        </button>
+      </div>
+
+      <div class="hint">
+        Setiap aksi hanya mengubah <code>stock_etalase</code> (SKU, atribut, qty). Tidak menyimpan harga.
+      </div>
+    </section>
+
+  </div>
+
+</div>
+
+<script>
+  /* ===== Helper ===== */
+  const $=s=>document.querySelector(s);
+  const $$=s=>Array.from(document.querySelectorAll(s));
+  const fmt=n=> (Number(n)||0).toLocaleString('id-ID');
+  const toInt=v=>Number(String(v??'').replace(/[^\d-]/g,''))||0;
+
+  function normalizeUkuran(s){
+    if(!s) return '';
+    const raw=String(s).toLowerCase().replace(/cm/g,'').replace(/\s+/g,'').trim();
+    const nums=raw.split(/x|×|\*/i).map(x=>x.replace(/[^\d]/g,'')).filter(Boolean);
+    if(nums.length===1) return `${nums[0]} cm`;
+    if(nums.length===2) return `${nums[0]}x${nums[1]} cm`;
+    if(nums.length>=3) return `${nums[0]}x${nums[1]}x${nums[2]} cm`;
+    return s;
+  }
+
+  document.addEventListener('input',e=>{
+    if(e.target.classList.contains('upper')){
+      e.target.value = e.target.value.toUpperCase();
+    }
+  });
+
+  /* ===== Tema ===== */
+  const THEME_KEY='theme_pref_stock_etalase';
+  function applyTheme(t){
+    document.documentElement.setAttribute('data-theme',t);
+    const btn=$('#btnTheme');
+    const icon=btn.querySelector('i');
+    const span=btn.querySelector('span');
+    if(t==='dark'){
+      icon.className='fa fa-sun';
+      span.textContent='Light';
+    }else{
+      icon.className='fa fa-moon';
+      span.textContent='Dark';
+    }
+  }
+  (function initTheme(){
+    let t=localStorage.getItem(THEME_KEY);
+    if(!t){
+      const prefersDark=window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      t=prefersDark?'dark':'light';
+    }
+    applyTheme(t);
+  })();
+  $('#btnTheme').addEventListener('click',()=>{
+    const cur=document.documentElement.getAttribute('data-theme')||'light';
+    const next=cur==='light'?'dark':'light';
+    localStorage.setItem(THEME_KEY,next);
+    applyTheme(next);
+  });
+
+  /* ===== Storage helpers ===== */
+  const LS_STOCK_KEYS=['stock','stok_gudang','stock_gudang','gudang_stock'];
+  const LS_ETALASE='stock_etalase';
+
+  function getGudangRaw(){
+    for(const k of LS_STOCK_KEYS){
+      const val=localStorage.getItem(k);
+      if(val){
+        try{
+          const arr=JSON.parse(val);
+          if(Array.isArray(arr)) return {key:k,rows:arr};
+        }catch(e){}
+      }
+    }
+    return {key:'stock',rows:[]};
+  }
+  function setGudangRaw(key,rows){
+    localStorage.setItem(key,JSON.stringify(rows));
+  }
+
+  function getEtalase(){
+    try{
+      const v=JSON.parse(localStorage.getItem(LS_ETALASE)||'[]');
+      return Array.isArray(v)?v:[];
+    }catch(e){return [];}
+  }
+  function setEtalase(rows){
+    localStorage.setItem(LS_ETALASE,JSON.stringify(rows||[]));
+  }
+
+  /* ===== Agregasi Gudang tersedia (dikurangi etalase) ===== */
+  function aggregateGudangAvail(){
+    const {rows}=getGudangRaw();
+    const eta=getEtalase();
+    const etaMap={};
+    eta.forEach(r=>{
+      const sku=(r.sku||'').toUpperCase();
+      if(!sku) return;
+      etaMap[sku]=(etaMap[sku]||0)+Number(r.qty||0);
+    });
+
+    const map={};
+    rows.forEach(r=>{
+      const sku=(r.sku||r.SKU||'').toUpperCase();
+      if(!sku) return;
+      const o=map[sku]||(map[sku]={
+        sku,
+        model:(r.model||'').toUpperCase(),
+        ukuran:normalizeUkuran(r.ukuran||''),
+        warna:(r.warna||'').toUpperCase(),
+        gramasi:toInt(r.gramasi||r.gsm),
+        qty:0
+      });
+      o.qty += Number(r.jumlah||r.qty||r.stok||0);
+    });
+
+    Object.keys(map).forEach(sku=>{
+      const used=etaMap[sku]||0;
+      map[sku].qty = Math.max(0, map[sku].qty - used);
+    });
+
+    return Object.values(map);
+  }
+
+  /* ===== Render Gudang ===== */
+  function renderGudang(){
+    const q=($('#q').value||'').toUpperCase();
+    const sortBy=$('#sortBy').value;
+    const body=$('#tblGudang tbody');
+    body.innerHTML='';
+
+    let rows=aggregateGudangAvail();
+
+    if(q){
+      rows=rows.filter(o=>{
+        const hay=[o.sku,o.model,o.ukuran,o.warna].join(' ').toUpperCase();
+        return hay.includes(q);
+      });
+    }
+
+    if(sortBy==='sku_asc') rows.sort((a,b)=>a.sku.localeCompare(b.sku));
+    else if(sortBy==='sku_desc') rows.sort((a,b)=>b.sku.localeCompare(a.sku));
+    else if(sortBy==='stok_desc') rows.sort((a,b)=>b.qty-a.qty);
+
+    let sumQty=0;
+    rows.forEach(o=>{
+      sumQty += Number(o.qty||0);
+      const tr=document.createElement('tr');
+      if(o.qty<=0) tr.classList.add('low');
+      tr.innerHTML=`
+        <td class="center">
+          <input type="checkbox" class="chk rowChkGudang" data-sku="${o.sku}">
+        </td>
+        <td>${o.sku}</td>
+        <td>${o.model||''}</td>
+        <td>${o.ukuran||''}</td>
+        <td>${o.warna||''}</td>
+        <td>${o.gramasi?o.gramasi+' gsm':''}</td>
+        <td class="num" data-avail="${o.qty}">${fmt(o.qty)}</td>
+        <td class="num">
+          <input class="mini qtyGudang" type="number" min="0" max="${o.qty}" data-sku="${o.sku}" placeholder="pcs">
+        </td>
+        <td class="center">
+          <button class="btn btn-soft btnPickGudang" data-sku="${o.sku}" type="button">
+            <i class="fa fa-hand-pointer"></i> Pilih
+          </button>
+        </td>
+      `;
+      body.appendChild(tr);
+    });
+
+    $('#sumSkuGudang').textContent = fmt(rows.length);
+    $('#sumGudang').textContent    = fmt(sumQty)+' pcs';
+  }
+
+  /* ===== Render Etalase ===== */
+  function renderEtalase(){
+    const q=($('#q').value||'').toUpperCase();
+    const body=$('#tblEtalase tbody');
+    body.innerHTML='';
+
+    let rows=getEtalase().map(r=>({
+      sku:(r.sku||'').toUpperCase(),
+      model:(r.model||'').toUpperCase(),
+      ukuran:normalizeUkuran(r.ukuran||''),
+      warna:(r.warna||'').toUpperCase(),
+      gramasi:toInt(r.gramasi),
+      qty:toInt(r.qty),
+      tgl_mutasi:r.tgl_mutasi||''
+    }));
+
+    // merge same SKU rows if any legacy
+    const map={};
+    rows.forEach(r=>{
+      const key=r.sku+'|'+r.model+'|'+r.ukuran+'|'+r.warna+'|'+r.gramasi;
+      const o=map[key]||(map[key]={...r,qty:0});
+      o.qty+=r.qty;
+      o.tgl_mutasi = o.tgl_mutasi || r.tgl_mutasi;
+    });
+    rows=Object.values(map);
+
+    if(q){
+      rows=rows.filter(o=>{
+        const hay=[o.sku,o.model,o.ukuran,o.warna].join(' ').toUpperCase();
+        return hay.includes(q);
+      });
+    }
+
+    rows.sort((a,b)=>String(b.tgl_mutasi).localeCompare(String(a.tgl_mutasi)));
+
+    let sumQty=0;
+    rows.forEach(o=>{
+      sumQty += o.qty;
+      const tr=document.createElement('tr');
+      if(o.qty<=0) tr.classList.add('low');
+      tr.innerHTML=`
+        <td class="center">
+          <input type="checkbox" class="chk rowChkEta" data-sku="${o.sku}">
+        </td>
+        <td>${o.sku}</td>
+        <td>${o.model||''}</td>
+        <td>${o.ukuran||''}</td>
+        <td>${o.warna||''}</td>
+        <td>${o.gramasi?o.gramasi+' gsm':''}</td>
+        <td class="num" data-eta="${o.qty}">${fmt(o.qty)}</td>
+        <td class="num">
+          <input class="mini qtyEta" type="number" min="0" max="${o.qty}" data-sku="${o.sku}" placeholder="pcs">
+        </td>
+        <td class="center">
+          <button class="btn btn-ok btnBack" data-sku="${o.sku}" type="button">
+            <i class="fa fa-rotate-left"></i>
+          </button>
+          <button class="btn btn-danger btnOut" data-sku="${o.sku}" type="button">
+            <i class="fa fa-box-archive"></i>
+          </button>
+        </td>
+      `;
+      body.appendChild(tr);
+    });
+
+    $('#sumEta').textContent    = fmt(sumQty)+' pcs';
+    $('#sumEtaRow').textContent = fmt(rows.length);
+  }
+
+  /* ===== Events Gudang ===== */
+  $('#btnRefresh').addEventListener('click',()=>{
+    renderGudang();
+    renderEtalase();
+  });
+  $('#q').addEventListener('input',()=>{
+    renderGudang();
+    renderEtalase();
+  });
+  $('#sortBy').addEventListener('change',renderGudang);
+
+  function setAllGudangChecked(v){
+    $$('.rowChkGudang').forEach(c=>c.checked=v);
+    $('#headChkGudang').checked=v;
+    $('#chkAllGudang').checked=v;
+  }
+  $('#headChkGudang').addEventListener('change',e=>setAllGudangChecked(e.target.checked));
+  $('#chkAllGudang').addEventListener('change',e=>setAllGudangChecked(e.target.checked));
+
+  $('#qtyAllGudang').addEventListener('input',e=>{
+    const val=toInt(e.target.value);
+    $$('.qtyGudang').forEach(inp=>{
+      const max=toInt(inp.getAttribute('max'));
+      inp.value = val>0 ? Math.min(val,max) : '';
+    });
+  });
+
+  // pilih → isi form single
+  $('#tblGudang').addEventListener('click',e=>{
+    const btn=e.target.closest('.btnPickGudang');
+    if(!btn) return;
+    const sku=btn.dataset.sku;
+    const row=$$('.qtyGudang').find(i=>i.dataset.sku===sku);
+    $('#m_sku').value=sku;
+    $('#m_qty').value=row ? (row.getAttribute('max')||'') : '';
+  });
+
+  /* ===== Single pindah Gudang -> Etalase ===== */
+  $('#btnPindah').addEventListener('click',()=>{
+    const sku=($('#m_sku').value||'').toUpperCase();
+    const qty=toInt($('#m_qty').value);
+    if(!sku) return alert('Pilih SKU dari Gudang.');
+    if(qty<=0) return alert('Qty harus lebih dari 0.');
+
+    const availRow=aggregateGudangAvail().find(r=>r.sku===sku);
+    if(!availRow || qty>availRow.qty) return alert('Stok gudang tidak cukup.');
+
+    const eta=getEtalase();
+    let row=eta.find(r=>(r.sku||'').toUpperCase()===sku);
+    if(row){
+      row.qty = toInt(row.qty) + qty;
+    }else{
+      row={
+        sku,
+        model:availRow.model||'',
+        ukuran:availRow.ukuran||'',
+        warna:availRow.warna||'',
+        gramasi:availRow.gramasi||0,
+        qty:qty,
+        tgl_mutasi:new Date().toISOString().slice(0,19).replace('T',' ')
+      };
+      eta.push(row);
+    }
+    setEtalase(eta);
+    $('#m_sku').value='';
+    $('#m_qty').value='';
+    renderGudang();
+    renderEtalase();
+    alert('Dipindahkan ke etalase.');
+  });
+
+  /* ===== Mass pindah Gudang -> Etalase ===== */
+  $('#btnMassPindah').addEventListener('click',()=>{
+    const eta=getEtalase();
+    const checked=$$('.rowChkGudang:checked');
+    if(!checked.length) return alert('Pilih baris gudang.');
+    for(const ch of checked){
+      const sku=ch.dataset.sku;
+      const inp=$(`.qtyGudang[data-sku="${sku}"]`);
+      const qty=toInt(inp && inp.value);
+      const max=toInt(inp && inp.getAttribute('max'));
+      if(qty<=0) return alert(`Qty untuk ${sku} belum diisi.`);
+      if(qty>max) return alert(`Qty untuk ${sku} melebihi stok gudang (${max}).`);
+    }
+    checked.forEach(ch=>{
+      const sku=ch.dataset.sku;
+      const inp=$(`.qtyGudang[data-sku="${sku}"]`);
+      const qty=toInt(inp.value);
+      let row=eta.find(r=>(r.sku||'').toUpperCase()===sku);
+      if(row){
+        row.qty = toInt(row.qty)+qty;
+      }else{
+        const src=aggregateGudangAvail().find(r=>r.sku===sku) || {sku,model:'',ukuran:'',warna:'',gramasi:0};
+        row={
+          sku,
+          model:src.model||'',
+          ukuran:src.ukuran||'',
+          warna:src.warna||'',
+          gramasi:src.gramasi||0,
+          qty:qty,
+          tgl_mutasi:new Date().toISOString().slice(0,19).replace('T',' ')
+        };
+        eta.push(row);
+      }
+    });
+    setEtalase(eta);
+    renderGudang();
+    renderEtalase();
+    $('#headChkGudang').checked=false;
+    $('#chkAllGudang').checked=false;
+    $$('.rowChkGudang').forEach(c=>c.checked=false);
+    $$('.qtyGudang').forEach(i=>i.value='');
+    $('#qtyAllGudang').value='';
+    alert('Pindah massal selesai.');
+  });
+
+  /* ===== Etalase actions ===== */
+  function setAllEtaChecked(v){
+    $$('.rowChkEta').forEach(c=>c.checked=v);
+    $('#headChkEta').checked=v;
+    $('#chkAllEta').checked=v;
+  }
+  $('#headChkEta').addEventListener('change',e=>setAllEtaChecked(e.target.checked));
+  $('#chkAllEta').addEventListener('change',e=>setAllEtaChecked(e.target.checked));
+
+  $('#qtyAllEta').addEventListener('input',e=>{
+    const val=toInt(e.target.value);
+    $$('.qtyEta').forEach(inp=>{
+      const max=toInt(inp.getAttribute('max'));
+      inp.value = val>0 ? Math.min(val,max) : '';
+    });
+  });
+
+  // Single back / out
+  $('#tblEtalase').addEventListener('click',e=>{
+    const back=e.target.closest('.btnBack');
+    const out =e.target.closest('.btnOut');
+    if(back){
+      const sku=back.dataset.sku;
+      const inp=$(`.qtyEta[data-sku="${sku}"]`);
+      const max=toInt(inp.getAttribute('max'));
+      const qty=toInt(inp.value||max);
+      if(qty<=0) return alert('Qty harus > 0.');
+      if(qty>max) return alert('Qty melebihi stok etalase.');
+      applyEtalaseChange([{sku,qty,mode:'back'}]);
+    }
+    if(out){
+      const sku=out.dataset.sku;
+      const inp=$(`.qtyEta[data-sku="${sku}"]`);
+      const max=toInt(inp.getAttribute('max'));
+      const qty=toInt(inp.value||max);
+      if(qty<=0) return alert('Qty harus > 0.');
+      if(qty>max) return alert('Qty melebihi stok etalase.');
+      applyEtalaseChange([{sku,qty,mode:'out'}]);
+    }
+  });
+
+  // Mass back & out
+  $('#btnMassBack').addEventListener('click',()=>{
+    const ops=[];
+    $$('.rowChkEta:checked').forEach(ch=>{
+      const sku=ch.dataset.sku;
+      const inp=$(`.qtyEta[data-sku="${sku}"]`);
+      const max=toInt(inp.getAttribute('max'));
+      const qty=toInt(inp.value||max);
+      if(qty<=0) return;
+      if(qty>max) return;
+      ops.push({sku,qty,mode:'back'});
+    });
+    if(!ops.length) return alert('Pilih baris & isi qty.');
+    applyEtalaseChange(ops);
+  });
+
+  $('#btnMassOut').addEventListener('click',()=>{
+    const ops=[];
+    $$('.rowChkEta:checked').forEach(ch=>{
+      const sku=ch.dataset.sku;
+      const inp=$(`.qtyEta[data-sku="${sku}"]`);
+      const max=toInt(inp.getAttribute('max'));
+      const qty=toInt(inp.value||max);
+      if(qty<=0) return;
+      if(qty>max) return;
+      ops.push({sku,qty,mode:'out'});
+    });
+    if(!ops.length) return alert('Pilih baris & isi qty.');
+    if(!confirm('Keluarkan stok etalase yang dipilih?')) return;
+    applyEtalaseChange(ops);
+  });
+
+  function applyEtalaseChange(ops){
+    const eta=getEtalase();
+    ops.forEach(op=>{
+      const sku=op.sku;
+      const qty=op.qty;
+      const row=eta.find(r=>(r.sku||'').toUpperCase()===sku);
+      if(!row) return;
+      row.qty = toInt(row.qty) - qty;
+      if(row.qty<=0){
+        const idx=eta.indexOf(row);
+        if(idx>=0) eta.splice(idx,1);
+      }
+    });
+    setEtalase(eta);
+    renderGudang();
+    renderEtalase();
+    $('#headChkEta').checked=false;
+    $('#chkAllEta').checked=false;
+    $$('.rowChkEta').forEach(c=>c.checked=false);
+    $$('.qtyEta').forEach(i=>i.value='');
+    $('#qtyAllEta').value='';
+    alert('Perubahan etalase tersimpan.');
+  }
+
+  /* ===== Export CSV Etalase ===== */
+  $('#btnExportEta').addEventListener('click',()=>{
+    const rows=getEtalase();
+    if(!rows.length) return alert('Data etalase kosong.');
+    const cols=['sku','model','ukuran','warna','gramasi','qty','tgl_mutasi'];
+    const head=cols.join(',');
+    const lines=rows.map(r=>cols.map(k=>{
+      let v=r[k]??'';
+      if(typeof v==='string') v='"'+v.replace(/"/g,'""')+'"';
+      return v;
+    }).join(','));
+    const csv=[head,...lines].join('\n');
+    const blob=new Blob([csv],{type:'text/csv;charset=utf-8'});
+    const a=document.createElement('a');
+    a.href=URL.createObjectURL(blob);
+    a.download='stock_etalase.csv';
+    a.click();
+    setTimeout(()=>URL.revokeObjectURL(a.href),150);
+  });
+
+  /* ===== Sync multi-tab ===== */
+  window.addEventListener('storage',e=>{
+    if(!e.key || e.key===LS_ETALASE || LS_STOCK_KEYS.includes(e.key)){
+      renderGudang();
+      renderEtalase();
+    }
+  });
+
+  /* ===== Init ===== */
+  (function init(){
+    renderGudang();
+    renderEtalase();
+  })();
+</script>
+</body>
+</html>

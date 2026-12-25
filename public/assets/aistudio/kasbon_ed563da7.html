@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kasbon Karyawan — HADE</title>
+<style>
+  :root{ --bg:#fff; --fg:#111; --muted:#666; --line:#e6e6e6; --pri:#0f172a; --chip:#f1f5f9 }
+  html,body{ background:var(--bg); color:var(--fg); font:14px/1.5 system-ui,Segoe UI,Arial,sans-serif; margin:0 }
+  .wrap{ max-width:1200px; margin:24px auto; padding:0 16px }
+  h1{ margin:0 0 14px; font-size:22px }
+  .grid{ display:grid; gap:10px; grid-template-columns:repeat(12,1fr) }
+  .card{ background:#fff; border:1px solid var(--line); border-radius:12px; padding:12px; box-shadow:0 4px 12px rgba(0,0,0,.04) }
+  .row{ display:flex; flex-wrap:wrap; gap:10px; align-items:center }
+  label{ font-size:12px; color:var(--muted) }
+  input,select,button{ padding:8px 10px; border:1px solid var(--line); border-radius:10px; background:#fff; color:var(--fg) }
+  input[type="file"]{ padding:6px }
+  button{ background:var(--pri); color:#fff; border-color:var(--pri); cursor:pointer }
+  button.ghost{ background:#fff; color:var(--fg); border:1px dashed var(--line) }
+  button.warn{ background:#9a3412; border-color:#9a3412 }
+  button.danger{ background:#991b1b; border-color:#991b1b }
+  button.neutral{ background:#334155; border-color:#334155 }
+  .chip{ background:var(--chip); border-radius:999px; padding:4px 10px; font-size:12px }
+  .w-100{ width:100% } .grow{ flex:1 } .right{ margin-left:auto }
+  table{ width:100%; border-collapse:collapse; font-size:13px }
+  th,td{ border-bottom:1px solid var(--line); padding:8px 10px; text-align:left; vertical-align:top }
+  th{ background:#f8fafc; position:sticky; top:0; z-index:1 }
+  .mono{ font-family:ui-monospace,SFMono-Regular,Consolas,monospace }
+  .muted{ color:var(--muted) }
+  .nowrap{ white-space:nowrap }
+  .sum{ font-weight:600 }
+  canvas{ max-width:100%; height:280px }
+  @media (prefers-color-scheme: dark){
+    :root{ --bg:#0b0b0c; --fg:#f6f7fb; --muted:#b8b9c0; --line:#24262b; --pri:#334155; --chip:#10141a }
+    .card{ background:#111215; box-shadow:0 4px 14px rgba(0,0,0,.35) }
+    input,select{ background:#0f1115; border-color:#24262b; color:var(--fg) }
+    table th{ background:#0f1115 }
+    button.ghost{ background:transparent; color:var(--fg) }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Kasbon Karyawan</h1>
+
+  <!-- FORM INPUT -->
+  <div class="card">
+    <div class="row">
+      <div>
+        <label>NIK</label><br>
+        <select id="nik" style="min-width:240px"></select>
+      </div>
+      <div>
+        <label>Nama</label><br>
+        <input id="nama" class="w-100" placeholder="Otomatis dari NIK" readonly>
+      </div>
+      <div>
+        <label>Jumlah Kasbon (Rp)</label><br>
+        <input id="jumlah" class="rupiah" placeholder="Rp.0" inputmode="numeric" autocomplete="off">
+      </div>
+      <div>
+        <label>Cicilan per Periode (Rp)</label><br>
+        <input id="cicilan" class="rupiah" placeholder="Rp.0" inputmode="numeric" autocomplete="off">
+      </div>
+      <div class="grow">
+        <label>Keterangan</label><br>
+        <input id="ket" class="w-100" placeholder="Opsional, mis. keperluan mendesak">
+      </div>
+      <div style="align-self:flex-end">
+        <button id="tambah">Tambah Kasbon</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- TOOLS & FILTER -->
+  <div class="grid" style="margin-top:10px">
+    <div class="card" style="grid-column:span 8">
+      <div class="row">
+        <div>
+          <label>Cari</label><br>
+          <input id="q" placeholder="Ketik NIK / Nama…" style="min-width:260px">
+        </div>
+        <div>
+          <label>Status</label><br>
+          <select id="fStatus">
+            <option value="">Semua</option>
+            <option value="belum">Belum Lunas</option>
+            <option value="lunas">Lunas</option>
+          </select>
+        </div>
+        <div>
+          <label>Tanggal (dari)</label><br>
+          <input id="fFrom" type="date">
+        </div>
+        <div>
+          <label>Tanggal (sampai)</label><br>
+          <input id="fTo" type="date">
+        </div>
+        <div class="right">
+          <label>Shortcut</label><br>
+          <div class="row">
+            <button class="ghost" id="scToday">Hari ini</button>
+            <button class="ghost" id="sc7">7 Hari</button>
+            <button class="ghost" id="scMonth">Bulan ini</button>
+            <button class="neutral" id="scReset">Reset</button>
+          </div>
+        </div>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <button class="ghost" id="btnCSV">Export CSV</button>
+        <button id="btnUndo">Undo</button>
+        <span class="chip mono right" id="sumKasbon">Total: Rp.0</span>
+      </div>
+    </div>
+
+    <div class="card" style="grid-column:span 4">
+      <div class="row">
+        <input id="impKasbon" type="file" accept=".json">
+        <button class="ghost" id="btnImpKasbon">Import Kasbon</button>
+        <button id="btnExpKasbon">Export Kasbon</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="impAll" type="file" accept=".json">
+        <button class="ghost" id="btnImpAll">Restore ALL</button>
+        <button id="btnBackupAll">Backup ALL</button>
+      </div>
+      <div class="row" style="margin-top:8px">
+        <input id="nikPelunasan" placeholder="Masukkan NIK" class="mono" style="min-width:220px">
+        <button class="warn" id="btnPelunasanNIK">Lunasi Semua</button>
+        <button class="ghost" id="btnRekapNIK">Rekap NIK</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CHART -->
+  <div class="card" style="margin-top:10px">
+    <div class="row">
+      <div class="muted">Tren Kasbon vs Pembayaran (mengikuti filter tanggal & pencarian)</div>
+      <span class="chip mono right" id="chartRange"></span>
+    </div>
+    <canvas id="chart" width="1100" height="280"></canvas>
+  </div>
+
+  <!-- TABEL -->
+  <div class="card" style="margin-top:10px">
+    <div class="row" style="margin-bottom:6px">
+      <div class="muted">Tabel Kasbon</div>
+    </div>
+    <div style="max-height:58vh; overflow:auto">
+      <table id="tbl">
+        <thead>
+          <tr>
+            <th class="nowrap">Tanggal</th>
+            <th>NIK</th>
+            <th>Nama</th>
+            <th class="nowrap">Jumlah</th>
+            <th class="nowrap">Cicilan</th>
+            <th class="nowrap">Sisa</th>
+            <th>Riwayat</th>
+            <th class="nowrap">Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="tbody"></tbody>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ====== Utils dasar ====== */
+const $=s=>document.querySelector(s);
+const J=(k,d=null)=>{ try{const v=localStorage.getItem(k); return v?JSON.parse(v):d}catch{return d} };
+const S=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+const nf = new Intl.NumberFormat('id-ID');
+const toIDR = n => 'Rp.' + nf.format(Math.round(Number(n||0)));
+const fromIDR = s => Number(String(s||'').replace(/[^\d-]/g,''))||0;
+/* Rupiah typing */
+function bindRupiahInput(el){
+  const sync = ()=>{
+    const raw = fromIDR(el.value||el.dataset.value||'');
+    el.dataset.value = String(raw);
+    el.value = raw? toIDR(raw) : '';
+  };
+  el.addEventListener('input', sync);
+  el.addEventListener('blur', sync);
+}
+
+/* ====== Data ====== */
+const KARYAWAN = J('karyawan', []);     // array karyawan
+const KEY = 'kasbon';
+const KASBON = J(KEY, []);              // array kasbon
+
+/* ====== Snapshot (Undo 1 langkah) ====== */
+let SNAP = null;
+function snapSave(){ SNAP = { kasbon: JSON.parse(JSON.stringify(J('kasbon',[]))) }; }
+function snapRestore(){
+  if(!SNAP){ alert('Belum ada snapshot.'); return; }
+  localStorage.setItem('kasbon', JSON.stringify(SNAP.kasbon));
+  KASBON.length=0; SNAP.kasbon.forEach(x=>KASBON.push(x));
+  render($('#q').value);
+}
+
+/* Setter kasbon dengan snapshot */
+const _S = S;
+function S_SET_KASBON(arr){ snapSave(); _S('kasbon', arr); }
+
+/* ====== UI Init ====== */
+function populateKaryawan(){
+  $('#nik').innerHTML = KARYAWAN.map(k=>`<option value="${k.nik}">${k.nik} — ${k.nama} (${k.jabatan||'-'})</option>`).join('');
+  if(KARYAWAN.length){
+    const k0=KARYAWAN[0];
+    $('#nik').value = k0.nik;
+    $('#nama').value = k0.nama;
+  }
+}
+function onNikChange(){
+  const k = KARYAWAN.find(x=>String(x.nik)===String($('#nik').value));
+  $('#nama').value = k? (k.nama||'') : '';
+}
+
+/* ====== Helpers tanggal ====== */
+function parseDMY(dmy){ // "DD/MM/YYYY" -> Date
+  if(!dmy) return null;
+  const [d,m,y] = dmy.split('/');
+  if(!(d&&m&&y)) return null;
+  return new Date(Number(y), Number(m)-1, Number(d));
+}
+function fmtDateISO(d){ return d.toISOString().slice(0,10); }
+function firstOfMonth(d){ return new Date(d.getFullYear(), d.getMonth(), 1); }
+function lastOfMonth(d){ return new Date(d.getFullYear(), d.getMonth()+1, 0); }
+
+/* ====== Filter ====== */
+function inRange(tgl, fromISO, toISO){
+  if(!tgl) return true;
+  const dt = parseDMY(tgl); if(!dt) return true;
+  if(fromISO){ const f=new Date(fromISO); if(dt < f) return false; }
+  if(toISO){ const t=new Date(toISO); t.setHours(23,59,59,999); if(dt > t) return false; }
+  return true;
+}
+
+/* ====== Render tabel ====== */
+function render(filter=''){
+  const tb = $('#tbody'); tb.innerHTML='';
+  const q = (filter||'').toLowerCase().trim();
+  const st = $('#fStatus').value; const from=$('#fFrom').value; const to=$('#fTo').value;
+  let total = 0;
+
+  KASBON.forEach((row, idx)=>{
+    const look = `${row.nik} ${row.nama||''}`.toLowerCase();
+    if(q && !look.includes(q)) return;
+
+    const sisa = Number(row.sisa||0);
+    if(st==='belum' && sisa<=0) return;
+    if(st==='lunas' && sisa>0) return;
+
+    if(!inRange(row.tanggal, from, to)) return;
+
+    total += sisa;
+
+    const tr=document.createElement('tr');
+    tr.innerHTML = `
+      <td class="nowrap mono">${row.tanggal||'-'}</td>
+      <td class="mono">${row.nik||'-'}</td>
+      <td>${row.nama||'-'}</td>
+      <td class="nowrap mono">${toIDR(row.jumlah||0)}</td>
+      <td class="nowrap mono">${toIDR(row.cicilan||0)}</td>
+      <td class="nowrap mono"><b>${toIDR(sisa)}</b></td>
+      <td class="mono">${(row.riwayat||[]).map(r=>r).join('<br>')}</td>
+      <td class="nowrap">
+        <button class="ghost" onclick="bayar(${idx})">Bayar</button>
+        <button class="warn" onclick="lunasi(${idx})">Lunasi</button>
+        <button class="ghost" onclick="kwitansi(${idx})">Kwitansi</button>
+        <button class="danger" onclick="hapus(${idx})">Hapus</button>
+      </td>
+    `;
+    tb.appendChild(tr);
+  });
+
+  $('#sumKasbon').textContent = 'Total: ' + toIDR(total);
+  drawChart(); // refresh grafik mengikuti filter
+}
+
+/* ====== Aksi baris ====== */
+function bayar(idx){
+  const row = KASBON[idx]; if(!row) return;
+  const sisa = Number(row.sisa||0);
+  if(sisa<=0){ alert('Kasbon ini sudah lunas.'); return; }
+  const def = row.cicilan || Math.min( sisa, 0 );
+  const val = fromIDR( prompt(`Nominal bayar untuk NIK ${row.nik} (${row.nama})\nSisa: ${toIDR(sisa)}\nMasukkan nominal:`, toIDR(def)) );
+  if(!val || val<=0) return;
+  const bayar = Math.min(val, sisa);
+  row.sisa = sisa - bayar;
+  row.riwayat = row.riwayat || [];
+  const stamp = new Date().toLocaleString('id-ID');
+  row.riwayat.push(`+${toIDR(bayar)} @ ${stamp}`);
+  S_SET_KASBON(KASBON);
+  render($('#q').value);
+}
+function lunasi(idx){
+  const row = KASBON[idx]; if(!row) return;
+  if(!confirm(`Lunasi kasbon NIK ${row.nik} (${row.nama})?`)) return;
+  if(Number(row.sisa||0)>0){
+    row.riwayat = row.riwayat || [];
+    const stamp = new Date().toLocaleString('id-ID');
+    row.riwayat.push(`+${toIDR(row.sisa)} (Pelunasan) @ ${stamp}`);
+  }
+  row.sisa = 0;
+  S_SET_KASBON(KASBON);
+  render($('#q').value);
+}
+function hapus(idx){
+  const row = KASBON[idx]; if(!row) return;
+  if(!confirm(`Hapus data kasbon NIK ${row.nik} (${row.nama})?`)) return;
+  KASBON.splice(idx,1);
+  S_SET_KASBON(KASBON);
+  render($('#q').value);
+}
+
+/* ====== Tambah Kasbon ====== */
+function tambahKasbon(){
+  const nik = $('#nik').value;
+  const k   = KARYAWAN.find(x=>String(x.nik)===String(nik));
+  const nama= k? (k.nama||'') : ($('#nama').value||'');
+  const jml = fromIDR( $('#jumlah').dataset.value || $('#jumlah').value );
+  const cic = fromIDR( $('#cicilan').dataset.value || $('#cicilan').value );
+  const ket = $('#ket').value.trim();
+
+  if(!nik){ alert('Pilih NIK.'); return; }
+  if(!jml || jml<=0){ alert('Jumlah kasbon harus > 0.'); return; }
+  const now = new Date();
+  const tanggal = now.toLocaleDateString('id-ID'); // DD/MM/YYYY locale
+
+  KASBON.push({
+    tanggal, nik, nama,
+    jumlah: jml, cicilan: cic, sisa: jml,
+    keterangan: ket,
+    riwayat: [`+${toIDR(jml)} (Kasbon) @ ${now.toLocaleString('id-ID')}`]
+  });
+  S_SET_KASBON(KASBON);
+
+  $('#jumlah').value=''; $('#jumlah').dataset.value='0';
+  $('#cicilan').value=''; $('#cicilan').dataset.value='0';
+  $('#ket').value='';
+
+  render($('#q').value);
+}
+
+/* ====== Pelunasan by NIK & Rekap ====== */
+function pelunasanByNIK(){
+  const nik = ($('#nikPelunasan').value||'').trim();
+  if(!nik){ alert('Isi NIK dulu.'); return; }
+  const rows = KASBON.filter(x=>String(x.nik)===String(nik));
+  if(!rows.length){ alert('Tidak ada kasbon untuk NIK tersebut.'); return; }
+  if(!confirm(`Lunasi SEMUA kasbon milik NIK ${nik}?`)) return;
+  const stamp = new Date().toLocaleString('id-ID');
+  rows.forEach(r=>{
+    if(Number(r.sisa||0)>0){
+      r.riwayat = r.riwayat || [];
+      r.riwayat.push(`+${toIDR(r.sisa)} (Pelunasan NIK) @ ${stamp}`);
+      r.sisa = 0;
+    }
+  });
+  S_SET_KASBON(KASBON);
+  render($('#q').value);
+}
+function rekapNIK(){
+  const nik = ($('#nikPelunasan').value||'').trim();
+  if(!nik){ alert('Isi NIK dulu.'); return; }
+  const rows = KASBON.filter(x=>String(x.nik)===String(nik));
+  if(!rows.length){ alert('Tidak ada kasbon untuk NIK tersebut.'); return; }
+  const totalKasbon = rows.reduce((a,b)=>a+Number(b.jumlah||0),0);
+  const totalBayar  = rows.reduce((a,b)=>a+((Number(b.jumlah||0)-Number(b.sisa||0))),0);
+  const totalSisa   = rows.reduce((a,b)=>a+Number(b.sisa||0),0);
+  alert(
+    `REKAP NIK ${nik}\n`+
+    `Total Kasbon : ${toIDR(totalKasbon)}\n`+
+    `Total Bayar  : ${toIDR(totalBayar)}\n`+
+    `Sisa         : ${toIDR(totalSisa)}\n\n`+
+    `Detail:\n- ${rows.map(r=>`${r.tanggal} | ${toIDR(r.jumlah)} | Sisa ${toIDR(r.sisa)}`).join('\n- ')}`
+  );
+}
+
+/* ====== Import / Export ====== */
+function downloadJSON(obj, filename){
+  const blob = new Blob([JSON.stringify(obj,null,2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url; a.download = filename;
+  document.body.appendChild(a); a.click();
+  a.remove(); URL.revokeObjectURL(url);
+}
+$('#btnExpKasbon').addEventListener('click', ()=>{
+  downloadJSON(J(KEY, []), `kasbon_${new Date().toISOString().slice(0,10)}.json`);
+});
+$('#btnImpKasbon').addEventListener('click', ()=>{
+  const f=$('#impKasbon').files[0];
+  if(!f){ alert('Pilih file JSON kasbon.'); return; }
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(!Array.isArray(data)) throw new Error('Format tidak sesuai (harus array).');
+      S_SET_KASBON(data);
+      KASBON.length=0; data.forEach(x=>KASBON.push(x));
+      render($('#q').value);
+      alert('Import kasbon selesai.');
+    }catch(e){ alert('Gagal import: '+e.message); }
+  };
+  rd.readAsText(f);
+});
+$('#btnBackupAll').addEventListener('click', ()=>{
+  const payload = {
+    ts: new Date().toISOString(),
+    karyawan: J('karyawan', []),
+    kasbon: J('kasbon', [])
+  };
+  downloadJSON(payload, `backup_hade_${new Date().toISOString().slice(0,10)}.json`);
+});
+$('#btnImpAll').addEventListener('click', ()=>{
+  const f=$('#impAll').files[0];
+  if(!f){ alert('Pilih file JSON backup.'); return; }
+  const rd=new FileReader();
+  rd.onload=()=>{
+    try{
+      const data=JSON.parse(rd.result);
+      if(!data || !Array.isArray(data.karyawan) || !Array.isArray(data.kasbon))
+        throw new Error('Format backup tidak sesuai.');
+      S('karyawan', data.karyawan);
+      S_SET_KASBON(data.kasbon);
+      KARYAWAN.length=0; data.karyawan.forEach(x=>KARYAWAN.push(x));
+      KASBON.length=0; data.kasbon.forEach(x=>KASBON.push(x));
+      populateKaryawan();
+      render($('#q').value);
+      alert('Restore selesai.');
+    }catch(e){ alert('Gagal restore: '+e.message); }
+  };
+  rd.readAsText(f);
+});
+
+/* ====== Export CSV ====== */
+function toCSV(rows){
+  if(!rows.length) return 'tanggal,nik,nama,jumlah,cicilan,sisa,keterangan';
+  const esc = v => `"${String(v??'').replace(/"/g,'""')}"`;
+  const head = ['tanggal','nik','nama','jumlah','cicilan','sisa','keterangan'];
+  const body = rows.map(r=>[
+    r.tanggal, r.nik, r.nama,
+    r.jumlah, r.cicilan, r.sisa,
+    r.keterangan||''
+  ].map(esc).join(','));
+  return head.join(',')+'\n'+body.join('\n');
+}
+function exportCSV(){
+  const st = $('#fStatus').value; const from=$('#fFrom').value; const to=$('#fTo').value;
+  const q = ($('#q').value||'').toLowerCase().trim();
+  const rows = KASBON.filter(r=>{
+    const look = `${r.nik} ${r.nama||''}`.toLowerCase();
+    if(q && !look.includes(q)) return false;
+    const sisa = Number(r.sisa||0);
+    if(st==='belum' && sisa<=0) return false;
+    if(st==='lunas' && sisa>0) return false;
+    return inRange(r.tanggal, from, to);
+  });
+  const csv = toCSV(rows);
+  const blob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `kasbon_${new Date().toISOString().slice(0,10)}.csv`;
+  document.body.appendChild(a); a.click(); a.remove();
+}
+document.getElementById('btnCSV').addEventListener('click', exportCSV);
+
+/* ====== Kwitansi (print) ====== */
+function kwitansi(idx){
+  const r = KASBON[idx]; if(!r) return;
+  const p = J('pengaturan', {});
+  const win = window.open('', '_blank', 'width=720,height=560');
+  const html = `
+  <html><head><title>Kwitansi Kasbon</title>
+  <style>
+    @page{ size:A5; margin:12mm } body{font:12px system-ui,Segoe UI,Arial,sans-serif; color:#111}
+    .wrap{max-width:540px;margin:0 auto}
+    .kw-head{text-align:center;margin-bottom:8px}
+    .mono{font-family:ui-monospace,Consolas,monospace}
+    .row{display:flex;justify-content:space-between;margin:4px 0}
+    .muted{color:#666}
+  </style></head><body>
+  <div class="wrap">
+    <div class="kw-head">
+      ${p.toko_logo_base64?`<img src="${p.toko_logo_base64}" style="height:48px"><br>`:''}
+      <b>${p.toko_nama||'PT. Kita Hade Indonesia'}</b><br>
+      <span class="muted">${(p.toko_alamat||'').replace(/\n/g,' ')}</span><br>
+      <hr>
+      <h3 style="margin:6px 0">KWITANSI PEMBAYARAN KASBON</h3>
+    </div>
+    <div>Telah diterima pembayaran kasbon dari:</div>
+    <div class="row"><span>NIK / Nama</span><span class="mono">${r.nik} / ${r.nama||'-'}</span></div>
+    <div class="row"><span>Jumlah Kasbon</span><span class="mono">${toIDR(r.jumlah||0)}</span></div>
+    <div class="row"><span>Total Pembayaran</span><span class="mono">${toIDR((r.jumlah||0)-(r.sisa||0))}</span></div>
+    <div class="row"><span>Sisa</span><span class="mono"><b>${toIDR(r.sisa||0)}</b></span></div>
+    <div class="row"><span>Tanggal cetak</span><span>${new Date().toLocaleString('id-ID')}</span></div>
+    <div style="height:48px"></div>
+    <div class="row"><span></span><span class="muted">Tanda tangan</span></div>
+    <div style="height:64px"></div>
+    <div class="row"><span></span><span class="mono">${p.admin?.nama||'Admin'}</span></div>
+  </div>
+  <script>print();<\/script></body></html>`;
+  win.document.open(); win.document.write(html); win.document.close();
+}
+
+/* ====== Grafik tren ======
+   - Parse riwayat: "+Rp.x (Kasbon)" dianggap PENERBITAN
+                   "+Rp.x ..." selain "(Kasbon)" dianggap PEMBAYARAN
+*/
+function parseAmountIDR(s){
+  const m = String(s||'').match(/\+Rp\.?([\d\.\,]+)/i);
+  if(!m) return 0;
+  return fromIDR(m[0]);
+}
+function parseDateFromRiwayat(s){
+  // format riwayat: "... @ DD/MM/YYYY ??" (locale id-ID)
+  const m = String(s||'').match(/@ (.+)$/);
+  if(!m) return null;
+  const when = m[1].split(',')[0].trim(); // ambil tanggalnya saja
+  // when bisa "DD/MM/YYYY" atau "DD/MM/YYYY HH:MM"
+  const dmypart = when.split(' ')[0];
+  const [d,m,y] = dmypart.split('/');
+  if(!(d&&m&&y)) return null;
+  return new Date(Number(y), Number(m)-1, Number(d));
+}
+function aggregateSeries(){
+  const st = $('#fStatus').value; const from=$('#fFrom').value; const to=$('#fTo').value;
+  const q = ($('#q').value||'').toLowerCase().trim();
+
+  const mapKasbon = new Map();    // dateISO -> total
+  const mapBayar  = new Map();
+
+  const push = (map, date, val)=>{
+    const iso = fmtDateISO(new Date(date.getFullYear(), date.getMonth(), date.getDate()));
+    map.set(iso, (map.get(iso)||0) + val);
+  };
+
+  KASBON.forEach(r=>{
+    const look = `${r.nik} ${r.nama||''}`.toLowerCase();
+    if(q && !look.includes(q)) return;
+    if(!inRange(r.tanggal, from, to)) return;
+
+    // penerbitan kasbon (baris utama)
+    const d0 = parseDMY(r.tanggal);
+    if(d0) push(mapKasbon, d0, Number(r.jumlah||0));
+
+    // riwayat pembayaran
+    (r.riwayat||[]).forEach(line=>{
+      if(/\(Kasbon\)/i.test(line)) return; // skip pencatatan awal
+      const amt = parseAmountIDR(line);
+      const dt  = parseDateFromRiwayat(line);
+      if(amt>0 && dt) push(mapBayar, dt, amt);
+    });
+  });
+
+  // tentukan rentang untuk label
+  let allDates = new Set([...mapKasbon.keys(), ...mapBayar.keys()]);
+  if(allDates.size===0){
+    // fallback: gunakan from-to atau 7 hari ke belakang
+    const today=new Date();
+    const dFrom = $('#fFrom').value? new Date($('#fFrom').value): new Date(today.getFullYear(),today.getMonth(),today.getDate()-6);
+    const dTo   = $('#fTo').value? new Date($('#fTo').value): today;
+    for(let d=new Date(dFrom); d<=dTo; d.setDate(d.getDate()+1)){
+      allDates.add(fmtDateISO(d));
+    }
+  }
+  const labels = Array.from(allDates).sort();
+  const kas   = labels.map(x=>mapKasbon.get(x)||0);
+  const byr   = labels.map(x=>mapBayar.get(x)||0);
+  return { labels, kas, byr };
+}
+function drawChart(){
+  const { labels, kas, byr } = aggregateSeries();
+  const c = $('#chart');
+  const ctx = c.getContext('2d');
+  ctx.clearRect(0,0,c.width,c.height);
+
+  // padding
+  const P = {l:60,r:20,t:14,b:40};
+  const W = c.width - P.l - P.r;
+  const H = c.height - P.t - P.b;
+
+  // scale
+  const maxVal = Math.max(1, ...kas, ...byr);
+  const yTicks = 5;
+  const step = Math.ceil(maxVal / yTicks);
+
+  // axes
+  ctx.strokeStyle = '#9aa1ac'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(P.l,P.t); ctx.lineTo(P.l,P.t+H); ctx.lineTo(P.l+W,P.t+H); ctx.stroke();
+
+  // y ticks + labels
+  ctx.fillStyle = getComputedStyle(document.body).color;
+  ctx.font = '12px system-ui,Segoe UI,Arial,sans-serif';
+  for(let i=0;i<=yTicks;i++){
+    const v = i*step;
+    const y = P.t + H - (v/maxVal)*H;
+    ctx.strokeStyle = 'rgba(150,150,160,.25)';
+    ctx.beginPath(); ctx.moveTo(P.l,y); ctx.lineTo(P.l+W,y); ctx.stroke();
+    ctx.fillText(toIDR(v), 4, y+4);
+  }
+
+  // x labels (sparse)
+  const n = labels.length;
+  const xFor = i => P.l + (n<=1? 0 : (i*(W/(n-1))));
+  const yFor = v => P.t + H - (v/maxVal)*H;
+
+  ctx.fillStyle = getComputedStyle(document.body).color;
+  const stepX = Math.max(1, Math.floor(n/8));
+  for(let i=0;i<n;i+=stepX){
+    const x = xFor(i);
+    ctx.fillText(labels[i].slice(5), x-18, P.t+H+16); // MM-DD
+  }
+
+  // lines
+  function polyline(vals, stroke){
+    ctx.beginPath();
+    for(let i=0;i<vals.length;i++){
+      const x=xFor(i), y=yFor(vals[i]);
+      if(i===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+    }
+    ctx.strokeStyle = stroke; ctx.lineWidth=2; ctx.stroke();
+  }
+  // points
+  function points(vals, stroke){
+    ctx.fillStyle = stroke;
+    for(let i=0;i<vals.length;i++){
+      const x=xFor(i), y=yFor(vals[i]);
+      ctx.beginPath(); ctx.arc(x,y,2.5,0,Math.PI*2); ctx.fill();
+    }
+  }
+
+  // colors: biarin default (dark/light otomatis readable)
+  polyline(kas, '#2563eb'); points(kas, '#2563eb');     // Kasbon (biru)
+  polyline(byr, '#16a34a'); points(byr, '#16a34a');     // Pembayaran (hijau)
+
+  // legend
+  ctx.fillStyle = getComputedStyle(document.body).color;
+  ctx.fillRect(P.l+8, P.t+6, 10, 2); ctx.fillText('Kasbon', P.l+24, P.t+10);
+  ctx.fillStyle = '#16a34a'; ctx.fillRect(P.l+88, P.t+6, 10, 2);
+  ctx.fillStyle = getComputedStyle(document.body).color; ctx.fillText('Pembayaran', P.l+104, P.t+10);
+
+  // range title
+  const from=$('#fFrom').value, to=$('#fTo').value;
+  $('#chartRange').textContent = (from||to)? `${from||'—'} → ${to||'—'}` : 'Semua tanggal';
+}
+
+/* ====== Shortcuts tanggal ====== */
+function setRangeToday(){
+  const d=new Date(); const iso=fmtDateISO(d);
+  $('#fFrom').value=iso; $('#fTo').value=iso; render($('#q').value);
+}
+function setRange7(){
+  const d=new Date(); const to=fmtDateISO(d);
+  const d2=new Date(); d2.setDate(d2.getDate()-6);
+  $('#fFrom').value=fmtDateISO(d2); $('#fTo').value=to; render($('#q').value);
+}
+function setRangeMonth(){
+  const d=new Date(); $('#fFrom').value=fmtDateISO(firstOfMonth(d)); $('#fTo').value=fmtDateISO(lastOfMonth(d)); render($('#q').value);
+}
+function resetRange(){
+  $('#fFrom').value=''; $('#fTo').value=''; $('#fStatus').value=''; $('#q').value=''; render('');
+}
+
+/* ====== Event binding & init ====== */
+function init(){
+  populateKaryawan();
+  $('#nik').addEventListener('change', onNikChange);
+  onNikChange();
+
+  document.querySelectorAll('input.rupiah').forEach(bindRupiahInput);
+  $('#tambah').addEventListener('click', tambahKasbon);
+
+  $('#btnPelunasanNIK').addEventListener('click', pelunasanByNIK);
+  $('#btnRekapNIK').addEventListener('click', rekapNIK);
+
+  $('#q').addEventListener('input', e=>render(e.target.value));
+  ['fStatus','fFrom','fTo'].forEach(id=>document.getElementById(id).addEventListener('input', ()=>render($('#q').value)));
+
+  // shortcut
+  $('#scToday').addEventListener('click', setRangeToday);
+  $('#sc7').addEventListener('click', setRange7);
+  $('#scMonth').addEventListener('click', setRangeMonth);
+  $('#scReset').addEventListener('click', resetRange);
+
+  // undo
+  $('#btnUndo').addEventListener('click', snapRestore);
+
+  // import/export bindings ada di atas
+  render('');
+}
+init();
+</script>
+</body>
+</html>
